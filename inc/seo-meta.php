@@ -59,23 +59,24 @@ function gend_society_seo_render_box($post) {
     $desc  = (string) get_post_meta($post->ID, GEND_SOCIETY_SEO_DESC_KEY, true);
     ?>
     <p>
-        <label for="gs-seo-title"><strong><?php esc_html_e('SEO title', 'gend-society'); ?></strong>
-        <span class="gs-seo-count" data-for="gs-seo-title" data-max="60"></span></label><br>
-        <input type="text" id="gs-seo-title" name="gs_seo_title" value="<?php echo esc_attr($title); ?>" class="widefat" placeholder="<?php echo esc_attr(get_the_title($post)); ?>">
+        <label for="gs-seo-field-title"><strong><?php esc_html_e('SEO title', 'gend-society'); ?></strong>
+        <span class="gs-seo-count" data-for="gs-seo-field-title" data-max="60"></span></label><br>
+        <input type="text" id="gs-seo-field-title" name="gs_seo_title" value="<?php echo esc_attr($title); ?>" class="widefat" placeholder="<?php echo esc_attr(get_the_title($post)); ?>">
         <span class="description"><?php esc_html_e('Shown in search results and the browser tab. Leave empty to use the page title. About 60 characters.', 'gend-society'); ?></span>
     </p>
     <p>
-        <label for="gs-seo-description"><strong><?php esc_html_e('Meta description', 'gend-society'); ?></strong>
-        <span class="gs-seo-count" data-for="gs-seo-description" data-max="160"></span></label><br>
-        <textarea id="gs-seo-description" name="gs_seo_description" rows="3" class="widefat"><?php echo esc_textarea($desc); ?></textarea>
+        <label for="gs-seo-field-description"><strong><?php esc_html_e('Meta description', 'gend-society'); ?></strong>
+        <span class="gs-seo-count" data-for="gs-seo-field-description" data-max="160"></span></label><br>
+        <textarea id="gs-seo-field-description" name="gs_seo_description" rows="3" class="widefat"><?php echo esc_textarea($desc); ?></textarea>
         <span class="description"><?php esc_html_e('The summary search engines and social shares show. Leave empty to use the excerpt. About 155-160 characters.', 'gend-society'); ?></span>
     </p>
     <script>
+    /* Field ids are gs-seo-field-*: WordPress 7.1 gives the box heading id "gs-seo-title". */
     (function () {
         document.querySelectorAll('.gs-seo-count').forEach(function (el) {
             var field = document.getElementById(el.getAttribute('data-for'));
             var max = parseInt(el.getAttribute('data-max'), 10);
-            if (!field) { return; }
+            if (!field || typeof field.value !== 'string') { return; }
             var update = function () {
                 var n = field.value.length;
                 el.textContent = ' (' + n + '/' + max + ')';
