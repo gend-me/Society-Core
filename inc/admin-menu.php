@@ -248,7 +248,7 @@ function gend_society_register_network_admin_menu()
 }
 
 /**
- * Move Blog Manager and Email Manager submenus to Content if active.
+ * Move Content Campaigns (Blog Manager) and Talk Flows (Email Manager) submenus to Content if active.
  * Must run after their registration (1100).
  */
 add_action('admin_menu', 'gend_society_move_plugin_submenus_to_content', 1200);
@@ -268,15 +268,17 @@ function gend_society_move_plugin_submenus_to_content()
         );
     }
 
-    // Email Manager
+    // Talk Flows (email-manager plugin). Its page slug is talk-flows; the plugin redirects the old
+    // ?page=email-manager links (email-manager.php, legacy slug redirect).
     if (gend_society_plugin_active('email-manager/email-manager.php')) {
+        remove_submenu_page('gs-app', 'talk-flows');
         remove_submenu_page('gs-app', 'email-manager');
         add_submenu_page(
             'gs-content',
             __('Talk Flows', 'gend-society'),
             __('Talk Flows', 'gend-society'),
             'manage_options',
-            'email-manager',
+            'talk-flows',
             'em_render_email_manager_page'
         );
     }
@@ -400,7 +402,8 @@ function gend_society_suppress_plugin_menus()
         'content-campaigns',
         'gdc-blog-manager',
         'gdc-blog',
-        // Email Manager
+        // Talk Flows (formerly Email Manager)
+        'talk-flows',
         'email-manager',
         'gdc-app-email',
         'gdc-email-manager',

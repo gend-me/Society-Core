@@ -55,7 +55,7 @@ if ( ! function_exists( 'gend_society_sa_menu_gated' ) ) {
 	 */
 	function gend_society_sa_menu_gated(): array {
 		return array(
-			'email-manager'           => array( 'parent' => 'gs-content', 'label' => __( 'Talk Flows', 'gend-society' ), 'area' => 'app', 'plugin' => 'email-manager/email-manager.php', 'feature' => 'email' ),
+			'talk-flows'              => array( 'parent' => 'gs-content', 'label' => __( 'Talk Flows', 'gend-society' ), 'area' => 'app', 'plugin' => 'email-manager/email-manager.php', 'feature' => 'email' ),
 			'gdc-store-settings'      => array( 'parent' => 'gs-store', 'label' => __( 'Store Management', 'gend-society' ), 'area' => 'store', 'plugin' => 'online-store/online-store.php', 'feature' => 'store' ),
 			'st_sales_team'           => array( 'parent' => 'gs-store', 'label' => __( 'Sales Team', 'gend-society' ), 'area' => 'store', 'plugin' => 'sales-team/advanced-affiliate-system.php', 'feature' => 'sales' ),
 			'psoo-projects'           => array( 'parent' => 'gs-store', 'label' => __( 'Project Management', 'gend-society' ), 'area' => 'store', 'plugin' => 'projects/project-service-orders.php', 'feature' => 'projects' ),
@@ -89,8 +89,8 @@ if ( ! function_exists( 'gend_society_sa_menu_register' ) ) {
 		}
 
 		$gated = gend_society_sa_menu_gated();
-		if ( ! empty( $gated['email-manager'] ) && ! gend_society_sa_menu_plugin_active( $gated['email-manager']['plugin'] ) ) {
-			$hooks[] = add_submenu_page( 'gs-content', $gated['email-manager']['label'], $gated['email-manager']['label'], 'manage_options', 'email-manager', 'gend_society_sa_menu_render_gated' );
+		if ( ! empty( $gated['talk-flows'] ) && ! gend_society_sa_menu_plugin_active( $gated['talk-flows']['plugin'] ) ) {
+			$hooks[] = add_submenu_page( 'gs-content', $gated['talk-flows']['label'], $gated['talk-flows']['label'], 'manage_options', 'talk-flows', 'gend_society_sa_menu_render_gated' );
 		}
 		// Theme switching (themes.php) has no sidebar entry of its own once Appearance is hidden.
 		add_submenu_page( 'gs-content', __( 'Themes', 'gend-society' ), __( 'Themes', 'gend-society' ), 'switch_themes', 'themes.php' );
@@ -133,6 +133,28 @@ if ( ! function_exists( 'gend_society_sa_menu_register' ) ) {
 		}
 	}
 	add_action( 'admin_menu', 'gend_society_sa_menu_register', 1300 );
+}
+
+if ( ! function_exists( 'gend_society_sa_menu_legacy_talk_flows' ) ) {
+	/**
+	 * Talk Flows moved from ?page=email-manager to ?page=talk-flows. Where the plugin is installed it redirects old
+	 * links itself; here (its gated page) send them on too, keeping the other query args.
+	 */
+	function gend_society_sa_menu_legacy_talk_flows(): void {
+		if ( 'email-manager' !== gend_society_sa_menu_request( 'page' ) || gend_society_sa_menu_plugin_active( 'email-manager/email-manager.php' ) ) {
+			return;
+		}
+		$args = array();
+		foreach ( wp_unslash( $_GET ) as $key => $value ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only redirect.
+			if ( is_scalar( $value ) ) {
+				$args[ sanitize_key( $key ) ] = sanitize_text_field( (string) $value );
+			}
+		}
+		$args['page'] = 'talk-flows';
+		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) );
+		exit;
+	}
+	add_action( 'admin_init', 'gend_society_sa_menu_legacy_talk_flows' );
 }
 
 if ( ! function_exists( 'gend_society_sa_menu_welcome_title' ) ) {
