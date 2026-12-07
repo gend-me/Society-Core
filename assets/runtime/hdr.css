@@ -1,0 +1,59 @@
+/* Canvas Library headers (runtime module "hdr", round 6b). Desktop: the panel sits in the row. Phones: a menu button
+   opens the panel below the bar. */
+.gs-hdr { position: relative; z-index: 50; }
+.gs-hdr[data-gs-hdr-sticky="yes"] { position: sticky; top: 0; transition: background-color .2s ease, box-shadow .2s ease, -webkit-backdrop-filter .2s ease, backdrop-filter .2s ease; }
+.admin-bar .gs-hdr[data-gs-hdr-sticky="yes"] { top: 32px; }
+.gs-hdr[data-gs-hdr-sticky="yes"].is-scrolled {
+	background-color: color-mix(in srgb, var(--wp--preset--color--base, #fff) 82%, transparent);
+	-webkit-backdrop-filter: blur(14px) saturate(1.4);
+	backdrop-filter: blur(14px) saturate(1.4);
+	box-shadow: 0 1px 0 color-mix(in srgb, currentColor 12%, transparent), 0 10px 30px -18px color-mix(in srgb, #000 60%, transparent);
+}
+.gs-hdr__toggle {
+	display: none;
+	position: relative;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	margin: 0;
+	border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+	border-radius: 12px;
+	color: inherit;
+	background: color-mix(in srgb, currentColor 6%, transparent);
+	cursor: pointer;
+}
+.gs-hdr__toggle::before, .gs-hdr__toggle::after { content: ""; position: absolute; left: 12px; right: 12px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .2s ease, top .2s ease, box-shadow .2s ease; }
+.gs-hdr__toggle::before { top: 15px; box-shadow: 0 6px 0 currentColor; }
+.gs-hdr__toggle::after { top: 27px; }
+.gs-hdr.is-open .gs-hdr__toggle::before { top: 21px; transform: rotate(45deg); box-shadow: none; }
+.gs-hdr.is-open .gs-hdr__toggle::after { top: 21px; transform: rotate(-45deg); }
+.gs-hdr__toggle:focus-visible { outline: 2px solid var(--wp--preset--color--brand-primary, currentColor); outline-offset: 2px; }
+@media (max-width: 767px) {
+	.gs-hdr__toggle { display: inline-block; flex: 0 0 auto; }
+	.gs-hdr .gs-hdr__panel {
+		display: none !important;
+		position: absolute;
+		left: 12px;
+		right: 12px;
+		top: calc(100% - 4px);
+		z-index: 60;
+		flex-direction: column !important;
+		align-items: stretch !important;
+		gap: 6px !important;
+		padding: 14px !important;
+		border-radius: 18px;
+		color: var(--wp--preset--color--contrast, inherit);
+		background: var(--wp--preset--color--base, #fff);
+		box-shadow: 0 24px 60px -24px color-mix(in srgb, #000 55%, transparent), 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent);
+	}
+	.gs-hdr.is-open .gs-hdr__panel { display: flex !important; animation: gs-hdr-drop .2s ease both; }
+	.gs-hdr .gs-hdr__panel a:not(.gsb-btn) { padding: 12px 10px; border-radius: 10px; }
+	.gs-hdr .gs-hdr__panel .gsb-btn { justify-content: center; }
+	/* Builder canvas, phone view: no page scripts, so the panel shows open for editing. */
+	.gsb-editing .gs-hdr .gs-hdr__panel { display: flex !important; position: static; margin-top: 12px; }
+}
+@keyframes gs-hdr-drop { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+	.gs-hdr.is-open .gs-hdr__panel { animation: none; }
+	.gs-hdr__toggle::before, .gs-hdr__toggle::after, .gs-hdr[data-gs-hdr-sticky="yes"] { transition: none; }
+}

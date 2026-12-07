@@ -40,3 +40,6 @@ phpcs.xml*
 # allow-unreferenced: assets/runtime/tpl/testimonials.css
 # allow-unreferenced: assets/runtime/tpl/forms.css
 # allow-unreferenced: assets/runtime/tpl/signin.css
+# allow-unreferenced: assets/runtime/tpl/navigation.css
+# allow-unreferenced: assets/runtime/tpl/alerts.css
+# allow-unreferenced: assets/runtime/tpl/modals.css

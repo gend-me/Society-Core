@@ -1,0 +1,13 @@
+/* Canvas Library: modals */
+/* Popups family (round 6b). */
+.gsl-modals-slot { width: 100%; }
+.gsl-modals-pic { border-radius: 0; }
+.gsl-modals-code { display: inline-flex; align-items: center; gap: 12px; align-self: flex-start; padding: 10px 16px; border-radius: 12px; border: 1.5px dashed color-mix(in srgb, var(--gsl-primary) 55%, transparent); background: color-mix(in srgb, var(--gsl-primary) 10%, transparent); }
+.gsl-modals-code strong { font-family: var(--gsl-mono, ui-monospace, monospace); font-size: 1.15rem; letter-spacing: .14em; }
+.gsl-modals-code .gsl-small { margin: 0; }
+.gsl-modals-warn { color: var(--gsl-bad); background: color-mix(in srgb, var(--gsl-bad) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-bad) 35%, transparent); }
+.gsl-modals-warn .gsl-ic { color: var(--gsl-bad); }
+@media (max-width: 767px) { .gsl-modals-pic { min-height: 190px; } .gsl-modals-code { align-self: stretch; justify-content: space-between; } }
+.gsl-modals-no { color: inherit; font-weight: 600; font-size: .95rem; text-decoration: underline; text-underline-offset: 4px; padding: 8px 4px; }
+.gsl-modals-no:hover { text-decoration-thickness: 2px; }
+.gsl-modals-nowrap { white-space: nowrap; flex: none; }
