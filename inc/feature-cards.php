@@ -68,13 +68,13 @@ function gend_society_get_feature_definitions()
             'child' => 'store.sales_team',
             'plan' => 'store-owner'
         ),
-        'projects' => array(
-            'name' => __('Project Management', 'gend-society'),
-            'description' => __('Turn the services you sell into tracked projects with tasks and milestones, custom team dashboards, time and progress reports, and contracts for the people who do the work.', 'gend-society'),
-            'plugin' => 'projects/project-service-orders.php',
-            'image' => gend_society_feature_card_image('projects'),
-            'link' => 'https://gend.me/project-management/',
-            'child' => 'store.project_services',
+        'membership' => array(
+            'name' => __('Payments', 'gend-society'),
+            'description' => __('See balances in every currency, the money your gateways collect, every commission contract and payout and your expenses, then pay earnings bonuses and split what is left between your web app\'s owners with Ownership Tokens.', 'gend-society'),
+            'plugin' => 'contracts-and-payments/contracts-and-payments.php',
+            'image' => gend_society_feature_card_image('membership'),
+            'link' => 'https://gend.me/contracts-payments/',
+            'child' => 'store.payments',
             'plan' => 'store-owner'
         ),
         'social' => array(
@@ -95,13 +95,13 @@ function gend_society_get_feature_definitions()
             'child' => 'social.point_bank',
             'plan' => 'social-connector'
         ),
-        'membership' => array(
-            'name' => __('Contracts & Payments', 'gend-society'),
-            'description' => __('See balances in every currency, the money your gateways collect, every commission contract and payout and your expenses, then split the remaining profit between members with Profit Share Tokens.', 'gend-society'),
-            'plugin' => 'contracts-and-payments/contracts-and-payments.php',
-            'image' => gend_society_feature_card_image('membership'),
-            'link' => 'https://gend.me/contracts-payments/',
-            'child' => 'social.contracts_payments',
+        'projects' => array(
+            'name' => __('Project Services', 'gend-society'),
+            'description' => __('Turn the services you sell into tracked projects with tasks and milestones, custom team dashboards, time and progress reports, and contracts for the people who do the work.', 'gend-society'),
+            'plugin' => 'projects/project-service-orders.php',
+            'image' => gend_society_feature_card_image('projects'),
+            'link' => 'https://gend.me/project-management/',
+            'child' => 'social.project_services',
             'plan' => 'social-connector'
         )
     );
@@ -113,9 +113,9 @@ function gend_society_get_feature_definitions()
 function gend_society_plan_info_urls()
 {
     return array(
-        'content-builder' => 'https://gend.me/content-builder-launch-your-website-on-gend-me/',
-        'store-owner' => 'https://gend.me/store-owner-launch-your-online-store-on-gend-me/',
-        'social-connector' => 'https://gend.me/social-connector-launch-your-community-on-gend-me/',
+        'content-builder' => 'https://gend.me/grow/features/content-builder/',
+        'store-owner' => 'https://gend.me/grow/features/store-owner/',
+        'social-connector' => 'https://gend.me/grow/features/social-connector/',
     );
 }
 
@@ -127,7 +127,7 @@ function gend_society_feature_info_links($key)
 {
     $key = strtolower(trim((string) $key));
     // Older area names that gate one of the nine dashboards.
-    $aliases = array('write' => 'app', 'reward' => 'social.point_bank', 'projects' => 'store.project_services');
+    $aliases = array('write' => 'app', 'reward' => 'social.point_bank', 'projects' => 'social.project_services');
     if (isset($aliases[$key])) {
         $key = $aliases[$key];
     }

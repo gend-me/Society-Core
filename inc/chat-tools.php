@@ -388,16 +388,16 @@ function gend_society_chat_tools(): array {
 		} ),
 
 		// Store: Projects. Each route checks the person against the project or group.
-		array( 'projects_list', 'The person\'s projects.', array(), 'store.project_services', $proj, 'read', '', static function () {
+		array( 'projects_list', 'The person\'s projects.', array(), 'social.project_services', $proj, 'read', '', static function () {
 			return gend_society_chat_tools_rest( 'GET', '/psoo-pm/v1/me/project-cards' );
 		} ),
-		array( 'projects_project', 'One project.', $id, 'store.project_services', $proj, 'read', '', static function ( $a ) {
+		array( 'projects_project', 'One project.', $id, 'social.project_services', $proj, 'read', '', static function ( $a ) {
 			return gend_society_chat_tools_rest( 'GET', '/psoo-pm/v1/projects/' . (int) ( $a['id'] ?? 0 ) );
 		} ),
-		array( 'projects_tasks', 'A project\'s tasks.', $id, 'store.project_services', $proj, 'read', '', static function ( $a ) {
+		array( 'projects_tasks', 'A project\'s tasks.', $id, 'social.project_services', $proj, 'read', '', static function ( $a ) {
 			return gend_society_chat_tools_rest( 'GET', '/psoo-pm/v1/projects/' . (int) ( $a['id'] ?? 0 ) . '/tasks' );
 		} ),
-		array( 'projects_milestones', 'A project\'s milestones.', $id, 'store.project_services', $proj, 'read', '', static function ( $a ) {
+		array( 'projects_milestones', 'A project\'s milestones.', $id, 'social.project_services', $proj, 'read', '', static function ( $a ) {
 			return gend_society_chat_tools_rest( 'GET', '/psoo-pm/v1/projects/' . (int) ( $a['id'] ?? 0 ) . '/milestones' );
 		} ),
 

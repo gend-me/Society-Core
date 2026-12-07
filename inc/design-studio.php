@@ -406,7 +406,7 @@ function gend_society_studio_sections() {
 			'icon'     => 'portfolio',
 			'blurb'    => __( 'Team dashboards your members work in.', 'gend-society' ),
 			'active'   => $has_proj,
-			'requires' => __( 'Project Management', 'gend-society' ),
+			'requires' => __( 'Project Services', 'gend-society' ),
 			'groups'   => array(
 				array(
 					'items' => array(

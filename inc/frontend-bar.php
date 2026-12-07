@@ -654,7 +654,7 @@ function gend_society_build_frontend_nav()
   ];
 
   // Conditionally add Store
-  $has_store_apps = gend_society_plugin_active('online-store/online-store.php') || gend_society_plugin_active('sales-team/advanced-affiliate-system.php') || gend_society_plugin_active('projects/project-service-orders.php');
+  $has_store_apps = gend_society_plugin_active('online-store/online-store.php') || gend_society_plugin_active('sales-team/advanced-affiliate-system.php') || gend_society_plugin_active('projects/project-service-orders.php') || gend_society_plugin_active('contracts-and-payments/contracts-and-payments.php');
   if ($has_store_apps) {
     $store_children = [];
 
@@ -666,8 +666,12 @@ function gend_society_build_frontend_nav()
     if (gend_society_plugin_active('sales-team/advanced-affiliate-system.php') && current_user_can('manage_options')) {
       $store_children[] = ['label' => __('Sales Team', 'gend-society'), 'url' => admin_url('admin.php?page=st_sales_team')];
     }
-    if (gend_society_plugin_active('projects/project-service-orders.php') && current_user_can('manage_options')) {
-      $store_children[] = ['label' => __('Project Management', 'gend-society'), 'url' => admin_url('admin.php?page=psoo-projects')];
+    // Owner 2026-12-06: Payments sits under Store; Project Services moved to Social (here only when Social isn't).
+    if (gend_society_plugin_active('contracts-and-payments/contracts-and-payments.php') && current_user_can('manage_options')) {
+      $store_children[] = ['label' => __('Payments', 'gend-society'), 'url' => admin_url('admin.php?page=gend-contracts-payments')];
+    }
+    if (gend_society_plugin_active('projects/project-service-orders.php') && !gend_society_plugin_active('social-network/social-network.php') && current_user_can('manage_options')) {
+      $store_children[] = ['label' => __('Project Services', 'gend-society'), 'url' => admin_url('admin.php?page=psoo-projects')];
     }
 
     $items[] = [
@@ -687,8 +691,8 @@ function gend_society_build_frontend_nav()
     if (gend_society_plugin_active('reward-programs/reward-programs.php')) {
       $social_children[] = ['label' => __('Point Bank', 'gend-society'), 'url' => admin_url('admin.php?page=gs-rewards')];
     }
-    if (gend_society_plugin_active('contracts-and-payments/contracts-and-payments.php')) {
-      $social_children[] = ['label' => __('Contracts & Payments', 'gend-society'), 'url' => admin_url('admin.php?page=gend-contracts-payments')];
+    if (gend_society_plugin_active('projects/project-service-orders.php')) {
+      $social_children[] = ['label' => __('Project Services', 'gend-society'), 'url' => admin_url('admin.php?page=psoo-projects')];
     }
     $items[] = [
       'label' => __('Social', 'gend-society'),

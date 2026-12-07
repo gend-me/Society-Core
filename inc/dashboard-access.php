@@ -5,7 +5,7 @@
  * Who can use or manage each wp-admin dashboard of this web app, without managing people one by one.
  *
  * - Dashboards: gend_society_da_dashboards(): App (Theme Builder, Content Campaigns, Talk Flows), Store (Store
- *   Management, Sales Team, Project Services), Social (Member Management, Point Bank, Contracts & Payments) and
+ *   Management, Sales Team, Payments), Social (Member Management, Point Bank, Project Services) and
  *   Features (plugins, updates, shortcodes).
  * - Levels: none | use | manage. Use = open the dashboard and do the day-to-day work. Manage = also its settings.
  * - Who: BuddyPress member types of this web app, individual people, and grants from gend.me service tasks (signed,
@@ -36,10 +36,10 @@ function gend_society_da_dashboards()
         'talk_flows'         => array(__('Talk Flows', 'gend-society'), __('App', 'gend-society'), 'gs-content', array('talk-flows'), array(), array(), false),
         'store_management'   => array(__('Store Management', 'gend-society'), __('Store', 'gend-society'), 'gs-store', array('gdc-store-settings', 'gdc-store-reports'), array('read_product', 'edit_products', 'edit_published_products', 'edit_others_products', 'publish_products', 'read_private_products', 'assign_product_terms', 'upload_files', 'read_shop_order', 'edit_shop_orders', 'edit_others_shop_orders', 'edit_published_shop_orders', 'read_private_shop_orders', 'view_woocommerce_reports'), array('manage_woocommerce', 'manage_product_terms', 'edit_product_terms', 'delete_products', 'delete_published_products', 'delete_others_products', 'edit_shop_coupons', 'edit_others_shop_coupons', 'publish_shop_coupons', 'read_private_shop_coupons'), false),
         'sales_team'         => array(__('Sales Team', 'gend-society'), __('Store', 'gend-society'), 'gs-store', array('st_sales_team'), array(), array(), false),
-        'project_services'   => array(__('Project Services', 'gend-society'), __('Store', 'gend-society'), 'gs-store', array('psoo-projects'), array(), array(), false),
+        'contracts_payments' => array(__('Payments', 'gend-society'), __('Store', 'gend-society'), 'gs-store', array('gend-contracts-payments'), array(), array(), false),
         'social_profiles'    => array(__('Member Management', 'gend-society'), __('Social', 'gend-society'), 'gs-social', array('gdc-social-network-settings'), array(), array(), false),
         'point_bank'         => array(__('Point Bank', 'gend-society'), __('Social', 'gend-society'), 'gs-social', array('gs-rewards', 'gdc-reward-point-bank', 'gdc-reward-member-wallets'), array(), array(), false),
-        'contracts_payments' => array(__('Contracts & Payments', 'gend-society'), __('Social', 'gend-society'), 'gs-social', array('gend-contracts-payments'), array(), array(), false),
+        'project_services'   => array(__('Project Services', 'gend-society'), __('Social', 'gend-society'), 'gs-social', array('psoo-projects'), array(), array(), false),
         'features'           => array(__('Features', 'gend-society'), __('Features', 'gend-society'), 'gs-features', array('gs-features', 'gs-shortcodes', 'plugins.php', 'update-core.php'), array(), array(), true),
     ));
 }
