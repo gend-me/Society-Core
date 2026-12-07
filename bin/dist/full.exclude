@@ -24,3 +24,17 @@ package*.json
 composer.*
 phpcs.xml*
 *.md
+
+# Canvas Block Library family stylesheets: inc/runtime/library-tpl.php finds them with glob() (one per template
+# family, loaded only where that family is used), so no file names them. Add a line for each new family file.
+# allow-unreferenced: assets/runtime/tpl/accordion.css
+# allow-unreferenced: assets/runtime/tpl/buttons.css
+# allow-unreferenced: assets/runtime/tpl/cards.css
+# allow-unreferenced: assets/runtime/tpl/carousel.css
+# allow-unreferenced: assets/runtime/tpl/cta.css
+# allow-unreferenced: assets/runtime/tpl/gallery.css
+# allow-unreferenced: assets/runtime/tpl/pricing.css
+# allow-unreferenced: assets/runtime/tpl/stats.css
+# allow-unreferenced: assets/runtime/tpl/tables.css
+# allow-unreferenced: assets/runtime/tpl/team.css
+# allow-unreferenced: assets/runtime/tpl/testimonials.css

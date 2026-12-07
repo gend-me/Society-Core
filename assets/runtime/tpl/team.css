@@ -1,0 +1,25 @@
+/* Canvas Library: team */
+/* Team family: only what base.css lacks. */
+.gsl-team-av--2 { background: linear-gradient(140deg, color-mix(in srgb, var(--gsl-highlight) 60%, #000), color-mix(in srgb, var(--gsl-primary) 75%, #000)); }
+.gsl-team-av--3 { background: linear-gradient(140deg, color-mix(in srgb, var(--gsl-secondary) 58%, #000), color-mix(in srgb, var(--gsl-highlight) 58%, #000)); }
+.gsl-team-row { border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); transition: background-color .25s var(--gsl-ease), padding .25s var(--gsl-ease); }
+.gsl-team-row:first-child { border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+@media (min-width: 768px) { .gsl-team-row:nth-child(2) { border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); } }
+.gsl-team-row:hover { background-color: color-mix(in srgb, currentColor 4%, transparent); }
+.gsl-team-go { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; font-size: 16px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); transition: background-color .25s, color .25s, transform .25s var(--gsl-ease); }
+.gsl-team-row:hover .gsl-team-go { color: var(--gsl-on-primary); background: var(--gsl-primary); transform: rotate(45deg); }
+.gsl-team-offset { margin-top: clamp(0px, 6vw, 88px); }
+.gsl-team-role { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 4px; text-decoration: none; color: inherit; }
+.gsl-team-role:first-of-type { border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-team-role strong { display: block; font-weight: 600; }
+.gsl-team-role small { display: block; font-size: .85rem; margin-top: 2px; }
+.gsl-team-role:hover { padding-left: 10px; }
+.gsl-team-role:focus-visible { outline: 2px solid var(--gsl-highlight); outline-offset: 2px; }
+@media (max-width: 767px) {
+	.gsl-team-offset { margin-top: 0; }
+	.gsl-team-row .gsl-avatar--lg { width: 52px; height: 52px; font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gsl-team-row, .gsl-team-go, .gsl-team-role { transition: none !important; }
+	.gsl-team-row:hover .gsl-team-go { transform: none; }
+}

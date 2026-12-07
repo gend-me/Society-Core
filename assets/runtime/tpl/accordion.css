@@ -1,0 +1,61 @@
+/* Canvas Library: accordion */
+/* Accordion family: the look of .gs-acc lists in library templates. The runtime (bix) owns the behaviour. */
+.gsl-accordion-list {
+	--gsx-bd: color-mix(in srgb, currentColor 14%, transparent);
+	--gsx-ac: var(--gsl-accent-text);
+	--gsx-hp: 22px;
+	--gsx-bp: 24px;
+	--gsx-fs: 18px;
+	--gsx-fw: 600;
+	--gsx-r: 16px;
+	--gsx-gap: 12px;
+	--gsx-dur: 260ms;
+}
+.gsl-accordion-list > .gs-acc__item { background-color: color-mix(in srgb, currentColor 3%, transparent); transition: background-color .25s, border-color .25s; }
+.gsl-accordion-list > .gs-acc__item:hover { border-color: color-mix(in srgb, currentColor 24%, transparent); }
+.gsl-accordion-list > .gs-acc__item.is-open { background-color: color-mix(in srgb, var(--gsl-primary) 7%, transparent); border-color: color-mix(in srgb, var(--gsl-primary) 42%, transparent); }
+.gsl-accordion-list .gs-acc__head { font-family: var(--gs-font-heading, inherit); letter-spacing: -.005em; }
+.gsl-accordion-list .gs-acc__body p { margin: 0; max-width: 62ch; font-size: 1.0625rem; line-height: 1.65; color: color-mix(in srgb, currentColor 74%, transparent); }
+.gsl-accordion-list .gs-acc__body p + p { margin-top: .8em; }
+
+/* Hairlines instead of cards */
+.gsl-accordion-flush { --gsx-gap: 0px; --gsx-r: 0px; --gsx-hp: 26px; --gsx-bp: 28px; --gsx-fs: 20px; }
+.gsl-accordion-flush > .gs-acc__item,
+.gsl-accordion-flush > .gs-acc__item:hover,
+.gsl-accordion-flush > .gs-acc__item.is-open { background: none; border-width: 0 0 1px; border-style: solid; border-color: color-mix(in srgb, currentColor 16%, transparent); border-radius: 0; }
+.gsl-accordion-flush > .gs-acc__item:first-child { border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+.gsl-accordion-flush > .gs-acc__item.is-open { border-bottom-color: color-mix(in srgb, var(--gsl-primary) 55%, transparent); }
+.gsl-accordion-flush .gs-acc__head { padding-left: 0 !important; }
+.gsl-accordion-flush[data-gs-acc-iconpos="left"] .gs-acc__head { padding-left: calc(var(--gsx-hp) + 30px) !important; }
+.gsl-accordion-flush .gs-acc__head::after { right: 2px; }
+.gsl-accordion-flush .gs-acc__body { padding-left: 0 !important; padding-right: 0 !important; }
+
+/* Numbered questions */
+.gsl-accordion-num { display: inline-block; min-width: 2.6em; margin-right: .4em; font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: .8em; font-weight: 600; letter-spacing: .12em; color: var(--gsl-accent-text); vertical-align: .06em; }
+.gsl-accordion-list .gs-acc__item.is-open .gsl-accordion-num { color: var(--gsl-accent-text); }
+.gsl-accordion-numbered .gs-acc__body { padding-left: 48px !important; }
+
+/* Glass items (put on an aurora or mesh background) */
+.gsl-accordion-glass > .gs-acc__item { background-color: color-mix(in srgb, var(--gsl-surface) 52%, transparent); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); border-color: color-mix(in srgb, currentColor 16%, transparent); }
+.gsl-accordion-glass > .gs-acc__item.is-open { background-color: color-mix(in srgb, var(--gsl-surface) 66%, var(--gsl-primary) 8%); border-color: color-mix(in srgb, var(--gsl-primary) 50%, transparent); box-shadow: 0 24px 60px -34px color-mix(in srgb, var(--gsl-primary) 70%, transparent); }
+
+/* Page parts */
+.gsl-accordion-head { display: flex; flex-direction: column; gap: 16px; }
+.gsl-accordion-contact { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; margin-top: clamp(8px, 2vw, 24px); }
+.gsl-accordion-contact p { margin: 0; }
+.gsl-accordion-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
+.gsl-accordion-group + .gsl-accordion-group { padding-top: clamp(28px, 4vw, 48px); border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-accordion-count { font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, currentColor 60%, transparent); }
+.gsl-accordion-sticky { position: sticky; top: 96px; }
+
+@media (max-width: 767px) {
+	.gsl-accordion-list { --gsx-hp: 18px; --gsx-bp: 20px; --gsx-fs: 17px; }
+	.gsl-accordion-flush { --gsx-hp: 20px; --gsx-fs: 18px; }
+	.gsl-accordion-group { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+	.gsl-accordion-numbered .gs-acc__body { padding-left: 35px !important; }
+	.gsl-accordion-num { min-width: 2.2em; }
+	.gsl-accordion-sticky { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gsl-accordion-list > .gs-acc__item { transition: none; }
+}

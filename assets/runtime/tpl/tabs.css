@@ -1,0 +1,75 @@
+/* Canvas Library: tabs */
+/* Tabs family: the look of .gs-tabs sets in library templates. The runtime (bix) owns the behaviour.
+   Every override is doubled (.gsl-tabs-set.gsl-tabs-x) so it wins over the runtime's own modifiers. */
+.gsl-tabs-set {
+	--gsx-bd: color-mix(in srgb, currentColor 14%, transparent);
+	--gsx-ac: var(--gsl-primary);
+	--gsx-afg: var(--gsl-on-primary);
+	--gsx-gap: clamp(28px, 4vw, 48px);
+	--gsx-fs: 15px;
+	--gsx-fw: 600;
+	--gsx-dur: 320ms;
+}
+.gsl-tabs-set > .gs-tabs__nav > .gs-tabs__btn { font-family: var(--gs-font-body, inherit); white-space: nowrap; }
+.gsl-tabs-set > .gs-tabs__nav > .gs-tabs__btn:not(.is-active) { color: color-mix(in srgb, currentColor 82%, transparent); }
+.gsl-tabs-set > .gs-tabs__nav > .gs-tabs__btn:not(.is-active):hover { color: inherit; }
+.gsl-tabs-set .gs-tabs__btn .gsl-ic { font-size: 1.2em; flex: none; }
+.gsl-tabs-set .gs-tabs__panel h3 { margin: 0; }
+.gsl-tabs-set .gs-tabs__panel p { margin: 0; }
+
+/* Underline */
+.gsl-tabs-set.gsl-tabs-underline > .gs-tabs__nav { gap: clamp(20px, 3vw, 40px); }
+.gsl-tabs-set.gsl-tabs-underline > .gs-tabs__nav > .gs-tabs__btn { --gsx-fs: 17px; padding: 14px 2px 16px; }
+.gsl-tabs-set.gsl-tabs-underline > .gs-tabs__nav > .gs-tabs__btn.is-active { color: inherit; border-bottom-color: var(--gsl-primary); }
+.gsl-tabs-set.gsl-tabs-underline > .gs-tabs__nav > .gs-tabs__btn.is-active .gsl-ic { color: var(--gsl-accent-text); }
+
+/* Pills with icons */
+.gsl-tabs-set.gsl-tabs-pills > .gs-tabs__nav { gap: 10px; }
+.gsl-tabs-set.gsl-tabs-pills > .gs-tabs__nav > .gs-tabs__btn { padding: 12px 22px; background: color-mix(in srgb, currentColor 5%, transparent); }
+.gsl-tabs-set.gsl-tabs-pills > .gs-tabs__nav > .gs-tabs__btn:not(.is-active):hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-tabs-set.gsl-tabs-pills > .gs-tabs__nav > .gs-tabs__btn.is-active { background: var(--gsl-primary); color: var(--gsl-on-primary); box-shadow: 0 14px 32px -14px color-mix(in srgb, var(--gsl-primary) 80%, transparent); }
+
+/* Vertical list */
+.gsl-tabs-set.gsl-tabs-vertical { --gsx-gap: clamp(28px, 4vw, 56px); }
+.gsl-tabs-set.gsl-tabs-vertical[data-gs-tabs-pos="left"] > .gs-tabs__nav { flex: 0 0 clamp(250px, 27vw, 330px); gap: 8px; }
+.gsl-tabs-set.gsl-tabs-vertical > .gs-tabs__nav > .gs-tabs__btn { justify-content: flex-start; text-align: left; gap: 14px; padding: 14px 16px; border-radius: 16px; border-color: transparent; white-space: normal; }
+.gsl-tabs-set.gsl-tabs-vertical > .gs-tabs__nav > .gs-tabs__btn:not(.is-active):hover { background: color-mix(in srgb, currentColor 5%, transparent); }
+.gsl-tabs-set.gsl-tabs-vertical > .gs-tabs__nav > .gs-tabs__btn.is-active { background: color-mix(in srgb, var(--gsl-primary) 11%, transparent); color: inherit; border-color: color-mix(in srgb, var(--gsl-primary) 42%, transparent); }
+.gsl-tabs-set.gsl-tabs-vertical > .gs-tabs__nav > .gs-tabs__btn .gsl-ic-tile { width: 40px; height: 40px; border-radius: 12px; font-size: 19px; }
+.gsl-tabs-set.gsl-tabs-vertical > .gs-tabs__nav > .gs-tabs__btn:not(.is-active) .gsl-ic-tile { color: inherit; background: color-mix(in srgb, currentColor 8%, transparent); box-shadow: none; }
+.gsl-tabs-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gsl-tabs-txt strong { font-weight: 600; font-size: 1rem; line-height: 1.25; color: inherit; }
+.gsl-tabs-txt small { font-size: .8125rem; font-weight: 400; line-height: 1.35; color: color-mix(in srgb, currentColor 86%, transparent); }
+
+/* Step cards (product tour) */
+.gsl-tabs-set.gsl-tabs-steps > .gs-tabs__nav { gap: 12px; }
+.gsl-tabs-set.gsl-tabs-steps > .gs-tabs__nav > .gs-tabs__btn { justify-content: flex-start; text-align: left; align-items: flex-start; gap: 14px; padding: 18px 20px; border-radius: 18px; border-color: color-mix(in srgb, currentColor 12%, transparent); background: color-mix(in srgb, currentColor 3%, transparent); white-space: normal; }
+.gsl-tabs-set.gsl-tabs-steps > .gs-tabs__nav > .gs-tabs__btn:not(.is-active):hover { border-color: color-mix(in srgb, currentColor 26%, transparent); }
+.gsl-tabs-set.gsl-tabs-steps > .gs-tabs__nav > .gs-tabs__btn.is-active { background: color-mix(in srgb, var(--gsl-primary) 11%, transparent); color: inherit; border-color: color-mix(in srgb, var(--gsl-primary) 50%, transparent); box-shadow: 0 18px 40px -26px color-mix(in srgb, var(--gsl-primary) 90%, transparent); }
+.gsl-tabs-step { flex: none; font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: .8rem; font-weight: 600; letter-spacing: .1em; line-height: 1.6; color: color-mix(in srgb, currentColor 88%, transparent); }
+.gs-tabs__btn.is-active .gsl-tabs-step { color: inherit; }
+
+/* Segmented control */
+.gsl-tabs-set.gsl-tabs-segmented > .gs-tabs__nav { --gsx-hbg: color-mix(in srgb, currentColor 8%, transparent); padding: 5px; gap: 4px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-tabs-set.gsl-tabs-segmented > .gs-tabs__nav > .gs-tabs__btn { --gsx-fs: 16px; padding: 11px 26px; }
+.gsl-tabs-set.gsl-tabs-segmented > .gs-tabs__nav > .gs-tabs__btn.is-active { background: var(--gsl-primary); color: var(--gsl-on-primary); box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--gsl-primary) 85%, transparent); }
+
+/* Panel parts */
+.gsl-tabs-stat { display: flex; flex-direction: column; gap: 4px; padding: 20px 22px; border-radius: 18px; background: color-mix(in srgb, currentColor 4%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 11%, transparent); }
+.gsl-tabs-stat:first-child { background: color-mix(in srgb, var(--gsl-primary) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 30%, transparent); }
+.gsl-tabs-feature { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; text-align: left; }
+.gsl-tabs-feature p { margin: 0; }
+.gsl-tabs-pad { padding: clamp(24px, 3vw, 40px) !important; }
+
+@media (max-width: 767px) {
+	.gsl-tabs-set.gsl-tabs-vertical[data-gs-tabs-pos="left"] > .gs-tabs__nav { flex: none; }
+	.gsl-tabs-set > .gs-tabs__nav > .gs-tabs__btn { --gsx-fs: 15px; }
+	.gsl-tabs-set.gsl-tabs-vertical > .gs-tabs__nav > .gs-tabs__btn small { display: none; }
+	.gsl-tabs-set.gsl-tabs-vertical > .gs-tabs__nav > .gs-tabs__btn { padding: 10px 14px; white-space: nowrap; }
+	.gsl-tabs-set.gsl-tabs-steps > .gs-tabs__nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+	.gsl-tabs-set.gsl-tabs-steps > .gs-tabs__nav > .gs-tabs__btn { flex: 0 0 auto; padding: 12px 16px; }
+	.gsl-tabs-set.gsl-tabs-segmented > .gs-tabs__nav > .gs-tabs__btn { padding: 10px 16px; --gsx-fs: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gsl-tabs-set .gs-tabs__btn { transition: none; }
+}

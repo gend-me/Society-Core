@@ -1,0 +1,19 @@
+/* Canvas Library: stats */
+/* Stats family: trend chips, sparklines, progress bars. */
+.gsl-stats-trend { display: inline-flex; align-items: center; gap: .3em; width: fit-content; padding: .22em .65em; border-radius: 999px; font-size: .78rem; font-weight: 700; line-height: 1.3; color: color-mix(in srgb, var(--gsl-good) 28%, currentColor); background: color-mix(in srgb, var(--gsl-good) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-good) 32%, transparent); }
+.gsl-stats-trend--up { color: color-mix(in srgb, var(--gsl-good) 28%, currentColor); }
+.gsl-stats-trend--down { color: color-mix(in srgb, var(--gsl-bad) 40%, currentColor); background: color-mix(in srgb, var(--gsl-bad) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-bad) 30%, transparent); }
+.gsl-stats-trend .gsl-ic { font-size: 1em; }
+.gsl-stats-trend--down .gsl-ic { transform: rotate(90deg); }
+.gsl-stats-spark { display: flex; align-items: flex-end; gap: 4px; height: 36px; width: 100%; max-width: 160px; }
+.gsl-stats-spark > span { flex: 1 1 0; min-height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--gsx-ac, var(--gsl-primary)) 30%, transparent); }
+.gsl-stats-spark > span:last-child { background: linear-gradient(180deg, var(--gsl-highlight), var(--gsx-ac, var(--gsl-primary))); }
+.gsl-stats-bar { position: relative; height: 10px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, currentColor 11%, transparent); }
+.gsl-stats-bar > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: linear-gradient(90deg, var(--gsx-ac, var(--gsl-primary)), var(--gsl-highlight)); box-shadow: 0 0 18px -2px color-mix(in srgb, var(--gsl-primary) 70%, transparent); transform-origin: left; animation: gsl-stats-grow 1.1s var(--gsl-ease) both; }
+@keyframes gsl-stats-grow { from { transform: scaleX(0); } }
+.gsl-stats-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 10px 16px; }
+.gsl-stats-row .gsl-stats-bar { grid-column: 1 / -1; }
+.gsl-stats-big { font-family: var(--gs-font-heading, inherit); font-weight: 700; line-height: 1; letter-spacing: -.035em; font-size: clamp(44px, 6vw, 84px); }
+.gsl-stats-ghost { position: relative; }
+@media (max-width: 767px) { .gsl-stats-spark { max-width: 120px; } }
+@media (prefers-reduced-motion: reduce) { .gsl-stats-bar > span { animation: none; } }

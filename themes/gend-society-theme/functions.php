@@ -193,3 +193,6 @@ if ( ! function_exists( 'gend_society_theme_format_binding' ) ) :
 		}
 	}
 endif;
+
+// GenD Builder: the visual page builder that replaces the block editor (pages, posts, products, proposals).
+require_once get_parent_theme_file_path( 'inc/builder.php' );

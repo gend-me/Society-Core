@@ -1,0 +1,17 @@
+/* Canvas Library: gallery */
+/* Gallery family: only what base.css lacks. */
+.gsl-gallery-masonry { display: block !important; column-gap: var(--gsl-gal-gap, 14px); }
+.gsl-gallery-masonry > * { display: block; width: 100%; margin: 0 0 var(--gsl-gal-gap, 14px); break-inside: avoid; }
+.gsl-gallery-masonry > .gsl-media { box-sizing: border-box; }
+.gsl-gallery-on { box-shadow: 0 0 0 2px var(--gsl-surface), 0 0 0 4px var(--gsl-highlight); }
+.gsl-gallery-strip > .gsl-media:not(.gsl-gallery-on) { opacity: .82; transition: opacity .25s var(--gsl-ease), transform .25s var(--gsl-ease); }
+.gsl-gallery-strip > .gsl-media:hover { opacity: 1; }
+@media (max-width: 767px) {
+	.gsl-gallery-masonry { column-count: 2 !important; }
+	.gsl-gallery-strip { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 8px; margin: -8px; }
+	.gsl-gallery-strip::-webkit-scrollbar { display: none; }
+	.gsl-gallery-strip > .gsl-media { flex: 0 0 38% !important; scroll-snap-align: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gsl-gallery-strip > .gsl-media { transition: none !important; }
+}
