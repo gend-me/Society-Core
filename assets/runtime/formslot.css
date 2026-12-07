@@ -1,0 +1,85 @@
+/* Canvas Library form slot ([gend_form_slot], round 6a): the site's Talk Flows form or sign-in form, drawn from the
+   site's palette so it sits inside any form or sign-in template. Loaded only on pages that hold a slot. */
+.gsl-fs {
+	--gsl-fs-line: color-mix(in srgb, currentColor 22%, transparent);
+	--gsl-fs-fill: color-mix(in srgb, currentColor 5%, transparent);
+	--gsl-fs-focus: var(--wp--preset--color--brand-primary, currentColor);
+	width: 100%;
+	text-align: start;
+}
+.gsl-fs form { margin: 0; display: grid; gap: 16px; }
+.gsl-fs form > p { margin: 0; }
+/* Talk Flows wrapper: the template gives the heading and the panel. */
+.gsl-fs .basic-form-container { background: none; border: 0; box-shadow: none; padding: 0; margin: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.gsl-fs .basic-form-header { display: none; }
+.gsl-fs .sn-input-group, .gsl-fs .chat-form-field-group { display: grid; gap: 6px; margin: 0; }
+.gsl-fs label { font-size: .875rem; font-weight: 600; letter-spacing: .01em; color: inherit; }
+.gsl-fs input[type="text"], .gsl-fs input[type="email"], .gsl-fs input[type="tel"], .gsl-fs input[type="password"],
+.gsl-fs input[type="url"], .gsl-fs input[type="number"], .gsl-fs input[type="file"], .gsl-fs textarea, .gsl-fs select {
+	box-sizing: border-box;
+	width: 100% !important;
+	margin: 0;
+	padding: 12px 14px !important;
+	font: inherit;
+	font-size: 1rem;
+	color: inherit !important;
+	-webkit-text-fill-color: currentColor;
+	background: var(--gsl-fs-fill) !important;
+	border: 1px solid var(--gsl-fs-line) !important;
+	border-radius: 12px;
+	outline: none;
+	transition: border-color .15s ease, box-shadow .15s ease;
+}
+.gsl-fs textarea { min-height: 128px; resize: vertical; }
+.gsl-fs select option { color: #000; }
+.gsl-fs input:focus-visible, .gsl-fs textarea:focus-visible, .gsl-fs select:focus-visible {
+	border-color: var(--gsl-fs-focus) !important;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--gsl-fs-focus) 28%, transparent);
+}
+.gsl-fs input[type="checkbox"] { width: 18px; height: 18px; margin: 0 8px 0 0; vertical-align: -3px; accent-color: var(--gsl-fs-focus); }
+.gsl-fs .login-remember label { font-weight: 500; }
+.gsl-fs .chat-form-submit-group { margin-top: 4px !important; }
+.gsl-fs button[type="submit"], .gsl-fs input[type="submit"], .gsl-fs .sn-submit-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 48px;
+	padding: 12px 26px;
+	font: inherit;
+	font-weight: 700;
+	color: var(--gsl-on-primary, #fff);
+	-webkit-text-fill-color: currentColor;
+	background: var(--wp--preset--color--brand-primary, currentColor);
+	border: 0;
+	border-radius: 999px;
+	cursor: pointer;
+	box-shadow: none;
+	text-shadow: none;
+	transition: transform .15s ease, filter .15s ease;
+}
+.gsl-fs button[type="submit"]:hover, .gsl-fs input[type="submit"]:hover, .gsl-fs .sn-submit-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.gsl-fs button[type="submit"]:focus-visible, .gsl-fs input[type="submit"]:focus-visible { outline: 2px solid var(--gsl-fs-focus); outline-offset: 3px; }
+.gsl-fs .chat-form-response-message { border: 1px solid var(--gsl-fs-line); background: var(--gsl-fs-fill); }
+.gsl-fs-links { margin: 14px 0 0; font-size: .875rem; opacity: .85; }
+.gsl-fs-links a, .gsl-fs-done a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.gsl-fs-actions { margin: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.gsl-fs-done { margin: 0; }
+.gsl-fs-note { margin: 0; padding: 16px 18px; font-size: .9rem; line-height: 1.5; border: 1px dashed var(--gsl-fs-line); border-radius: 12px; background: var(--gsl-fs-fill); }
+.gsl-fs-note a { color: inherit; font-weight: 600; }
+/* The newsletter slot sits in a row: field and button side by side where there is room. */
+.gsl-fs--newsletter .chat-forms-basic-form { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.gsl-fs--newsletter .chat-forms-basic-form > :not(.sn-input-group):not(.chat-form-field-group) { grid-column: 1 / -1; }
+.gsl-fs--newsletter .chat-form-submit-group { grid-column: auto !important; margin: 0 !important; }
+@media (max-width: 767px) {
+	.gsl-fs--newsletter .chat-forms-basic-form { grid-template-columns: 1fr; }
+	.gsl-fs button[type="submit"], .gsl-fs input[type="submit"], .gsl-fs .sn-submit-btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gsl-fs * { transition: none !important; }
+}
+/* On a brand-coloured band the button would vanish into it: it takes the band's readable pair instead. */
+.gsl-tone-brand .gsl-fs button[type="submit"], .gsl-tone-brand .gsl-fs input[type="submit"], .gsl-tone-brand .gsl-fs .sn-submit-btn {
+	color: var(--wp--preset--color--brand-primary, currentColor);
+	background: var(--gsl-on-primary, #fff);
+}
+.gsl-tone-brand .gsl-fs { --gsl-fs-focus: var(--gsl-on-primary, #fff); }

@@ -205,6 +205,12 @@ return array(
 			'note'  => 'Canvas Library look (2026-12-07): stylesheets of library templates (brand-token tints, glows, icons, drawn placeholder art): base where a gsl- class is used, each family file only where its own gsl-<family>- prefix is.',
 		),
 		array(
+			'file'  => 'inc/runtime/library-forms.php',
+			'tier'  => 'core',
+			'needs' => array(),
+			'note'  => 'Canvas Library form slot (2026-12-07, round 6a): [gend_form_slot] shows the chosen Talk Flows form, its own sign-in form or its registration link inside form and sign-in templates (no <form> in templates); GET gend-builder/v1/forms (edit_posts) lists the forms for the builder.',
+		),
+		array(
 			'file'  => 'inc/builder-interactive.php',
 			'tier'  => 'core',
 			'needs' => array(),

@@ -63,3 +63,5 @@ inc/container-host-urls.php
 # allow-unreferenced: assets/runtime/tpl/tables.css
 # allow-unreferenced: assets/runtime/tpl/team.css
 # allow-unreferenced: assets/runtime/tpl/testimonials.css
+# allow-unreferenced: assets/runtime/tpl/forms.css
+# allow-unreferenced: assets/runtime/tpl/signin.css

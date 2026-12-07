@@ -1,0 +1,22 @@
+/* Canvas Library: signin */
+/* Sign-in family. The form itself is drawn by the form slot (gend-society assets/runtime/formslot.css). */
+.gsl-signin-slot { width: 100%; }
+.gsl-signin-logo { color: inherit; font-size: 1.35rem; }
+.gsl-signin-logo .gsl-ic { width: 1.5em; height: 1.5em; color: var(--gsl-accent-text); }
+.gsl-signin-pic { border-radius: var(--gsl-radius-lg, 24px); width: 100%; }
+.gsl-signin-card { width: 100%; }
+.gsl-signin-trust { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: .85rem; color: color-mix(in srgb, currentColor 82%, transparent); }
+.gsl-signin-trust .gsl-ic { width: 1.1em; height: 1.1em; color: var(--gsl-accent-text); }
+.gsl-signin-help { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .9rem; color: color-mix(in srgb, currentColor 66%, transparent); margin: 0; }
+.gsl-signin-help a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.gsl-signin-proof { display: flex; align-items: center; gap: 14px; }
+.gsl-signin-proof p { margin: 0; font-size: .95rem; }
+.gsl-signin-proof strong { font-weight: 700; }
+.gsl-signin-band-card { border-radius: 24px; padding: clamp(20px, 2.6vw, 32px); background: color-mix(in srgb, #000 24%, transparent); border: 1px solid color-mix(in srgb, #fff 22%, transparent); }
+.gsl-signin-band-lead { margin: 0; font-size: 1.12rem; line-height: 1.6; opacity: .92; }
+.gsl-signin-rule { border: 0; height: 1px; width: 100%; margin: 0; background: color-mix(in srgb, currentColor 16%, transparent); }
+@media (max-width: 767px) {
+	.gsl-signin-pic { min-height: 0 !important; height: auto !important; aspect-ratio: 16 / 10 !important; }
+	.gsl-signin-band-card { flex: 0 0 auto !important; }
+	.gsl-signin-proof { flex-wrap: wrap; }
+}
