@@ -58,9 +58,9 @@ if ( ! function_exists( 'gend_society_sa_menu_gated' ) ) {
 			'email-manager'           => array( 'parent' => 'gs-content', 'label' => __( 'Talk Flows', 'gend-society' ), 'area' => 'app', 'plugin' => 'email-manager/email-manager.php', 'feature' => 'email' ),
 			'gdc-store-settings'      => array( 'parent' => 'gs-store', 'label' => __( 'Store Management', 'gend-society' ), 'area' => 'store', 'plugin' => 'online-store/online-store.php', 'feature' => 'store' ),
 			'st_sales_team'           => array( 'parent' => 'gs-store', 'label' => __( 'Sales Team', 'gend-society' ), 'area' => 'store', 'plugin' => 'sales-team/advanced-affiliate-system.php', 'feature' => 'sales' ),
-			'psoo-projects'           => array( 'parent' => 'gs-store', 'label' => __( 'Project Management', 'gend-society' ), 'area' => 'store', 'plugin' => 'projects/project-service-orders.php', 'feature' => 'projects' ),
+			'gend-contracts-payments' => array( 'parent' => 'gs-store', 'label' => __( 'Payments', 'gend-society' ), 'area' => 'store', 'plugin' => 'contracts-and-payments/contracts-and-payments.php', 'feature' => 'membership' ),
 			'gs-rewards'              => array( 'parent' => 'gs-social', 'label' => __( 'Point Bank', 'gend-society' ), 'area' => 'social', 'plugin' => 'reward-programs/reward-programs.php', 'feature' => 'rewards' ),
-			'gend-contracts-payments' => array( 'parent' => 'gs-social', 'label' => __( 'Contracts & Payments', 'gend-society' ), 'area' => 'social', 'plugin' => 'contracts-and-payments/contracts-and-payments.php', 'feature' => 'membership' ),
+			'psoo-projects'           => array( 'parent' => 'gs-social', 'label' => __( 'Project Services', 'gend-society' ), 'area' => 'social', 'plugin' => 'projects/project-service-orders.php', 'feature' => 'projects' ),
 		);
 	}
 }
@@ -102,7 +102,7 @@ if ( ! function_exists( 'gend_society_sa_menu_register' ) ) {
 		if ( empty( $GLOBALS['admin_page_hooks']['gs-social'] ) ) {
 			add_menu_page( __( 'Social', 'gend-society' ), gend_society_sa_menu_label( 'dashicons-share', __( 'Social', 'gend-society' ) ), 'manage_options', 'gs-social', '__return_null', 'none', 7 );
 		}
-		foreach ( array( 'gdc-store-settings', 'st_sales_team', 'psoo-projects' ) as $slug ) {
+		foreach ( array( 'gdc-store-settings', 'st_sales_team', 'gend-contracts-payments' ) as $slug ) {
 			if ( ! gend_society_sa_menu_plugin_active( $gated[ $slug ]['plugin'] ) ) {
 				$hooks[] = add_submenu_page( 'gs-store', $gated[ $slug ]['label'], $gated[ $slug ]['label'], 'manage_options', $slug, 'gend_society_sa_menu_render_gated' );
 			}
@@ -110,7 +110,7 @@ if ( ! function_exists( 'gend_society_sa_menu_register' ) ) {
 		if ( ! gend_society_sa_menu_plugin_active( 'social-network/social-network.php' ) ) {
 			$hooks[] = add_submenu_page( 'gs-social', __( 'Member Management', 'gend-society' ), __( 'Member Management', 'gend-society' ), 'list_users', 'gdc-social-network-settings', 'gend_society_sa_menu_render_social_profiles' );
 		}
-		foreach ( array( 'gs-rewards', 'gend-contracts-payments' ) as $slug ) {
+		foreach ( array( 'gs-rewards', 'psoo-projects' ) as $slug ) {
 			if ( ! gend_society_sa_menu_plugin_active( $gated[ $slug ]['plugin'] ) ) {
 				$hooks[] = add_submenu_page( 'gs-social', $gated[ $slug ]['label'], $gated[ $slug ]['label'], 'manage_options', $slug, 'gend_society_sa_menu_render_gated' );
 			}
@@ -286,7 +286,7 @@ if ( ! function_exists( 'gend_society_sa_menu_feature_html' ) ) {
 
 if ( ! function_exists( 'gend_society_sa_menu_render_gated' ) ) {
 	/**
-	 * A gend.me feature page that is not on this install (Talk Flows, Store, Point Bank, Contracts & Payments).
+	 * A gend.me feature page that is not on this install (Talk Flows, Store, Payments, Point Bank, Project Services).
 	 */
 	function gend_society_sa_menu_render_gated(): void {
 		$page  = gend_society_sa_menu_request( 'page' );

@@ -80,14 +80,14 @@ function gend_society_features_granular_slug_map() {
         'talk-flows'                  => array( 'area' => 'app',      'child' => 'app.talk_flows' ),
         'gdc-store-settings'          => array( 'area' => 'store',    'child' => 'store.store_management' ),
         'st_sales_team'               => array( 'area' => 'store',    'child' => 'store.sales_team' ),
-        'psoo-projects'               => array( 'area' => 'store',    'child' => 'store.project_services' ),
+        'gend-contracts-payments'     => array( 'area' => 'store',    'child' => 'store.payments' ), // owner 2026-12-06: Payments (was social.contracts_payments)
         'gdc-social-network-settings' => array( 'area' => 'social',   'child' => 'social.social_profiles' ),
         // Real page slug is 'gdc-reward-point-bank' (confirmed by reading
         // reward-programs.php's own add_submenu_page() call) - the old key
         // 'gs-rewards' here never matched a real $_GET['page'] value, so
         // Point Bank was silently ungated regardless of plan until this fix.
         'gdc-reward-point-bank'       => array( 'area' => 'social',   'child' => 'social.point_bank' ),
-        'gend-contracts-payments'     => array( 'area' => 'social',   'child' => 'social.contracts_payments' ),
+        'psoo-projects'               => array( 'area' => 'social',   'child' => 'social.project_services' ), // owner 2026-12-06: Project Services (was store.project_services)
         'gs-shortcodes'               => array( 'area' => 'features', 'child' => 'features.shortcodes' ),
         'plugins.php'                 => array( 'area' => 'features', 'child' => 'features.code_packages' ),
         'update-core.php'             => array( 'area' => 'features', 'child' => 'features.updates' ),

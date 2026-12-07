@@ -536,33 +536,33 @@ add_filter(
 		} );
 
 		// ---- Store: Projects. gend.me names the group; the model never does. ----
-		$add( 'projects_group_projects', 'This web app group\'s projects.', array(), 'store.project_services', $proj, 'read', '', static function ( $a, $ctx ) {
+		$add( 'projects_group_projects', 'This web app group\'s projects.', array(), 'social.project_services', $proj, 'read', '', static function ( $a, $ctx ) {
 			return gend_society_chat_tools_rest( 'GET', '/psoo-pm/v1/groups/' . (int) $ctx['group_id'] . '/projects' );
 		} );
-		$add( 'projects_create', 'Create a project in this web app\'s group.', array( 'title' => $str, 'description' => $str ), 'store.project_services', $proj, 'write', '', static function ( $a, $ctx ) use ( $rest ) {
+		$add( 'projects_create', 'Create a project in this web app\'s group.', array( 'title' => $str, 'description' => $str ), 'social.project_services', $proj, 'write', '', static function ( $a, $ctx ) use ( $rest ) {
 			return $rest( 'POST', '/psoo-pm/v1/groups/' . (int) $ctx['group_id'] . '/projects', array_intersect_key( $a, array_flip( array( 'title', 'description' ) ) ) );
 		} );
-		$add( 'projects_update', 'Change a project\'s title or description.', array( 'id' => $num, 'title' => $str, 'description' => $str ), 'store.project_services', $proj, 'write', '', static function ( $a ) use ( $rest ) {
+		$add( 'projects_update', 'Change a project\'s title or description.', array( 'id' => $num, 'title' => $str, 'description' => $str ), 'social.project_services', $proj, 'write', '', static function ( $a ) use ( $rest ) {
 			return $rest( 'PUT', '/psoo-pm/v1/projects/' . (int) ( $a['id'] ?? 0 ), array_intersect_key( $a, array_flip( array( 'title', 'description' ) ) ) );
 		} );
-		$add( 'projects_milestone_save', 'Create a milestone in a project, or edit one when milestone_id is given.', array( 'project_id' => $num, 'milestone_id' => $num, 'title' => $str, 'due_date' => $str, 'status' => $str ), 'store.project_services', $proj, 'write', '', static function ( $a ) use ( $rest ) {
+		$add( 'projects_milestone_save', 'Create a milestone in a project, or edit one when milestone_id is given.', array( 'project_id' => $num, 'milestone_id' => $num, 'title' => $str, 'due_date' => $str, 'status' => $str ), 'social.project_services', $proj, 'write', '', static function ( $a ) use ( $rest ) {
 			$body = array_intersect_key( $a, array_flip( array( 'title', 'due_date', 'status' ) ) );
 			return ! empty( $a['milestone_id'] ) ? $rest( 'PATCH', '/psoo-pm/v1/milestones/' . (int) $a['milestone_id'], $body ) : $rest( 'POST', '/psoo-pm/v1/projects/' . (int) ( $a['project_id'] ?? 0 ) . '/milestones', $body );
 		} );
-		$add( 'projects_task_save', 'Create a task in a project, or edit one when task_id is given.', array( 'project_id' => $num, 'task_id' => $num, 'title' => $str, 'description' => $str, 'status' => $num, 'priority' => $str, 'due_date' => $str, 'start_at' => $str, 'assignees' => array( 'type' => 'array', 'items' => $num ) ), 'store.project_services', $proj, 'write', '', static function ( $a ) use ( $rest ) {
+		$add( 'projects_task_save', 'Create a task in a project, or edit one when task_id is given.', array( 'project_id' => $num, 'task_id' => $num, 'title' => $str, 'description' => $str, 'status' => $num, 'priority' => $str, 'due_date' => $str, 'start_at' => $str, 'assignees' => array( 'type' => 'array', 'items' => $num ) ), 'social.project_services', $proj, 'write', '', static function ( $a ) use ( $rest ) {
 			$body = array_intersect_key( $a, array_flip( array( 'title', 'description', 'status', 'priority', 'due_date', 'start_at', 'assignees' ) ) );
 			return ! empty( $a['task_id'] ) ? $rest( 'PATCH', '/psoo-pm/v1/tasks/' . (int) $a['task_id'], $body ) : $rest( 'POST', '/psoo-pm/v1/projects/' . (int) ( $a['project_id'] ?? 0 ) . '/tasks', $body );
 		} );
-		$add( 'projects_task_comment', 'Comment on a task.', array( 'task_id' => $num, 'content' => $str ), 'store.project_services', $proj, 'write', '', static function ( $a ) use ( $rest ) {
+		$add( 'projects_task_comment', 'Comment on a task.', array( 'task_id' => $num, 'content' => $str ), 'social.project_services', $proj, 'write', '', static function ( $a ) use ( $rest ) {
 			return $rest( 'POST', '/psoo-pm/v1/tasks/' . (int) ( $a['task_id'] ?? 0 ) . '/comments', array( 'content' => (string) ( $a['content'] ?? '' ) ) );
 		} );
-		$add( 'projects_sequences', 'This group\'s sequence workspaces, the automations a project can run.', array(), 'store.project_services', $proj, 'read', '', static function ( $a, $ctx ) {
+		$add( 'projects_sequences', 'This group\'s sequence workspaces, the automations a project can run.', array(), 'social.project_services', $proj, 'read', '', static function ( $a, $ctx ) {
 			return gend_society_chat_tools_pick(
 				(array) ( gend_society_chat_tools_rest( 'GET', '/psoo-pm/v1/groups/' . (int) $ctx['group_id'] . '/sequence-workspaces' )['workspaces'] ?? array() ),
 				array( 'id', 'name', 'status', 'lists', 'tasks', 'updatedAt' )
 			);
 		} );
-		$add( 'projects_sequence_run', 'Run a sequence workspace now. This spends AI Builder Tokens, billed to the person running it.', array( 'ws_id' => $str ), 'store.project_services', $proj, 'confirm', '', static function ( $a, $ctx ) use ( $rest ) {
+		$add( 'projects_sequence_run', 'Run a sequence workspace now. This spends AI Builder Tokens, billed to the person running it.', array( 'ws_id' => $str ), 'social.project_services', $proj, 'confirm', '', static function ( $a, $ctx ) use ( $rest ) {
 			return $rest( 'POST', '/psoo/v1/sequences/run-now', array( 'group_id' => (int) $ctx['group_id'], 'ws_id' => (string) ( $a['ws_id'] ?? '' ), 'run_target' => 'gendme' ) );
 		} );
 
@@ -692,7 +692,7 @@ add_filter(
 		$add( 'site_setup_page_save', 'Create or update a published page: a hero in the brand\'s colours (title and intro) above one feature\'s shortcode. Allowed shortcodes: psoo_dashboard, psoo_pm_group_projects, affiliate_sales_dashboard, affiliate_link, affiliate_earnings, referral_team, gs_affiliate_register, gend_wallet, chat_form. A page the member made at that address is left as it is.', array( 'title' => $str, 'slug' => $str, 'intro' => $str, 'shortcode' => $str, 'hero' => $bool ), 'app.theme_builder', $theme, 'write', 'manage_options', static function ( $a ) {
 			return gend_society_sb_setup_page_save( $a );
 		} );
-		$add( 'projects_dashboard_save', 'Create a Projects dashboard, or update one this tool made (id). audience: members (any logged-in member), team (the site\'s admins, editors and shop managers, and its group\'s admins and moderators) or customers (people with a paid order). sections: [{title, width: full|two-thirds|half|third, content: text or HTML with shortcodes}]. Build sections from live widgets, [gs_live type="TYPE" title="Title"], one per section, with at most one short line of guidance: ' . ( defined( 'GEND_SOCIETY_LIVE_TYPES' ) ? implode( '; ', array_map( static fn( $k, $v ) => $k . ' = ' . $v, array_keys( GEND_SOCIETY_LIVE_TYPES ), GEND_SOCIETY_LIVE_TYPES ) ) : 'sales, top_products, projects, tasks, pipeline, community, my_orders, my_projects' ) . '. Team widgets show only to the team, my_ ones only the viewer\'s own. Never put [psoo_pm_group_projects] in a dashboard: the Projects page has the board. Returns its id and shortcode.', array( 'id' => $str, 'title' => $str, 'description' => $str, 'audience' => array( 'type' => 'string', 'enum' => array( 'members', 'team', 'customers' ) ), 'show_on_dashboard' => $bool, 'sections' => array( 'type' => 'array', 'items' => $obj ) ), 'store.project_services', $proj, 'write', 'manage_options', static function ( $a ) {
+		$add( 'projects_dashboard_save', 'Create a Projects dashboard, or update one this tool made (id). audience: members (any logged-in member), team (the site\'s admins, editors and shop managers, and its group\'s admins and moderators) or customers (people with a paid order). sections: [{title, width: full|two-thirds|half|third, content: text or HTML with shortcodes}]. Build sections from live widgets, [gs_live type="TYPE" title="Title"], one per section, with at most one short line of guidance: ' . ( defined( 'GEND_SOCIETY_LIVE_TYPES' ) ? implode( '; ', array_map( static fn( $k, $v ) => $k . ' = ' . $v, array_keys( GEND_SOCIETY_LIVE_TYPES ), GEND_SOCIETY_LIVE_TYPES ) ) : 'sales, top_products, projects, tasks, pipeline, community, my_orders, my_projects' ) . '. Team widgets show only to the team, my_ ones only the viewer\'s own. Never put [psoo_pm_group_projects] in a dashboard: the Projects page has the board. Returns its id and shortcode.', array( 'id' => $str, 'title' => $str, 'description' => $str, 'audience' => array( 'type' => 'string', 'enum' => array( 'members', 'team', 'customers' ) ), 'show_on_dashboard' => $bool, 'sections' => array( 'type' => 'array', 'items' => $obj ) ), 'social.project_services', $proj, 'write', 'manage_options', static function ( $a ) {
 			return gend_society_sb_dashboard_save( $a );
 		} );
 		$add( 'affiliate_program_setup_save', 'Choose whether people must join the affiliate program before their links earn (require_registration). registration_page_id is the page with [gs_affiliate_register]; form_id is a Talk Flows form whose submission enrols the sender. program_name is what the member called the program, shown on its account and profile tabs.', array( 'require_registration' => $bool, 'registration_page_id' => $num, 'form_id' => $num, 'program_name' => $str ), 'store.sales_team', $sales, 'write', 'manage_options', static function ( $a ) {

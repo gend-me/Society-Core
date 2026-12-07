@@ -117,7 +117,7 @@ function gend_society_register_admin_menu()
     // Content Campaigns under gs-content itself (gs_move_plugin_submenus_to_content).
 
     // ── STORE (conditional) ───────────────────────────────────────────────────
-    $has_store_apps = gend_society_plugin_active('online-store/online-store.php') || gend_society_plugin_active('sales-team/advanced-affiliate-system.php') || gend_society_plugin_active('projects/project-service-orders.php');
+    $has_store_apps = gend_society_plugin_active('online-store/online-store.php') || gend_society_plugin_active('sales-team/advanced-affiliate-system.php') || gend_society_plugin_active('projects/project-service-orders.php') || gend_society_plugin_active('contracts-and-payments/contracts-and-payments.php');
     if ($has_store_apps) {
         add_menu_page(
             __('Store', 'gend-society'),
@@ -137,13 +137,14 @@ function gend_society_register_admin_menu()
             add_submenu_page(null, __('Store Reports', 'gend-society'), __('Store Reports', 'gend-society'), 'manage_options', 'gdc-store-reports', 'gdc_render_store_reports_page');
         }
 
-        // Sales Team and Projects register their own submenus under gs-store when they are active. On a customer
-        // container they can be off (the plan decides), and their entries must stay in the menu: the area gate
-        // (inc/feature-gates.php) then sends a plan without them to the upgrade page, as for every other menu.
+        // Sales Team and Payments sit under gs-store when they are active. On a customer container they can be off
+        // (the plan decides), and their entries must stay in the menu: the area gate (inc/feature-gates.php) then
+        // sends a plan without them to the upgrade page, as for every other menu. Project Services gets the same
+        // placeholder at the end of this function, under Social when the plan has Social (owner 2026-12-06).
         if ('container' === gend_society_runtime_mode()) {
             foreach (array(
                 'st_sales_team' => array(__('Sales Team', 'gend-society'), 'sales-team/advanced-affiliate-system.php'),
-                'psoo-projects' => array(__('Project Management', 'gend-society'), 'projects/project-service-orders.php'),
+                'gend-contracts-payments' => array(__('Payments', 'gend-society'), 'contracts-and-payments/contracts-and-payments.php'),
             ) as $gs_slug => $gs_item) {
                 if (!gend_society_plugin_active($gs_item[1])) {
                     add_submenu_page('gs-store', $gs_item[0], $gs_item[0], 'manage_options', $gs_slug, 'gend_society_store_feature_inactive_page');
@@ -281,24 +282,46 @@ function gend_society_move_plugin_submenus_to_content()
         );
     }
 
-    // Contracts & Payments — the plugin self-registers under the Store parent
-    // (gdc-store) when present, OR falls back to a top-level menu when Store
-    // isn't active. When social is active, we relocate it under Social
-    // regardless of which path the plugin took, so we have to clear BOTH
-    // possible registration sites before re-adding it.
+    // Payments (the Contracts & Payments plugin; owner 2026-12-06: renamed, and moved from Social to Store). The
+    // plugin self-registers under the legacy Store parent (gdc-store) or, without it, as a top-level menu: clear both
+    // and add it under Store, after Business and Sales Team.
     if (gend_society_plugin_active('contracts-and-payments/contracts-and-payments.php')
-        && gend_society_plugin_active('social-network/social-network.php')) {
+        && class_exists('Gend_CP_Admin_Page') && !empty($GLOBALS['admin_page_hooks']['gs-store'])) {
         remove_submenu_page('gdc-store', 'gend-contracts-payments');
         remove_menu_page('gend-contracts-payments');
-        if (class_exists('Gend_CP_Admin_Page')) {
-            add_submenu_page(
-                'gs-social',
-                __('Contracts & Payments', 'gend-society'),
-                __('Contracts & Payments', 'gend-society'),
-                'manage_options',
-                'gend-contracts-payments',
-                ['Gend_CP_Admin_Page', 'render']
-            );
+        add_submenu_page(
+            'gs-store',
+            __('Payments', 'gend-society'),
+            __('Payments', 'gend-society'),
+            'manage_options',
+            'gend-contracts-payments',
+            ['Gend_CP_Admin_Page', 'render']
+        );
+    }
+
+    // Project Services (owner 2026-12-06: moved from Store to Social, where Contracts & Payments was). The Projects
+    // plugin registers it under the Store parent; when Social is there it moves to the end of Social.
+    if (gend_society_plugin_active('projects/project-service-orders.php') && function_exists('psoo_pm_render_admin_page')
+        && !empty($GLOBALS['admin_page_hooks']['gs-social'])) {
+        remove_submenu_page('gs-store', 'psoo-projects');
+        remove_submenu_page('gdc-store', 'psoo-projects');
+        add_submenu_page(
+            'gs-social',
+            __('Project Services', 'gend-society'),
+            __('Project Services', 'gend-society'),
+            'manage_options',
+            'psoo-projects',
+            'psoo_pm_render_admin_page'
+        );
+    }
+
+    // Container with Projects switched off by the plan: keep the Project Services entry so the area gate can send
+    // the plan to the upgrade page (see the Store block above). Under Social when the plan has it, else Store.
+    if (function_exists('gend_society_runtime_mode') && 'container' === gend_society_runtime_mode()
+        && !gend_society_plugin_active('projects/project-service-orders.php')) {
+        $gs_ps_parent = !empty($GLOBALS['admin_page_hooks']['gs-social']) ? 'gs-social' : (!empty($GLOBALS['admin_page_hooks']['gs-store']) ? 'gs-store' : '');
+        if ('' !== $gs_ps_parent) {
+            add_submenu_page($gs_ps_parent, __('Project Services', 'gend-society'), __('Project Services', 'gend-society'), 'manage_options', 'psoo-projects', 'gend_society_store_feature_inactive_page');
         }
     }
 }
