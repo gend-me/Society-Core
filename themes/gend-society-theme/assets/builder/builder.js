@@ -6385,6 +6385,55 @@
 		if (k === 'live') {
 			var liveSrcEl = $('.gsb-live-src', el);
 			var liveTxt = liveSrcEl ? liveSrcEl.textContent.trim() : '';
+			// Canvas Library form slot (round 6a): which form or sign-in it shows; the site's forms come from Talk Flows.
+			if (liveSrcEl && /^\[gend_form_slot\b/i.test(liveTxt)) {
+				out.push(['gsbformslot', 'Form', function (bd) {
+					var fa = { kind: 'contact', form: '', button: '' };
+					liveTxt.replace(/([a-z0-9_-]+)\s*=\s*("([^"]*)"|'([^']*)'|([^\s\]]+))/gi, function (m, key, q, d1, d2, d3) { fa[key.toLowerCase()] = d1 !== undefined ? d1 : (d2 !== undefined ? d2 : d3); return m; });
+					var put = function () {
+						var s = '[gend_form_slot kind="' + fa.kind + '"';
+						if (/^\d+$/.test(String(fa.form)) && fa.kind !== 'signin' && fa.kind !== 'signup') s += ' form="' + fa.form + '"';
+						var b = String(fa.button || '').replace(/["\[\]<>]/g, '').trim();
+						if (b && (fa.kind === 'signin' || fa.kind === 'signup')) s += ' button="' + b + '"';
+						liveSrcEl.textContent = s + ']';
+						liveTxt = liveSrcEl.textContent;
+						changed();
+						refreshLive(el);
+					};
+					var isForm = fa.kind !== 'signin' && fa.kind !== 'signup';
+					bd.appendChild(selectCtl('Shows', [['contact', 'Contact form'], ['newsletter', 'Newsletter sign-up'], ['booking', 'Booking request'], ['chat', 'Chat form'], ['signin', 'Sign-in'], ['signup', 'Sign-up button']], fa.kind, function (v) {
+						var wasChat = fa.kind === 'chat';
+						fa.kind = v;
+						if ((v === 'chat') !== wasChat) fa.form = '';
+						put();
+						select(el, { force: true });
+					}));
+					if (!isForm) {
+						var btnT = 0;
+						bd.appendChild(textCtl('Button words', fa.button || '', function (v) { fa.button = v; clearTimeout(btnT); btnT = setTimeout(put, 600); }, { ph: fa.kind === 'signin' ? 'Sign in' : 'Create your account' }));
+						bd.appendChild(hint(fa.kind === 'signin' ? 'The site\'s own sign-in: password reset, gend.me sign-in where the site offers it, and "Create an account" when sign-ups are on.' : 'Shows only when the site takes sign-ups (Settings › General › Anyone can register).'));
+						return;
+					}
+					var box = document.createElement('div');
+					box.appendChild(hint('Loading this site\'s forms…'));
+					bd.appendChild(box);
+					api('forms').then(function (r) {
+						box.innerHTML = '';
+						if (!r || !r.talk_flows) { box.appendChild(hint('Forms come from Talk Flows, which this site does not have. Visitors see nothing here.')); return; }
+						var want = fa.kind === 'chat' ? 'chat' : 'form';
+						var list = (r.forms || []).filter(function (f) { return f.type === want; });
+						box.appendChild(selectCtl('Form', [['', list.length ? 'Choose a form…' : 'No forms yet']].concat(list.map(function (f) { return [String(f.id), f.title || ('Form ' + f.id)]; })), String(fa.form || ''), function (v) { fa.form = v; put(); }));
+						var nu = r['new'] && r['new'][want];
+						if (nu) {
+							var a = document.createElement('a');
+							a.href = nu; a.target = '_blank'; a.rel = 'noopener'; a.className = 'gsb-hint';
+							a.textContent = list.length ? 'Make another form in Talk Flows ↗' : 'Make a form in Talk Flows ↗';
+							box.appendChild(a);
+						}
+						box.appendChild(hint('Visitors see nothing here until a form is chosen. The words around it are the template\'s.'));
+					}).catch(function (e) { box.innerHTML = ''; box.appendChild(hint('Could not load the forms: ' + e.message)); });
+				}]);
+			}
 			if (/^\[gend_account_menu\b/i.test(liveTxt)) {
 				out.push(['gamstyle', 'Account Menu Style', function (bd) {
 					var curLayout = /layout\s*=\s*["']?vertical/i.test(liveTxt) ? 'vertical' : 'horizontal';

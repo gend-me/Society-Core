@@ -1,0 +1,20 @@
+/* Canvas Library: forms */
+/* Forms family (round 6a). The form itself is styled by the form slot (gend-society assets/runtime/formslot.css). */
+.gsl-forms-slot { width: 100%; }
+.gsl-forms-ways { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 18px; }
+.gsl-forms-ways li { display: flex; align-items: flex-start; gap: 14px; }
+.gsl-forms-ways li > span:not(.gsl-ic-tile) { display: grid; gap: 2px; padding-top: 2px; }
+.gsl-forms-ways strong { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.gsl-forms-ways a { color: inherit; text-decoration: none; font-weight: 600; }
+.gsl-forms-ways a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.gsl-forms-wide { max-width: 760px; }
+.gsl-forms-note { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+.gsl-forms-note .gsl-ic { width: 16px; height: 16px; color: var(--gsl-accent-text); }
+.gsl-forms-answers { display: grid; gap: 0; }
+.gsl-forms-answers > div { display: grid; gap: 6px; padding: 22px 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-forms-answers > div:last-child { border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-forms-answers p { margin: 0; line-height: 1.6; }
+.gsl-forms-proof { display: flex; align-items: center; gap: 12px; }
+.gsl-forms-proof p { margin: 0; font-weight: 600; }
+@media (max-width: 767px) { .gsl-forms-wide { max-width: none; } .gsl-forms-answers > div { padding: 18px 0; } }
+.gsl-forms-proof .gsl-avatar { margin-left: -6px; } .gsl-forms-proof .gsl-avatar:first-child { margin-left: 0; }
