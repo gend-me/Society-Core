@@ -660,7 +660,7 @@ function gend_society_build_frontend_nav()
 
     // Add Online Store submenus if active
     if (gend_society_plugin_active('online-store/online-store.php') && current_user_can('manage_woocommerce')) {
-      $store_children[] = ['label' => __('Store Management', 'gend-society'), 'url' => admin_url('admin.php?page=gdc-store-settings')];
+      $store_children[] = ['label' => __('Business', 'gend-society'), 'url' => admin_url('admin.php?page=gdc-store-settings')];
     }
 
     if (gend_society_plugin_active('sales-team/advanced-affiliate-system.php') && current_user_can('manage_options')) {
