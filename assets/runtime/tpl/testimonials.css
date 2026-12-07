@@ -1,0 +1,15 @@
+/* Canvas Library: testimonials */
+/* Testimonials family: quote text, wall rows, rating bars. */
+.gsl-testimonials-quote { font-family: var(--gs-font-heading, inherit); font-size: 1.12rem; line-height: 1.5; text-wrap: pretty; }
+.gsl-testimonials-big { font-family: var(--gs-font-heading, inherit); font-weight: 600; font-size: clamp(26px, 3.6vw, 50px); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.gsl-testimonials-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.gsl-testimonials-who p { line-height: 1.3; }
+.gsl-testimonials-rev .gsl-marquee__track { animation-direction: reverse; }
+.gsl-testimonials-wall { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.gsl-testimonials-wall .gsl-card { width: 360px; flex: none; justify-content: space-between; }
+.gsl-testimonials-round { border-radius: 50% !important; }
+.gsl-testimonials-dist { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) 3.2em; align-items: center; gap: 12px; font-size: .875rem; }
+.gsl-testimonials-bar { position: relative; height: 8px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-testimonials-bar > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: var(--gsl-gold); }
+.gsl-testimonials-score { font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: clamp(72px, 9vw, 120px); line-height: .9; letter-spacing: -.04em; }
+@media (max-width: 767px) { .gsl-testimonials-wall .gsl-card { width: 288px; } .gsl-testimonials-quote { font-size: 1.05rem; } }

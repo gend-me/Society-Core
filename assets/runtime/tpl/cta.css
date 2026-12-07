@@ -1,0 +1,33 @@
+/* Canvas Library: cta */
+/* Call to action family: classes the shared base.css lacks. Built from --gsl-* variables only. */
+.gsl-cta-panel { border-radius: 32px; position: relative; overflow: hidden; }
+.gsl-cta-note { display: flex; flex-wrap: wrap; justify-content: center; gap: .4em 1.4em; font-size: .875rem; color: color-mix(in srgb, currentColor 72%, transparent); }
+.gsl-cta-note > span { display: inline-flex; align-items: center; gap: .45em; }
+.gsl-cta-note .gsl-ic { color: var(--gsl-accent-text); }
+.gsl-cta-bleed { width: 124%; max-width: none; flex: none; }
+.gsl-cta-cover {
+	position: relative; width: min(100%, 300px); aspect-ratio: 3 / 4; flex: none; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+	padding: 28px 26px 26px 34px; border-radius: 8px 18px 18px 8px; color: var(--gsl-on-primary); transform: rotate(-4deg);
+	background: linear-gradient(155deg, color-mix(in srgb, var(--gsl-primary) 88%, #fff), var(--gsl-primary) 45%, color-mix(in srgb, var(--gsl-primary) 60%, #000));
+	box-shadow: inset 7px 0 0 color-mix(in srgb, #000 20%, transparent), inset 0 0 0 1px color-mix(in srgb, #fff 14%, transparent), 0 44px 80px -34px color-mix(in srgb, var(--gsl-primary) 85%, transparent);
+}
+.gsl-cta-cover::before { content: ""; position: absolute; inset: 10px -14px -10px 16px; z-index: -1; border-radius: 8px 18px 18px 8px; background: color-mix(in srgb, currentColor 14%, transparent); transform: rotate(5deg); }
+.gsl-cta-cover::after { content: ""; position: absolute; right: -40px; bottom: -40px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, #fff 22%, transparent), transparent 68%); pointer-events: none; }
+.gsl-cta-cover__title { font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.05; letter-spacing: -.02em; }
+.gsl-cta-cover__label, .gsl-cta-cover__meta { font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; opacity: .85; }
+.gsl-cta-cover__lines { display: grid; gap: 7px; }
+.gsl-cta-cover__lines i { display: block; height: 5px; border-radius: 3px; background: color-mix(in srgb, currentColor 36%, transparent); }
+.gsl-cta-cover__lines i:nth-child(2) { width: 82%; }
+.gsl-cta-cover__lines i:nth-child(3) { width: 58%; }
+.gsl-cta-rings { position: relative; overflow: hidden; isolation: isolate; }
+.gsl-cta-rings::before, .gsl-cta-rings::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); pointer-events: none; }
+.gsl-cta-rings::before { width: 520px; height: 520px; right: -140px; top: -260px; }
+.gsl-cta-rings::after { width: 340px; height: 340px; right: 40px; top: -150px; background: color-mix(in srgb, currentColor 6%, transparent); }
+.gsl-cta-proof { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 14px; }
+@media (max-width: 767px) {
+	.gsl-cta-bleed { width: 100%; }
+	.gsl-cta-cover { width: min(78%, 260px); transform: rotate(-3deg); }
+	.gsl-cta-panel { border-radius: 24px; }
+	.gsl-cta-rings::before { right: -220px; }
+}
+.gsl-cta-proof .gsl-avatars > * + * { margin-left: -8px; }

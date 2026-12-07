@@ -1,0 +1,16 @@
+/* Canvas Library: buttons */
+/* Buttons family: sizes, icon buttons, note line, segmented group. */
+.gsl-buttons-sz-sm .gsb-btn { padding: .7em 1.3em; font-size: .72rem; }
+.gsl-buttons-sz-lg .gsb-btn { padding: 1.1em 2.25em; font-size: .9rem; }
+.gsl-buttons-ic { display: inline-flex; align-items: center; gap: .65em; }
+.gsl-buttons-ic .gsl-ic { font-size: 1.15em; color: var(--gsl-accent-text); }
+.gsl-buttons-note { display: flex; align-items: center; gap: .55em; }
+.gsl-buttons-note .gsl-ic { color: var(--gsl-good); font-size: 1.1em; }
+.gsl-buttons-seg { width: fit-content; max-width: 100%; padding: 5px; border-radius: 999px; background: color-mix(in srgb, currentColor 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 13%, transparent); }
+.gsl-buttons-seg__a { display: inline-flex; align-items: center; padding: .7em 1.5em; border-radius: 999px; font-size: .9rem; font-weight: 600; line-height: 1.2; text-decoration: none; color: color-mix(in srgb, currentColor 72%, transparent); transition: background-color .25s var(--gsl-ease), color .25s, box-shadow .25s; }
+.gsl-buttons-seg__a:hover { color: inherit; background: color-mix(in srgb, currentColor 8%, transparent); }
+.gsl-buttons-seg__a.is-on { color: var(--gsl-on-primary); background: linear-gradient(110deg, var(--gsl-primary), color-mix(in srgb, var(--gsl-primary) 60%, var(--gsl-highlight))); box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--gsl-primary) 90%, transparent); }
+.gsl-buttons-seg__a:focus-visible { outline: 2px solid var(--gsl-highlight); outline-offset: 2px; }
+@media (max-width: 767px) { .gsl-buttons-seg__a { padding: .65em 1.1em; font-size: .85rem; } }
+@media (prefers-reduced-motion: reduce) { .gsl-buttons-seg__a { transition: none; } }
+.gsl-buttons-t { display: inline; }

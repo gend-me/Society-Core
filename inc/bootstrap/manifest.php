@@ -193,6 +193,24 @@ return array(
 			'note'  => 'SEO title/description box + meta, Open Graph and Twitter tags.',
 		),
 		array(
+			'file'  => 'inc/runtime/registry.php',
+			'tier'  => 'core',
+			'needs' => array(),
+			'note'  => 'Runtime module registry (Canvas Block Library 2026-12-07): per-feature styles + scripts loaded only on pages whose blocks use them; the interactive blocks register as the first module.',
+		),
+		array(
+			'file'  => 'inc/runtime/library-tpl.php',
+			'tier'  => 'core',
+			'needs' => array(),
+			'note'  => 'Canvas Library look (2026-12-07): stylesheets of library templates (brand-token tints, glows, icons, drawn placeholder art): base where a gsl- class is used, each family file only where its own gsl-<family>- prefix is.',
+		),
+		array(
+			'file'  => 'inc/builder-interactive.php',
+			'tier'  => 'core',
+			'needs' => array(),
+			'note'  => 'Runtime of the GenD Builder interactive blocks: Accordion, Tabs, Carousel and Animated text (styles + script, loaded where used).',
+		),
+		array(
 			'file'  => 'inc/self-update.php',
 			'tier'  => 'updater',
 			'needs' => array( 'standalone' ),
