@@ -56,7 +56,7 @@ if ( ! function_exists( 'gend_society_sa_menu_gated' ) ) {
 	function gend_society_sa_menu_gated(): array {
 		return array(
 			'talk-flows'              => array( 'parent' => 'gs-content', 'label' => __( 'Talk Flows', 'gend-society' ), 'area' => 'app', 'plugin' => 'email-manager/email-manager.php', 'feature' => 'email' ),
-			'gdc-store-settings'      => array( 'parent' => 'gs-store', 'label' => __( 'Store Management', 'gend-society' ), 'area' => 'store', 'plugin' => 'online-store/online-store.php', 'feature' => 'store' ),
+			'gdc-store-settings'      => array( 'parent' => 'gs-store', 'label' => __( 'Business', 'gend-society' ), 'area' => 'store', 'plugin' => 'online-store/online-store.php', 'feature' => 'store' ),
 			'st_sales_team'           => array( 'parent' => 'gs-store', 'label' => __( 'Sales Team', 'gend-society' ), 'area' => 'store', 'plugin' => 'sales-team/advanced-affiliate-system.php', 'feature' => 'sales' ),
 			'gend-contracts-payments' => array( 'parent' => 'gs-store', 'label' => __( 'Payments', 'gend-society' ), 'area' => 'store', 'plugin' => 'contracts-and-payments/contracts-and-payments.php', 'feature' => 'membership' ),
 			'gs-rewards'              => array( 'parent' => 'gs-social', 'label' => __( 'Point Bank', 'gend-society' ), 'area' => 'social', 'plugin' => 'reward-programs/reward-programs.php', 'feature' => 'rewards' ),
