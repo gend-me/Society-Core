@@ -1388,3 +1388,7 @@ if ( file_exists( __DIR__ . '/library-apply.php' ) ) {
 if ( file_exists( __DIR__ . '/library-usage.php' ) ) {
 	require_once __DIR__ . '/library-usage.php';
 }
+// Round 8b: checks for blocks Leo designs from a template ("make me a variant").
+if ( file_exists( __DIR__ . '/library-make.php' ) ) {
+	require_once __DIR__ . '/library-make.php';
+}
