@@ -56,6 +56,78 @@
     film.muted = true;
     if (film.play) film.play().catch(function () {});
   });
+  // Design DNA: only what CSS can't do. A moving strip for logos (motion "lively") and for quotes with the marquee
+  // variant, with a pause button; figures that count up (motion "lively"). Nothing moves for anyone who asked for less.
+  var dna = document.body.classList;
+  var still = dna.contains('gs-dna-motion-none') || window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function lists(selector) {
+    var found = [];
+    document.querySelectorAll(selector).forEach(function (item) {
+      if (found.indexOf(item.parentElement) < 0) found.push(item.parentElement);
+    });
+    return found;
+  }
+  function marquee(list) {
+    if (list.closest('.gs-marquee') || list.children.length < 2) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'gs-marquee';
+    list.parentNode.insertBefore(wrap, list);
+    wrap.appendChild(list);
+    Array.prototype.slice.call(list.children).forEach(function (item) {
+      var copy = item.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      copy.setAttribute('inert', '');
+      copy.removeAttribute('id');
+      copy.querySelectorAll('[id]').forEach(function (el) { el.removeAttribute('id'); });
+      list.appendChild(copy);
+    });
+    list.classList.add('gs-marquee-track');
+    list.style.setProperty('--gs-marquee-time', Math.max(20, list.children.length * 3) + 's');
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'gs-marquee-toggle';
+    toggle.textContent = 'Pause';
+    toggle.addEventListener('click', function () {
+      var paused = wrap.classList.toggle('is-paused');
+      toggle.textContent = paused ? 'Play' : 'Pause';
+    });
+    wrap.parentNode.insertBefore(toggle, wrap.nextSibling);
+  }
+  if (!still) {
+    lists('.gs-sec-quotes.gs-v-marquee .gs-quote').forEach(marquee);
+    if (dna.contains('gs-dna-motion-lively')) lists('.gs-sec-logos .gs-logo').forEach(function (list) { if (list.children.length >= 4) marquee(list); });
+  }
+  if (!still && dna.contains('gs-dna-motion-lively') && 'IntersectionObserver' in window) {
+    var counting = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        counting.unobserve(entry.target);
+        var el = entry.target;
+        var text = el.textContent;
+        var m = text.match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)(.*)$/);
+        if (!m) return;
+        var target = parseFloat(m[2].replace(/,/g, ''));
+        // A year or a plain small number reads better as it is.
+        if (!isFinite(target) || target < 10 || (!m[1] && !m[3] && /^(19|20)\d\d$/.test(m[2]))) return;
+        var places = (m[2].split('.')[1] || '').length;
+        var grouped = m[2].indexOf(',') >= 0;
+        var start = null;
+        function frame(now) {
+          if (start === null) start = now;
+          var t = Math.min(1, (now - start) / 1400);
+          var value = target * (1 - Math.pow(1 - t, 3));
+          var shown = grouped ? value.toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places }) : value.toFixed(places);
+          el.textContent = t < 1 ? m[1] + shown + m[3] : text;
+          if (t < 1) window.requestAnimationFrame(frame);
+        }
+        window.requestAnimationFrame(frame);
+        // A tab in the background gets no frames: the real figure is back in any case.
+        window.setTimeout(function () { el.textContent = text; }, 1800);
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll('.gs-page .gs-stat-num').forEach(function (el) { counting.observe(el); });
+  }
+  if (dna.contains('gs-dna-motion-none')) return;
   if (!window.matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches) return;
   var limit = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--wp--custom--gs--tilt'));
   if (isNaN(limit)) limit = 7;

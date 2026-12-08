@@ -70,6 +70,9 @@ function gend_society_group_connected_record_meta( $membership, $key ) {
  * @param int $group_id BuddyPress group id.
  */
 function gend_society_group_hosting_connect_panel( $group_id ) {
+    // Owner 2026-11-12: "Connect your own WordPress site" lives on the Digital Society plugin page
+    // (/grow/downloads/digital-society-plugin/#connect, [gend_connect_wordpress]); group tabs no longer show it.
+    if ( ! apply_filters( 'gend_society_group_tabs_show_connect_panel', false, (int) $group_id ) ) return;
     if ( did_action( 'gend_society_group_hosting_connect_panel' ) ) return;
     ob_start();
     do_action( 'gend_society_group_hosting_connect_panel', (int) $group_id );
@@ -175,6 +178,11 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
          */
         public function display( $group_id = null ) {
             $group_id = $group_id ?: bp_get_current_group_id();
+            // Everyone who cannot open this admin dashboard gets its landing page (projects group-visitor-sales.php).
+            if ( ! gend_society_group_tabs_user_has_access() ) {
+                if ( function_exists( 'psoo_gvs_render' ) ) echo psoo_gvs_render( $group_id, 'feature-suite' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside
+                return;
+            }
             if ( function_exists( 'gdc_gs_render_endpoint' ) ) {
                 echo gdc_gs_render_endpoint( $group_id, 'feature-suite' ); // phpcs:ignore WordPress.Security.EscapeOutput -- pre-rendered, resolved block content
             } else {
@@ -244,6 +252,11 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
          */
         public function display( $group_id = null ) {
             $group_id = $group_id ?: bp_get_current_group_id();
+            // Everyone who cannot open this admin dashboard gets its landing page (projects group-visitor-sales.php).
+            if ( ! gend_society_group_tabs_user_has_access() ) {
+                if ( function_exists( 'psoo_gvs_render' ) ) echo psoo_gvs_render( $group_id, 'hosting' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside
+                return;
+            }
             if ( function_exists( 'gdc_gs_render_endpoint' ) ) {
                 echo gdc_gs_render_endpoint( $group_id, 'hosting' ); // phpcs:ignore WordPress.Security.EscapeOutput -- pre-rendered, resolved block content
             } else {
@@ -274,7 +287,8 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
      * /groups/{slug}/hosting/ still resolves for backward-compat (extension
      * stays registered), but the header nav no longer surfaces the tab.
      */
-    add_filter( 'psoo_bridge_header_nav_whitelist', 'gend_society_hide_hosting_from_bridge_header_nav', 100, 2 );
+    // Owner 2026-12-07: no longer hidden. Hosting is a group menu item again (between Organization and Payments); its page
+    // is rendered by mu-plugins/gend-go-live.php (gdc_gs_endpoint_content_callbacks @20). The filter function stays defined.
     if ( ! function_exists( 'gend_society_hide_hosting_from_bridge_header_nav' ) ) {
         function gend_society_hide_hosting_from_bridge_header_nav( $whitelist, $group = null ) {
             if ( ! is_array( $whitelist ) ) return $whitelist;
@@ -340,10 +354,10 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
             'payments_active'       => $payments_active,
             'payments_activate_url' => $payments_activate_url,
             'node_active'           => $node_active,
-            'gas_station_docs_url'  => 'https://gend.me/gas-station/',
-            'gas_station_desktop_url' => 'https://gend.me/gas-station/desktop/',
-            'gas_station_mobile_url'  => 'https://gend.me/gas-station/mobile/',
-            'gas_station_server_url'  => 'https://gend.me/gas-station/server/',
+            'gas_station_docs_url'  => 'https://gend.me/grow/blockchain/gas-station/',
+            'gas_station_desktop_url' => 'https://gend.me/grow/downloads/gend-web-builder-desktop-app/',
+            'gas_station_mobile_url'  => 'https://gend.me/mobile-node-app/',
+            'gas_station_server_url'  => 'https://gend.me/server-cli-docs/',
         );
     }
 
@@ -612,7 +626,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                                 <div class="gs-cg-compute-bar-fill" style="width: <?php echo (int) $cg_compute_pct; ?>%;"></div>
                             </div>
                             <p class="gs-cg-compute-meta">
-                                <?php esc_html_e( 'Live compute reporting is wired to the hub — values populate once the install\'s metrics endpoint is provisioned. Upgrade a plan any time from Storage → Containers.', 'gend-society' ); ?>
+                                <?php esc_html_e( 'Live compute figures appear here once this web app starts reporting them. You can change a plan at any time from Storage → Containers.', 'gend-society' ); ?>
                             </p>
                         </div>
                     </div>
@@ -933,14 +947,14 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                     <div class="gs-cg-intro">
                         <span class="gs-cg-badge">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                            <?php esc_html_e( 'No Monthly Server Fees', 'gend-society' ); ?>
+                            <?php esc_html_e( 'No Server to Rent', 'gend-society' ); ?>
                         </span>
                         <h3><?php esc_html_e( 'How Compute Gas Works', 'gend-society' ); ?></h3>
                         <p>
                             <?php
                             printf(
                                 /* translators: 1: bold "Blockchain Compute network", 2: bold "Gas Station Nodes" */
-                                esc_html__( "Networked businesses on GenD don't pay flat monthly server or compute fees. Your storage container integrates with our %1\$s, which uses the unused compute power of servers and devices running our %2\$s across the network. That same network powers every payment, workflow, and smart contract—so what your app uses, the network earns. You only pay for the exact compute you consume.", 'gend-society' ),
+                                esc_html__( "Networked businesses on GenD don't rent a server. Your web app runs on our %1\$s: compute is metered as you use it and invoiced once a month, and web app compute on your own server plan is not billed. Members who connect a desktop or server running our %2\$s earn a 70 percent share of the gas for the jobs it runs. You only pay for the compute you consume.", 'gend-society' ),
                                 '<strong>' . esc_html__( 'Blockchain Compute network', 'gend-society' ) . '</strong>',
                                 '<strong>' . esc_html__( 'Gas Station Nodes', 'gend-society' ) . '</strong>'
                             );
@@ -954,21 +968,21 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
                             </div>
                             <h4><?php esc_html_e( 'Payments', 'gend-society' ); ?></h4>
-                            <p><?php esc_html_e( 'Every checkout settles natively on-chain, bypassing third-party clearing houses and eliminating standard merchant processor transactional deductions.', 'gend-society' ); ?></p>
+                            <p><?php esc_html_e( 'Checkouts settle on the network ledger. gend.me Payments charges one transparent 2% fee on gateway sales, and you choose whether your business absorbs it or passes it on.', 'gend-society' ); ?></p>
                         </div>
                         <div class="gs-cg-spec gs-cg-stagger b4">
                             <div class="gs-cg-spec-icon">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M3 12h3m12 0h3M12 3v3m0 12v3m-6.6-13.4l2.1 2.1m8.6 8.6l2.1 2.1M6.4 17.6l2.1-2.1m8.6-8.6l2.1-2.1"></path></svg>
                             </div>
                             <h4><?php esc_html_e( 'Compute', 'gend-society' ); ?></h4>
-                            <p><?php esc_html_e( 'On-demand CPU and RAM allocations are fully isolated and instantly provisioned directly from unused operational storage capacity across the secure node matrix.', 'gend-society' ); ?></p>
+                            <p><?php esc_html_e( 'Your web app gets its own processing power and memory as it needs them, kept separate from every other web app.', 'gend-society' ); ?></p>
                         </div>
                         <div class="gs-cg-spec gs-cg-stagger b5">
                             <div class="gs-cg-spec-icon">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
                             </div>
                             <h4><?php esc_html_e( 'Smart Contracts', 'gend-society' ); ?></h4>
-                            <p><?php esc_html_e( 'Systemic workflows, escrow releases, and milestone payouts process via immutable logic chains. Cryptographic consensus acts as your real-time settlement receipt.', 'gend-society' ); ?></p>
+                            <p><?php esc_html_e( 'Workflows, escrow releases and milestone payouts are recorded on the gend.me ledger as they happen, so every payment has a receipt you can check.', 'gend-society' ); ?></p>
                         </div>
                     </div>
                 </section>
@@ -978,7 +992,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                     <div class="gs-cg-usage-head">
                         <div>
                             <h3><?php esc_html_e( 'Usage This Period', 'gend-society' ); ?></h3>
-                            <p class="lede"><?php esc_html_e( 'Live ledger synchronization of compute, payment facilitation, and gas-station node activity for this group.', 'gend-society' ); ?></p>
+                            <p class="lede"><?php esc_html_e( 'Compute, payments and Gas Station activity for this web app, kept up to date from the ledger.', 'gend-society' ); ?></p>
                         </div>
                         <button type="button" class="gs-cg-refresh-btn" data-gs-cg-refresh><?php esc_html_e( 'Refresh Ledger', 'gend-society' ); ?></button>
                     </div>
@@ -990,7 +1004,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                             <span class="gs-cg-meta"><?php esc_html_e( 'Gas Fees Paid For Compute', 'gend-society' ); ?></span>
                             <?php if ( $st['compute_active'] ) : ?>
                                 <div class="gs-cg-price" data-gs-cg-cell="gas">$0.00</div>
-                                <div class="gs-cg-period" data-gs-cg-cell="gas-period"><?php esc_html_e( 'Current billing increment usage', 'gend-society' ); ?></div>
+                                <div class="gs-cg-period" data-gs-cg-cell="gas-period"><?php esc_html_e( 'Used this billing month', 'gend-society' ); ?></div>
                             <?php else : ?>
                                 <div class="gs-cg-empty">
                                     <p class="gs-cg-empty-msg">
@@ -1008,7 +1022,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                             <span class="gs-cg-meta"><?php esc_html_e( 'Gas Fees Paid For Payments Facilitation', 'gend-society' ); ?></span>
                             <?php if ( $st['payments_active'] ) : ?>
                                 <div class="gs-cg-price" data-gs-cg-cell="payments">$0.00</div>
-                                <div class="gs-cg-period" data-gs-cg-cell="payments-period"><?php esc_html_e( 'Current billing increment usage', 'gend-society' ); ?></div>
+                                <div class="gs-cg-period" data-gs-cg-cell="payments-period"><?php esc_html_e( 'Used this billing month', 'gend-society' ); ?></div>
                             <?php else : ?>
                                 <div class="gs-cg-empty">
                                     <p class="gs-cg-empty-msg">
@@ -1030,7 +1044,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                             <?php else : ?>
                                 <div class="gs-cg-empty">
                                     <p class="gs-cg-empty-msg">
-                                        <?php esc_html_e( 'No Gas Station Node connected. Hook up a device to share its unused compute power with the network and earn gas fees on every web app render + payment it helps process.', 'gend-society' ); ?>
+                                        <?php esc_html_e( 'No Gas Station connected. Connect a desktop or server to share its spare compute with the network and earn 70% of the gas for the AI jobs it runs.', 'gend-society' ); ?>
                                     </p>
                                     <div class="gs-cg-connect-options">
                                         <button type="button" class="gs-cg-cta gs-cg-cta--ghost" data-gs-cg-connect="server">
@@ -1057,7 +1071,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                     <div class="gs-cg-runtime">
                         <p data-gs-cg-runtime>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                            <span data-gs-cg-runtime-text><?php esc_html_e( 'Distributed Compute Gas telemetry streaming is pending initial structural deployment on this server frame instance.', 'gend-society' ); ?></span>
+                            <span data-gs-cg-runtime-text><?php esc_html_e( 'Live gas figures are not available on this server yet.', 'gend-society' ); ?></span>
                         </p>
                     </div>
                 </section>
@@ -1102,14 +1116,14 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                                         <span class="gs-cg-step-num">3</span>
                                         <div>
                                             <h4><?php esc_html_e( 'Open Settings → Gas Station', 'gend-society' ); ?></h4>
-                                            <p><?php esc_html_e( 'Pick the resources this server should contribute (CPU cores, RAM ceiling, daily DGEN payout target). The node automatically opts in to serve Compute jobs + Payment facilitation as capacity allows.', 'gend-society' ); ?></p>
+                                            <p><?php esc_html_e( 'The server registers as a Gas Station for this web app. Your web apps run on it first, and it can take open-source AI jobs from the network when it has capacity.', 'gend-society' ); ?></p>
                                         </div>
                                     </li>
                                     <li>
                                         <span class="gs-cg-step-num">4</span>
                                         <div>
                                             <h4><?php esc_html_e( 'Watch earnings flow in', 'gend-society' ); ?></h4>
-                                            <p><?php esc_html_e( 'Within minutes the node appears in the centralized Group Hub on gend.me alongside any other devices you\'ve connected. Earned fees route to the wallet of the gend.me account that signed in to activate the node.', 'gend-society' ); ?></p>
+                                            <p><?php esc_html_e( 'Within minutes the device appears on your web app\'s page on gend.me, next to any other devices you have connected. Earned fees route to the wallet of the gend.me account that signed in to activate the node.', 'gend-society' ); ?></p>
                                         </div>
                                     </li>
                                 </ol>
@@ -1174,14 +1188,14 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                                         <span class="gs-cg-step-num">3</span>
                                         <div>
                                             <h4><?php esc_html_e( 'Open Network &amp; Gas → Gas Station', 'gend-society' ); ?></h4>
-                                            <p><?php esc_html_e( "Toggle Gas Station to ON. Pick the resource ceiling (% of CPU, RAM cap, idle-only). Your device starts serving network compute + payment facilitation jobs and earning fees per request.", 'gend-society' ); ?></p>
+                                            <p><?php esc_html_e( "Toggle Gas Station to ON. Your device takes AI jobs from your own web apps first, then from the network, and earns its share of the gas for each job it runs.", 'gend-society' ); ?></p>
                                         </div>
                                     </li>
                                     <li>
                                         <span class="gs-cg-step-num">4</span>
                                         <div>
-                                            <h4><?php esc_html_e( 'See it in the Group Hub', 'gend-society' ); ?></h4>
-                                            <p><?php esc_html_e( 'The device + any web apps it serves show up automatically in the centralized Group Hub on gend.me — one view across every Gas Station you have running.', 'gend-society' ); ?></p>
+                                            <h4><?php esc_html_e( 'See it on gend.me', 'gend-society' ); ?></h4>
+                                            <p><?php esc_html_e( 'The device + any web apps it serves show up automatically on your web app\'s page on gend.me, with one view across every Gas Station you have running.', 'gend-society' ); ?></p>
                                         </div>
                                     </li>
                                 </ol>
@@ -1191,7 +1205,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                             <?php if ( defined( 'GS_MOBILE_APP_PUBLIC' ) && GS_MOBILE_APP_PUBLIC ) : ?>
                             <div class="gs-cg-step-panel" data-gs-cg-panel="mobile" hidden>
                                 <p class="gs-cg-step-intro">
-                                    <?php esc_html_e( "The GenD Mobile App turns your phone or tablet into a Gas Station whenever it's charging + on Wi-Fi. Earn fees overnight without touching your data plan or battery during the day.", 'gend-society' ); ?>
+                                    <?php esc_html_e( "The GenD Mobile App will turn your phone or tablet into a Gas Station while it is charging and on Wi-Fi. Mobile devices do not earn gas yet.", 'gend-society' ); ?>
                                 </p>
                                 <div class="gs-cg-coming-soon">
                                     <div class="gs-cg-coming-icon" aria-hidden="true">
@@ -1229,7 +1243,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                                         <span class="gs-cg-step-num">3</span>
                                         <div>
                                             <h4><?php esc_html_e( 'Earnings land in the same wallet', 'gend-society' ); ?></h4>
-                                            <p><?php esc_html_e( 'Mobile fees pool with desktop + server fees in your gend.me wallet — withdraw / spend / re-stake from one place.', 'gend-society' ); ?></p>
+                                            <p><?php esc_html_e( 'Mobile fees will pool with desktop and server fees in your gend.me wallet, to withdraw or spend from one place.', 'gend-society' ); ?></p>
                                         </div>
                                     </li>
                                 </ol>
@@ -1280,7 +1294,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                             // preferentially use that. Same pattern for earnings.
                             if (cells.payments) cells.payments.textContent = d.payments_fees_label    || '$0.00';
                             if (cells.earned)   cells.earned.textContent   = d.gas_station_earned_label || '$0.00';
-                            var period = d.period || '<?php echo esc_js( __( 'Current billing increment usage', 'gend-society' ) ); ?>';
+                            var period = d.period || '<?php echo esc_js( __( 'Used this billing month', 'gend-society' ) ); ?>';
                             if (cells.gasPeriod)      cells.gasPeriod.textContent      = period;
                             if (cells.paymentsPeriod) cells.paymentsPeriod.textContent = period;
                             if (cells.earnedPeriod)   cells.earnedPeriod.textContent   = (d.gas_station_period || period);
@@ -1634,15 +1648,15 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
                             <?php esc_html_e( 'Gas Stations Network', 'gend-society' ); ?>
                         </span>
-                        <h2 class="gs-cg-gas-hero__title"><?php esc_html_e( 'Run your web app on zero gas fees — and earn from unused compute.', 'gend-society' ); ?></h2>
+                        <h2 class="gs-cg-gas-hero__title"><?php esc_html_e( 'Pay gas only for what your web app uses, and earn from compute you are not using.', 'gend-society' ); ?></h2>
                         <div class="gs-cg-gas-hero__pitch">
                             <div class="gs-cg-gas-pitch-card">
-                                <h4><?php esc_html_e( '0 Gas Fees on Your Own App', 'gend-society' ); ?></h4>
-                                <p><?php esc_html_e( 'When your connected device is powering the compute your web app needs (AI calls, chain writes, storage), the gas fee is zero — you\'re paying yourself instead of the network. Every request your device serves is a request you don\'t buy from anyone else.', 'gend-society' ); ?></p>
+                                <h4><?php esc_html_e( 'No Gas for Compute You Run Yourself', 'gend-society' ); ?></h4>
+                                <p><?php esc_html_e( 'Web app compute that runs on your own server plan or connected install is not billed, and open-source AI jobs that run on your own Gas Station are free. Your dashboard shows what that saved you. Compute that overflows to the network is billed as gas.', 'gend-society' ); ?></p>
                             </div>
                             <div class="gs-cg-gas-pitch-card">
                                 <h4><?php esc_html_e( 'Earn from Unused Cycles', 'gend-society' ); ?></h4>
-                                <p><?php esc_html_e( 'Any spare capacity your device isn\'t using for you gets rented to the network — other apps pay gas that lands in your wallet. Turn idle CPU + storage into a passive DGEN stream while your gear does its normal work.', 'gend-society' ); ?></p>
+                                <p><?php esc_html_e( 'When your desktop or server has spare capacity, the network can send it AI jobs from other web apps. You earn 70% of the gas for each job, paid in DGEN to your wallet once that customer\'s payment completes.', 'gend-society' ); ?></p>
                             </div>
                         </div>
                     </section>
@@ -1681,7 +1695,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
 
                     <section class="gs-cg-connected-card">
                         <h3><?php esc_html_e( 'Earned GAS fees', 'gend-society' ); ?></h3>
-                        <p><?php esc_html_e( 'Gas Station Owner commissions earned by connected devices.', 'gend-society' ); ?></p>
+                        <p><?php esc_html_e( 'Your 70% share of the gas for jobs your connected devices ran.', 'gend-society' ); ?></p>
                         <?php
                         // Awaiting = on customers' unpaid monthly gas invoices; paid = in the owner's DGEN balance.
                         $gs_cg_payouts = function_exists( '\WP_Ultimo\Integrations\gdc_gas_payout_totals' ) ? \WP_Ultimo\Integrations\gdc_gas_payout_totals( get_current_user_id() ) : null;
@@ -1698,7 +1712,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                     $gs_devices = array(
                         'server' => array(
                             'label'    => __( 'Server', 'gend-society' ),
-                            'blurb'    => __( 'Always-on rack or VPS — highest earning tier because it\'s available 24/7 and can handle heavy inference + large storage shards.', 'gend-society' ),
+                            'blurb'    => __( 'Always-on server. Available around the clock, so it can take the most jobs, including the heaviest AI work.', 'gend-society' ),
                             'icon_svg' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="6" rx="2"/><rect x="2" y="15" width="20" height="6" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg>',
                             'icon_lg'  => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="6" rx="2"/><rect x="2" y="15" width="20" height="6" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg>',
                         ),
@@ -1710,7 +1724,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                         ),
                         'mobile' => array(
                             'label'    => __( 'Mobile', 'gend-society' ),
-                            'blurb'    => __( 'Phone or tablet — perfect for lightweight AI requests + acting as a mobile chain wallet. Earns while you carry it around.', 'gend-society' ),
+                            'blurb'    => __( 'Phone or tablet. Coming soon: mobile devices do not earn gas yet.', 'gend-society' ),
                             'icon_svg' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 18h.01"/></svg>',
                             'icon_lg'  => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 18h.01"/></svg>',
                         ),
@@ -1758,9 +1772,9 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                                 if ( $dt_key === 'desktop' ) {
                                     esc_html_e( 'No desktop yet. Download the app below and it registers as a Gas Station on first launch.', 'gend-society' );
                                 } elseif ( $dt_key === 'mobile' ) {
-                                    esc_html_e( 'No mobile yet. Install the gend.me mobile app + turn on background compute to register this device.', 'gend-society' );
+                                    esc_html_e( 'No mobile yet. The gend.me mobile app is coming soon.', 'gend-society' );
                                 } else {
-                                    esc_html_e( 'No server yet. Pick a server plan below to launch — every plan you run earns you gas and lets your web apps ride 0-fee.', 'gend-society' );
+                                    esc_html_e( 'No server yet. Pick a server plan below to launch. Your web apps run on it with no gas for that compute, and it can earn gas on open-source AI jobs.', 'gend-society' );
                                 }
                                 ?>
                             </p>
@@ -2021,7 +2035,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                                 </div>
                             <?php else : ?>
                                 <div class="gs-cg-srv-current gs-cg-srv-current--empty">
-                                    <?php esc_html_e( 'No active server subscription on this group. Pick a plan below to launch — you\'ll start earning gas the moment your server registers with the network.', 'gend-society' ); ?>
+                                    <?php esc_html_e( 'No active server subscription on this group. Pick a plan below to launch. Your web apps run on it with no gas for that compute.', 'gend-society' ); ?>
                                 </div>
                             <?php endif; ?>
                         </section>
@@ -2034,7 +2048,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                                 <?php esc_html_e( 'Available Server Plans', 'gend-society' ); ?>
                             </h3>
                             <p class="gs-cg-srv-lede">
-                                <?php esc_html_e( 'Every server plan runs on the gend.me network and earns you gas fees for compute other apps consume. Upgrade any time — billing prorates through vendor-app-manager.', 'gend-society' ); ?>
+                                <?php esc_html_e( 'Every server plan is a dedicated machine on the gend.me network. Your web apps run on it with no gas for that compute, and it can earn gas on open-source AI jobs from other web apps. Upgrade any time.', 'gend-society' ); ?>
                             </p>
                             <div class="gs-cg-plan-grid">
                                 <?php foreach ( $srv_server_plans as $srv_plan ) :
@@ -2116,7 +2130,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                         <?php endif; ?>
 
                         <!-- Section 4: gend.me GCP breakdown -->
-                        <?php if ( $srv_is_gendme ) : ?>
+                        <?php if ( $srv_is_gendme && is_super_admin() ) : // internal cost figures: network admins only (2026-11-15) ?>
                         <section class="gs-cg-srv-section gs-cg-gcp-block">
                             <h3 class="gs-cg-srv-title">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee"><path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25"/><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/></svg>
@@ -2181,7 +2195,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                                 <p class="gs-cg-desktop-cta__pitch">
                                     <?php esc_html_e( 'The desktop app turns your machine into a Gas Station AND unlocks the full developer toolkit — every builder tool the network uses to ship digital businesses, running locally on your box.', 'gend-society' ); ?>
                                 </p>
-                                <a class="gs-cg-download-btn" href="https://gend.me/gas-station/desktop/" target="_blank" rel="noopener">
+                                <a class="gs-cg-download-btn" href="https://gend.me/grow/downloads/gend-web-builder-desktop-app/" target="_blank" rel="noopener">
                                     <span class="gs-cg-download-btn__icon" aria-hidden="true">
                                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                                     </span>
@@ -2229,7 +2243,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                                         </span>
                                         <div class="gs-cg-dev-tool__body">
-                                            <strong><?php esc_html_e( 'Davinci Orchestration', 'gend-society' ); ?></strong>
+                                            <strong><?php esc_html_e( 'AI Orchestration', 'gend-society' ); ?></strong>
                                             <span><?php esc_html_e( 'Prompt-driven agent flows that build your business plan, wireframes, and marketing copy without leaving the app.', 'gend-society' ); ?></span>
                                         </div>
                                     </div>
@@ -2385,6 +2399,11 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
          */
         public function display( $group_id = null ) {
             $group_id = $group_id ?: bp_get_current_group_id();
+            // Everyone who cannot open this admin dashboard gets its landing page (projects group-visitor-sales.php).
+            if ( ! gend_society_group_tabs_user_has_access() ) {
+                if ( function_exists( 'psoo_gvs_render' ) ) echo psoo_gvs_render( $group_id, 'compute-gas' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside
+                return;
+            }
             if ( function_exists( 'gdc_gs_render_endpoint' ) ) {
                 echo gdc_gs_render_endpoint( $group_id, 'compute-gas' ); // phpcs:ignore WordPress.Security.EscapeOutput -- pre-rendered, resolved block content
             } else {
@@ -3134,7 +3153,7 @@ function gend_society_group_render_hosting_suite( $group_id ) {
 
         <header class="gs-host-suite-header">
             <h2><?php esc_html_e( 'Hosting Management', 'gend-society' ); ?></h2>
-            <p><?php esc_html_e( 'Caches, domains, error logs, tables, container resources, and backups — all wired to your live container.', 'gend-society' ); ?></p>
+            <p><?php esc_html_e( 'Caches, domains, error logs, database tables, storage and backups for this web app.', 'gend-society' ); ?></p>
         </header>
 
         <div class="hosting-suite-container">
@@ -3163,14 +3182,14 @@ function gend_society_group_render_hosting_suite( $group_id ) {
                 <section class="suite-stage-view view-active view-visible" data-gs-host-view="dashboard">
                     <div class="view-title-block a-node x1">
                         <h3><?php esc_html_e( 'Performance Dashboard', 'gend-society' ); ?></h3>
-                        <p><?php esc_html_e( 'Cache controls and template-resolution diagnostics for this install.', 'gend-society' ); ?></p>
+                        <p><?php esc_html_e( 'Cache controls and template checks for this web app.', 'gend-society' ); ?></p>
                     </div>
 
                     <div class="glass-card-panel a-node x2">
                         <div class="action-row">
                             <div class="ar-text">
                                 <strong><?php esc_html_e( 'Page cache', 'gend-society' ); ?></strong>
-                                <span><?php esc_html_e( 'Flush rendered pages so visitors get a fresh build on the next request.', 'gend-society' ); ?></span>
+                                <span><?php esc_html_e( 'Clear saved pages so visitors get a fresh copy on their next visit.', 'gend-society' ); ?></span>
                             </div>
                             <button type="button" class="btn-action-node btn-blue" data-gs-host-action="cache-page"><?php esc_html_e( 'Clear page cache', 'gend-society' ); ?></button>
                         </div>
@@ -3184,7 +3203,7 @@ function gend_society_group_render_hosting_suite( $group_id ) {
                         <div class="action-row">
                             <div class="ar-text">
                                 <strong><?php esc_html_e( 'Template cascade', 'gend-society' ); ?></strong>
-                                <span><?php esc_html_e( 'Re-resolve template files (header/footer/single) when a theme override stops being picked up.', 'gend-society' ); ?></span>
+                                <span><?php esc_html_e( 'Look up the header, footer and page templates again when a theme change is not showing.', 'gend-society' ); ?></span>
                             </div>
                             <button type="button" class="btn-action-node" data-gs-host-action="template-reset"><?php esc_html_e( 'Reset template lookup', 'gend-society' ); ?></button>
                         </div>
@@ -4362,5 +4381,8 @@ function gend_society_group_connect_link_url( $group_id, $user_id = 0 ) {
     if ( '' !== gend_society_group_get_linked_install_id( $group_id ) ) return '';
     $group = groups_get_group( $group_id );
     if ( ! $group || empty( $group->id ) ) return '';
-    return trailingslashit( bp_get_group_permalink( $group ) ) . 'compute-gas/#gend-society-connect-panel';
+    // Owner 2026-11-12: the plugin page's connect section, preselected to this group.
+    return function_exists( 'gdc_connect_wordpress_page_url' )
+        ? gdc_connect_wordpress_page_url( $group_id )
+        : add_query_arg( 'connect_group', $group_id, network_home_url( '/grow/downloads/digital-society-plugin/' ) ) . '#connect';
 }

@@ -388,6 +388,26 @@ function gend_society_nr_wu_payment_status($old_status, $new_status, $payment_id
     }
 }
 
+// gend.me's chain tops out at the default referrer, who takes both tiers on their own sales. Every other sale has two tiers.
+add_filter('aas_team_no_upline', 'gend_society_nr_top_of_chain', 10, 2);
+function gend_society_nr_top_of_chain($upline, $user_id)
+{
+    if ($upline || !gend_society_nr_is_hub_main() || !function_exists('gend_nr_default_referrer_id')) return $upline;
+    return gend_nr_default_referrer_id();
+}
+
+// On gend.me a sales rep's total sales include the plans their referred members pay for.
+add_filter('aas_commission_sales_total', 'gend_society_nr_sales_with_plans', 10, 3);
+function gend_society_nr_sales_with_plans($total, $user_id, $referred_ids)
+{
+    global $wpdb;
+    if (!gend_society_nr_is_hub_main() || !$referred_ids) return $total;
+    $customers = $wpdb->base_prefix . 'wu_customers';
+    $payments  = $wpdb->base_prefix . 'wu_payments';
+    $in = implode(',', array_map('intval', $referred_ids));
+    return $total + (float) $wpdb->get_var("SELECT COALESCE(SUM(p.total), 0) FROM {$payments} p JOIN {$customers} c ON c.id = p.customer_id WHERE p.status = 'completed' AND c.user_id IN ({$in})");
+}
+
 /** A WP Ultimo payment by id (filterable). */
 function gend_society_nr_wu_payment($payment_id)
 {
@@ -409,14 +429,15 @@ function gend_society_nr_wu_log_commission($payment_id)
     $program = aas_payout_resolve_program(get_user_meta($uid, 'referrer_program_id', true));
     if (!$program) return;
 
-    $commission = round($amount * aas_get_commission_rate($ref, 1, false) / 100, 2);
+    $split = aas_commission_split($program, $ref);
+    $commission = round($amount * $split['direct'] / 100, 2);
     $team = array();
     if (!empty($program['multi_tier_enabled']) && !empty($program['team_levels']) && function_exists('aas_get_user_team_upline')) {
         $member = $ref;
-        foreach ($program['team_levels'] as $level) {
-            $upline = aas_get_user_team_upline($member, $program);
+        foreach (array_values($program['team_levels']) as $level_i => $level) {
+            $upline = aas_team_upline_or_top($member, $program);
             if (!$upline) break;
-            $rate = aas_get_commission_rate_from_tiers($level['tiers'], $upline, 1, $member);
+            $rate = $split['levels'][$level_i] ?? 0;
             $amt  = round($amount * $rate / 100, 2);
             if ($amt > 0) $team[] = array('level' => $level['level'], 'user_id' => $upline, 'amount' => $amt);
             $member = $upline;

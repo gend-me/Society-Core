@@ -2086,7 +2086,7 @@ function gend_society_chat_tabs_footer() {
 			// ai_integrations (disabled when available===false).
 			function stepAiOptions(deviceId, selectedAi) {
 				if (!deviceId) {
-					return '<option value="gemini"' + (String(selectedAi) === 'gemini' || !selectedAi ? ' selected' : '') + '>Davinci Architect AI</option>';
+					return '<option value="gemini"' + (String(selectedAi) === 'gemini' || !selectedAi ? ' selected' : '') + '>gend.me AI</option>';
 				}
 				var dev = deviceById(deviceId);
 				var integrations = (dev && Array.isArray(dev.ai_integrations)) ? dev.ai_integrations : [];
@@ -3889,6 +3889,8 @@ function gend_society_rest_group_projects( $req ) {
 	// catch an undefined-symbol fatal — this is the real safety net).
 	if ( class_exists( 'PSOO_PM_Projects' ) && method_exists( 'PSOO_PM_Projects', 'get_for_group' ) ) {
 		$raw = PSOO_PM_Projects::get_for_group( $gid );
+		// Owner 2026-11-16: Hidden workspaces only for their members and the group's Contracts managers.
+		if ( is_array( $raw ) && method_exists( 'PSOO_PM_Projects', 'filter_for_viewer' ) ) $raw = PSOO_PM_Projects::filter_for_viewer( $raw, get_current_user_id() );
 		if ( is_array( $raw ) ) {
 			foreach ( $raw as $p ) {
 				// Accept either an array or an object shape; resolve id + name defensively.

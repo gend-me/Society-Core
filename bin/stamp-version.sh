@@ -50,6 +50,19 @@ ALLOWLIST=(
   "inc/dashboard-hosting.php|(string) filemtime( \$gmo_css_path )"
   # projects plugin psoo-bp assets; versioned by the projects plugin's PSOO_VER.
   "inc/dashboard-remote-membership.php|\$gs_bp_ver = PSOO_VER"
+  # projects plugin assets loaded from gend-society (dashboards, group app styles, account styles, visitor sales
+  # page): versioned by the projects plugin's PSOO_VER and each file's own mtime, which GEND_SOCIETY_VERSION cannot see.
+  "inc/dashboard-builder.php|PSOO_VER . '-' . (int) @filemtime( PSOO_PATH . 'assets/psoo-dashboards.css' )"
+  "inc/dashboard-hosting.php|return PSOO_VER . '-' . (int) @filemtime( PSOO_PATH . 'assets/' . \$f )"
+  "inc/dashboard-remote-membership.php|PSOO_VER . '-' . (int) filemtime( PSOO_PATH . 'assets/' . \$gs_ga_file )"
+  "inc/group-app-pages.php|group-visitor-sales.css?ver=' . (int) filemtime( PSOO_PATH . 'assets/group-visitor-sales.css' )"
+  # Profile media editor assets printed into a popup's HTML (not enqueued); each file's own mtime is the cache signal.
+  "inc/member-profile-header.php|profile-media-editor.css?ver=' . filemtime( \$dir . 'profile-media-editor.css' )"
+  "inc/member-profile-header.php|profile-media-editor.js?ver=' . filemtime( \$dir . 'profile-media-editor.js' )"
+  # social-network plugin screens CSS and its vendored Font Awesome 6.5.1, enqueued by gend-society for BP screens.
+  "inc/social-pages.php|\$url . 'bp-screens.css', array(), (string) @filemtime( \$dir . 'bp-screens.css' )"
+  "inc/social-pages.php|'vendor/fontawesome/css/all.min.css', array(), '6.5.1'"
+  "inc/social-pages.php|(string) @filemtime( \$dir . 'activity.css' )"
 )
 
 set -euo pipefail
@@ -134,8 +147,12 @@ scan_cache_busters() {
     }
     my $reasons = {
       "inc/ai-widget.php" => "hub-hosted leo assets (track leo, not GEND_SOCIETY_VERSION)",
-      "inc/dashboard-hosting.php" => "foreign blog-manager/gend-media-optimizer CSS (own mtime)",
+      "inc/dashboard-hosting.php" => "foreign blog-manager/gend-media-optimizer CSS (own mtime) and projects plugin assets (PSOO_VER)",
       "inc/dashboard-remote-membership.php" => "projects plugin assets (PSOO_VER)",
+      "inc/dashboard-builder.php" => "projects plugin assets (PSOO_VER)",
+      "inc/group-app-pages.php" => "projects plugin assets (PSOO_VER)",
+      "inc/member-profile-header.php" => "media editor assets printed into popup HTML (own mtime)",
+      "inc/social-pages.php" => "social-network plugin CSS (own mtime) and vendored Font Awesome 6.5.1",
     };
     my ($bad, $ok) = (0, 0);
     my $semq = qr/[\x27"][0-9]+\.[0-9]+(?:\.[0-9]+)?[^\x27"]*[\x27"]/;
@@ -170,7 +187,7 @@ scan_cache_busters() {
         my ($t) = @_; my $alt = "GEND_SOCIETY_VERSION" . $gsalt->();
         while ($t =~ /\@?filemtime\(/g) {
           my $pre = substr($t, 0, $-[0]);
-          return 0 unless $pre =~ /(?:$alt)\s*\.\s*(?:[\x27"]\.[\x27"]\s*\.\s*)?$/;
+          return 0 unless $pre =~ /(?:$alt)\s*\.\s*(?:[\x27"]\.[\x27"]\s*\.\s*)?(?:\(int\)\s*)?$/;
         }
         return 1;
       };

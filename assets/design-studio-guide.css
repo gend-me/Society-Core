@@ -244,3 +244,53 @@ body.gs-studio-specimen .gm-cc-open { display: none !important; }
 	.gsg-bk-slider span:last-child { text-align: left; }
 	.gsg-bk-trait + .gsg-bk-trait { padding-left: 0; border-left: 0; }
 }
+
+/* ── Cover patterns (Logo panel › Cover pattern) ───────────────────── */
+.gsg-cover.has-pattern.is-grid { background-image: linear-gradient(rgba(243,241,236,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(243,241,236,.07) 1px, transparent 1px); background-size: 64px 64px; }
+.gsg-cover.has-pattern.is-dots { background-image: radial-gradient(rgba(243,241,236,.16) 1.4px, transparent 1.6px); background-size: 28px 28px; }
+.gsg-cover.has-pattern.is-lines { background-image: repeating-linear-gradient(135deg, rgba(243,241,236,.06) 0 1px, transparent 1px 22px); }
+.gsg-cover.has-pattern.is-triangles { background-image: linear-gradient(60deg, rgba(110,193,228,.16) 1px, transparent 1px), linear-gradient(-60deg, rgba(110,193,228,.16) 1px, transparent 1px), linear-gradient(0deg, rgba(110,193,228,.16) 1px, transparent 1px); background-size: 120px 104px; }
+.gsg-cover.has-pattern.is-circles { background-image: repeating-radial-gradient(circle at 80% 110%, transparent 0 46px, rgba(243,241,236,.07) 46px 47px); }
+.gsg-cover.has-pattern.is-image { background-size: cover; background-position: center; }
+.gsg-logo-tile.is-brand figcaption { color: rgba(255, 255, 255, .72); }
+
+/* ── App icon and favicon ───────────────────────────────────────────── */
+.gsg-appicon { margin-top: 56px; padding: 40px; border-radius: 22px; background: #0b0e14; color: #e8ebf1; }
+.gsg-ai-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: end; margin-bottom: 24px; }
+.gsg-ai-title { font-family: var(--gsg-serif); font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05; }
+.gsg-ai-title em { color: #e06bff; }
+.gsg-ai-head p { margin: 0; color: #9aa3b2; font-size: 14px; }
+.gsg-ai-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px; }
+.gsg-ai-card { border-radius: 16px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); padding: 18px 20px; display: grid; gap: 14px; align-content: start; }
+.gsg-ai-label { font-family: var(--gsg-mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: #8a93a2; }
+.gsg-ai-sizes { grid-row: span 2; }
+.gsg-ai-ladder { display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap; }
+.gsg-ai-size { margin: 0; display: grid; justify-items: center; gap: 10px; }
+.gsg-ai-size img { display: block; border-radius: 22%; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.gsg-ai-size.s512 img { width: 148px; height: 148px; } .gsg-ai-size.s180 img { width: 80px; height: 80px; } .gsg-ai-size.s64 img { width: 44px; height: 44px; }
+.gsg-ai-size.s32 img { width: 24px; height: 24px; border-radius: 5px; } .gsg-ai-size.s16 img { width: 14px; height: 14px; border-radius: 3px; }
+.gsg-ai-size figcaption { font-family: var(--gsg-mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: #8a93a2; white-space: nowrap; }
+.gsg-ai-tones { display: flex; gap: 12px; }
+.gsg-ai-tones figure { margin: 0; padding: 10px; border-radius: 14px; display: grid; justify-items: center; gap: 8px; }
+.gsg-ai-tones figure.on-dark { background: #11141b; } .gsg-ai-tones figure.on-light { background: #f3f1ec; color: #444; }
+.gsg-ai-tones img { width: 58px; height: 58px; border-radius: 22%; }
+.gsg-ai-tones figcaption { font-size: 11px; color: inherit; opacity: .8; }
+.gsg-ai-avatar { display: flex; align-items: center; gap: 16px; }
+.gsg-ai-avatar img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+.gsg-ai-avatar p { margin: 0; font-size: 12.5px; color: #9aa3b2; }
+.gsg-ai-ctx { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gsg-ai-tab { border-radius: 10px; background: #1a1e27; padding: 8px; display: flex; gap: 10px; align-items: center; font-size: 12px; }
+.gsg-ai-tab .t { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: #0b0e14; }
+.gsg-ai-tab img { width: 14px; height: 14px; border-radius: 3px; }
+.gsg-ai-tab .n { color: #8a93a2; }
+.gsg-ai-home { border-radius: 14px; background: linear-gradient(135deg, #2b1236, #13203a); padding: 14px; display: flex; justify-content: center; gap: 14px; align-items: center; }
+.gsg-ai-home i { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,.12); }
+.gsg-ai-home figure { margin: 0; display: grid; justify-items: center; gap: 4px; font-size: 10px; }
+.gsg-ai-home img { width: 42px; height: 42px; border-radius: 22%; }
+.gsg-ai-misuse { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gsg-ai-misuse figure { margin: 0; display: grid; gap: 8px; justify-items: start; }
+.gsg-ai-misuse img { width: 100%; max-width: 160px; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 12px; padding: 12px; }
+.gsg-ai-misuse .recolour img { background: #05070a; filter: hue-rotate(180deg) saturate(1.6); }
+.gsg-ai-misuse .lowcontrast img { background: repeating-linear-gradient(135deg, #e7ebf2 0 8px, #d5dce8 8px 16px); opacity: .55; }
+.gsg-ai-misuse figcaption { font-size: 11.5px; color: #ff6b7d; }
+@media (max-width: 900px) { .gsg-ai-grid, .gsg-ai-head { grid-template-columns: 1fr; } .gsg-ai-sizes { grid-row: auto; } }

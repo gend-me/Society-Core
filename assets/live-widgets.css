@@ -7,7 +7,7 @@
 .gs-live {
   --b-surface: var(--wp--preset--color--brand-surface, var(--wp--preset--color--base, #fff));
   --b-text: var(--wp--preset--color--brand-on-surface, var(--wp--preset--color--contrast, #1d2230));
-  --b-muted: var(--wp--preset--color--brand-on-surface-muted, color-mix(in srgb, var(--b-text) 62%, transparent));
+  --b-muted: color-mix(in srgb, var(--b-text) 84%, var(--b-surface));
   --b-primary: var(--wp--preset--color--brand-primary, #6a0dad);
   --b-secondary: var(--wp--preset--color--brand-secondary, var(--b-primary));
   --b-line: color-mix(in srgb, var(--b-text) 12%, transparent);
@@ -102,3 +102,367 @@
 }
 @keyframes gs-live-move { to { background-position: -56px 0; } }
 @media (prefers-reduced-motion: reduce) { .gs-live__bar.is-moving i { animation: none; } }
+
+/*
+ * Advanced widgets ([gs_live] with range, compare, view or refresh, and the newer types; inc/live-widgets-pro.php).
+ * Everything here is scoped to .gs-live--pro, so the widgets above render as before. Layout follows the widget's own
+ * width (@container), so a widget reads the same in a third-width section, in a page beside the chat, or full width.
+ */
+.gs-live--pro {
+  --b-good: color-mix(in srgb, #16a34a 72%, var(--b-text));
+  --b-bad: color-mix(in srgb, #dc2626 78%, var(--b-text));
+  --gs-live-gap: 12px;
+  container: gs-live / inline-size;
+}
+.gs-live .gs-live__sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.gs-live--pro .gs-live__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0 0 14px;
+}
+.gs-live--pro .gs-live__head .gs-live__title { margin: 0; }
+.gs-live--pro .gs-live__range {
+  display: inline-flex;
+  margin-inline-start: auto;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--b-text) 6%, var(--b-surface));
+  border: 1px solid var(--b-line);
+}
+.gs-live--pro .gs-live__range-btn {
+  min-inline-size: 2.6rem;
+  min-block-size: 28px;
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--b-muted);
+  font: 600 0.8rem/1 var(--gs-font-body, inherit);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.gs-live--pro .gs-live__range-btn[aria-pressed="true"] {
+  background: var(--b-surface);
+  color: var(--b-text);
+  border-color: color-mix(in srgb, var(--b-primary) 55%, var(--b-line));
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--b-text) 12%, transparent);
+}
+.gs-live--pro button:focus-visible,
+.gs-live--pro a:focus-visible,
+.gs-live--pro .gs-live__plot:focus-visible,
+.gs-live--pro .gs-live__table-wrap:focus-visible {
+  outline: 2px solid var(--b-primary);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .gs-live--pro .gs-live__range-btn:not([aria-pressed="true"]):hover { color: var(--b-text); background: color-mix(in srgb, var(--b-text) 6%, transparent); }
+}
+@media (pointer: coarse) {
+  .gs-live--pro .gs-live__range-btn { min-block-size: 36px; }
+}
+
+/* Tiles: the label, the number, the change and a small trend. */
+.gs-live--pro .gs-live__tiles { gap: var(--gs-live-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); }
+.gs-live--pro .gs-live__tile { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.gs-live--pro .gs-live__tile .gs-live__label { overflow-wrap: anywhere; }
+/* The number in longhands: the older shorthand drops to the body font where --gs-font-heading is not set. */
+.gs-live--pro .gs-live__num { font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: clamp(1.4rem, 2.6vw, 1.9rem); font-size: clamp(1.2rem, 4.4cqi, 1.9rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.gs-live--pro .gs-live__title { font-family: var(--gs-font-heading, inherit); font-weight: 600; font-size: 1.05rem; line-height: 1.3; }
+.gs-live--pro .gs-live__delta,
+.gs-live--pro .gs-live__tile .gs-live__delta {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--b-muted);
+}
+.gs-live--pro .gs-live__tile .gs-live__delta-vis,
+.gs-live--pro .gs-live__delta-vis {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--b-muted);
+  background: color-mix(in srgb, var(--b-text) 7%, transparent);
+}
+.gs-live--pro .is-good .gs-live__delta-vis { color: var(--b-good); background: color-mix(in srgb, var(--b-good) 13%, transparent); }
+.gs-live--pro .is-bad .gs-live__delta-vis { color: var(--b-bad); background: color-mix(in srgb, var(--b-bad) 12%, transparent); }
+.gs-live--pro .gs-live__arrow { width: 0.62em; height: 0.62em; fill: currentColor; }
+.gs-live--pro .gs-live__spark { display: block; width: 100%; height: 30px; margin-top: 10px; overflow: visible; }
+.gs-live--pro .gs-live__spark-area { fill: var(--b-soft); }
+.gs-live--pro .gs-live__spark-line { fill: none; stroke: var(--b-primary); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+
+/* The trend chart. */
+.gs-live--pro .gs-live__chart { margin-top: 16px; }
+.gs-live--pro .gs-live__plot { position: relative; padding-inline-start: 0; border-radius: 8px; touch-action: pan-y; }
+.gs-live--pro .gs-live__plot svg { height: 170px; }
+.gs-live--pro .gs-live__grid { fill: none; stroke: var(--b-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.gs-live--pro .gs-live__prev { fill: none; stroke: var(--b-muted); stroke-width: 1.5; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; opacity: 0.8; }
+.gs-live--pro .gs-live__axis { position: absolute; inset: 0 auto 0 0; display: flex; flex-direction: column; justify-content: space-between; padding: 0 0 2px 4px; font-size: 0.7rem; color: var(--b-muted); pointer-events: none; font-variant-numeric: tabular-nums; }
+.gs-live--pro .gs-live__axis span { background: color-mix(in srgb, var(--b-surface) 80%, transparent); padding: 0 3px; border-radius: 4px; }
+.gs-live--pro .gs-live__cross { position: absolute; inset-block: 0; width: 0; border-left: 1px solid color-mix(in srgb, var(--b-text) 35%, transparent); pointer-events: none; }
+.gs-live--pro .gs-live__tip {
+  position: absolute;
+  top: 6px;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--b-surface);
+  border: 1px solid var(--b-line);
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--b-text) 40%, transparent);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--b-muted);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+.gs-live--pro .gs-live__tip b { color: var(--b-text); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.gs-live--pro .gs-live__tip.is-end { transform: translateX(calc(-100% - 8px)); }
+.gs-live--pro .gs-live__tip.is-start { transform: translateX(8px); }
+.gs-live--pro .gs-live__chart figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+.gs-live--pro .gs-live__legend { display: inline-flex; align-items: center; gap: 6px; }
+.gs-live--pro .gs-live__key { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--b-primary); margin-inline-start: 8px; }
+.gs-live--pro .gs-live__key--prev { border-top: 2px dashed var(--b-muted); }
+
+/* Lists and bars. */
+.gs-live--pro .gs-live__rows a,
+.gs-live--pro .gs-live__list a { color: inherit; text-decoration: none; }
+.gs-live--pro .gs-live__rows a:hover,
+.gs-live--pro .gs-live__list a:hover { color: var(--b-primary); text-decoration: underline; text-underline-offset: 3px; }
+.gs-live--pro .gs-live__row-head { align-items: baseline; }
+.gs-live--pro .gs-live__row-head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gs-live--pro .gs-live__row.is-late .gs-live__row-head span { color: var(--b-bad); font-weight: 600; }
+.gs-live--pro .gs-live__list li.is-late em { color: var(--b-bad); }
+.gs-live--pro .gs-live__tiles + .gs-live__rows,
+.gs-live--pro .gs-live__tiles + .gs-live__list { margin-top: 16px; }
+
+/* Tables: real headers, sort buttons in them, numbers aligned to the right. */
+.gs-live--pro .gs-live__table-wrap { overflow: auto; max-block-size: min(520px, 80vh); border-radius: 12px; border: 1px solid var(--b-line); background: var(--b-surface); }
+.gs-live--pro .gs-live__table { width: 100%; min-inline-size: 420px; border-collapse: separate; border-spacing: 0; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.gs-live--pro .gs-live__table th,
+.gs-live--pro .gs-live__table td { padding: 9px 12px; text-align: start; border-bottom: 1px solid var(--b-line); }
+.gs-live--pro .gs-live__table tbody tr:last-child > * { border-bottom: 0; }
+.gs-live--pro .gs-live__table .is-num { text-align: end; }
+.gs-live--pro .gs-live__table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--b-text) 5%, var(--b-surface));
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--b-muted);
+  white-space: nowrap;
+}
+.gs-live--pro .gs-live__table th:has(> .gs-live__sort) { padding: 0; }
+.gs-live--pro .gs-live__sort {
+  display: flex;
+  align-items: center;
+  justify-content: inherit;
+  gap: 6px;
+  width: 100%;
+  min-block-size: 36px;
+  padding: 9px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.gs-live--pro .gs-live__table th.is-num .gs-live__sort { justify-content: flex-end; }
+.gs-live--pro .gs-live__sort-icon { flex: none; width: 8px; height: 12px; fill: currentColor; }
+.gs-live--pro .gs-live__sort-icon path { opacity: 0.3; }
+.gs-live--pro th[aria-sort="ascending"] .gs-live__sort-up,
+.gs-live--pro th[aria-sort="descending"] .gs-live__sort-down { opacity: 1; }
+.gs-live--pro th[aria-sort] { color: var(--b-text); }
+.gs-live--pro .gs-live__table tbody th { font-weight: 600; background: transparent; }
+.gs-live--pro .gs-live__table tbody th a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--b-primary) 45%, transparent); text-underline-offset: 3px; }
+.gs-live--pro .gs-live__table tbody th a:hover { color: var(--b-primary); }
+.gs-live--pro .gs-live__table tr.is-late > td:last-child { color: var(--b-bad); font-weight: 600; }
+.gs-live--pro .gs-live__table .gs-live__delta { margin: 0; }
+@media (hover: hover) {
+  .gs-live--pro .gs-live__table tbody tr:hover > * { background: color-mix(in srgb, var(--b-primary) 5%, var(--b-surface)); }
+}
+
+/* Empty, loading, error and the footer. */
+.gs-live--pro .gs-live__empty-state {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px dashed color-mix(in srgb, var(--b-text) 22%, transparent);
+  background: color-mix(in srgb, var(--b-primary) 4%, var(--b-surface));
+}
+.gs-live--pro .gs-live__empty-state .gs-live__empty { margin: 0; max-width: 52ch; color: var(--b-text); }
+.gs-live--pro .gs-live__empty-icon { width: 28px; height: 28px; fill: none; stroke: var(--b-primary); stroke-width: 2; stroke-linecap: round; }
+.gs-live--pro .gs-live__cta {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--b-primary);
+  color: var(--wp--preset--color--brand-on-primary, #fff);
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+.gs-live--pro .gs-live__cta:hover { filter: brightness(1.06); }
+.gs-live--pro .gs-live__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; margin-top: 14px; font-size: 0.78rem; color: var(--b-muted); }
+.gs-live--pro .gs-live__more { color: var(--b-primary); font-weight: 600; text-decoration: none; }
+.gs-live--pro .gs-live__more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.gs-live--pro .gs-live__error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; color: var(--b-bad); background: color-mix(in srgb, var(--b-bad) 9%, var(--b-surface)); border: 1px solid color-mix(in srgb, var(--b-bad) 30%, transparent); font-size: 0.86rem; }
+.gs-live--pro .gs-live__retry { min-block-size: 28px; padding: 2px 12px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; font: 600 0.82rem/1 var(--gs-font-body, inherit); cursor: pointer; }
+.gs-live--pro .gs-live__body { position: relative; transition: opacity 0.2s ease; }
+.gs-live--pro.is-loading .gs-live__body { opacity: 0.55; }
+.gs-live--pro.is-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--b-surface), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gs-live--pro.is-loading::after { animation: gs-live-load 1s linear infinite; }
+  .gs-live--pro .gs-live__range-btn { transition: background-color 0.15s ease, color 0.15s ease; }
+}
+@keyframes gs-live-load { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+
+/* The widget's own width decides its layout. */
+@container gs-live (width < 440px) {
+  .gs-live--pro .gs-live__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gs-live--pro .gs-live__tile { padding: 12px; }
+  .gs-live--pro .gs-live__range { margin-inline-start: 0; }
+  .gs-live--pro .gs-live__plot svg { height: 130px; }
+  .gs-live--pro .gs-live__row-head { flex-wrap: wrap; }
+  .gs-live--pro .gs-live__row-head span { white-space: normal; }
+}
+@container gs-live (width < 560px) {
+  /* Tables become one card per row, each value labelled. */
+  .gs-live--pro .gs-live__table-wrap { border: 0; max-block-size: none; overflow: visible; }
+  .gs-live--pro .gs-live__table { min-inline-size: 0; }
+  .gs-live--pro .gs-live__table,
+  .gs-live--pro .gs-live__table tbody,
+  .gs-live--pro .gs-live__table tr,
+  .gs-live--pro .gs-live__table th,
+  .gs-live--pro .gs-live__table td { display: block; }
+  .gs-live--pro .gs-live__table thead { display: none; }
+  .gs-live--pro .gs-live__table tbody tr { margin-block-end: 10px; border: 1px solid var(--b-line); border-radius: 12px; overflow: hidden; }
+  .gs-live--pro .gs-live__table tbody th { padding: 9px 12px; background: color-mix(in srgb, var(--b-text) 5%, var(--b-surface)); }
+  .gs-live--pro .gs-live__table td { display: flex; justify-content: space-between; gap: 12px; padding: 7px 12px; border-bottom: 1px solid var(--b-line); }
+  .gs-live--pro .gs-live__table td.is-num { text-align: end; }
+  .gs-live--pro .gs-live__table td::before { content: attr(data-label); color: var(--b-muted); font-size: 0.8rem; text-align: start; }
+  .gs-live--pro .gs-live__table tbody tr > :last-child { border-bottom: 0; }
+}
+@container gs-live (width >= 760px) {
+  .gs-live--pro .gs-live__plot svg { height: 210px; }
+  .gs-live--pro .gs-live__tiles { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+}
+@supports not (container-type: inline-size) {
+  /* Without container queries: the scrolling table and the wrapping tiles above still work at any width. */
+  .gs-live--pro .gs-live__range { margin-inline-start: 0; }
+}
+@media (forced-colors: active) {
+  .gs-live--pro .gs-live__range-btn[aria-pressed="true"] { border-color: Highlight; color: HighlightText; background: Highlight; }
+  .gs-live--pro .gs-live__delta-vis { border: 1px solid CanvasText; }
+}
+
+/*
+ * Design DNA (gend-society/inc/brand-tokens.php puts the gs-dna-* classes on <body> only when a web app saved one),
+ * so the dashboards share the site's personality. glass, soft, regular and subtle are today's look.
+ */
+.gs-dna-cards-outline .gs-live { background: transparent; box-shadow: none; border: 1.5px solid color-mix(in srgb, var(--b-text) 22%, transparent); }
+.gs-dna-cards-outline .gs-live__tile { background: transparent; border: 1.5px solid var(--b-line); }
+.gs-dna-cards-flat .gs-live { box-shadow: none; border-color: transparent; background: color-mix(in srgb, var(--b-primary) 5%, var(--b-surface)); }
+.gs-dna-cards-flat .gs-live::before { display: none; }
+.gs-dna-cards-flat .gs-live__tile { border-color: transparent; background: var(--b-surface); }
+.gs-dna-cards-elevated .gs-live { border-color: transparent; box-shadow: 0 2px 4px color-mix(in srgb, var(--b-text) 8%, transparent), 0 24px 48px -20px color-mix(in srgb, var(--b-text) 35%, transparent); }
+.gs-dna-cards-elevated .gs-live__tile { border-color: transparent; box-shadow: 0 1px 3px color-mix(in srgb, var(--b-text) 10%, transparent); background: var(--b-surface); }
+
+.gs-dna-shape-sharp .gs-live { border-radius: 4px; }
+.gs-dna-shape-sharp .gs-live__tile,
+.gs-dna-shape-sharp .gs-live__list li,
+.gs-dna-shape-sharp .gs-live__table-wrap,
+.gs-dna-shape-sharp .gs-live__empty-state,
+.gs-dna-shape-sharp .gs-live__table tbody tr { border-radius: 2px; }
+.gs-dna-shape-sharp .gs-live__bar,
+.gs-dna-shape-sharp .gs-live__range,
+.gs-dna-shape-sharp .gs-live__range-btn,
+.gs-dna-shape-sharp .gs-live__cta,
+.gs-dna-shape-sharp .gs-live__delta-vis,
+.gs-dna-shape-sharp .gs-live__chip { border-radius: 2px; }
+.gs-dna-shape-round .gs-live { border-radius: 28px; }
+.gs-dna-shape-round .gs-live__tile,
+.gs-dna-shape-round .gs-live__table-wrap,
+.gs-dna-shape-round .gs-live__empty-state { border-radius: 20px; }
+.gs-dna-shape-pill .gs-live { border-radius: 32px; }
+.gs-dna-shape-pill .gs-live__tile,
+.gs-dna-shape-pill .gs-live__list li,
+.gs-dna-shape-pill .gs-live__empty-state { border-radius: 24px; }
+.gs-dna-shape-pill .gs-live__table-wrap { border-radius: 20px; }
+
+.gs-dna-density-compact .gs-live { padding: clamp(12px, 1.6vw, 16px); margin-bottom: 12px; }
+.gs-dna-density-compact .gs-live__tiles,
+.gs-dna-density-compact .gs-live__rows,
+.gs-dna-density-compact .gs-live__list { gap: 8px; }
+.gs-dna-density-compact .gs-live__tile { padding: 10px 12px; }
+.gs-dna-density-compact .gs-live__table th,
+.gs-dna-density-compact .gs-live__table td { padding-block: 6px; }
+.gs-dna-density-compact .gs-live__title { margin-bottom: 10px; }
+.gs-dna-density-airy .gs-live { padding: clamp(20px, 3.2vw, 34px); margin-bottom: 26px; }
+.gs-dna-density-airy .gs-live__tiles,
+.gs-dna-density-airy .gs-live__rows,
+.gs-dna-density-airy .gs-live__list { gap: 18px; }
+.gs-dna-density-airy .gs-live__tile { padding: 18px 20px; }
+.gs-dna-density-airy .gs-live__table th,
+.gs-dna-density-airy .gs-live__table td { padding-block: 12px; }
+.gs-dna-density-airy .gs-live--pro .gs-live__head { margin-bottom: 20px; }
+
+.gs-dna-motion-none .gs-live.is-armed .gs-live__tile,
+.gs-dna-motion-none .gs-live.is-armed .gs-live__row,
+.gs-dna-motion-none .gs-live.is-armed .gs-live__list li { opacity: 1; transform: none; transition: none; }
+.gs-dna-motion-none .gs-live.is-armed .gs-live__bar:not(.is-moving) i { width: var(--w, 0%); transition: none; }
+.gs-dna-motion-none .gs-live.is-armed .gs-live__line { stroke-dasharray: none; stroke-dashoffset: 0; transition: none; }
+.gs-dna-motion-none .gs-live.is-armed .gs-live__area { opacity: 1; transition: none; }
+.gs-dna-motion-none .gs-live__bar.is-moving i,
+.gs-dna-motion-none .gs-live--pro.is-loading::after { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .gs-dna-motion-lively .gs-live.is-armed .gs-live__tile,
+  .gs-dna-motion-lively .gs-live.is-armed .gs-live__row,
+  .gs-dna-motion-lively .gs-live.is-armed .gs-live__list li { transform: translateY(18px) scale(0.98); transition-duration: 0.7s; transition-timing-function: cubic-bezier(0.2, 0.9, 0.25, 1.15); }
+  .gs-dna-motion-lively .gs-live.is-armed.is-in .gs-live__tile,
+  .gs-dna-motion-lively .gs-live.is-armed.is-in .gs-live__row,
+  .gs-dna-motion-lively .gs-live.is-armed.is-in .gs-live__list li { transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .gs-dna-motion-lively .gs-live__tile:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--b-primary) 60%, transparent); }
+}

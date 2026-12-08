@@ -110,7 +110,7 @@
         return {
             privacy: 'private',
             detail: 'busy',
-            sources: { projects: true, campaigns: true, meetings: true },
+            sources: { projects: true, campaigns: true, meetings: true, events: true },
             identity: { name: true, avatar: true, bio: false, timezone: true },
             members: []
         };
@@ -143,7 +143,8 @@
             sources: {
                 projects:  src.projects  !== undefined ? !!src.projects  : d.sources.projects,
                 campaigns: src.campaigns !== undefined ? !!src.campaigns : d.sources.campaigns,
-                meetings:  src.meetings  !== undefined ? !!src.meetings  : d.sources.meetings
+                meetings:  src.meetings  !== undefined ? !!src.meetings  : d.sources.meetings,
+                events:    src.events    !== undefined ? !!src.events    : d.sources.events
             },
             identity: {
                 name:     id.name     !== undefined ? !!id.name     : d.identity.name,
@@ -269,7 +270,7 @@
 
         // Timezone picker.
         var tzWrap = el('div', { class: 'gs-avail-row gs-avail-tz' });
-        tzWrap.appendChild(el('label', { for: 'gs-avail-tz-input', text: 'Timezone (IANA, e.g. America/Toronto)' }));
+        tzWrap.appendChild(el('label', { for: 'gs-avail-tz-input', text: 'Time zone (e.g. America/Toronto)' }));
         var tzInput = el('input', {
             id: 'gs-avail-tz-input', type: 'text', list: 'gs-avail-tz-list',
             value: state.timezone || '', placeholder: 'America/Toronto'
@@ -428,7 +429,8 @@
     var SOURCE_OPTS = [
         { key: 'projects',  label: 'Projects' },
         { key: 'campaigns', label: 'Campaigns' },
-        { key: 'meetings',  label: 'Meetings' }
+        { key: 'meetings',  label: 'Meetings' },
+        { key: 'events',    label: 'My events' }
     ];
     var IDENTITY_OPTS = [
         { key: 'name',     label: 'Display name' },
@@ -681,7 +683,8 @@
             sources: {
                 projects:  !!sources.projects,
                 campaigns: !!sources.campaigns,
-                meetings:  !!sources.meetings
+                meetings:  !!sources.meetings,
+                events:    !!sources.events
             },
             identity: {
                 name:     !!identity.name,

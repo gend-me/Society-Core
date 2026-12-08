@@ -45,15 +45,29 @@ function gend_society_pv_group_id( $post_id = 0 ) {
 	if ( ! class_exists( 'BP_Groups_Group' ) ) {
 		return 0;
 	}
+	// The group picked in the builder (2026-12-01).
+	$pick = (int) get_user_meta( get_current_user_id(), 'gs_preview_group', true );
+	if ( $pick && function_exists( 'groups_get_group' ) ) {
+		$g = groups_get_group( $pick );
+		if ( $g && ! empty( $g->id ) ) {
+			return $pick;
+		}
+	}
 	$mine = BP_Groups_Group::get(
 		array(
 			'user_id'     => get_current_user_id(),
 			'type'        => 'active',
-			'per_page'    => 1,
+			'per_page'    => 20,
 			'show_hidden' => true,
 		)
 	);
 	if ( ! empty( $mine['groups'] ) ) {
+		// One with a web app shows the most (app card, banners, buttons).
+		foreach ( $mine['groups'] as $g ) {
+			if ( function_exists( 'groups_get_groupmeta' ) && (int) groups_get_groupmeta( (int) $g->id, 'gdc_membership_id', true ) ) {
+				return (int) $g->id;
+			}
+		}
 		return (int) $mine['groups'][0]->id;
 	}
 	$any = BP_Groups_Group::get(
@@ -98,7 +112,8 @@ function gend_society_pv_render() {
 		$slug = isset( $_GET['slug'] ) ? sanitize_key( wp_unslash( $_GET['slug'] ) ) : '';
 		$part = function () use ( $slug ) {
 			echo '<div id="youzify"><div class="youzify youzify-page"><div class="youzify-content"><div class="gs-pv-pad">';
-			echo gdc_gs_render_endpoint_panel_block( array( 'slug' => $slug ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered group tab content.
+			$html = gdc_gs_render_endpoint_panel_block( array( 'slug' => $slug ) );
+			echo function_exists( 'gend_society_aw_apply' ) ? gend_society_aw_apply( $html, gend_society_aw_preview_texts(), true ) : $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered group tab content.
 			echo '</div></div></div></div>';
 		};
 	} elseif ( 'group-header' === $view && function_exists( 'bp_is_group' ) && bp_is_group() && function_exists( 'gdc_gs_render_group_header_shell' ) ) {
@@ -193,6 +208,24 @@ function gend_society_pv_render() {
 	exit;
 }
 
+add_filter( 'wp_client_side_media_processing_enabled', 'gend_society_pv_no_isolation' );
+/**
+ * Live previews read their frames (height, click-to-edit text). WordPress 7.1
+ * isolates the block editor (Document-Isolation-Policy) for in-browser media
+ * processing, which makes same-site frames unreachable, so these template
+ * editors process uploads on the server instead (as core does for builders).
+ *
+ * @param bool $enabled Client-side media processing.
+ * @return bool
+ */
+function gend_society_pv_no_isolation( $enabled ) {
+	$screen = $enabled && function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( $screen && in_array( $screen->post_type, gend_society_pv_post_types(), true ) ) {
+		return false;
+	}
+	return $enabled;
+}
+
 add_action( 'enqueue_block_editor_assets', 'gend_society_pv_editor_assets' );
 /**
  * Editor script and the URLs its live previews load.
@@ -243,6 +276,7 @@ function gend_society_pv_canvas_styles() {
 		. '.gs-pv-frame{display:block;width:100%;border:0;border-radius:12px;background:#0b0e14;min-height:160px}'
 		. '.gs-pv-label{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#97e46e;background:rgba(151,228,110,.08);border:1px dashed rgba(151,228,110,.4);border-bottom:0;border-radius:12px 12px 0 0}'
 		. '.gs-pv-label span{color:#8b98b0;text-transform:none;letter-spacing:0;font-weight:400}'
+		. '.gs-pv-convert{font:600 12px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:6px 12px;border-radius:999px;border:0;background:#b608c9;color:#fff;cursor:pointer}.gs-pv-convert:hover{filter:brightness(1.15)}'
 		. '.gs-pv-wrap{border:1px dashed rgba(151,228,110,.4);border-top:0;border-radius:0 0 12px 12px;overflow:hidden}'
 		// Always show where to add a new section, whatever the live styles do.
 		. '.is-root-container>.block-list-appender{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;margin:24px auto!important;max-width:none!important}'

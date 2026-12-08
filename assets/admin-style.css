@@ -2461,3 +2461,285 @@ html body #adminmenu .gs-drawer-group-links a {
         box-sizing: border-box;
     }
 }
+
+/* ------ MEDIA MODAL: readable dark popup (2026-11-22) ------------------
+   The overrides above turn every media popup dark (Add media, Featured image,
+   Image framing, block image pickers...) but left WordPress 7.x's dark text in
+   place: tabs are button.media-menu-item (not <a>), card titles are a white
+   ::after box, inputs stay white, and GMO's card controls (Details / Compress)
+   are only styled on Content Campaigns > Media (body.gmo-lib-on). Scoped to
+   .media-modal so the full-page Media Library grid is untouched. */
+.media-modal .media-frame-content,
+.media-modal .media-frame-content p {
+    color: var(--gs-text);
+}
+
+/* Tabs (Upload files / Media Library) */
+.wp-core-ui .media-modal .media-router .media-menu-item {
+    background: transparent !important;
+    color: var(--gs-muted) !important;
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin: 0 4px 0 0;
+    padding: 10px 14px;
+    font-weight: 600;
+}
+.wp-core-ui .media-modal .media-router .media-menu-item:hover,
+.wp-core-ui .media-modal .media-router .media-menu-item:focus-visible {
+    color: var(--gs-text) !important;
+}
+.wp-core-ui .media-modal .media-router .media-menu-item.active {
+    color: var(--gs-text) !important;
+    border-bottom-color: var(--gs-blue) !important;
+}
+.wp-core-ui .media-modal .media-router .media-menu-item.active::after {
+    display: none;
+}
+
+/* Left menu (Add media: Insert / Gallery / Featured image ...) */
+.media-modal .media-frame-menu .media-menu {
+    background: var(--gs-surface) !important;
+    border-color: var(--gs-border) !important;
+}
+.wp-core-ui .media-modal .media-menu .media-menu-item {
+    background: transparent !important;
+    color: var(--gs-muted) !important;
+    border-radius: 8px;
+}
+.wp-core-ui .media-modal .media-menu .media-menu-item:hover,
+.wp-core-ui .media-modal .media-menu .media-menu-item.active {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: var(--gs-text) !important;
+}
+.media-modal .media-menu .separator {
+    border-color: var(--gs-border) !important;
+}
+
+/* Filters, search and every field in the popup */
+.media-modal .media-toolbar label,
+.media-modal .media-attachments-filter-heading {
+    color: var(--gs-muted) !important;
+}
+.wp-core-ui .media-modal .media-toolbar select,
+.wp-core-ui .media-modal .media-toolbar input[type="search"],
+.wp-core-ui .media-modal .media-sidebar input[type="text"],
+.wp-core-ui .media-modal .media-sidebar input[type="url"],
+.wp-core-ui .media-modal .media-sidebar input[type="number"],
+.wp-core-ui .media-modal .media-sidebar textarea,
+.wp-core-ui .media-modal .media-sidebar select,
+.wp-core-ui .media-modal .media-embed input,
+.wp-core-ui .media-modal .media-embed textarea,
+.wp-core-ui .media-modal .media-embed select {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid var(--gs-border) !important;
+    border-radius: 8px !important;
+    color: var(--gs-text) !important;
+    box-shadow: none !important;
+}
+.wp-core-ui .media-modal input:focus,
+.wp-core-ui .media-modal textarea:focus,
+.wp-core-ui .media-modal select:focus {
+    border-color: var(--gs-blue) !important;
+    box-shadow: 0 0 0 1px var(--gs-blue) !important;
+    outline: none;
+}
+.media-modal select option {
+    background: var(--gs-bg);
+    color: var(--gs-text);
+}
+.media-modal ::placeholder {
+    color: var(--gs-muted);
+    opacity: 1;
+}
+
+/* Grid cards: title over the bottom of the picture */
+.media-modal .attachment-preview .thumbnail {
+    background: rgba(255, 255, 255, 0.04) !important;
+}
+.wp-core-ui .media-modal .attachment::after {
+    background: linear-gradient(transparent, rgba(5, 8, 14, 0.92)) !important;
+    color: var(--gs-text) !important;
+    border-radius: 0 0 12px 12px;
+    box-shadow: none !important;
+}
+.wp-core-ui .media-modal .attachment.gmo-lib-card::after {
+    display: none !important;
+}
+.media-modal .attachment-preview .gmo-lib-title {
+    position: absolute !important;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto !important;
+    z-index: 2;
+    margin: 0 !important;
+    padding: 22px 10px 8px !important;
+    background: linear-gradient(transparent, rgba(5, 8, 14, 0.92)) !important;
+    border: 0 !important;
+    color: var(--gs-text) !important;
+    font: 600 12px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif !important;
+    text-align: left !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+.wp-core-ui .media-modal .attachment .filename {
+    background: rgba(5, 8, 14, 0.85) !important;
+    box-shadow: none !important;
+    color: var(--gs-text) !important;
+}
+.wp-core-ui .media-modal .attachment .media-progress-bar,
+.media-modal .media-uploader-status .media-progress-bar {
+    background: rgba(255, 255, 255, 0.12) !important;
+}
+.wp-core-ui .media-modal .attachment .media-progress-bar div,
+.media-modal .media-uploader-status .media-progress-bar div {
+    background: var(--gs-blue) !important;
+}
+
+/* GMO card controls: one compact row under the picture */
+.media-modal .gmo-lib-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 2px 0;
+    min-width: 0;
+}
+.media-modal .gmo-lib-filename {
+    display: none;
+}
+.media-modal .gmo-lib-statline {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--gs-muted);
+}
+.media-modal .gmo-lib-stat--ok {
+    color: var(--gs-accent);
+}
+.media-modal .gmo-lib-stat--failed {
+    color: #f87171;
+}
+.media-modal .gmo-lib-actions {
+    display: flex;
+    flex: none;
+    gap: 4px;
+}
+.wp-core-ui .media-modal .gmo-act {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--gs-border);
+    border-radius: 7px;
+    color: var(--gs-text);
+    cursor: pointer;
+}
+.wp-core-ui .media-modal .gmo-act:hover,
+.wp-core-ui .media-modal .gmo-act:focus-visible {
+    border-color: var(--gs-blue);
+    color: #fff;
+    outline: none;
+}
+.media-modal .gmo-act svg {
+    width: 14px;
+    height: 14px;
+}
+.media-modal .gmo-act-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Sidebar: attachment details and upload status */
+.media-modal .media-sidebar .setting .name,
+.media-modal .media-sidebar label span,
+.media-modal .media-sidebar .setting span,
+.media-modal .media-embed .setting span,
+.media-modal .media-embed label span {
+    color: var(--gs-muted) !important;
+}
+.media-modal .attachment-details .filename,
+.media-modal .attachment-info .filename,
+.media-modal .media-uploader-status h2 {
+    color: var(--gs-text) !important;
+}
+.media-modal .attachment-info,
+.media-modal .attachment-details .uploaded,
+.media-modal .attachment-details .file-size,
+.media-modal .attachment-details .dimensions,
+.media-modal .media-sidebar .description,
+.media-modal .media-sidebar p,
+.media-modal .media-uploader-status .upload-details,
+.media-modal .media-uploader-status .upload-detail-separator {
+    color: #aab6c9 !important;
+    border-color: var(--gs-border) !important;
+}
+.media-modal .attachment-details .thumbnail {
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 10px;
+}
+.wp-core-ui .media-modal .media-sidebar a,
+.wp-core-ui .media-modal .media-sidebar .button-link {
+    color: var(--gs-blue) !important;
+}
+.wp-core-ui .media-modal .media-sidebar .button-link.delete-attachment,
+.wp-core-ui .media-modal .upload-errors,
+.wp-core-ui .media-modal .upload-error-message {
+    color: #f87171 !important;
+}
+.media-modal .upload-error {
+    background: rgba(248, 113, 113, 0.08) !important;
+    border-color: rgba(248, 113, 113, 0.4) !important;
+}
+
+/* Upload files tab */
+.media-modal .uploader-inline,
+.media-modal .uploader-inline-content {
+    background: transparent !important;
+    color: var(--gs-text);
+}
+.media-modal .uploader-inline h2,
+.media-modal .uploader-inline p {
+    color: var(--gs-text) !important;
+}
+.media-modal .uploader-inline .max-upload-size,
+.media-modal .uploader-inline .post-upload-ui p {
+    color: var(--gs-muted) !important;
+}
+
+/* Bottom bar: disabled Select button */
+.wp-core-ui .media-modal .button-primary[disabled],
+.wp-core-ui .media-modal .button-primary:disabled,
+.wp-core-ui .media-modal .button-primary.disabled {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid var(--gs-border) !important;
+    color: #64748b !important;
+    text-shadow: none !important;
+}
+.media-modal .media-uploader-status .upload-details *,
+.media-modal .media-uploader-status .upload-index {
+    color: #aab6c9 !important;
+}
+
+/* Leo's chat launcher is pinned above everything from inside its shadow DOM
+   (z-index !important there wins over any page rule), so it covered the popup's
+   corner. Hide it while a media popup is open; it comes back when it closes. */
+body.modal-open:has(.media-modal) aipa-widget {
+    visibility: hidden !important;
+}

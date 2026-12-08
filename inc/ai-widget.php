@@ -117,10 +117,10 @@ class Gend_Society_AI_Widget {
         return $found;
     }
 
-    /** Scripts change with their file on this network; elsewhere a new Society release brings a fresh copy of the hub script. */
+    /** Scripts change with their file on this network; elsewhere the pinned version stands. */
     protected static function asset_version( $file ) {
         $path = WP_PLUGIN_DIR . '/leo/assets/js/' . $file;
-        return file_exists( $path ) ? GEND_SOCIETY_VERSION . '.' . filemtime( $path ) : GEND_SOCIETY_VERSION;
+        return file_exists( $path ) ? '2.1.0.' . filemtime( $path ) : '2.1.0';
     }
 
     public static function enqueue() {

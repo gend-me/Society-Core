@@ -469,11 +469,18 @@ function gend_society_bk_clean_cast( $in ) {
  * @param string[] $parts Any of voice, style, cast.
  * @return string
  */
-function gend_society_brand_brief( $parts = array( 'voice', 'style', 'cast' ) ) {
+function gend_society_brand_brief( $parts = array( 'look', 'voice', 'style', 'cast' ) ) {
 	$kit   = gend_society_bk_get();
 	$c     = gend_society_bk_choices();
 	$name  = get_bloginfo( 'name' );
 	$lines = array();
+
+	if ( in_array( 'look', $parts, true ) ) {
+		$look = gend_society_brand_look();
+		if ( $look ) {
+			$lines[] = "BRAND COLOURS, TYPE AND LOGOS (current values from the Design Studio; use exactly these)\n- " . implode( "\n- ", $look );
+		}
+	}
 
 	if ( in_array( 'voice', $parts, true ) ) {
 		$v   = $kit['voice'];
@@ -585,6 +592,100 @@ function gend_society_brand_brief( $parts = array( 'voice', 'style', 'cast' ) ) 
 	return '=== ' . strtoupper( $name ) . " BRAND GUIDELINES (follow these in everything you write or design) ===\n" . implode( "\n\n", $lines ) . "\n=== END BRAND GUIDELINES ===";
 }
 
+/**
+ * The site's current colours, fonts and logos as brief lines (Design Studio > Branding).
+ * Read fresh each time, so the brief follows every saved change.
+ *
+ * @return string[]
+ */
+function gend_society_brand_look() {
+	if ( ! class_exists( 'WP_Theme_JSON_Resolver' ) ) {
+		return array();
+	}
+	$merged = WP_Theme_JSON_Resolver::get_merged_data();
+	$set    = $merged->get_settings();
+	$raw    = $merged->get_raw_data();
+	$lines  = array();
+
+	$pal  = isset( $set['color']['palette'] ) && is_array( $set['color']['palette'] ) ? $set['color']['palette'] : array();
+	$list = array();
+	foreach ( array( 'theme', 'custom' ) as $origin ) {
+		foreach ( isset( $pal[ $origin ] ) && is_array( $pal[ $origin ] ) ? $pal[ $origin ] : array() as $p ) {
+			if ( ! empty( $p['slug'] ) && ! empty( $p['color'] ) ) {
+				$list[ $p['slug'] ] = $p;
+			}
+		}
+	}
+	$roles = array(
+		'base'            => 'Background',
+		'contrast'        => 'Text',
+		'brand-primary'   => 'Primary',
+		'brand-secondary' => 'Secondary',
+	);
+	$main = array();
+	foreach ( $roles as $slug => $label ) {
+		if ( isset( $list[ $slug ] ) ) {
+			$main[] = $label . ' ' . $list[ $slug ]['color'] . ' (preset ' . $slug . ')';
+		}
+	}
+	if ( $main ) {
+		$lines[] = 'Main colours: ' . implode( ', ', $main ) . '. Use the preset slugs (classes has-SLUG-color / has-SLUG-background-color, or var(--wp--preset--color--SLUG)), not other colours.';
+	}
+	$extra = array();
+	foreach ( $list as $slug => $p ) {
+		if ( ! isset( $roles[ $slug ] ) ) {
+			$extra[] = ( ! empty( $p['name'] ) ? $p['name'] : $slug ) . ' ' . $p['color'] . ' (preset ' . $slug . ')';
+		}
+	}
+	if ( $extra ) {
+		$lines[] = 'Additional colours: ' . implode( ', ', array_slice( $extra, 0, 24 ) ) . '.';
+	}
+
+	$families = array();
+	foreach ( isset( $set['typography']['fontFamilies'] ) && is_array( $set['typography']['fontFamilies'] ) ? $set['typography']['fontFamilies'] : array() as $origin_list ) {
+		foreach ( (array) $origin_list as $f ) {
+			if ( ! empty( $f['slug'] ) ) {
+				$families[ $f['slug'] ] = ! empty( $f['name'] ) ? $f['name'] : $f['slug'];
+			}
+		}
+	}
+	$font_name = function ( $v ) use ( $families ) {
+		$v = (string) $v;
+		if ( preg_match( '/^var:preset\|font-family\|([a-z0-9-]+)$/', $v, $m ) || preg_match( '/--wp--preset--font-family--([a-z0-9-]+)/', $v, $m ) ) {
+			return isset( $families[ $m[1] ] ) ? $families[ $m[1] ] : $m[1];
+		}
+		return trim( current( explode( ',', $v ) ), " '\"" );
+	};
+	$body    = isset( $raw['styles']['typography']['fontFamily'] ) ? $font_name( $raw['styles']['typography']['fontFamily'] ) : '';
+	$heading = isset( $raw['styles']['elements']['heading']['typography']['fontFamily'] ) ? $font_name( $raw['styles']['elements']['heading']['typography']['fontFamily'] ) : $body;
+	if ( $heading || $body ) {
+		$lines[] = 'Fonts: ' . ( $heading ? $heading : 'theme default' ) . ' for headings, ' . ( $body ? $body : 'theme default' ) . ' for body text.';
+	}
+
+	$url  = function ( $opt ) {
+		$id = (int) get_option( $opt );
+		return $id ? (string) wp_get_attachment_image_url( $id, 'full' ) : '';
+	};
+	$logo = array_filter(
+		array(
+			'light backgrounds'       => $url( 'site_logo' ),
+			'dark backgrounds'        => $url( 'site_logo_dark' ),
+			'the brand colour'        => $url( 'site_logo_brand' ),
+			'app icon'                => (string) get_site_icon_url( 512 ),
+			'app icon on light'       => $url( 'site_icon_light' ),
+			'one-colour app icon'     => $url( 'site_icon_mono' ),
+		)
+	);
+	if ( $logo ) {
+		$bits = array();
+		foreach ( $logo as $k => $u ) {
+			$bits[] = ( false === strpos( $k, 'icon' ) ? 'logo for ' : '' ) . $k . ': ' . $u;
+		}
+		$lines[] = 'Logos (use the one that matches the background): ' . implode( '; ', $bits ) . '.';
+	}
+	return $lines;
+}
+
 add_filter( 'aipa_system_context', 'gend_society_bk_ai_context', 15, 2 );
 /**
  * Adds the brand brief to AI chats made on this site. Requests relayed from
@@ -604,7 +705,7 @@ function gend_society_bk_ai_context( $system, $ctx = array() ) {
 		return $system;
 	}
 	// Image and video work needs the look and the cast, not the copy rules.
-	$brief = gend_society_brand_brief( in_array( $wf, array( 'image', 'video' ), true ) ? array( 'style', 'cast' ) : array( 'voice', 'style', 'cast' ) );
+	$brief = gend_society_brand_brief( in_array( $wf, array( 'image', 'video' ), true ) ? array( 'look', 'style', 'cast' ) : array( 'look', 'voice', 'style', 'cast' ) );
 	return '' === $brief ? $system : $system . "\n\n" . $brief . "\n";
 }
 
@@ -648,7 +749,7 @@ function gend_society_bk_routes() {
 		array(
 			'methods'             => 'GET',
 			'callback'            => function ( WP_REST_Request $req ) {
-				$parts = array_intersect( array( 'voice', 'style', 'cast' ), array_map( 'sanitize_key', explode( ',', (string) ( $req['parts'] ? $req['parts'] : 'voice,style,cast' ) ) ) );
+				$parts = array_intersect( array( 'look', 'voice', 'style', 'cast' ), array_map( 'sanitize_key', explode( ',', (string) ( $req['parts'] ? $req['parts'] : 'look,voice,style,cast' ) ) ) );
 				return rest_ensure_response( array( 'brief' => gend_society_brand_brief( array_values( $parts ) ) ) );
 			},
 			'permission_callback' => function () {

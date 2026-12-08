@@ -326,7 +326,7 @@
                 }
                 this.metaContainer.appendChild(ce('label', {}, [ce('span', { text: 'Video provider' }), provSel]));
                 this.metaContainer.appendChild(ce('label', {}, [
-                    ce('span',  { text: 'Room URL (leave empty for gend native)' }),
+                    ce('span',  { text: 'Meeting link (leave empty to use gend.me video)' }),
                     ce('input', { type: 'url', name: 'meta_url', placeholder: 'https://zoom.us/j/...' })
                 ]));
             }

@@ -275,7 +275,7 @@ function gend_society_features_enforce_redirect() {
     if ( function_exists( 'gend_society_runtime_mode' ) && 'standalone' === gend_society_runtime_mode() ) return;
 
     // Super admins + network admins bypass entirely.
-    if ( is_multisite() && current_user_can( 'manage_network' ) ) return;
+    if ( is_multisite() && ( current_user_can( 'manage_network' ) || gend_society_hb_is_site_admin() ) ) return;
 
     // Only enforce on real admin page loads, not AJAX / cron / REST.
     if ( wp_doing_ajax() || wp_doing_cron() ) return;

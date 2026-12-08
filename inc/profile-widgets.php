@@ -116,7 +116,8 @@ function gend_society_pw_render( $attrs ) {
 	$name    = isset( $attrs['widget'] ) ? sanitize_key( $attrs['widget'] ) : '';
 	$list    = gend_society_pw_list();
 	$label   = isset( $list[ $name ] ) ? $list[ $name ] : $name;
-	$preview = function_exists( 'gend_society_pv_view' ) && 'block' === gend_society_pv_view();
+	// Editors (studio previews, the block editor, the GenD Builder canvas) see why a widget shows nothing. 2026-11-30.
+	$preview = ( function_exists( 'gend_society_pv_view' ) && 'block' === gend_society_pv_view() ) || ( function_exists( 'gend_society_lb_is_editing' ) && gend_society_lb_is_editing() );
 	$empty   = static function ( $why ) use ( $label ) {
 		return '<div class="gdc-ps-placeholder"><strong>' . esc_html( $label ) . '</strong><span>' . esc_html( $why ) . '</span></div>';
 	};

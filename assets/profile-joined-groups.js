@@ -44,6 +44,8 @@
         var none = root.querySelector('[data-gs-joined-none]');
         var more = root.querySelector('[data-gs-joined-more]');
         var q = root.querySelector('[data-gs-joined-q]');
+        var title = root.querySelector('[data-gs-joined-title]');
+        var scope = root.getAttribute('data-gs-scope') || 'mine';
         var page = 1, seq = 0, timer = 0;
 
         function paint(res, append) {
@@ -54,11 +56,12 @@
             none.hidden = !emptyAll;
             none.textContent = q.value.trim() ? t.none : t.empty;
             more.hidden = !(res && res.more);
+            if (title) title.textContent = q.value.trim() ? (t.results || '') : (t.featured || '');
         }
         function fetchPage(p, append) {
             var my = ++seq;
             root.classList.add('is-loading');
-            var body = new URLSearchParams({ action: 'gend_society_joined_groups', nonce: cfg.nonce, q: q.value.trim(), page: p });
+            var body = new URLSearchParams({ action: 'gend_society_joined_groups', nonce: cfg.nonce, q: q.value.trim(), page: p, scope: scope });
             return fetch(cfg.ajax, { method: 'POST', credentials: 'same-origin', body: body })
                 .then(function (r) { return r.json(); })
                 .then(function (res) { if (my === seq && res && res.success) { page = p; paint(res.data, append); } })

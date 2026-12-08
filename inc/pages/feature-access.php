@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['gs_feature_access_non
     if ($gend_society_target_user_id && current_user_can('edit_user', $gend_society_target_user_id)) {
         // Sanitize and save the array of allowed menu slugs
         $gend_society_allowed_slugs = isset($_POST['gs_allowed_menus']) && is_array($_POST['gs_allowed_menus']) ? array_map('sanitize_text_field', wp_unslash($_POST['gs_allowed_menus'])) : [];
-        update_user_meta($gend_society_target_user_id, 'gend_society_feature_access', $gend_society_allowed_slugs);
+        update_user_meta($gend_society_target_user_id, gend_society_hb_access_key(), $gend_society_allowed_slugs);
         
         echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Feature access updated successfully.', 'gend-society') . '</p></div>';
     } else {

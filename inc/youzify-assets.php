@@ -210,7 +210,9 @@ function gend_society_yz_preload_libraries() {
 	if ( is_admin() || ! wp_script_is( 'youzify', 'enqueued' ) || ! function_exists( 'gend_sn_script_url' ) ) {
 		return;
 	}
-	$ver  = function_exists( 'gend_sn_version' ) ? gend_sn_version() : GEND_SOCIETY_VERSION;
+	$ver = function_exists( 'gend_sn_version' ) ? gend_sn_version() : GEND_SOCIETY_VERSION;
+	// Youzify's stylesheet (which styled these dropdowns) no longer loads; the script still builds them.
+	wp_enqueue_style( 'gend-society-nice-select', GEND_SOCIETY_URL . 'assets/nice-select.css', array(), GEND_SOCIETY_VERSION . '.' . filemtime( GEND_SOCIETY_DIR . 'assets/nice-select.css' ) );
 	$libs = array(
 		'nice-select' => array( 'jquery' ),
 		'autosize'    => array( 'jquery' ),

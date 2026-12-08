@@ -75,7 +75,7 @@ add_action( 'wp_enqueue_scripts', function () {
         if ( '' !== $own ) {
             wp_register_style( 'gend-society-plan-backdrop', false );
             wp_enqueue_style( 'gend-society-plan-backdrop' );
-            wp_add_inline_style( 'gend-society-plan-backdrop', '#youzify-group-body{background:linear-gradient(rgba(6,7,20,.35),rgba(6,7,20,.35)),url("' . esc_url( $own ) . '") center/cover fixed no-repeat!important}' . $b['clear'] . '{background:transparent!important}' );
+            wp_add_inline_style( 'gend-society-plan-backdrop', 'html body #youzify-group-body,html body.psoo-has-project-header #youzify-group-body{background:linear-gradient(rgba(6,7,20,.35),rgba(6,7,20,.35)),url("' . esc_url( $own ) . '") center/cover fixed no-repeat!important}' . $b['clear'] . '{background:transparent!important}' );
             return;
         }
     }

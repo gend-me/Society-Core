@@ -221,6 +221,8 @@ function gend_society_sb_shop_head( $html, $block ) {
 }
 
 add_action( 'wp_enqueue_scripts', 'gend_society_sb_store_css', 22 );
+// The styling check the setup review sheet runs in the owner's browser. Defines a function only; nothing runs for visitors.
+add_action( 'wp_enqueue_scripts', static function () { if ( is_user_logged_in() && current_user_can( 'edit_pages' ) ) { wp_enqueue_script( 'gend-society-style-check', GEND_SOCIETY_URL . 'assets/style-check.js', array(), GEND_SOCIETY_VERSION . '.' . filemtime( GEND_SOCIETY_DIR . 'assets/style-check.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) ); } }, 23 );
 add_action( 'wp_enqueue_scripts', 'gend_society_sb_dashboard_css', 99 );
 /** The sales team dashboard and the wallet in the web app's colours, after their own sheets. */
 function gend_society_sb_dashboard_css() {
@@ -1042,7 +1044,8 @@ function gend_society_sb_dashboard_save( array $a ) {
 		$base = sanitize_title( $title );
 		$base = '' !== $base ? $base : 'dashboard';
 		$id   = $base;
-		for ( $n = 2; isset( $all[ $id ] ); $n++ ) {
+		// Saving the same title again updates the dashboard this tool made there, instead of adding title-2.
+		for ( $n = 2; isset( $all[ $id ] ) && ! isset( $marks[ $id ] ); $n++ ) {
 			$id = $base . '-' . $n;
 		}
 	}
@@ -1062,12 +1065,22 @@ function gend_society_sb_dashboard_save( array $a ) {
 			// HTML stays as written; plain text gets paragraphs.
 			'mode'       => preg_match( '/<[a-z]/i', $content ) ? 'code' : 'text',
 			'width'      => in_array( $s['width'] ?? '', array( 'full', 'two-thirds', 'half', 'third' ), true ) ? $s['width'] : 'full',
-			'css_class'  => '',
+			// 2026-11-26: the look gend.me chose for this web app's dashboards (gsd-* classes only; app-skin.css).
+			'css_class'  => implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', (string) ( $s['css_class'] ?? '' ) ) ), static fn( $c ) => 0 === strpos( $c, 'gsd-' ) ) ),
 			'content'    => $content,
 		);
 	}
 	if ( ! $list ) {
 		return array( 'error' => 'sections needs at least one section.' );
+	}
+	// Every section shows the web app's own numbers: at least one [gs_live] widget of a known type.
+	if ( function_exists( 'gend_society_live_section_problem' ) ) {
+		foreach ( $list as $s ) {
+			$why = gend_society_live_section_problem( $s['content'] );
+			if ( '' !== $why ) {
+				return array( 'error' => 'Section "' . ( '' !== $s['title'] ? $s['title'] : $s['id'] ) . '" ' . $why );
+			}
+		}
 	}
 	$access = array( 'features' => array(), 'member_types' => array(), 'group_consultant' => 0 );
 	if ( 'team' === $audience ) {
@@ -1966,11 +1979,14 @@ function gend_society_sb_proposal_template_save( array $a ) {
 		update_post_meta( $saved, '_stp_payment_type', $milestones ? 'milestone' : 'task' );
 	}
 	wp_cache_delete( $saved, 'post_meta' );
-	$edit = get_edit_post_link( $saved, 'raw' );
+	// Slides sent by the setup chat: cleaned like a member's slides, never over slides made by hand.
+	$slides = array_key_exists( 'slides', $a ) && function_exists( 'gend_society_proposal_slides_save' ) ? gend_society_proposal_slides_save( $saved, (array) $a['slides'] ) : null;
+	$edit   = get_edit_post_link( $saved, 'raw' );
 	return array(
 		'id'       => $saved,
 		'edit_url' => $edit ? $edit : admin_url( 'admin.php?page=st_sales_team' ),
 		'status'   => get_post_status( $saved ),
 		'total'    => $milestones ? array_sum( wp_list_pluck( $milestones, 'amount' ) ) : null,
+		'slides'   => $slides,
 	);
 }

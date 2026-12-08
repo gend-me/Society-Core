@@ -40,6 +40,22 @@ function gend_society_studio_is_embed() {
 	return is_admin() && 'iframe' === $dest;
 }
 
+add_filter( 'block_editor_settings_all', 'gend_society_studio_embed_editor_styles', 20 );
+/**
+ * Editors inside the studio: no title field above the content (the studio's
+ * drawer already names what is being edited), so the content starts at the top.
+ *
+ * @param array $settings Editor settings.
+ * @return array
+ */
+function gend_society_studio_embed_editor_styles( $settings ) {
+	if ( gend_society_studio_is_embed() ) {
+		$settings['styles']   = isset( $settings['styles'] ) && is_array( $settings['styles'] ) ? $settings['styles'] : array();
+		$settings['styles'][] = array( 'css' => '.editor-visual-editor__post-title-wrapper{display:none!important}' );
+	}
+	return $settings;
+}
+
 /**
  * Is a plugin active (single site or network)? Uses the menu helper when it is loaded.
  *
@@ -344,23 +360,21 @@ function gend_society_studio_sections() {
 						array( 'id' => 'sidebars', 'label' => __( 'Sidebars', 'gend-society' ), 'kind' => 'panel', 'panel' => 'sidebars' ),
 						array( 'id' => '404', 'label' => __( 'Page 404', 'gend-society' ), 'kind' => 'template', 'slug' => '404' ),
 						array( 'id' => 'coming-soon', 'label' => __( 'Coming Soon', 'gend-society' ), 'kind' => 'template', 'slug' => 'coming-soon' ),
-					),
-				),
-			),
-		),
-		array(
-			'id'     => 'content',
-			'label'  => __( 'Content', 'gend-society' ),
-			'icon'   => 'media-document',
-			'blurb'  => __( 'How pages, posts and archives are laid out.', 'gend-society' ),
-			'active' => true,
-			'groups' => array(
-				array(
-					'items' => array(
+						// Owner 2026-11-30: the Content section's items live here; blog posts and blog archives on one page.
 						array( 'id' => 'page-templates', 'label' => __( 'Page Templates', 'gend-society' ), 'kind' => 'templates', 'match' => 'page' ),
-						array( 'id' => 'single', 'label' => __( 'Blog Post Templates', 'gend-society' ), 'kind' => 'template', 'slug' => 'single' ),
-						array( 'id' => 'blog-archives', 'label' => __( 'Blog Archives', 'gend-society' ), 'kind' => 'taxtemplates', 'set' => 'blog' ),
+						array(
+							'id'    => 'blog-posts',
+							'label' => __( 'Blog Posts', 'gend-society' ),
+							'kind'  => 'group',
+							'intro' => __( 'The layout of every blog post, and of the blog category pages (with the categories that get their own).', 'gend-society' ),
+							'parts' => array(
+								array( 'id' => 'single', 'label' => __( 'Blog post', 'gend-society' ), 'kind' => 'template', 'slug' => 'single' ),
+								array( 'id' => 'blog-archives', 'label' => __( 'Blog archives', 'gend-society' ), 'kind' => 'taxtemplates', 'set' => 'blog' ),
+							),
+						),
 						array( 'id' => 'archive', 'label' => __( 'All Archives', 'gend-society' ), 'kind' => 'template', 'slug' => 'archive', 'fallback' => 'index' ),
+						// Owner 2026-11-30: the careers page and its Talk Flows sections.
+						array( 'id' => 'careers', 'label' => __( 'Careers & Jobs', 'gend-society' ), 'kind' => 'panel', 'panel' => 'dashboard-pages', 'area' => 'careers' ),
 					),
 				),
 			),
@@ -374,48 +388,46 @@ function gend_society_studio_sections() {
 			'requires' => __( 'Store Management', 'gend-society' ),
 			'groups'   => array(
 				array(
-					'items' => array(
-						array( 'id' => 'archive-product', 'label' => __( 'Product Catalog', 'gend-society' ), 'kind' => 'template', 'slug' => 'archive-product' ),
-						array( 'id' => 'product-search-results', 'label' => __( 'Product Search Results', 'gend-society' ), 'kind' => 'template', 'slug' => 'product-search-results' ),
-						array( 'id' => 'product-taxonomies', 'label' => __( 'Product Categories & Attributes', 'gend-society' ), 'kind' => 'taxtemplates', 'set' => 'store' ),
+					'items' => array_merge(
+						array(
+						// Owner 2026-11-30: one page each for the shop and the order pages.
+						array(
+							'id'    => 'shop',
+							'label' => __( 'Shop', 'gend-society' ),
+							'kind'  => 'group',
+							'intro' => __( 'The product catalogue, search results, and the product category and attribute pages (with the ones that get their own).', 'gend-society' ),
+							'parts' => array(
+								array( 'id' => 'archive-product', 'label' => __( 'Product catalogue', 'gend-society' ), 'kind' => 'template', 'slug' => 'archive-product' ),
+								array( 'id' => 'product-search-results', 'label' => __( 'Product search results', 'gend-society' ), 'kind' => 'template', 'slug' => 'product-search-results' ),
+								array( 'id' => 'product-taxonomies', 'label' => __( 'Product categories & attributes', 'gend-society' ), 'kind' => 'taxtemplates', 'set' => 'store' ),
+							),
+						),
 						array( 'id' => 'product-templates', 'label' => __( 'Product Templates', 'gend-society' ), 'kind' => 'producttemplates' ),
-						array( 'id' => 'page-cart', 'label' => __( 'Cart', 'gend-society' ), 'kind' => 'template', 'slug' => 'page-cart' ),
-						array( 'id' => 'mini-cart', 'label' => __( 'Mini-Cart', 'gend-society' ), 'kind' => 'part', 'slug' => 'mini-cart' ),
-						array( 'id' => 'page-checkout', 'label' => __( 'Checkout', 'gend-society' ), 'kind' => 'template', 'slug' => 'page-checkout' ),
-						array( 'id' => 'order-confirmation', 'label' => __( 'Order Confirmation', 'gend-society' ), 'kind' => 'template', 'slug' => 'order-confirmation' ),
+						array(
+							'id'    => 'orders',
+							'label' => __( 'Orders', 'gend-society' ),
+							'kind'  => 'group',
+							'intro' => __( 'Every step of an order: the cart page, the mini cart that slides out, checkout, and the order confirmation.', 'gend-society' ),
+							'parts' => array(
+								array( 'id' => 'page-cart', 'label' => __( 'Cart', 'gend-society' ), 'kind' => 'template', 'slug' => 'page-cart' ),
+								array( 'id' => 'mini-cart', 'label' => __( 'Mini cart', 'gend-society' ), 'kind' => 'part', 'slug' => 'mini-cart' ),
+								array( 'id' => 'page-checkout', 'label' => __( 'Checkout', 'gend-society' ), 'kind' => 'template', 'slug' => 'page-checkout' ),
+								array( 'id' => 'order-confirmation', 'label' => __( 'Order confirmation', 'gend-society' ), 'kind' => 'template', 'slug' => 'order-confirmation' ),
+							),
+						),
+						// The WooCommerce My Account dashboard and its pages (was its own section with feature panels; those
+						// features are GenD blocks in the builder now - 2026-11-30).
+						array( 'id' => 'my-account', 'label' => __( 'My Account', 'gend-society' ), 'kind' => 'panel', 'panel' => 'dashboard-pages', 'area' => 'account' ),
+					),
+					// Owner 2026-11-30: the affiliate and project dashboards sit with the store.
+					$has_sales ? array( array( 'id' => 'affiliate-pages', 'label' => __( 'Affiliate Pages', 'gend-society' ), 'kind' => 'panel', 'panel' => 'dashboard-pages', 'area' => 'sales' ) ) : array(),
+					$has_proj ? array( array( 'id' => 'project-pages', 'label' => __( 'Project Pages', 'gend-society' ), 'kind' => 'panel', 'panel' => 'dashboard-pages', 'area' => 'projects' ) ) : array(),
+					array(
+					)
 					),
 				),
-			),
 		),
-		array(
-			'id'       => 'sales',
-			'label'    => __( 'Sales', 'gend-society' ),
-			'icon'     => 'chart-line',
-			'blurb'    => __( 'Affiliate dashboard, referral links and commissions.', 'gend-society' ),
-			'active'   => $has_sales,
-			'requires' => __( 'Sales Team', 'gend-society' ),
-			'groups'   => array(
-				array(
-					'items' => gend_society_studio_shortcode_items( array( 'affiliate_sales_dashboard', 'affiliate_link', 'affiliate_earnings', 'referral_team', 'referred_sales_commissions', 'team_sales_commissions', 'withdraw_overview', 'member_order_commissions', 'member_product_commissions' ) ),
-				),
-			),
-		),
-		array(
-			'id'       => 'projects',
-			'label'    => __( 'Projects', 'gend-society' ),
-			'icon'     => 'portfolio',
-			'blurb'    => __( 'Team dashboards your members work in.', 'gend-society' ),
-			'active'   => $has_proj,
-			'requires' => __( 'Project Services', 'gend-society' ),
-			'groups'   => array(
-				array(
-					'items' => array(
-						array( 'id' => 'team-dashboard', 'label' => __( 'Team Dashboard Pages', 'gend-society' ), 'kind' => 'template', 'slug' => 'page-team-dashboard' ),
-						array( 'id' => 'team-dashboards', 'label' => __( 'Custom Team Dashboards', 'gend-society' ), 'kind' => 'admin', 'url' => admin_url( 'admin.php?page=psoo-projects&tab=dashboards' ) ),
-					),
-				),
-			),
-		),
+	),
 		array(
 			'id'       => 'social',
 			'label'    => __( 'Social', 'gend-society' ),
@@ -445,8 +457,8 @@ function gend_society_studio_sections() {
 						$sp_ready
 							? array( array( 'id' => 'activity-feed', 'label' => __( 'Activity Feed', 'gend-society' ), 'kind' => 'panel', 'panel' => 'social-pages', 'scope' => 'activity' ) )
 							: array( array( 'id' => 'activity-styling', 'label' => __( 'Activity Feed', 'gend-society' ), 'kind' => 'admin', 'url' => $layouts ? $layout_url( 'activity' ) : '' ) ),
-						$has_rewards || $has_cp
-							? array( array( 'id' => 'wallet', 'label' => __( 'Wallet Pages', 'gend-society' ), 'kind' => 'template', 'slug' => 'page-wallet' ) )
+						$has_rewards || $has_cp || $has_proj
+							? array( array( 'id' => 'wallet-pages', 'label' => __( 'Wallet Pages', 'gend-society' ), 'kind' => 'panel', 'panel' => 'dashboard-pages', 'area' => 'wallet' ) )
 							: array()
 					),
 				),
@@ -579,6 +591,373 @@ function gend_society_studio_shortcodes() {
 				'shows'       => array( __( 'Products with their commission rate', 'gend-society' ) ),
 				'audience'    => $login,
 			),
+			'woocommerce_my_account'     => array(
+				'label'       => __( 'WooCommerce My Account', 'gend-society' ),
+				'description' => __( 'The complete Store My Account dashboard with orders, downloads, addresses, subscriptions and account details.', 'gend-society' ),
+				'shows'       => array( __( 'Account navigation, orders, downloads, addresses and profile settings', 'gend-society' ) ),
+				'audience'    => $login,
+				'template'    => 'page-wc-account',
+			),
+			'store_purchase_options'     => array(
+				'label'       => __( 'Purchase Options', 'gend-society' ),
+				'description' => __( 'Displays store purchase options, point redemption and payment choices for a product or checkout.', 'gend-society' ),
+				'shows'       => array( __( 'Available purchase methods and options', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+			),
+			'gend_shop_plans'            => array(
+				'label'       => __( 'Store Plans', 'gend-society' ),
+				'description' => __( 'Membership and subscription plans available in the store.', 'gend-society' ),
+				'shows'       => array( __( 'Plan cards, pricing and subscribe buttons', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+			),
+			'gend_shop_spend'            => array(
+				'label'       => __( 'Spend Summary', 'gend-society' ),
+				'description' => __( 'Summary of the member’s store spending and tier progress.', 'gend-society' ),
+				'shows'       => array( __( 'Total spend, recent orders and tier status', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'gend_variation_cards'       => array(
+				'label'       => __( 'Variation Cards', 'gend-society' ),
+				'description' => __( 'Interactive variation selector cards for variable store products.', 'gend-society' ),
+				'shows'       => array( __( 'Product variations with price and add-to-cart controls', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+			),
+			'gend_cc_affiliate_portal'   => array(
+				'label'       => __( 'Affiliate Portal', 'gend-society' ),
+				'description' => __( 'Compact affiliate portal widget for referrals, links and payouts.', 'gend-society' ),
+				'shows'       => array( __( 'Affiliate stats, referral link and payout summary', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'gend_cc_affiliate_portal_full' => array(
+				'label'       => __( 'Affiliate Portal (Full)', 'gend-society' ),
+				'description' => __( 'Full-page affiliate and creator portal with analytics, assets and payouts.', 'gend-society' ),
+				'shows'       => array( __( 'Complete affiliate portal workspace', 'gend-society' ) ),
+				'audience'    => $login,
+				'template'    => 'page-affiliate-dashboard',
+			),
+			'member_smart_contracts'     => array(
+				'label'       => __( 'Member Smart Contracts', 'gend-society' ),
+				'description' => __( 'Lists active revenue-share and affiliate smart contracts for the member.', 'gend-society' ),
+				'shows'       => array( __( 'Contract terms, splits and payout status', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'referral_earnings_calculator' => array(
+				'label'       => __( 'Referral Earnings Calculator', 'gend-society' ),
+				'description' => __( 'Interactive calculator estimating potential referral commissions.', 'gend-society' ),
+				'shows'       => array( __( 'Sliders for referrals, order value and projected earnings', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+			),
+			'gs_affiliate_register'      => array(
+				'label'       => __( 'Affiliate Registration', 'gend-society' ),
+				'description' => __( 'Sign-up form for members or visitors to join the affiliate program.', 'gend-society' ),
+				'shows'       => array( __( 'Affiliate application form', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+			),
+			'gdc_affnet_offer'           => array(
+				'label'       => __( 'Affiliate Network Offer', 'gend-society' ),
+				'description' => __( 'Displays a single affiliate network offer card with tracking link.', 'gend-society' ),
+				'shows'       => array( __( 'Offer details, commission rate and share link', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'gdc_affnet_offers'          => array(
+				'label'       => __( 'Affiliate Network Offers', 'gend-society' ),
+				'description' => __( 'Browseable catalog of affiliate network offers.', 'gend-society' ),
+				'shows'       => array( __( 'Filterable list of active offers', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'gdc_affnet_welcome'         => array(
+				'label'       => __( 'Affiliate Network Welcome', 'gend-society' ),
+				'description' => __( 'Onboarding welcome banner for new affiliate network partners.', 'gend-society' ),
+				'shows'       => array( __( 'Welcome steps and quick-start links', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'psoo_vendor_dashboard'      => array(
+				'label'       => __( 'Vendor Dashboard', 'gend-society' ),
+				'description' => __( 'Full vendor and service provider dashboard with orders, tasks, analytics graphs and payouts.', 'gend-society' ),
+				'shows'       => array( __( 'Active orders, deliverables, revenue graphs and messages', 'gend-society' ) ),
+				'audience'    => $login,
+				'template'    => 'page-project-vendor',
+			),
+			'psoo_dashboard'             => array(
+				'label'       => __( 'Project Dashboard (Full)', 'gend-society' ),
+				'description' => __( 'The complete project workspace with customizable sections, task boards and analytics graphs.', 'gend-society' ),
+				'shows'       => array( __( 'Projects, tasks, milestones, team activity and performance charts', 'gend-society' ) ),
+				'audience'    => $login,
+				'template'    => 'page-team-dashboard',
+			),
+			'psoo_pm_group_projects'     => array(
+				'label'       => __( 'Group Projects', 'gend-society' ),
+				'description' => __( 'Project list and status cards scoped to a team or social group.', 'gend-society' ),
+				'shows'       => array( __( 'Group project cards and progress bars', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'psoo_project_manager_groups' => array(
+				'label'       => __( 'Project Manager Groups', 'gend-society' ),
+				'description' => __( 'Directory of project teams and workspaces the member belongs to.', 'gend-society' ),
+				'shows'       => array( __( 'Team cards, member counts and quick links', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'psoo_proposal_showcase'     => array(
+				'label'       => __( 'Proposal Showcase', 'gend-society' ),
+				'description' => __( 'Displays client proposals, scopes and approval actions.', 'gend-society' ),
+				'shows'       => array( __( 'Proposal cards, pricing and approve/decline actions', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'psoo_member_task_checkout'  => array(
+				'label'       => __( 'Member Task Checkout', 'gend-society' ),
+				'description' => __( 'Checkout widget for purchasing or funding project tasks.', 'gend-society' ),
+				'shows'       => array( __( 'Task selection, credit balance and checkout form', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'psoo_group_directory'       => array(
+				'label'       => __( 'Project Group Directory', 'gend-society' ),
+				'description' => __( 'Searchable directory of public and member project groups.', 'gend-society' ),
+				'shows'       => array( __( 'Searchable group grid with join buttons', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+			),
+			'task_balance_checkout'      => array(
+				'label'       => __( 'Task Balance Checkout', 'gend-society' ),
+				'description' => __( 'Top-up and checkout form for task credits.', 'gend-society' ),
+				'shows'       => array( __( 'Credit packages and instant checkout', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'project_consultant_calculator' => array(
+				'label'       => __( 'Consultant Calculator', 'gend-society' ),
+				'description' => __( 'Interactive project scope and consultant rate estimator.', 'gend-society' ),
+				'shows'       => array( __( 'Scope inputs and estimated cost/timeline', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+			),
+			'em_careers'                 => array(
+				'label'       => __( 'Job Listings', 'gend-society' ),
+				'description' => __( 'Open roles and career opportunities with filterable listings.', 'gend-society' ),
+				'shows'       => array( __( 'Job cards, filters and apply buttons', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+				'template'    => 'page-jobs',
+			),
+			'em_application_status'      => array(
+				'label'       => __( 'Application Status', 'gend-society' ),
+				'description' => __( 'Tracks the member’s submitted job applications.', 'gend-society' ),
+				'shows'       => array( __( 'Application list and current review stage', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'gend_bookings'              => array(
+				'label'       => __( 'Bookings', 'gend-society' ),
+				'description' => __( 'Calendar and booking manager for appointments and sessions.', 'gend-society' ),
+				'shows'       => array( __( 'Upcoming bookings and scheduling calendar', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'gend_my_tickets'            => array(
+				'label'       => __( 'My Support Tickets', 'gend-society' ),
+				'description' => __( 'Member support ticket list and reply thread.', 'gend-society' ),
+				'shows'       => array( __( 'Open/closed tickets and new ticket form', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'gend_retainer_page'         => array(
+				'label'       => __( 'Retainer Workspace', 'gend-society' ),
+				'description' => __( 'Client retainer hours, deliverables and billing overview.', 'gend-society' ),
+				'shows'       => array( __( 'Retainer balance, usage log and invoices', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'gend_retainer_plans'        => array(
+				'label'       => __( 'Retainer Plans', 'gend-society' ),
+				'description' => __( 'Pricing and tier comparison for monthly retainers.', 'gend-society' ),
+				'shows'       => array( __( 'Retainer tier cards and sign-up buttons', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+			),
+			'gend_task_credit_rate'      => array(
+				'label'       => __( 'Task Credit Rate', 'gend-society' ),
+				'description' => __( 'Displays current task credit conversion rates.', 'gend-society' ),
+				'shows'       => array( __( 'Credit-to-currency rate table', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+			),
+			'gend_wallet'                => array(
+				'label'       => __( 'Full Wallet Dashboard', 'gend-society' ),
+				'description' => __( 'The member’s complete wallet dashboard with all point cards, balances, transfers and history.', 'gend-society' ),
+				'shows'       => array( __( 'Point balance cards, exchange, transfers and ledger history', 'gend-society' ) ),
+				'audience'    => $login,
+				'template'    => 'page-wallet',
+			),
+			'psoo_wallet_dashboard'      => array(
+				'label'       => __( 'Points Wallet Dashboard', 'gend-society' ),
+				'description' => __( 'Project and service points wallet with escrow, payouts and balances.', 'gend-society' ),
+				'shows'       => array( __( 'Wallet balance cards, escrow and payout actions', 'gend-society' ) ),
+				'audience'    => $login,
+				'template'    => 'page-wallet-points',
+			),
+			'mycred_my_balance'          => array(
+				'label'       => __( 'My Balance Card', 'gend-society' ),
+				'description' => __( 'Single point-type balance card for the logged-in member.', 'gend-society' ),
+				'shows'       => array( __( 'Current point balance for a specific point type', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_my_balance_converted' => array(
+				'label'       => __( 'Converted Balance Card', 'gend-society' ),
+				'description' => __( 'Shows the member’s point balance converted to currency value.', 'gend-society' ),
+				'shows'       => array( __( 'Converted balance figure', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_total_balance'       => array(
+				'label'       => __( 'Total Balance Card', 'gend-society' ),
+				'description' => __( 'Combined balance across multiple point types.', 'gend-society' ),
+				'shows'       => array( __( 'Aggregated point balance', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_history'             => array(
+				'label'       => __( 'Points Ledger History', 'gend-society' ),
+				'description' => __( 'Chronological log of points earned, spent and transferred.', 'gend-society' ),
+				'shows'       => array( __( 'Filterable points transaction table', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_transfer'            => array(
+				'label'       => __( 'Transfer Points', 'gend-society' ),
+				'description' => __( 'Form allowing members to send points to another user.', 'gend-society' ),
+				'shows'       => array( __( 'Recipient selector, amount input and transfer button', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_send'                => array(
+				'label'       => __( 'Quick Send Points', 'gend-society' ),
+				'description' => __( 'One-click button to tip or send points to a recipient.', 'gend-society' ),
+				'shows'       => array( __( 'Action button to send preset points', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'point_exchange_list'        => array(
+				'label'       => __( 'Point Exchange List', 'gend-society' ),
+				'description' => __( 'Interactive point-to-point exchange rates and swap controls.', 'gend-society' ),
+				'shows'       => array( __( 'Exchangeable point pairs and swap form', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'transferable_points_list'   => array(
+				'label'       => __( 'Transferable Points List', 'gend-society' ),
+				'description' => __( 'Lists all point types eligible for member-to-member transfers.', 'gend-society' ),
+				'shows'       => array( __( 'Point cards with transfer limits and balances', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'withdrawable_point_types'   => array(
+				'label'       => __( 'Withdrawable Point Types', 'gend-society' ),
+				'description' => __( 'Lists point types eligible for cashout or withdrawal.', 'gend-society' ),
+				'shows'       => array( __( 'Withdrawable balances and payout buttons', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_buy'                 => array(
+				'label'       => __( 'Buy Points Button', 'gend-society' ),
+				'description' => __( 'Quick purchase button for buying a point package.', 'gend-society' ),
+				'shows'       => array( __( 'Buy points CTA button', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_buy_form'            => array(
+				'label'       => __( 'Buy Points Form', 'gend-society' ),
+				'description' => __( 'Interactive form to purchase points with payment gateway selection.', 'gend-society' ),
+				'shows'       => array( __( 'Amount selector and checkout button', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_cashcred'            => array(
+				'label'       => __( 'Cashout Request', 'gend-society' ),
+				'description' => __( 'Member withdrawal request form and payout history.', 'gend-society' ),
+				'shows'       => array( __( 'Withdrawal form, gateway selector and status log', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_give'                => array(
+				'label'       => __( 'Reward Trigger', 'gend-society' ),
+				'description' => __( 'Awards points automatically when viewed or triggered.', 'gend-society' ),
+				'shows'       => array( __( 'Confirmation message when points are awarded', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_load_coupon'         => array(
+				'label'       => __( 'Redeem Coupon', 'gend-society' ),
+				'description' => __( 'Coupon code redemption box for claiming bonus points.', 'gend-society' ),
+				'shows'       => array( __( 'Coupon input field and redeem button', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_leaderboard'         => array(
+				'label'       => __( 'Points Leaderboard', 'gend-society' ),
+				'description' => __( 'Ranked leaderboard of top members by point balance.', 'gend-society' ),
+				'shows'       => array( __( 'Ranked member list with avatars and balances', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+			),
+			'mycred_leaderboard_position' => array(
+				'label'       => __( 'My Leaderboard Position', 'gend-society' ),
+				'description' => __( 'Shows the logged-in member’s current rank on the leaderboard.', 'gend-society' ),
+				'shows'       => array( __( 'Current numeric rank badge', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_my_rank'             => array(
+				'label'       => __( 'My Current Rank', 'gend-society' ),
+				'description' => __( 'Displays the member’s current rank title and logo.', 'gend-society' ),
+				'shows'       => array( __( 'Rank badge and title', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_my_ranks'            => array(
+				'label'       => __( 'All My Ranks', 'gend-society' ),
+				'description' => __( 'Displays the member’s ranks across every point type.', 'gend-society' ),
+				'shows'       => array( __( 'Rank cards per point type', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_list_ranks'          => array(
+				'label'       => __( 'Available Ranks', 'gend-society' ),
+				'description' => __( 'Lists all ranks and point thresholds in the program.', 'gend-society' ),
+				'shows'       => array( __( 'Rank tiers and requirements', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+			),
+			'mycred_rank_plus'           => array(
+				'label'       => __( 'Rank Progress Card', 'gend-society' ),
+				'description' => __( 'Enhanced rank card with progress bar toward the next tier.', 'gend-society' ),
+				'shows'       => array( __( 'Current rank, progress bar and next tier goal', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_my_badges'           => array(
+				'label'       => __( 'My Badges', 'gend-society' ),
+				'description' => __( 'Grid of achievement badges earned by the member.', 'gend-society' ),
+				'shows'       => array( __( 'Earned badge icons and levels', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_badges'              => array(
+				'label'       => __( 'All Badges', 'gend-society' ),
+				'description' => __( 'Catalog of all available achievement badges.', 'gend-society' ),
+				'shows'       => array( __( 'Badge grid with unlock requirements', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+			),
+			'mycred_badges_list'         => array(
+				'label'       => __( 'Badges List', 'gend-society' ),
+				'description' => __( 'Compact list view of achievement badges.', 'gend-society' ),
+				'shows'       => array( __( 'Badge list with descriptions', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+			),
+			'mycred_chart_circulation'   => array(
+				'label'       => __( 'Points Circulation Chart', 'gend-society' ),
+				'description' => __( 'Visualizes total points in circulation over time.', 'gend-society' ),
+				'shows'       => array( __( 'Circulation analytics chart', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+			),
+			'mycred_chart_gain_loss'     => array(
+				'label'       => __( 'Gain & Loss Chart', 'gend-society' ),
+				'description' => __( 'Compares points earned vs. points spent.', 'gend-society' ),
+				'shows'       => array( __( 'Gain/loss bar or line chart', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_chart_top_balances'  => array(
+				'label'       => __( 'Top Balances Chart', 'gend-society' ),
+				'description' => __( 'Chart showing top member point balances.', 'gend-society' ),
+				'shows'       => array( __( 'Top balances bar chart', 'gend-society' ) ),
+				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
+			),
+			'mycred_chart_balance_history' => array(
+				'label'       => __( 'Balance History Chart', 'gend-society' ),
+				'description' => __( 'Line chart of the member’s point balance over time.', 'gend-society' ),
+				'shows'       => array( __( 'Personal balance history graph', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'mycred_referral_stats'      => array(
+				'label'       => __( 'Referral Points Stats', 'gend-society' ),
+				'description' => __( 'Shows points earned from member referrals.', 'gend-society' ),
+				'shows'       => array( __( 'Referral sign-ups and point rewards', 'gend-society' ) ),
+				'audience'    => $login,
+			),
+			'view_member_point_types'    => array(
+				'label'       => __( 'Member Point Cards', 'gend-society' ),
+				'description' => __( 'Displays individual point-type cards for the member.', 'gend-society' ),
+				'shows'       => array( __( 'Modular point cards per currency/token', 'gend-society' ) ),
+				'audience'    => $login,
+			),
 		)
 	);
 }
@@ -596,8 +975,10 @@ function gend_society_studio_shortcode_items( array $tags ) {
 		if ( ! shortcode_exists( $tag ) ) {
 			continue;
 		}
+		// Named after its GenD block when it has one (the address bar never shows a plugin's own name).
+		$block   = function_exists( 'gend_society_lb_block_for_tag' ) ? gend_society_lb_block_for_tag( $tag ) : '';
 		$items[] = array(
-			'id'    => 'sc-' . str_replace( '_', '-', $tag ),
+			'id'    => $block ? preg_replace( '#^gend-society/(live-)?#', '', $block ) : 'sc-' . str_replace( '_', '-', $tag ),
 			'label' => isset( $info[ $tag ]['label'] ) ? $info[ $tag ]['label'] : $tag,
 			'kind'  => 'panel',
 			'panel' => 'shortcode',
@@ -684,6 +1065,15 @@ function gend_society_studio_enqueue( $hook ) {
 		wp_enqueue_script( 'gs-social-pages', GEND_SOCIETY_URL . 'assets/social-pages.js', array( 'wp-api-fetch', 'wp-i18n' ), GEND_SOCIETY_VERSION . '.' . filemtime( GEND_SOCIETY_DIR . 'assets/social-pages.js' ), true );
 		wp_set_script_translations( 'gs-social-pages', 'gend-society' );
 		$deps[] = 'gs-social-pages';
+	}
+	if ( function_exists( 'gend_society_dp_areas' ) ) {
+		// Wallet / Projects / My Account panels in the Group/Profile Pages style (inc/dashboard-pages.php).
+		if ( ! wp_style_is( 'gs-social-pages', 'enqueued' ) ) {
+			wp_enqueue_style( 'gs-social-pages', GEND_SOCIETY_URL . 'assets/social-pages.css', array( 'gs-design-studio' ), GEND_SOCIETY_VERSION . '.' . filemtime( GEND_SOCIETY_DIR . 'assets/social-pages.css' ) );
+		}
+		wp_enqueue_script( 'gs-dashboard-pages', GEND_SOCIETY_URL . 'assets/dashboard-pages.js', array( 'wp-i18n' ), GEND_SOCIETY_VERSION . '.' . filemtime( GEND_SOCIETY_DIR . 'assets/dashboard-pages.js' ), true );
+		wp_set_script_translations( 'gs-dashboard-pages', 'gend-society' );
+		$deps[] = 'gs-dashboard-pages';
 	}
 	if ( function_exists( 'gend_society_bk_get' ) ) {
 		// Branding › Voice & Tone, App Styling, Cast Members (inc/brand-kit.php).
@@ -881,6 +1271,8 @@ function gend_society_studio_embed_css() {
 		. 'body.gs-studio-embed{--gs-header-h:0px!important}body.gs-studio-embed::before,body.gs-studio-embed::after{display:none!important}:root{background:#0b0e14!important}'
 		. '#main-3d-header,.header-anchor-wrap,#wpadminbar,#adminmenumain,#wpfooter,aipa-widget,.gs-frontend-bar,.update-nag,.em-chat-widget,.em-chat-panel,#gm-cc,.gm-cc-open{display:none!important}'
 		. 'html.wp-toolbar{padding-top:0!important}#wpcontent,#wpfooter{margin-left:0!important}#wpbody-content{padding-top:0!important}'
+		// An embedded block editor fills its frame: only its canvas scrolls (two scrollbars otherwise). 2026-11-30.
+		. 'html:has(body.gs-studio-embed.block-editor-page),body.gs-studio-embed.block-editor-page{overflow:hidden!important;height:100%!important}body.gs-studio-embed.block-editor-page .interface-interface-skeleton{top:0!important;left:0!important}'
 		. 'body.gs-studio-embed .edit-site-layout__view-mode-toggle-container,body.gs-studio-embed .edit-site-site-hub__view-mode-toggle-container,body.gs-studio-embed .editor-header__back-button,body.gs-studio-embed .edit-site-layout__hub,body.gs-studio-embed .edit-post-fullscreen-mode-close{visibility:hidden!important;pointer-events:none!important}'
 		. '</style>';
 }
@@ -965,6 +1357,343 @@ function gend_society_studio_register_rest() {
 			},
 		)
 	);
+	register_rest_route(
+		'gend-society/v1',
+		'/studio/wc-account-endpoints',
+		array(
+			array(
+				'methods'             => 'GET',
+				'callback'            => 'gend_society_studio_rest_wc_endpoints_get',
+				'permission_callback' => function () {
+					return current_user_can( 'edit_theme_options' );
+				},
+			),
+			array(
+				'methods'             => 'POST',
+				'callback'            => 'gend_society_studio_rest_wc_endpoints_post',
+				'permission_callback' => function () {
+					return current_user_can( 'edit_theme_options' );
+				},
+			),
+		)
+	);
+}
+
+/**
+ * Option key mapping WooCommerce My Account endpoints to custom visual-editor page IDs.
+ */
+const GEND_SOCIETY_WC_ENDPOINT_PAGES_OPT = 'gend_society_wc_endpoint_pages';
+
+/**
+ * Returns all WooCommerce My Account menu pages and their visual-editor page status.
+ *
+ * @return WP_REST_Response
+ */
+function gend_society_studio_rest_wc_endpoints_get() {
+	$items = function_exists( 'gend_society_scx_wc_menu_items' ) ? gend_society_scx_wc_menu_items() : array();
+	$saved = (array) get_option( GEND_SOCIETY_WC_ENDPOINT_PAGES_OPT, array() );
+	$list  = array();
+	foreach ( $items as $ep => $label ) {
+		$pid        = isset( $saved[ $ep ] ) ? absint( $saved[ $ep ] ) : 0;
+		$post       = $pid ? get_post( $pid ) : null;
+		$customized = $post && 'page' === $post->post_type && 'trash' !== $post->post_status;
+		if ( ! $customized ) {
+			$pid = 0;
+		}
+		$list[] = array(
+			'endpoint'   => $ep,
+			'label'      => wp_strip_all_tags( (string) $label ),
+			'canEdit'    => ( 'customer-logout' !== $ep ),
+			'pageId'     => $pid,
+			'customized' => $customized,
+			'editUrl'    => $customized ? admin_url( 'post.php?post=' . (int) $pid . '&action=edit&gs_studio_embed=1' ) : '',
+		);
+	}
+	$wc_id   = function_exists( 'wc_get_page_id' ) ? (int) wc_get_page_id( 'myaccount' ) : 0;
+	$wc_post = $wc_id > 0 ? get_post( $wc_id ) : null;
+	return rest_ensure_response(
+		array(
+			'endpoints'     => $list,
+			'wcPageId'      => $wc_post ? $wc_id : 0,
+			'wcPageEditUrl' => $wc_post ? admin_url( 'post.php?post=' . (int) $wc_id . '&action=edit&gs_studio_embed=1' ) : '',
+		)
+	);
+}
+
+/**
+ * Creates/opens or resets a visual-editor page for a WooCommerce My Account endpoint.
+ *
+ * @param WP_REST_Request $request Request with action (create|reset), endpoint, label.
+ * @return WP_REST_Response|WP_Error
+ */
+function gend_society_studio_rest_wc_endpoints_post( WP_REST_Request $request ) {
+	$action = sanitize_key( (string) $request->get_param( 'action' ) );
+	$ep     = sanitize_key( (string) $request->get_param( 'endpoint' ) );
+	$label  = sanitize_text_field( (string) $request->get_param( 'label' ) );
+	if ( '' === $ep || 'customer-logout' === $ep ) {
+		return new WP_Error( 'gs_wc_ep', __( 'Invalid My Account endpoint.', 'gend-society' ), array( 'status' => 400 ) );
+	}
+	$saved = (array) get_option( GEND_SOCIETY_WC_ENDPOINT_PAGES_OPT, array() );
+	if ( 'reset' === $action ) {
+		$pid = isset( $saved[ $ep ] ) ? absint( $saved[ $ep ] ) : 0;
+		unset( $saved[ $ep ] );
+		update_option( GEND_SOCIETY_WC_ENDPOINT_PAGES_OPT, $saved, false );
+		if ( $pid && get_post_meta( $pid, '_gs_wc_endpoint', true ) === $ep ) {
+			wp_trash_post( $pid );
+		}
+		return rest_ensure_response( array( 'ok' => true, 'endpoint' => $ep ) );
+	}
+
+	$pid  = isset( $saved[ $ep ] ) ? absint( $saved[ $ep ] ) : 0;
+	$post = $pid ? get_post( $pid ) : null;
+	if ( ! $post || 'page' !== $post->post_type || 'trash' === $post->post_status ) {
+		$title   = sprintf( /* translators: %s: My Account menu label */ __( 'My Account — %s', 'gend-society' ), $label ? $label : ucfirst( $ep ) );
+		$content = gend_society_studio_wc_endpoint_default_content( $ep, $label );
+		$pid     = wp_insert_post(
+			array(
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_title'   => $title,
+				'post_content' => $content,
+			),
+			true
+		);
+		if ( is_wp_error( $pid ) ) {
+			return $pid;
+		}
+		update_post_meta( $pid, '_gs_wc_endpoint', $ep );
+		$saved[ $ep ] = (int) $pid;
+		update_option( GEND_SOCIETY_WC_ENDPOINT_PAGES_OPT, $saved, false );
+	}
+	return rest_ensure_response(
+		array(
+			'ok'       => true,
+			'endpoint' => $ep,
+			'pageId'   => (int) $pid,
+			'editUrl'  => admin_url( 'post.php?post=' . (int) $pid . '&action=edit&gs_studio_embed=1' ),
+		)
+	);
+}
+
+/**
+ * Builds an editable visual-editor block layout for a WooCommerce My Account endpoint page.
+ *
+ * @param string $ep    Endpoint slug.
+ * @param string $label Human-readable menu label.
+ * @return string
+ */
+function gend_society_studio_wc_endpoint_default_content( $ep, $label ) {
+	$heading = $label ? $label : ucwords( str_replace( '-', ' ', $ep ) );
+	$subtitles = array(
+		'dashboard'       => __( 'Overview of your account activity, invoices, downloads, and active assets.', 'gend-society' ),
+		'wallet'          => __( 'Manage your wallet balance, store credits, and transaction history.', 'gend-society' ),
+		'orders'          => __( 'View your recent orders, track status, and download order invoices.', 'gend-society' ),
+		'memberships'     => __( 'Review your active memberships, benefits, and renewal details.', 'gend-society' ),
+		'subscriptions'   => __( 'Manage recurring subscriptions, billing cycles, and plan changes.', 'gend-society' ),
+		'downloads'       => __( 'Access your purchased digital downloads and license keys.', 'gend-society' ),
+		'edit-address'    => __( 'Update your billing and shipping addresses.', 'gend-society' ),
+		'payment-methods' => __( 'Manage your saved payment methods and default card.', 'gend-society' ),
+		'edit-account'    => __( 'Update your display name, email address, and password.', 'gend-society' ),
+		'earnings'        => __( 'Track your affiliate commissions, referrals, and payouts.', 'gend-society' ),
+	);
+	$subtitle = isset( $subtitles[ $ep ] ) ? $subtitles[ $ep ] : __( 'Customize this My Account section using the visual editor.', 'gend-society' );
+	$widget   = '[woocommerce_my_account endpoint="' . esc_attr( $ep ) . '"]';
+	if ( 'wallet' === $ep && shortcode_exists( 'gend_wallet' ) ) {
+		$widget = '[gend_wallet]';
+	} elseif ( 'earnings' === $ep && shortcode_exists( 'affiliate_earnings' ) ) {
+		$widget = '[affiliate_earnings]';
+	}
+	// Builder HTML: each nav pill = individual data-gsb-kind="button" widget (individually selectable/styleable).
+	// Endpoint content = data-gsb-kind="live" widget so inspector shows "Account Block Style" panel.
+	$nav_items = array(
+		'dashboard' => 'Dashboard', 'wallet' => 'Wallet', 'orders' => 'Orders',
+		'downloads' => 'Downloads', 'edit-address' => 'Addresses', 'edit-account' => 'Account Details',
+		'payment-methods' => 'Payment Methods', 'customer-logout' => 'Log out',
+	);
+	$pill_widgets = '';
+	foreach ( $nav_items as $nav_ep => $nav_label ) {
+		$is_active = ( $nav_ep === $ep );
+		if ( $is_active ) {
+			$pill_style = 'display:inline-flex;align-items:center;padding:var(--gam-pad-y,8px) var(--gam-pad-x,16px);border-radius:var(--gam-radius,999px);background:var(--gam-active-bg,rgba(182,8,201,.22));border:1px solid var(--gam-active-border,rgba(225,0,255,.5));color:var(--gam-active-color,#fff);text-decoration:none;font:600 13px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;';
+		} else {
+			$pill_style = 'display:inline-flex;align-items:center;padding:var(--gam-pad-y,8px) var(--gam-pad-x,16px);border-radius:var(--gam-radius,999px);background:var(--gam-bg,rgba(255,255,255,.06));border:1px solid var(--gam-border,rgba(255,255,255,.12));color:var(--gam-color,#e2e8f0);text-decoration:none;font:500 13px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;';
+		}
+		$pill_widgets .= '<a data-gsb="widget" data-gsb-kind="button" class="gsb-btn' . ( $is_active ? ' gsb-btn--primary' : '' ) . '" href="#' . esc_attr( $nav_ep ) . '" style="' . $pill_style . '">' . esc_html( $nav_label ) . '</a>';
+	}
+	// Live widget for endpoint content — renders live preview and shows Account Block Style inspector.
+	// Keep double quotes unescaped (do not use esc_html) so WordPress shortcode_parse_atts() parses endpoint="...".
+	$sc_safe = str_replace( array( '<', '>' ), array( '&lt;', '&gt;' ), $widget );
+	$sc_html = '<div data-gsb="widget" data-gsb-kind="live" class="gsb-live" data-gsb-name="' . esc_attr( ucwords( str_replace( '-', ' ', $ep ) ) ) . '"><div class="gsb-live-src">' . $sc_safe . '</div></div>';
+	return implode( "\n", array(
+		'<section data-gsb="section" data-gsb-host class="gsb-section alignfull" style="padding: 32px 28px; gap: 20px;">',
+		'<div data-gsb="container" class="gsb-c" style="flex-direction:row;flex-wrap:wrap;gap:var(--gam-gap,8px);padding:0;align-items:center;">',
+		$pill_widgets,
+		'</div>',
+		'<div data-gsb="container" class="gsb-c gsb-card" style="border-radius:16px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);padding:24px 28px;gap:10px;">',
+		'<h2 style="margin:0;">' . esc_html( $heading ) . '</h2>',
+		'<p style="margin:0;opacity:.75;">' . esc_html( $subtitle ) . '</p>',
+		'</div>',
+		'<div data-gsb="container" class="gsb-c" style="border-radius:16px;border:1px solid rgba(255,255,255,0.10);background:rgba(255,255,255,0.02);padding:24px 28px;">',
+		$sc_html,
+		'</div>',
+		'<div data-gsb="container" class="gsb-c" style="border-radius:14px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);padding:18px 24px;">',
+		'<p style="margin:0;">Questions or concerns? Contact our support team anytime.</p>',
+		'</div>',
+		'</section>',
+	) );
+}
+
+add_filter( 'pre_do_shortcode_tag', 'gend_society_studio_wc_endpoint_shortcode', 10, 3 );
+/**
+ * Supports [woocommerce_my_account endpoint="..."] for building individual My Account pages in the visual editor.
+ *
+ * @param false|string $output Shortcode output.
+ * @param string       $tag    Shortcode tag.
+ * @param array|string $attr   Shortcode attributes.
+ * @return false|string
+ */
+function gend_society_studio_wc_endpoint_shortcode( $output, $tag, $attr ) {
+	if ( 'woocommerce_my_account' !== $tag || ! is_array( $attr ) || empty( $attr['endpoint'] ) || ! function_exists( 'WC' ) ) {
+		return $output;
+	}
+	$ep = sanitize_key( (string) $attr['endpoint'] );
+	if ( '' === $ep || ! empty( $GLOBALS['gend_society_wc_sc_rendering'] ) ) {
+		return $output;
+	}
+	if ( wp_style_is( 'woocommerce-general', 'registered' ) ) {
+		wp_enqueue_style( 'woocommerce-general' );
+	}
+	if ( wp_style_is( 'woocommerce-layout', 'registered' ) ) {
+		wp_enqueue_style( 'woocommerce-layout' );
+	}
+	if ( ! is_user_logged_in() ) {
+		ob_start();
+		wc_get_template( 'myaccount/form-login.php' );
+		return '<div class="woocommerce">' . ob_get_clean() . '</div>';
+	}
+	$GLOBALS['gend_society_wc_sc_rendering'] = $ep;
+	ob_start();
+	if ( 'dashboard' === $ep ) {
+		if ( function_exists( 'gw_acct_account_dashboard_on' ) && gw_acct_account_dashboard_on() && shortcode_exists( 'gend_wallet' ) ) {
+			$GLOBALS['gw_acct_first'] = 'invoices';
+			echo '<div class="gw-acct-dash">' . do_shortcode( '[gend_wallet]' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			unset( $GLOBALS['gw_acct_first'] );
+			do_action( 'woocommerce_account_dashboard' );
+		} else {
+			wc_get_template(
+				'myaccount/dashboard.php',
+				array(
+					'current_user' => get_user_by( 'id', get_current_user_id() ),
+				)
+			);
+		}
+	} else {
+		$arg = isset( $attr['order_id'] ) ? sanitize_text_field( (string) $attr['order_id'] ) : '';
+		do_action( 'woocommerce_account_' . $ep . '_endpoint', $arg );
+	}
+	$GLOBALS['gend_society_wc_sc_rendering'] = false;
+	$ep_css = '<style>'
+		. '.gend-ep-styled{color:var(--gae-text,inherit);width:100%;}'
+		. '.gend-ep-styled table.shop_table{background:var(--gae-bg,rgba(255,255,255,.03))!important;border:1px solid var(--gae-border,rgba(255,255,255,.10))!important;border-radius:var(--gae-radius,14px)!important;border-collapse:separate!important;border-spacing:0!important;overflow:hidden;width:100%;margin:0!important;}'
+		. '.gend-ep-styled table.shop_table th{color:var(--gae-accent,#e2e8f0)!important;border-bottom:1px solid var(--gae-border,rgba(255,255,255,.10))!important;padding:12px 16px!important;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;background:rgba(255,255,255,.02)!important;}'
+		. '.gend-ep-styled table.shop_table td{color:var(--gae-text,#e2e8f0)!important;border-bottom:1px solid var(--gae-border,rgba(255,255,255,.06))!important;padding:12px 16px!important;vertical-align:middle!important;}'
+		. '.gend-ep-styled table.shop_table tr:last-child td{border-bottom:none!important;}'
+		. '.gend-ep-styled table.shop_table_responsive tr td::before{color:var(--gae-accent,#a1a1aa)!important;font-weight:600!important;}'
+		. '.gend-ep-styled .woocommerce-orders-table__cell-order-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;}'
+		. '.gend-ep-styled .woocommerce-Address,.gend-ep-styled .woocommerce-Message,.gend-ep-styled .woocommerce-info{background:var(--gae-bg,rgba(255,255,255,.03))!important;border:1px solid var(--gae-border,rgba(255,255,255,.10))!important;border-radius:var(--gae-radius,14px)!important;padding:16px 20px!important;}'
+		. '.gend-ep-styled .button,.gend-ep-styled button,.gend-ep-styled .woocommerce-Button{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:8px 14px!important;font-size:12px!important;font-weight:600!important;line-height:1.2!important;background:var(--gae-btn-bg,var(--wp--preset--color--brand-primary,#b608c9))!important;color:var(--gae-btn-text,#fff)!important;border-radius:var(--gae-radius,10px)!important;border:none!important;text-decoration:none!important;cursor:pointer;margin:0!important;}'
+		. '.gend-ep-styled a:not(.button){color:var(--gae-accent,inherit);}'
+		. '</style>';
+	return $ep_css . '<div class="woocommerce gend-ep-styled"><div class="woocommerce-MyAccount-content">' . ob_get_clean() . '</div></div>';
+}
+
+add_shortcode( 'gend_account_menu', 'gend_society_studio_wc_account_menu_shortcode' );
+/**
+ * Renders only the WooCommerce My Account navigation menu so it can be placed and styled anywhere.
+ *
+ * @param array|string $atts Shortcode attributes.
+ * @return string
+ */
+function gend_society_studio_wc_account_menu_shortcode( $atts = array() ) {
+	if ( ! function_exists( 'woocommerce_account_navigation' ) ) {
+		return '';
+	}
+	$atts   = shortcode_atts( array( 'layout' => 'horizontal' ), $atts, 'gend_account_menu' );
+	$layout = 'vertical' === $atts['layout'] ? 'vertical' : 'horizontal';
+	ob_start();
+	woocommerce_account_navigation();
+	$nav = ob_get_clean();
+	$css = '<style>.gend-glass-vault .gend-account-menu-wrap .woocommerce-MyAccount-navigation{display:block!important;}.gend-account-menu-wrap .woocommerce-MyAccount-navigation{width:100%!important;float:none!important;margin:0 0 16px!important;}.gend-account-menu-wrap[data-layout="horizontal"] .woocommerce-MyAccount-navigation ul{display:flex!important;flex-wrap:wrap!important;gap:var(--gam-gap,8px)!important;list-style:none!important;margin:0!important;padding:0!important;}.gend-account-menu-wrap[data-layout="horizontal"] .woocommerce-MyAccount-navigation li{margin:0!important;padding:0!important;list-style:none!important;}.gend-account-menu-wrap .woocommerce-MyAccount-navigation li a{display:inline-flex;align-items:center;padding:var(--gam-pad-y,8px) var(--gam-pad-x,16px);border-radius:var(--gam-radius,999px);background:var(--gam-bg,rgba(255,255,255,.06));border:1px solid var(--gam-border,rgba(255,255,255,.12));color:var(--gam-color,inherit)!important;text-decoration:none!important;transition:all .2s ease;}.gend-account-menu-wrap .woocommerce-MyAccount-navigation li.is-active a,.gend-account-menu-wrap .woocommerce-MyAccount-navigation li a:hover{background:var(--gam-active-bg,rgba(182,8,201,.22))!important;border-color:var(--gam-active-border,rgba(225,0,255,.5))!important;color:var(--gam-active-color,#fff)!important;}.gend-account-menu-wrap[data-layout="vertical"] .woocommerce-MyAccount-navigation ul{display:flex!important;flex-direction:column!important;gap:var(--gam-gap,6px)!important;list-style:none!important;margin:0!important;padding:0!important;}.gend-account-menu-wrap[data-layout="vertical"] .woocommerce-MyAccount-navigation li{margin:0!important;padding:0!important;list-style:none!important;}.gend-account-menu-wrap[data-layout="vertical"] .woocommerce-MyAccount-navigation li a{width:100%;border-radius:var(--gam-radius,12px);}</style>';
+	return $css . '<div class="woocommerce gend-account-menu-wrap" data-layout="' . esc_attr( $layout ) . '">' . $nav . '</div>';
+}
+
+add_shortcode( 'gend_account_content', 'gend_society_studio_wc_account_content_shortcode' );
+/**
+ * Renders only the active WooCommerce My Account endpoint content (including custom visual-editor pages).
+ *
+ * @return string
+ */
+function gend_society_studio_wc_account_content_shortcode() {
+	if ( ! function_exists( 'WC' ) ) {
+		return '';
+	}
+	if ( ! is_user_logged_in() ) {
+		ob_start();
+		wc_get_template( 'myaccount/form-login.php' );
+		return '<div class="woocommerce">' . ob_get_clean() . '</div>';
+	}
+	ob_start();
+	do_action( 'woocommerce_account_content' );
+	return '<div class="woocommerce gend-account-content-wrap"><div class="woocommerce-MyAccount-content">' . ob_get_clean() . '</div></div>';
+}
+
+add_action( 'woocommerce_account_content', 'gend_society_studio_wc_endpoint_override', 4 );
+/**
+ * Renders a custom visual-editor page when a WooCommerce My Account endpoint has been customized.
+ */
+function gend_society_studio_wc_endpoint_override() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- canvas flag check only.
+	if ( is_admin() || ! empty( $_REQUEST['gsb_canvas'] ) || ! empty( $GLOBALS['gend_society_wc_ep_override'] ) || ! function_exists( 'WC' ) || ! WC()->query ) {
+		return;
+	}
+	$ep = WC()->query->get_current_endpoint();
+	if ( '' === $ep ) {
+		$ep = 'dashboard';
+	}
+	$saved = (array) get_option( GEND_SOCIETY_WC_ENDPOINT_PAGES_OPT, array() );
+	$pid   = isset( $saved[ $ep ] ) ? absint( $saved[ $ep ] ) : 0;
+	if ( ! $pid ) {
+		return;
+	}
+	$post = get_post( $pid );
+	if ( ! $post || 'page' !== $post->post_type || 'publish' !== $post->post_status ) {
+		return;
+	}
+	if ( function_exists( 'gend_builder_maybe_enqueue_runtime' ) ) {
+		gend_builder_maybe_enqueue_runtime( $post->post_content, array() );
+	}
+	if ( function_exists( 'wc_print_notices' ) ) {
+		wc_print_notices();
+	}
+	remove_all_actions( 'woocommerce_account_content' );
+	$GLOBALS['gend_society_wc_ep_override'] = $ep;
+	$html = apply_filters( 'the_content', $post->post_content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+	$GLOBALS['gend_society_wc_ep_override'] = false;
+	// Rewrite builder placeholder #endpoint links on nav pills to live WooCommerce endpoint URLs.
+	if ( function_exists( 'wc_get_account_endpoint_url' ) ) {
+		$html = preg_replace_callback(
+			'/href="#([\w-]+)"/',
+			static function ( $m ) {
+				$target_ep = $m[1];
+				if ( 'customer-logout' === $target_ep || 'logout' === $target_ep ) {
+					return 'href="' . esc_url( wp_logout_url( wc_get_page_permalink( 'myaccount' ) ) ) . '"';
+				}
+				return 'href="' . esc_url( wc_get_account_endpoint_url( $target_ep ) ) . '"';
+			},
+			$html
+		);
+	}
+	echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }
 
 /**
@@ -1007,6 +1736,8 @@ function gend_society_studio_rest_shortcode( WP_REST_Request $request ) {
 			'template'    => isset( $info['template'] ) ? $info['template'] : '',
 			'pages'       => $pages,
 			'previewUrl'  => add_query_arg( 'gs_studio_shortcode', $tag, home_url( '/' ) ),
+			// Its live block (inc/live-blocks.php): what the studio offers instead of the shortcode.
+			'block'       => function_exists( 'gend_society_lb_block_for_tag' ) ? gend_society_lb_block_for_tag( $tag ) : '',
 		)
 	);
 }
@@ -1041,7 +1772,10 @@ function gend_society_studio_shortcode_preview() {
 		add_filter( 'show_admin_bar', '__return_false' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only preview for site editors.
 		$sc_id = isset( $_GET['gs_studio_sc_id'] ) ? sanitize_key( wp_unslash( $_GET['gs_studio_sc_id'] ) ) : '';
-		if ( $is_component && isset( $_GET['gs_scx_block'] ) && function_exists( 'gend_society_sb_render' ) ) {
+		if ( $is_component && isset( $_GET['gs_live_block'] ) && function_exists( 'gend_society_lb_preview' ) ) {
+			// A live block with all its settings (?gs_live_block=JSON), as it renders (inc/live-blocks.php).
+			$html = gend_society_lb_preview( $tag, wp_unslash( $_GET['gs_live_block'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded and sanitised in the renderer.
+		} elseif ( $is_component && isset( $_GET['gs_scx_block'] ) && function_exists( 'gend_society_sb_render' ) ) {
 			// A Sales block's own settings (?gs_scx_block=JSON), as the block renders them.
 			$custom = json_decode( wp_unslash( $_GET['gs_scx_block'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised in gend_society_scx_sanitize().
 			$custom = is_array( $custom ) ? $custom : array();
@@ -1146,7 +1880,21 @@ function gend_society_studio_specimen_page() {
 	$tagline = get_bloginfo( 'description' );
 	$logo_id = (int) get_option( 'site_logo' );
 	$logo    = $logo_id ? wp_get_attachment_image_url( $logo_id, 'full' ) : '';
-	$icon    = get_site_icon_url( 256 );
+	$img_url = static function ( $id, $fallback ) {
+		$u = $id ? wp_get_attachment_image_url( (int) $id, 'full' ) : '';
+		return $u ? $u : $fallback;
+	};
+	// One logo per background: light (main), dark, brand colour (falls back dark → main).
+	$logos = array( 'light' => $logo );
+	$logos['dark']  = $img_url( get_option( 'site_logo_dark' ), $logo );
+	$logos['brand'] = $img_url( get_option( 'site_logo_brand' ), $logos['dark'] );
+	$cover_pick     = (string) get_option( 'gend_society_guide_cover_logo', 'auto' );
+	$cover_logo     = isset( $logos[ $cover_pick ] ) ? $logos[ $cover_pick ] : $logos['dark'];
+	$pattern        = (string) get_option( 'gend_society_guide_pattern', '' );
+	$pattern_img    = 'image' === $pattern ? $img_url( get_option( 'gend_society_guide_pattern_image' ), '' ) : '';
+	$icon           = get_site_icon_url( 512 );
+	$icon_light     = $img_url( get_option( 'site_icon_light' ), '' );
+	$icon_mono      = $img_url( get_option( 'site_icon_mono' ), '' );
 	$palette = wp_get_global_settings( array( 'color', 'palette' ) );
 	$colors  = array();
 	foreach ( array( 'theme', 'custom' ) as $origin ) {
@@ -1186,9 +1934,10 @@ function gend_society_studio_specimen_page() {
 		'h5' => __( 'Overline', 'gend-society' ),
 		'h6' => __( 'Caption heading', 'gend-society' ),
 	);
-	$wordmark = function ( $class ) use ( $logo, $name ) {
-		if ( $logo ) {
-			return '<img class="' . esc_attr( $class ) . '" src="' . esc_url( $logo ) . '" alt="' . esc_attr( $name ) . '">';
+	$wordmark = function ( $class, $on = 'light' ) use ( $logos, $name ) {
+		$src = isset( $logos[ $on ] ) ? $logos[ $on ] : $logos['light'];
+		if ( $src ) {
+			return '<img class="' . esc_attr( $class ) . '" src="' . esc_url( $src ) . '" alt="' . esc_attr( $name ) . '">';
 		}
 		return '<div class="gsg-wordmark ' . esc_attr( $class ) . '"><h2 class="wp-block-heading">' . esc_html( $name ) . '</h2></div>';
 	};
@@ -1204,14 +1953,14 @@ function gend_society_studio_specimen_page() {
 <body <?php body_class( 'gs-studio-specimen' ); ?>>
 <div class="gsg">
 
-	<section class="gsg-cover" id="gsg-cover">
+	<section class="gsg-cover<?php echo $pattern ? ' has-pattern is-' . esc_attr( $pattern ) : ''; ?>" id="gsg-cover"<?php echo $pattern_img ? ' style="background-image:linear-gradient(rgba(10,12,16,.55),rgba(10,12,16,.55)),url(' . esc_url( $pattern_img ) . ')"' : ''; ?>>
 		<div class="gsg-row gsg-meta">
 			<span><?php echo esc_html( $name ); ?></span>
 			<span><?php esc_html_e( 'Brand Guidelines', 'gend-society' ); ?></span>
 			<span><?php echo esc_html( sprintf( /* translators: %s: month and year */ __( 'Edition 01 · %s', 'gend-society' ), $date ) ); ?></span>
 		</div>
 		<div class="gsg-cover-main">
-			<div class="gsg-cover-mark"><?php echo $wordmark( 'gsg-cover-logo' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure. ?></div>
+			<div class="gsg-cover-mark"><?php echo $cover_logo ? '<img class="gsg-cover-logo" src="' . esc_url( $cover_logo ) . '" alt="' . esc_attr( $name ) . '">' : $wordmark( 'gsg-cover-logo', 'dark' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped here / in the closure. ?></div>
 			<div class="gsg-cover-title"><?php esc_html_e( 'Identity', 'gend-society' ); ?><br><em><?php esc_html_e( 'System', 'gend-society' ); ?></em></div>
 			<?php if ( $tagline ) : ?>
 				<div class="gsg-cover-tagline"><?php echo esc_html( $tagline ); ?></div>
@@ -1258,18 +2007,54 @@ function gend_society_studio_specimen_page() {
 		</header>
 		<div class="gsg-logo-grid">
 			<figure class="gsg-logo-tile is-light"><?php echo $wordmark( 'gsg-logo' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure. ?><figcaption><?php esc_html_e( 'Primary · on light', 'gend-society' ); ?></figcaption></figure>
-			<figure class="gsg-logo-tile is-dark"><?php echo $wordmark( 'gsg-logo' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure. ?><figcaption><?php esc_html_e( 'Reversed · on dark', 'gend-society' ); ?></figcaption></figure>
-			<?php if ( $accent ) : ?>
-				<figure class="gsg-logo-tile" style="background:var(--wp--preset--color--<?php echo esc_attr( $accent ); ?>)"><?php echo $wordmark( 'gsg-logo' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure. ?><figcaption><?php esc_html_e( 'On brand colour', 'gend-society' ); ?></figcaption></figure>
+			<figure class="gsg-logo-tile is-dark"><?php echo $wordmark( 'gsg-logo', 'dark' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure. ?><figcaption><?php esc_html_e( 'Reversed · on dark', 'gend-society' ); ?></figcaption></figure>
+			<?php if ( true ) : ?>
+				<figure class="gsg-logo-tile is-brand" style="background:var(--wp--preset--color--brand-primary, var(--wp--preset--color--<?php echo esc_attr( $accent ); ?>))"><?php echo $wordmark( 'gsg-logo', 'brand' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure. ?><figcaption><?php esc_html_e( 'On brand colour', 'gend-society' ); ?></figcaption></figure>
 			<?php endif; ?>
 			<figure class="gsg-logo-tile is-clearspace"><div class="gsg-clear"><?php echo $wordmark( 'gsg-logo' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure. ?></div><figcaption><?php esc_html_e( 'Clear space · keep the dashed area free', 'gend-society' ); ?></figcaption></figure>
 		</div>
 		<?php if ( $icon ) : ?>
-			<div class="gsg-icon-row" id="gsg-icons">
-				<img class="gsg-icon is-round" src="<?php echo esc_url( $icon ); ?>" alt="">
-				<img class="gsg-icon is-squircle" src="<?php echo esc_url( $icon ); ?>" alt="">
-				<img class="gsg-icon is-square" src="<?php echo esc_url( $icon ); ?>" alt="">
-				<div class="gsg-note"><b><?php esc_html_e( 'App icon & favicon', 'gend-society' ); ?></b><?php esc_html_e( 'Used in browser tabs, bookmarks and on phone home screens.', 'gend-society' ); ?></div>
+			<div class="gsg-appicon" id="gsg-icons">
+				<div class="gsg-ai-head">
+					<div class="gsg-ai-title"><?php esc_html_e( 'App icon and', 'gend-society' ); ?> <em><?php esc_html_e( 'favicon', 'gend-society' ); ?></em></div>
+					<p><?php esc_html_e( 'Browser tabs, bookmarks, home screens, the AI bar and the profile image on every social channel.', 'gend-society' ); ?></p>
+				</div>
+				<div class="gsg-ai-grid">
+					<div class="gsg-ai-card gsg-ai-sizes">
+						<span class="gsg-ai-label"><?php esc_html_e( 'Sizes · the default tile', 'gend-society' ); ?></span>
+						<div class="gsg-ai-ladder">
+							<?php foreach ( array( 512 => 'App stores', 180 => 'Home screen', 64 => '', 32 => 'Favicon', 16 => '' ) as $px => $use ) : ?>
+								<figure class="gsg-ai-size s<?php echo (int) $px; ?>"><img src="<?php echo esc_url( $icon ); ?>" alt=""><figcaption><?php echo (int) $px . ( $use ? ' · ' . esc_html( $use ) : '' ); ?></figcaption></figure>
+							<?php endforeach; ?>
+						</div>
+					</div>
+					<div class="gsg-ai-card">
+						<span class="gsg-ai-label"><?php esc_html_e( 'Tones', 'gend-society' ); ?></span>
+						<div class="gsg-ai-tones">
+							<figure class="on-dark"><img src="<?php echo esc_url( $icon ); ?>" alt=""><figcaption><?php esc_html_e( 'On dark', 'gend-society' ); ?></figcaption></figure>
+							<figure class="on-light"><img src="<?php echo esc_url( $icon_light ? $icon_light : $icon ); ?>" alt=""><figcaption><?php esc_html_e( 'On light', 'gend-society' ); ?></figcaption></figure>
+							<?php if ( $icon_mono ) : ?><figure class="on-dark"><img src="<?php echo esc_url( $icon_mono ); ?>" alt=""><figcaption><?php esc_html_e( 'One colour', 'gend-society' ); ?></figcaption></figure><?php endif; ?>
+						</div>
+					</div>
+					<div class="gsg-ai-card">
+						<span class="gsg-ai-label"><?php esc_html_e( 'Social avatar · circle crop', 'gend-society' ); ?></span>
+						<div class="gsg-ai-avatar"><img src="<?php echo esc_url( $icon ); ?>" alt=""><p><?php esc_html_e( 'Platforms crop to a circle. Upload the 512 px tile; keep the mark centred with room to spare.', 'gend-society' ); ?></p></div>
+					</div>
+					<div class="gsg-ai-card gsg-ai-context">
+						<span class="gsg-ai-label"><?php esc_html_e( 'In context', 'gend-society' ); ?></span>
+						<div class="gsg-ai-ctx">
+							<div class="gsg-ai-tab"><span class="t"><img src="<?php echo esc_url( $icon ); ?>" alt=""><?php echo esc_html( $name ); ?> ×</span><span class="n"><?php esc_html_e( 'New tab', 'gend-society' ); ?></span></div>
+							<div class="gsg-ai-home"><i></i><figure><img src="<?php echo esc_url( $icon ); ?>" alt=""><figcaption><?php echo esc_html( $name ); ?></figcaption></figure><i></i></div>
+						</div>
+					</div>
+					<div class="gsg-ai-card">
+						<span class="gsg-ai-label"><?php esc_html_e( 'Misuse', 'gend-society' ); ?></span>
+						<div class="gsg-ai-misuse">
+							<figure class="recolour"><img src="<?php echo esc_url( $icon ); ?>" alt=""><figcaption>✕ <?php esc_html_e( "Don't recolour", 'gend-society' ); ?></figcaption></figure>
+							<figure class="lowcontrast"><img src="<?php echo esc_url( $icon ); ?>" alt=""><figcaption>✕ <?php esc_html_e( 'No low contrast', 'gend-society' ); ?></figcaption></figure>
+						</div>
+					</div>
+				</div>
 			</div>
 		<?php endif; ?>
 	</section>
@@ -1401,4 +2186,575 @@ function gend_society_studio_specimen_page() {
 </html>
 	<?php
 	exit;
+}
+
+
+/* ── Logo for dark backgrounds ──────────────────────────────────────────── */
+
+add_action( 'init', 'gend_society_register_logo_dark' );
+/**
+ * A second logo for dark backgrounds (the main site_logo stays the default and the email logo).
+ */
+function gend_society_register_logo_dark() {
+	foreach (
+		array(
+			'site_logo_brand' => __( 'Logo for the brand colour', 'gend-society' ),
+			'site_icon_light' => __( 'App icon for light surfaces', 'gend-society' ),
+			'site_icon_mono'  => __( 'One-colour app icon', 'gend-society' ),
+			'gend_society_guide_pattern_image' => __( 'Brand guide cover image', 'gend-society' ),
+		) as $key => $label
+	) {
+		register_setting( 'general', $key, array( 'type' => 'integer', 'label' => $label, 'default' => 0, 'sanitize_callback' => 'absint', 'show_in_rest' => true ) );
+	}
+	register_setting(
+		'general',
+		'gend_society_guide_cover_logo',
+		array(
+			'type'              => 'string',
+			'label'             => __( 'Logo on the brand guide cover', 'gend-society' ),
+			'default'           => 'auto',
+			'show_in_rest'      => true,
+			'sanitize_callback' => static function ( $v ) {
+				return in_array( $v, array( 'auto', 'light', 'dark', 'brand' ), true ) ? $v : 'auto';
+			},
+		)
+	);
+	register_setting(
+		'general',
+		'gend_society_guide_pattern',
+		array(
+			'type'              => 'string',
+			'label'             => __( 'Brand guide cover pattern', 'gend-society' ),
+			'default'           => '',
+			'show_in_rest'      => true,
+			'sanitize_callback' => static function ( $v ) {
+				return in_array( $v, array( '', 'grid', 'dots', 'lines', 'triangles', 'circles', 'image' ), true ) ? $v : '';
+			},
+		)
+	);
+	register_setting(
+		'general',
+		'site_logo_dark',
+		array(
+			'type'              => 'integer',
+			'label'             => __( 'Logo for dark backgrounds', 'gend-society' ),
+			'default'           => 0,
+			'sanitize_callback' => 'absint',
+			'show_in_rest'      => true,
+		)
+	);
+}
+
+/**
+ * Is the site's own background dark (Global Styles background colour)?
+ *
+ * @return bool
+ */
+function gend_society_site_bg_is_dark() {
+	static $dark = null;
+	if ( null !== $dark ) {
+		return $dark;
+	}
+	$bg  = (string) wp_get_global_styles( array( 'color', 'background' ) );
+	$hex = '';
+	if ( preg_match( '/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $bg ) ) {
+		$hex = $bg;
+	} elseif ( preg_match( '/(?:var:preset\|color\||--wp--preset--color--)([a-z0-9-]+)/i', $bg, $m ) ) {
+		$palette = wp_get_global_settings( array( 'color', 'palette' ) );
+		foreach ( array( 'custom', 'theme' ) as $origin ) {
+			foreach ( isset( $palette[ $origin ] ) ? (array) $palette[ $origin ] : array() as $c ) {
+				if ( isset( $c['slug'], $c['color'] ) && $c['slug'] === $m[1] && preg_match( '/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $c['color'] ) ) {
+					$hex = $c['color'];
+					break 2;
+				}
+			}
+		}
+	}
+	if ( '' === $hex ) {
+		$dark = false;
+		return $dark;
+	}
+	$hex = ltrim( $hex, '#' );
+	if ( 3 === strlen( $hex ) ) {
+		$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+	}
+	$lum  = ( 0.2126 * hexdec( substr( $hex, 0, 2 ) ) + 0.7152 * hexdec( substr( $hex, 2, 2 ) ) + 0.0722 * hexdec( substr( $hex, 4, 2 ) ) ) / 255;
+	$dark = $lum < 0.45;
+	return $dark;
+}
+
+/**
+ * The logo for a background: 'dark' gives the dark-background logo when one is set.
+ *
+ * @param string $on 'light' or 'dark'.
+ * @return int Attachment id.
+ */
+function gend_society_logo_id( $on = 'light' ) {
+	$dark = (int) get_option( 'site_logo_dark' );
+	return ( 'dark' === $on && $dark ) ? $dark : (int) get_option( 'site_logo' );
+}
+
+add_filter( 'render_block_core/site-logo', 'gend_society_site_logo_dark_swap', 20 );
+/**
+ * On a dark site the Site Logo block shows the dark-background logo.
+ *
+ * @param string $html Block HTML.
+ * @return string
+ */
+function gend_society_site_logo_dark_swap( $html ) {
+	$dark = (int) get_option( 'site_logo_dark' );
+	if ( ! $dark || false === strpos( $html, '<img' ) || ! gend_society_site_bg_is_dark() ) {
+		return $html;
+	}
+	$src = wp_get_attachment_image_url( $dark, 'full' );
+	if ( ! $src ) {
+		return $html;
+	}
+	$html = preg_replace( '/\s(srcset|sizes)="[^"]*"/i', '', $html );
+	return (string) preg_replace( '/(<img\b[^>]*?\ssrc=")[^"]*(")/i', '${1}' . esc_url( $src ) . '$2', $html, 1 );
+}
+
+/* ── Designable Account Card Shortcodes ─────────────────────────────────── */
+
+/**
+ * Shared CSS for [gend_order_cards], [gend_download_cards], and [gend_payment_cards].
+ *
+ * @return string
+ */
+function gend_society_account_cards_css() {
+	static $printed = false;
+	if ( $printed ) {
+		return '';
+	}
+	$printed = true;
+	return '<style class="gend-oc-styles">'
+		. '.gend-oc-list{display:flex;flex-direction:column;gap:var(--goc-gap,10px);width:100%;box-sizing:border-box;}'
+		. '.gend-oc-list[data-layout="grid"]{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));}'
+		. '.gend-oc-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--goc-field-gap,16px);padding:var(--goc-padding,14px 18px);background:var(--goc-bg,rgba(255,255,255,.04));border:1px solid var(--goc-border,rgba(255,255,255,.10));border-radius:var(--goc-radius,16px);box-sizing:border-box;transition:border-color .15s ease,background .15s ease;}'
+		. '.gend-oc-card:hover{border-color:rgba(255,255,255,.22);}'
+		. '.gend-oc-list[data-layout="grid"] .gend-oc-card{flex-direction:column;align-items:flex-start;}'
+		. '.gend-oc-field{display:flex;align-items:center;min-width:0;}'
+		. '.gend-oc-thumbs{display:flex;align-items:center;}'
+		. '.gend-oc-thumb{width:var(--goc-thumb-size,44px);height:var(--goc-thumb-size,44px);border-radius:var(--goc-thumb-radius,10px);object-fit:cover;border:2px solid rgba(15,15,24,.85);background:rgba(255,255,255,.08);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#e2e8f0;overflow:hidden;}'
+		. '.gend-oc-thumb+.gend-oc-thumb{margin-left:-10px;}'
+		. '.gend-oc-thumb--more{background:rgba(30,30,45,.95);color:#cbd5e1;font-size:11px;}'
+		. '.gend-oc-meta{display:flex;flex-direction:column;gap:2px;min-width:0;}'
+		. '.gend-oc-num{font-weight:700;font-size:14px;color:var(--goc-price-color,#fff);line-height:1.3;}'
+		. '.gend-oc-sub{font-size:12px;color:var(--goc-label-color,#94a3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}'
+		. '.gend-oc-date{font-size:12px;color:var(--goc-label-color,#94a3b8);line-height:1.4;}'
+		. '.gend-oc-status{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(148,163,184,.16);color:#cbd5e1;border:1px solid rgba(148,163,184,.25);white-space:nowrap;}'
+		. '.gend-oc-status--pending,.gend-oc-status--pending-payment{background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.35);}'
+		. '.gend-oc-status--completed{background:rgba(16,185,129,.15);color:#34d399;border-color:rgba(16,185,129,.35);}'
+		. '.gend-oc-status--processing{background:rgba(59,130,246,.15);color:#60a5fa;border-color:rgba(59,130,246,.35);}'
+		. '.gend-oc-status--cancelled,.gend-oc-status--failed{background:rgba(239,68,68,.15);color:#f87171;border-color:rgba(239,68,68,.35);}'
+		. '.gend-oc-total{font-weight:700;font-size:15px;color:var(--goc-price-color,#fff);white-space:nowrap;}'
+		. '.gend-oc-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}'
+		. '.gend-oc-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border-radius:var(--goc-btn-radius,999px);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-decoration:none!important;border:1px solid rgba(255,255,255,.14);color:var(--goc-btn-view-color,#e2e8f0)!important;background:rgba(255,255,255,.06);transition:opacity .15s ease,transform .15s ease;white-space:nowrap;}'
+		. '.gend-oc-btn:hover{opacity:.88;}'
+		. '.gend-oc-btn--pay{background:var(--goc-btn-pay-bg,#b608c9);border-color:transparent;color:#fff!important;}'
+		. '.gend-oc-btn--cancel,.gend-oc-btn--delete{border-color:rgba(239,68,68,.35);color:#fca5a5!important;background:rgba(239,68,68,.08);}'
+		. '.gend-oc-empty{padding:20px;text-align:center;border-radius:var(--goc-radius,16px);background:var(--goc-bg,rgba(255,255,255,.04));border:1px dashed var(--goc-border,rgba(255,255,255,.14));color:var(--goc-label-color,#94a3b8);font-size:13px;}'
+		. '.gend-oc-card-icon{display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#fff;}'
+		. '.gend-oc-footer-actions{margin-top:12px;display:flex;justify-content:flex-start;}'
+		. '</style>';
+}
+
+/**
+ * Parse a comma-separated fields attribute into a sanitized array of field keys.
+ *
+ * @param string $raw      Raw fields attribute.
+ * @param array  $defaults Default field keys.
+ * @return array
+ */
+function gend_society_parse_card_fields( $raw, $defaults ) {
+	$raw = trim( (string) $raw );
+	if ( '' === $raw ) {
+		return $defaults;
+	}
+	$parts = array_filter( array_map( 'trim', explode( ',', $raw ) ) );
+	return ! empty( $parts ) ? array_values( $parts ) : $defaults;
+}
+
+add_shortcode( 'gend_order_cards', 'gend_society_order_cards_shortcode' );
+/**
+ * Render designable WooCommerce order cards.
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function gend_society_order_cards_shortcode( $atts ) {
+	$a = shortcode_atts(
+		array(
+			'limit'  => '10',
+			'status' => 'any',
+			'fields' => 'order_products,order_number,order_date,order_status,order_total,order_actions',
+			'layout' => 'list',
+		),
+		$atts,
+		'gend_order_cards'
+	);
+
+	$css    = gend_society_account_cards_css();
+	$layout = ( 'grid' === strtolower( (string) $a['layout'] ) ) ? 'grid' : 'list';
+	$fields = gend_society_parse_card_fields(
+		$a['fields'],
+		array( 'order_products', 'order_number', 'order_date', 'order_status', 'order_total', 'order_actions' )
+	);
+
+	if ( ! is_user_logged_in() || ! function_exists( 'wc_get_orders' ) ) {
+		return $css . '<div class="gend-oc-empty">' . esc_html__( 'Sign in to view your orders.', 'gend-society' ) . '</div>';
+	}
+
+	$query_args = array(
+		'customer' => get_current_user_id(),
+		'limit'    => max( 1, (int) $a['limit'] ),
+		'orderby'  => 'date',
+		'order'    => 'DESC',
+	);
+	if ( 'any' !== $a['status'] && '' !== $a['status'] ) {
+		$query_args['status'] = sanitize_key( $a['status'] );
+	}
+	$orders = wc_get_orders( $query_args );
+
+	if ( empty( $orders ) ) {
+		return $css . '<div class="gend-oc-empty">' . esc_html__( 'No orders have been made yet.', 'gend-society' ) . '</div>';
+	}
+
+	$out = $css . '<div class="gend-oc-list" data-layout="' . esc_attr( $layout ) . '">';
+	foreach ( $orders as $order ) {
+		if ( ! $order instanceof WC_Order ) {
+			continue;
+		}
+		$items      = $order->get_items();
+		$item_count = $order->get_item_count();
+		$names      = array();
+		$thumbs     = array();
+		foreach ( $items as $item ) {
+			$names[] = $item->get_name();
+			$product = is_callable( array( $item, 'get_product' ) ) ? $item->get_product() : null;
+			if ( $product ) {
+				$img_id = $product->get_image_id();
+				$url    = $img_id ? wp_get_attachment_image_url( $img_id, 'thumbnail' ) : wc_placeholder_img_src( 'thumbnail' );
+				$thumbs[] = array( 'url' => $url, 'alt' => $item->get_name() );
+			}
+		}
+		$summary_name = ! empty( $names ) ? wp_html_excerpt( implode( ', ', $names ), 28, '…' ) : '';
+		$status_slug  = sanitize_html_class( $order->get_status() );
+		$status_label = function_exists( 'wc_get_order_status_name' ) ? wc_get_order_status_name( $order->get_status() ) : $order->get_status();
+		$date_obj     = $order->get_date_created();
+		$date_str     = $date_obj ? $date_obj->date_i18n( get_option( 'date_format' ) ) : '';
+		$actions      = function_exists( 'wc_get_account_orders_actions' ) ? wc_get_account_orders_actions( $order ) : array();
+
+		$out .= '<div class="gend-oc-card">';
+		foreach ( $fields as $f ) {
+			switch ( $f ) {
+				case 'order_products':
+					$out .= '<div class="gend-oc-field gend-oc-thumbs">';
+					$shown = array_slice( $thumbs, 0, 4 );
+					foreach ( $shown as $th ) {
+						$out .= '<img class="gend-oc-thumb" src="' . esc_url( $th['url'] ) . '" alt="' . esc_attr( $th['alt'] ) . '" loading="lazy" />';
+					}
+					if ( empty( $shown ) ) {
+						$out .= '<span class="gend-oc-thumb">#</span>';
+					}
+					$extra = count( $thumbs ) - 4;
+					if ( $extra > 0 ) {
+						$out .= '<span class="gend-oc-thumb gend-oc-thumb--more">+' . (int) $extra . '</span>';
+					}
+					$out .= '</div>';
+					break;
+
+				case 'order_number':
+					$out .= '<div class="gend-oc-field gend-oc-meta">';
+					$out .= '<a class="gend-oc-num" href="' . esc_url( $order->get_view_order_url() ) . '" style="text-decoration:none;">' . esc_html( sprintf( __( 'Order #%s', 'gend-society' ), $order->get_order_number() ) ) . '</a>';
+					if ( '' !== $summary_name ) {
+						$out .= '<span class="gend-oc-sub">' . esc_html( $summary_name ) . '</span>';
+					}
+					$out .= '</div>';
+					break;
+
+				case 'order_date':
+					$out .= '<div class="gend-oc-field gend-oc-date">';
+					$out .= esc_html( $date_str );
+					if ( $item_count > 0 ) {
+						$out .= ' &middot; ' . esc_html( sprintf( _n( '%d item', '%d items', $item_count, 'gend-society' ), $item_count ) );
+					}
+					$out .= '</div>';
+					break;
+
+				case 'order_status':
+					$out .= '<div class="gend-oc-field">';
+					$out .= '<span class="gend-oc-status gend-oc-status--' . esc_attr( $status_slug ) . '">' . esc_html( $status_label ) . '</span>';
+					$out .= '</div>';
+					break;
+
+				case 'order_total':
+					$out .= '<div class="gend-oc-field gend-oc-total">' . wp_kses_post( $order->get_formatted_order_total() ) . '</div>';
+					break;
+
+				case 'order_actions':
+					$out .= '<div class="gend-oc-field gend-oc-actions">';
+					foreach ( $actions as $key => $action ) {
+						$btn_cls = 'gend-oc-btn gend-oc-btn--' . sanitize_html_class( $key );
+						$out    .= '<a href="' . esc_url( $action['url'] ) . '" class="' . esc_attr( $btn_cls ) . '">' . esc_html( $action['name'] ) . '</a>';
+					}
+					$out .= '</div>';
+					break;
+			}
+		}
+		$out .= '</div>';
+	}
+	$out .= '</div>';
+	return $out;
+}
+
+add_shortcode( 'gend_download_cards', 'gend_society_download_cards_shortcode' );
+/**
+ * Render designable WooCommerce download cards.
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function gend_society_download_cards_shortcode( $atts ) {
+	$a = shortcode_atts(
+		array(
+			'limit'  => '20',
+			'fields' => 'dl_image,dl_name,dl_file,dl_remaining,dl_expires,dl_button',
+			'layout' => 'list',
+		),
+		$atts,
+		'gend_download_cards'
+	);
+
+	$css    = gend_society_account_cards_css();
+	$layout = ( 'grid' === strtolower( (string) $a['layout'] ) ) ? 'grid' : 'list';
+	$fields = gend_society_parse_card_fields(
+		$a['fields'],
+		array( 'dl_image', 'dl_name', 'dl_file', 'dl_remaining', 'dl_expires', 'dl_button' )
+	);
+
+	if ( ! is_user_logged_in() || ! function_exists( 'WC' ) ) {
+		return $css . '<div class="gend-oc-empty">' . esc_html__( 'Sign in to view your downloads.', 'gend-society' ) . '</div>';
+	}
+
+	$downloads = array();
+	if ( WC()->customer && is_callable( array( WC()->customer, 'get_downloadable_products' ) ) ) {
+		$downloads = WC()->customer->get_downloadable_products();
+	} elseif ( function_exists( 'wc_get_customer_available_downloads' ) ) {
+		$downloads = wc_get_customer_available_downloads( get_current_user_id() );
+	}
+
+	if ( empty( $downloads ) ) {
+		return $css . '<div class="gend-oc-empty">' . esc_html__( 'No downloads available yet.', 'gend-society' ) . '</div>';
+	}
+
+	$downloads = array_slice( $downloads, 0, max( 1, (int) $a['limit'] ) );
+	$out       = $css . '<div class="gend-oc-list" data-layout="' . esc_attr( $layout ) . '">';
+
+	foreach ( $downloads as $dl ) {
+		$pid       = isset( $dl['product_id'] ) ? (int) $dl['product_id'] : 0;
+		$pname     = isset( $dl['product_name'] ) ? $dl['product_name'] : '';
+		$purl      = isset( $dl['product_url'] ) ? $dl['product_url'] : ( $pid ? get_permalink( $pid ) : '' );
+		$file_name = isset( $dl['file']['name'] ) ? $dl['file']['name'] : ( isset( $dl['download_name'] ) ? $dl['download_name'] : '' );
+		$dl_url    = isset( $dl['download_url'] ) ? $dl['download_url'] : '';
+		$remaining = ( isset( $dl['downloads_remaining'] ) && '' !== (string) $dl['downloads_remaining'] )
+			? sprintf( _n( '%s remaining', '%s remaining', (int) $dl['downloads_remaining'], 'gend-society' ), $dl['downloads_remaining'] )
+			: __( 'Unlimited', 'gend-society' );
+		$expires   = ! empty( $dl['access_expires'] )
+			? date_i18n( get_option( 'date_format' ), strtotime( $dl['access_expires'] ) )
+			: __( 'Never', 'gend-society' );
+		$thumb_url = $pid ? get_the_post_thumbnail_url( $pid, 'thumbnail' ) : '';
+		if ( ! $thumb_url && function_exists( 'wc_placeholder_img_src' ) ) {
+			$thumb_url = wc_placeholder_img_src( 'thumbnail' );
+		}
+
+		$out .= '<div class="gend-oc-card">';
+		foreach ( $fields as $f ) {
+			switch ( $f ) {
+				case 'dl_image':
+					$out .= '<div class="gend-oc-field gend-oc-thumbs">';
+					if ( $thumb_url ) {
+						$out .= '<img class="gend-oc-thumb" src="' . esc_url( $thumb_url ) . '" alt="' . esc_attr( $pname ) . '" loading="lazy" />';
+					} else {
+						$out .= '<span class="gend-oc-thumb">&#x2B07;</span>';
+					}
+					$out .= '</div>';
+					break;
+
+				case 'dl_name':
+					$out .= '<div class="gend-oc-field gend-oc-meta">';
+					if ( $purl ) {
+						$out .= '<a class="gend-oc-num" href="' . esc_url( $purl ) . '" style="text-decoration:none;">' . esc_html( $pname ) . '</a>';
+					} else {
+						$out .= '<span class="gend-oc-num">' . esc_html( $pname ) . '</span>';
+					}
+					$out .= '</div>';
+					break;
+
+				case 'dl_file':
+					$out .= '<div class="gend-oc-field gend-oc-sub">' . esc_html( $file_name ) . '</div>';
+					break;
+
+				case 'dl_remaining':
+					$out .= '<div class="gend-oc-field"><span class="gend-oc-status">' . esc_html( $remaining ) . '</span></div>';
+					break;
+
+				case 'dl_expires':
+					$out .= '<div class="gend-oc-field gend-oc-date">' . esc_html__( 'Expires:', 'gend-society' ) . ' ' . esc_html( $expires ) . '</div>';
+					break;
+
+				case 'dl_button':
+					$out .= '<div class="gend-oc-field gend-oc-actions">';
+					if ( $dl_url ) {
+						$out .= '<a href="' . esc_url( $dl_url ) . '" class="gend-oc-btn gend-oc-btn--pay">' . esc_html__( 'Download', 'gend-society' ) . '</a>';
+					}
+					$out .= '</div>';
+					break;
+			}
+		}
+		$out .= '</div>';
+	}
+
+	$out .= '</div>';
+	return $out;
+}
+
+add_shortcode( 'gend_payment_cards', 'gend_society_payment_cards_shortcode' );
+/**
+ * Render designable WooCommerce saved payment method cards.
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function gend_society_payment_cards_shortcode( $atts ) {
+	$a = shortcode_atts(
+		array(
+			'fields' => 'pay_icon,pay_name,pay_expires,pay_default,pay_actions',
+			'layout' => 'list',
+		),
+		$atts,
+		'gend_payment_cards'
+	);
+
+	$css    = gend_society_account_cards_css();
+	$layout = ( 'grid' === strtolower( (string) $a['layout'] ) ) ? 'grid' : 'list';
+	$fields = gend_society_parse_card_fields(
+		$a['fields'],
+		array( 'pay_icon', 'pay_name', 'pay_expires', 'pay_default', 'pay_actions' )
+	);
+
+	if ( ! is_user_logged_in() || ! class_exists( 'WC_Payment_Tokens' ) ) {
+		return $css . '<div class="gend-oc-empty">' . esc_html__( 'Sign in to manage payment methods.', 'gend-society' ) . '</div>';
+	}
+
+	$tokens  = WC_Payment_Tokens::get_customer_tokens( get_current_user_id() );
+	$add_url = function_exists( 'wc_get_endpoint_url' ) && function_exists( 'wc_get_page_permalink' )
+		? wc_get_endpoint_url( 'add-payment-method', '', wc_get_page_permalink( 'myaccount' ) )
+		: '';
+
+	if ( empty( $tokens ) ) {
+		$empty = $css . '<div class="gend-oc-empty">' . esc_html__( 'No saved payment methods found.', 'gend-society' ) . '</div>';
+		if ( $add_url ) {
+			$empty .= '<div class="gend-oc-footer-actions"><a href="' . esc_url( $add_url ) . '" class="gend-oc-btn gend-oc-btn--pay">' . esc_html__( 'Add payment method', 'gend-society' ) . '</a></div>';
+		}
+		return $empty;
+	}
+
+	$out = $css . '<div class="gend-oc-list" data-layout="' . esc_attr( $layout ) . '">';
+	foreach ( $tokens as $token ) {
+		$tid        = $token->get_id();
+		$is_default = $token->is_default();
+		$brand      = method_exists( $token, 'get_card_type' ) ? strtoupper( (string) $token->get_card_type() ) : strtoupper( (string) $token->get_type() );
+		$last4      = method_exists( $token, 'get_last4' ) ? $token->get_last4() : '';
+		$exp        = ( method_exists( $token, 'get_expiry_month' ) && method_exists( $token, 'get_expiry_year' ) )
+			? sprintf( '%02d/%s', (int) $token->get_expiry_month(), substr( (string) $token->get_expiry_year(), -2 ) )
+			: '';
+		$label      = $last4 ? trim( $brand . ' •••• ' . $last4 ) : $token->get_display_name();
+
+		$acct_url   = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : '';
+		$del_url    = $acct_url ? wp_nonce_url( wc_get_endpoint_url( 'delete-payment-method', $tid, $acct_url ), 'delete-payment-method-' . $tid ) : '';
+		$def_url    = ( ! $is_default && $acct_url ) ? wp_nonce_url( wc_get_endpoint_url( 'set-default-payment-method', $tid, $acct_url ), 'set-default-payment-method-' . $tid ) : '';
+
+		$out .= '<div class="gend-oc-card">';
+		foreach ( $fields as $f ) {
+			switch ( $f ) {
+				case 'pay_icon':
+					$out .= '<div class="gend-oc-field"><span class="gend-oc-card-icon">' . esc_html( $brand ? $brand : 'CARD' ) . '</span></div>';
+					break;
+
+				case 'pay_name':
+					$out .= '<div class="gend-oc-field gend-oc-num">' . esc_html( $label ) . '</div>';
+					break;
+
+				case 'pay_expires':
+					$out .= '<div class="gend-oc-field gend-oc-date">' . ( $exp ? esc_html__( 'Expires', 'gend-society' ) . ' ' . esc_html( $exp ) : '&mdash;' ) . '</div>';
+					break;
+
+				case 'pay_default':
+					$out .= '<div class="gend-oc-field">';
+					if ( $is_default ) {
+						$out .= '<span class="gend-oc-status gend-oc-status--completed">' . esc_html__( 'Default', 'gend-society' ) . '</span>';
+					}
+					$out .= '</div>';
+					break;
+
+				case 'pay_actions':
+					$out .= '<div class="gend-oc-field gend-oc-actions">';
+					if ( $def_url ) {
+						$out .= '<a href="' . esc_url( $def_url ) . '" class="gend-oc-btn">' . esc_html__( 'Make default', 'gend-society' ) . '</a>';
+					}
+					if ( $del_url ) {
+						$out .= '<a href="' . esc_url( $del_url ) . '" class="gend-oc-btn gend-oc-btn--delete">' . esc_html__( 'Delete', 'gend-society' ) . '</a>';
+					}
+					$out .= '</div>';
+					break;
+			}
+		}
+		$out .= '</div>';
+	}
+	$out .= '</div>';
+
+	if ( $add_url ) {
+		$out .= '<div class="gend-oc-footer-actions"><a href="' . esc_url( $add_url ) . '" class="gend-oc-btn gend-oc-btn--pay">' . esc_html__( 'Add payment method', 'gend-society' ) . '</a></div>';
+	}
+	return $out;
+}
+
+
+/*
+ * Owner 2026-11-30: a Design Studio "Full screen" editor opens in the same tab with gs_return=<the Studio URL, section
+ * hash included>; the builder's back arrow goes back there instead of the post type's bare wp-admin list, and the
+ * return survives the editor's save (post.php redirect). Only wp-admin URLs on this site are accepted.
+ */
+if ( ! function_exists( 'gend_society_studio_return_url' ) ) {
+	function gend_society_studio_return_url( $raw ) {
+		$raw = trim( (string) $raw );
+		if ( '' === $raw ) {
+			return '';
+		}
+		$url = wp_validate_redirect( esc_url_raw( $raw ), '' );
+		return ( '' !== $url && 0 === strpos( $url, admin_url() ) ) ? $url : '';
+	}
+	add_filter(
+		'gend_builder_back_url',
+		static function ( $url, $post ) {
+			$ret = isset( $_GET['gs_return'] ) ? gend_society_studio_return_url( wp_unslash( $_GET['gs_return'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput -- a link target, validated above.
+			return '' !== $ret ? $ret : $url;
+		},
+		20,
+		2
+	);
+	add_filter(
+		'redirect_post_location',
+		static function ( $location ) {
+			$ref = isset( $_POST['_wp_http_referer'] ) ? (string) wp_unslash( $_POST['_wp_http_referer'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput -- core verified the save; only read for the return link.
+			$q   = $ref !== '' ? (string) wp_parse_url( $ref, PHP_URL_QUERY ) : '';
+			if ( '' === $q ) {
+				return $location;
+			}
+			parse_str( $q, $args );
+			$ret = ! empty( $args['gs_return'] ) ? gend_society_studio_return_url( $args['gs_return'] ) : '';
+			return '' !== $ret ? add_query_arg( 'gs_return', rawurlencode( $ret ), $location ) : $location;
+		}
+	);
 }

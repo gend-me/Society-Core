@@ -130,3 +130,11 @@ inc/container-host-urls.php
 # allow-unreferenced: assets/runtime/tpl/steps.css
 # allow-unreferenced: assets/runtime/tpl/text.css
 # allow-unreferenced: assets/runtime/tpl/live.css
+
+# Design Studio promo images: used only by the leo plugin and a hub mu-plugin, neither of which is in this build
+assets/design-studio-cta.webp
+assets/studio-cta-audio.webp
+assets/studio-cta-characters.webp
+assets/studio-cta-image.webp
+assets/studio-cta-slides.webp
+assets/studio-cta-video.webp

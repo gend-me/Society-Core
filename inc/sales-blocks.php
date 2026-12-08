@@ -60,7 +60,12 @@ function gend_society_sb_register() {
 		return;
 	}
 	$js = 'assets/sales-blocks.js';
-	wp_register_script( 'gend-society-sales-blocks', GEND_SOCIETY_URL . $js, array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-api-fetch', 'wp-compose' ), GEND_SOCIETY_VERSION . '.' . filemtime( GEND_SOCIETY_DIR . $js ), true );
+	// After the live blocks script, which gives the Sales blocks their full settings (inc/live-blocks.php).
+	$deps = array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-api-fetch', 'wp-compose' );
+	if ( wp_script_is( 'gend-society-live-blocks', 'registered' ) ) {
+		$deps[] = 'gend-society-live-blocks';
+	}
+	wp_register_script( 'gend-society-sales-blocks', GEND_SOCIETY_URL . $js, $deps,GEND_SOCIETY_VERSION . '.' . filemtime( GEND_SOCIETY_DIR . $js ), true );
 	wp_set_script_translations( 'gend-society-sales-blocks', 'gend-society' );
 
 	$info   = function_exists( 'gend_society_studio_shortcodes' ) ? gend_society_studio_shortcodes() : array();

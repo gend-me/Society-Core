@@ -11,7 +11,7 @@
 	"styles": {
 		"color": {
 			"background": "var:preset|color|accent-3",
-			"text": "var:preset|color|accent-2"
+			"text": "var:preset|color|base"
 		},
 		"blocks": {
 			"core/separator": {
@@ -117,12 +117,12 @@
 		"elements": {
 			"button": {
 				"color": {
-					"background": "var:preset|color|accent-2",
+					"background": "var:preset|color|base",
 					"text": "var:preset|color|accent-3"
 				},
 				":hover": {
 					"color": {
-						"background": "color-mix(in srgb, var(--wp--preset--color--accent-2) 85%, transparent)",
+						"background": "color-mix(in srgb, var(--wp--preset--color--base) 85%, transparent)",
 						"text": "var:preset|color|accent-3"
 					}
 				}

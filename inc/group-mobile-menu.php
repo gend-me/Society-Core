@@ -588,7 +588,13 @@ function gend_society_group_mobile_menu_render() {
 			list.setAttribute('data-for', cls || '');
 			list.setAttribute('role', 'listbox');
 			document.body.appendChild(list);
-			function paint() { btn.querySelector('.gs-dd-label').textContent = current(); }
+			// Only write when the text changes: the chapter dropdown's observer
+			// watches the subtree this button sits in, so an unconditional write
+			// re-fired it forever and froze the page at phone widths.
+			function paint() {
+				var el = btn.querySelector('.gs-dd-label'), v = current();
+				if (el.textContent !== v) { el.textContent = v; }
+			}
 			btn.addEventListener('click', function (e) {
 				e.stopPropagation();
 				if (openDD && openDD.btn === btn) { closeDD(); return; }

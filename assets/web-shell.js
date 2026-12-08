@@ -556,13 +556,13 @@
         'terminal': 'terminal', 'shell': 'terminal', 'console': 'terminal',
         'chat': 'chat', 'claude': 'chat',
         'gas station': 'gas-station', 'gas': 'gas-station',
-        'davinci': 'davinci'
+        'leo': 'davinci', 'voice': 'davinci'
     };
     var WAKE_RE = [
-        /^\s*da\s*vinci[,.\s]*/i,
-        /^\s*divinci[,.\s]*/i,
-        /^\s*davenchi[,.\s]*/i,
-        /^\s*hey\s+davinci[,.\s]*/i
+        /^\s*(?:(?:hey|ok|okay)\s+)?leo\b[,.\s]*/i,
+        /^\s*(?:(?:hey|ok|okay)\s+)?lio\b[,.\s]*/i,
+        /^\s*(?:(?:hey|ok|okay)\s+)?leeo\b[,.\s]*/i,
+        /^\s*(?:(?:hey|ok|okay)\s+)?leo's\b[,.\s]*/i
     ];
 
     function stripWake(text) {
@@ -653,7 +653,7 @@
             };
             r.start();
             davRecog = r;
-            setDavStatus('listening — say “Davinci, …”', true);
+            setDavStatus('listening — say “Leo, …”', true);
             davToggle.textContent = '⏹ Stop Listening';
         } catch (e) {
             setDavStatus('start failed: ' + e.message, false);

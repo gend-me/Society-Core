@@ -72,14 +72,71 @@ function gend_society_studio_template_defs() {
 			'post_types'  => array( 'page' ),
 			'shortcode'   => 'gend_wallet',
 		),
+		'page-wc-account'          => array(
+			'title'       => __( 'Store My Account', 'gend-society' ),
+			'description' => __( 'The WooCommerce My Account dashboard and endpoint pages.', 'gend-society' ),
+			'base'        => 'page',
+			'when'        => $has_wc,
+			'post_types'  => array( 'page' ),
+			'shortcode'   => 'woocommerce_my_account',
+		),
+		'page-project-vendor'      => array(
+			'title'       => __( 'Vendor Dashboard', 'gend-society' ),
+			'description' => __( 'Pages that show the project vendor dashboard.', 'gend-society' ),
+			'base'        => 'page',
+			'when'        => $is_active( 'projects/project-service-orders.php' ),
+			'post_types'  => array( 'page' ),
+			'shortcode'   => 'psoo_vendor_dashboard',
+		),
+		'page-jobs'                => array(
+			'title'       => __( 'Careers & Jobs', 'gend-society' ),
+			'description' => __( 'Pages that show job listings and applications.', 'gend-society' ),
+			'base'        => 'page',
+			'when'        => $is_active( 'projects/project-service-orders.php' ),
+			'post_types'  => array( 'page' ),
+			'shortcode'   => 'em_careers',
+		),
+		'page-wallet-points'       => array(
+			'title'       => __( 'Points & Rewards Wallet', 'gend-society' ),
+			'description' => __( 'Pages that show the modular points wallet dashboard and point cards.', 'gend-society' ),
+			'base'        => 'page',
+			'when'        => $is_active( 'reward-programs/reward-programs.php' ),
+			'post_types'  => array( 'page' ),
+			'shortcode'   => 'psoo_wallet_dashboard',
+		),
+		'proposal-page'            => array(
+			'title'       => __( 'Proposal page', 'gend-society' ),
+			'description' => __( 'Every proposal (/proposal/…): header, footer and anything around the proposal walkthrough.', 'gend-society' ),
+			'base'        => 'single',
+			'when'        => function () {
+				return post_type_exists( 'st_proposal' );
+			},
+			'post_types'  => array(),
+			'shortcode'   => 'gend_proposal_viewer',
+		),
 	);
 
-	foreach ( array(
+	$types = array(
 		'simple'   => __( 'Simple Product', 'gend-society' ),
 		'variable' => __( 'Variable Product', 'gend-society' ),
 		'grouped'  => __( 'Grouped Product', 'gend-society' ),
 		'external' => __( 'External Product', 'gend-society' ),
-	) as $type => $title ) {
+	);
+	// 2026-12-01 (owner): every product type the store has (Simple / Variable Subscription, bundles…), not only core's four.
+	if ( function_exists( 'wc_get_product_types' ) ) {
+		$named = array(
+			'subscription'          => __( 'Subscription Product', 'gend-society' ),
+			'variable-subscription' => __( 'Variable Subscription Product', 'gend-society' ),
+			'bundle'                => __( 'Product Bundle', 'gend-society' ),
+		);
+		foreach ( (array) wc_get_product_types() as $type => $label ) {
+			$type = sanitize_key( (string) $type );
+			if ( '' !== $type && ! isset( $types[ $type ] ) ) {
+				$types[ $type ] = isset( $named[ $type ] ) ? $named[ $type ] : ucwords( wp_strip_all_tags( (string) $label ) );
+			}
+		}
+	}
+	foreach ( $types as $type => $title ) {
 		$defs[ 'single-product-type-' . $type ] = array(
 			'title'        => $title,
 			/* translators: %s: product type, e.g. "Variable Product". */
@@ -144,6 +201,35 @@ function gend_society_studio_is_rest_request() {
  */
 function gend_society_studio_template_default_content( $def ) {
 	$content = gend_society_studio_base_content( $def['base'] );
+
+	// Dashboard templates render their own shortcode instead of the site's front-page post-content mockup.
+	if ( ! empty( $def['shortcode'] ) ) {
+		// The feature's GenD live block when it has one (inc/live-blocks.php): it shows as the feature, with its
+		// settings, in the builder; a raw shortcode block showed as [tag] (2026-11-30).
+		$block    = function_exists( 'gend_society_lb_block_for_tag' ) ? gend_society_lb_block_for_tag( $def['shortcode'] ) : '';
+		if ( 'psoo_dashboard' === $def['shortcode'] && function_exists( 'gend_society_ld_team_dashboard' ) ) {
+			$block = 'gend-society/live-team-dashboard'; // Picks which dashboard; never an empty box in the editor.
+		}
+		$inner    = 'em_careers' === $def['shortcode'] && function_exists( 'gend_society_ld_careers_blocks_markup' )
+			? gend_society_ld_careers_blocks_markup()
+			: ( $block
+			? '<!-- wp:' . $block . ' /-->'
+			: '<!-- wp:shortcode -->' . "\n[" . $def['shortcode'] . "]\n" . '<!-- /wp:shortcode -->' );
+		$sc_block = '<!-- wp:group {"tagName":"main","layout":{"type":"constrained","contentSize":"1280px"}} -->'
+			. '<main class="wp-block-group">' . $inner . '</main>'
+			. '<!-- /wp:group -->';
+		$replaced = preg_replace(
+			'#<!--\s+wp:post-content(?:\s+\{[^}]*\})?\s*/-->#',
+			$sc_block,
+			$content,
+			1
+		);
+		if ( null !== $replaced && $replaced !== $content ) {
+			$content = $replaced;
+		} else {
+			$content = '<!-- wp:template-part {"slug":"header"} /-->' . $sc_block . '<!-- wp:template-part {"slug":"footer"} /-->';
+		}
+	}
 
 	// Product types share the Add to Cart template part once it exists.
 	if ( ! empty( $def['product_type'] ) && gend_society_studio_customised_slugs( 'wp_template_part', array( 'add-to-cart' ) ) ) {

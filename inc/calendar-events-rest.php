@@ -79,6 +79,10 @@ class Gend_GS_Calendar_Events_REST {
 			'bm'  => new Gend_GS_Calendar_Source_BlogManager(),   // ← Plan 27-02 Task 1
 			'mtg' => new Gend_GS_Calendar_Source_Meetings(),
 		);
+		// Native personal events (the member's own events + invitations) — class-calendar-native.php.
+		if ( class_exists( 'Gend_GS_Calendar_Source_Native' ) ) {
+			$adapters['ev'] = new Gend_GS_Calendar_Source_Native();
+		}
 
 		$events            = array();
 		$sources_available = array();
@@ -633,3 +637,6 @@ class Gend_GS_Calendar_Source_BlogManager {
 		return strlen( $first ) > 60 ? substr( $first, 0, 57 ) . '…' : $first;
 	}
 }
+
+// Native personal events: store, recurrence, attendees/RSVP, reminders, ICS feed/import, search.
+require_once __DIR__ . '/class-calendar-native.php';

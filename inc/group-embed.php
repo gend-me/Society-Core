@@ -85,7 +85,7 @@ function gend_society_group_hub_tabs() {
 			'path'  => 'files',
 		),
 		'contracts' => array(
-			'label' => __( 'Contracts', 'gend-society' ),
+			'label' => __( 'Projects', 'gend-society' ),
 			'icon'  => 'dashicons-portfolio',
 			'cap'   => 'manage_options',
 			'path'  => 'projects',

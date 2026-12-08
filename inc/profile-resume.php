@@ -418,7 +418,7 @@ function gend_society_render_resume_editor( $resume, $user_id ) {
         <div class="gdc-resume-field">
             <label for="gdc-resume-headline"><?php esc_html_e( 'Headline', 'gend-society' ); ?></label>
             <input type="text" id="gdc-resume-headline" maxlength="160"
-                   placeholder="<?php esc_attr_e( 'e.g. Senior Solidity Developer', 'gend-society' ); ?>"
+                   placeholder="<?php esc_attr_e( 'e.g. Marketing Manager', 'gend-society' ); ?>"
                    value="<?php echo esc_attr( $resume['headline'] ); ?>" />
         </div>
 
@@ -443,7 +443,7 @@ function gend_society_render_resume_editor( $resume, $user_id ) {
                 </div>
                 <?php endforeach; ?>
             </div>
-            <p class="gdc-resume-hint"><?php esc_html_e( 'Listed automatically from the Integration Hubs you run with a connected app.', 'gend-society' ); ?></p>
+            <p class="gdc-resume-hint"><?php esc_html_e( 'Listed automatically from the web apps you run.', 'gend-society' ); ?></p>
             <?php else : ?>
             <p class="gdc-resume-hint"><?php esc_html_e( 'Apps you launch on gend.me appear here automatically.', 'gend-society' ); ?></p>
             <?php endif; ?>
@@ -531,11 +531,11 @@ function gend_society_resume_row_experience( $row ) {
             <div class="gdc-resume-company__chosen" data-company-chosen<?php echo ( $company !== '' ) ? '' : ' hidden'; ?>>
                 <span class="gdc-resume-company__img"<?php echo $img ? ' style="background-image:url(' . esc_url( $img ) . ')"' : ''; ?> data-company-img><?php echo $img ? '' : esc_html( strtoupper( substr( $company, 0, 1 ) ) ); ?></span>
                 <span class="gdc-resume-company__name" data-company-name><?php echo esc_html( $company ); ?></span>
-                <span class="gdc-resume-company__tag" data-company-tag><?php echo $gid ? esc_html__( 'Integration Hub', 'gend-society' ) : ''; ?></span>
+                <span class="gdc-resume-company__tag" data-company-tag><?php echo $gid ? esc_html__( 'Web app', 'gend-society' ) : ''; ?></span>
                 <button type="button" class="gdc-resume-company__change" data-company-change><?php esc_html_e( 'Change', 'gend-society' ); ?></button>
             </div>
             <div class="gdc-resume-company__search" data-company-search<?php echo ( $company !== '' ) ? ' hidden' : ''; ?>>
-                <input type="text" data-company-q placeholder="<?php esc_attr_e( 'Search your Integration Hubs or type a company name', 'gend-society' ); ?>" autocomplete="off">
+                <input type="text" data-company-q placeholder="<?php esc_attr_e( 'Search your web apps or type a company name', 'gend-society' ); ?>" autocomplete="off">
                 <ul class="gdc-resume-company__results" data-company-results hidden></ul>
             </div>
             <input type="hidden" data-f="company" value="<?php echo esc_attr( $company ); ?>">

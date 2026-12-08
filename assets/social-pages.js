@@ -21,6 +21,7 @@
 		var D = null; // Builder state from the server.
 		var openTab = null; // Expanded menu tab slug.
 		var drawer = null; // { el, key, close }
+		var bannerBox = null; // The banner manager (kept across redraws).
 
 		var post = function ( action, data ) {
 			return api( { path: base + '/' + action, method: 'POST', data: data || {} } );
@@ -63,14 +64,15 @@
 				} else {
 					setTimeout( done, 450 );
 				}
-				if ( onClose ) {
+				// Not when another editor is taking its place (quick): the refresh would drop that one (2026-12-01).
+				if ( onClose && ! quick ) {
 					onClose();
 				}
 			};
 			el.appendChild( h( 'div', { class: 'gs-sp-drawer-bar' },
 				h( 'span', { class: 'gs-sp-drawer-title' }, icon( 'edit' ), label ),
 				h( 'span', { class: 'gs-st-muted' }, __( 'Changes save with the editor’s Save button.', 'gend-society' ) ),
-				h( 'a', { class: 'gs-st-btn is-ghost is-sm', href: url.replace( /([?&])gs_studio_embed=1&?/, '$1' ).replace( /[?&]$/, '' ), target: '_blank', rel: 'noopener' }, icon( 'external' ), __( 'Full screen', 'gend-society' ) ),
+				h( 'a', { class: 'gs-st-btn is-ghost is-sm', href: ( function ( u ) { u = u.replace( /([?&])gs_studio_embed=1&?/, '$1' ).replace( /[?&]$/, '' ); return u + ( u.indexOf( '?' ) === -1 ? '?' : '&' ) + 'gs_return=' + encodeURIComponent( location.href ); } )( url ) }, icon( 'external' ), __( 'Full screen', 'gend-society' ) ), // Same tab; the builder's back arrow returns here (gs_return, owner 2026-11-30).
 				h( 'button', { type: 'button', class: 'gs-st-btn is-sm', onclick: function () {
 					close();
 				} }, icon( 'arrow-up-alt2' ), __( 'Close', 'gend-society' ) )
@@ -735,15 +737,86 @@
 				}, fail );
 			} );
 			body.appendChild( list );
+			visitorCards( body, r, audience );
 			if ( def ) {
 				body.appendChild( pageCard( def, r ) );
 			} else {
-				body.appendChild( h( 'div', { class: 'gs-sp-page is-empty' }, h( 'p', { class: 'gs-st-muted' }, __( 'No default page yet: everyone sees the tab’s built-in content.', 'gend-society' ) ),
-					h( 'button', { type: 'button', class: 'gs-st-btn is-sm', onclick: function () {
-						post( 'page', { slug: r.slug, asDefault: true, title: sprintf( __( 'Default — %s', 'gend-society' ), r.label || r.defaultLabel ) } ).then( reload, fail );
-					} }, icon( 'plus-alt2' ), __( 'Create the default page', 'gend-society' ) ) ) );
+				// 2026-11-30: the tab's standard template, editable. Edit makes it the tab's default page, starting from
+				// exactly what it shows today (the tab's own content block), and opens it in the visual builder.
+				var std = h( 'div', { class: 'gs-sp-page is-default is-standard' },
+					h( 'div', { class: 'gs-sp-std' },
+						h( 'div', null,
+							h( 'strong', null, __( 'Standard template', 'gend-society' ) ),
+							h( 'p', { class: 'gs-st-muted' }, __( 'What everyone sees on this tab now. Edit it to design this tab: it starts exactly as it looks today.', 'gend-society' ) ) ),
+						h( 'div', { class: 'gs-st-row' },
+							D.sampleUrl ? h( 'a', { class: 'gs-st-btn is-ghost is-sm', href: previewUrl( r.slug ), target: '_blank', rel: 'noopener' }, icon( 'external' ), __( 'View', 'gend-society' ) ) : null,
+							h( 'button', { type: 'button', class: 'gs-st-btn is-primary is-sm', onclick: function ( e ) {
+								var b = e.currentTarget;
+								b.disabled = true;
+								post( 'page', { slug: r.slug, asDefault: true, title: sprintf( __( 'Default — %s', 'gend-society' ), r.label || r.defaultLabel ) } ).then( function ( p ) {
+									D.pages[ r.slug ] = pagesOf( r.slug ).concat( [ p ] );
+									fillTab( body, r );
+									var cards = body.querySelectorAll( '.gs-sp-page.is-default' );
+									var c = cards[ cards.length - 1 ];
+									if ( c && p.editUrl ) {
+										openDrawer( c, 'page-' + p.id, p.title, p.editUrl );
+									}
+								}, function ( err ) {
+									b.disabled = false;
+									fail( err );
+								} );
+							} }, icon( 'edit' ), __( 'Edit', 'gend-society' ) ) ) ) );
+				body.appendChild( std );
 			}
 			body.appendChild( addPageBar( r ) );
+		}
+
+		// 2026-12-01 (owner): the built-in visitor pages (signed out / signed-in non-members) as editable pages.
+		function visitorCards( body, r, audience ) {
+			var key = ( D.visitorTabs || {} )[ r.slug ];
+			if ( ! key ) {
+				return;
+			}
+			var has = function ( test ) {
+				return audience.some( function ( p ) {
+					return p.audience && test( p.audience );
+				} );
+			};
+			[
+				[ 'visitor-out', __( 'Signed-out visitors', 'gend-society' ), { who: 'out' }, function ( a ) {
+					return a.who === 'out';
+				} ],
+				[ 'visitor-in', __( 'Signed-in non-members', 'gend-society' ), { who: 'in', roles: [ 'non-member' ] }, function ( a ) {
+					return ( a.roles || [] ).indexOf( 'non-member' ) !== -1;
+				} ]
+			].forEach( function ( v ) {
+				if ( has( v[ 3 ] ) ) {
+					return;
+				}
+				var card = h( 'div', { class: 'gs-sp-page is-standard' },
+					h( 'div', { class: 'gs-sp-std' },
+						h( 'div', null,
+							h( 'strong', null, sprintf( __( '%s — built-in visitor page', 'gend-society' ), v[ 1 ] ) ),
+							h( 'p', { class: 'gs-st-muted' }, __( 'What they see on this tab now: what is inside and how to get in. Edit it to design it: it starts exactly as it looks today.', 'gend-society' ) ) ),
+						h( 'div', { class: 'gs-st-row' },
+							h( 'button', { type: 'button', class: 'gs-st-btn is-primary is-sm', onclick: function ( e ) {
+								var b = e.currentTarget;
+								b.disabled = true;
+								post( 'page', { slug: r.slug, title: sprintf( __( '%1$s — %2$s', 'gend-society' ), r.label || r.defaultLabel, v[ 1 ] ), audience: v[ 2 ], start: v[ 0 ] } ).then( function ( p ) {
+									D.pages[ r.slug ] = pagesOf( r.slug ).concat( [ p ] );
+									fillTab( body, r );
+									updateCount( r );
+									var c = body.querySelector( '[data-key="' + p.id + '"]' );
+									if ( c && p.editUrl ) {
+										openDrawer( c, 'page-' + p.id, p.title, p.editUrl );
+									}
+								}, function ( err ) {
+									b.disabled = false;
+									fail( err );
+								} );
+							} }, icon( 'edit' ), __( 'Edit', 'gend-society' ) ) ) ) );
+				body.appendChild( card );
+			} );
 		}
 
 		function addPageBar( r ) {
@@ -948,7 +1021,7 @@
 				h( 'div', { class: 'gs-sp-card-main' },
 					h( 'span', { class: 'gs-sp-card-ico' }, icon( isGroups ? 'groups' : 'admin-users' ) ),
 					h( 'div', null, h( 'strong', null, isGroups ? __( 'Group directory', 'gend-society' ) : __( 'Members directory', 'gend-society' ) ),
-						h( 'div', { class: 'gs-sp-tags' }, h( 'span', { class: 'gs-st-badge ' + ( D.directory.published ? 'is-custom' : 'is-missing' ) }, D.directory.published ? __( 'Block layout live', 'gend-society' ) : __( 'Youzify layout (not designed yet)', 'gend-society' ) ) ) ) ),
+						h( 'div', { class: 'gs-sp-tags' }, h( 'span', { class: 'gs-st-badge ' + ( D.directory.published ? 'is-custom' : 'is-missing' ) }, D.directory.published ? __( 'Block layout live', 'gend-society' ) : __( 'Standard layout (not designed yet)', 'gend-society' ) ) ) ) ),
 				h( 'div', { class: 'gs-sp-card-actions' },
 					D.directory.url ? h( 'a', { class: 'gs-st-btn is-ghost is-sm', href: D.directory.url, target: '_blank', rel: 'noopener' }, icon( 'external' ), __( 'View', 'gend-society' ) ) : null,
 					h( 'button', { type: 'button', class: 'gs-st-btn is-primary is-sm', onclick: function ( e ) {
@@ -1078,9 +1151,29 @@
 					return save( field, url );
 				} );
 			};
+			// 2026-12-01 (owner): the whole page built in the visual builder; the fields below are the simple page.
+			var nfCard = h( 'div', { class: 'gs-sp-card' },
+				h( 'div', { class: 'gs-sp-card-main' }, h( 'span', { class: 'gs-sp-card-ico' }, icon( 'admin-page' ) ),
+					h( 'div', null, h( 'strong', null, __( 'Design the page', 'gend-society' ) ),
+						h( 'p', { class: 'gs-st-muted' }, __( 'Build the whole not-found page in the visual builder: any layout, text, buttons, images and blocks. It starts from the message, button and images below and replaces the simple page while it is published.', 'gend-society' ) ) ) ),
+				h( 'div', { class: 'gs-sp-card-actions' },
+					h( 'button', { type: 'button', class: 'gs-st-btn is-ghost is-sm', onclick: function () {
+						if ( ! window.confirm( __( 'Go back to the simple page? The designed page is moved to the trash.', 'gend-society' ) ) ) {
+							return;
+						}
+						api( { path: '/gend-society/v1/profile-404-page', method: 'POST', data: { remove: 1 } } ).then( function () {
+							toast( __( 'The simple page shows again.', 'gend-society' ), 'ok' );
+						}, fail );
+					} }, icon( 'undo' ), __( 'Use the simple page', 'gend-society' ) ),
+					h( 'button', { type: 'button', class: 'gs-st-btn is-primary is-sm', onclick: function () {
+						api( { path: '/gend-society/v1/profile-404-page', method: 'POST' } ).then( function ( r ) {
+							openDrawer( nfCard, 'profile-404', __( 'Profile not found', 'gend-society' ), r.editUrl );
+						}, fail );
+					} }, icon( 'edit' ), __( 'Design the page', 'gend-society' ) ) ) );
 			return section( 5, __( 'Profile not found page', 'gend-society' ),
 				__( 'What visitors see when a profile does not exist or was removed. Changes save straight away.', 'gend-society' ),
 				h( 'div', { class: 'gs-sp-photos gs-sp-nf' },
+					h( 'div', { class: 'gs-sp-cards' }, nfCard ),
 					textField( 'desc', __( 'Message', 'gend-society' ), __( 'Explain what happened and where to go next.', 'gend-society' ), true ),
 					textField( 'button', __( 'Button text', 'gend-society' ), __( 'The label on the button shown on that page.', 'gend-society' ) ),
 					h( 'div', { class: 'gs-sp-photos-grid' },
@@ -1109,7 +1202,7 @@
 				h( 'div', { class: 'gs-sp-card-main' },
 					h( 'span', { class: 'gs-sp-card-ico' }, icon( 'rss' ) ),
 					h( 'div', null, h( 'strong', null, __( 'Activity feed layout', 'gend-society' ) ),
-						h( 'div', { class: 'gs-sp-tags' }, h( 'span', { class: 'gs-st-badge ' + ( D.feed.published ? 'is-custom' : 'is-missing' ) }, D.feed.published ? __( 'Block layout live', 'gend-society' ) : __( 'Youzify layout (not designed yet)', 'gend-society' ) ) ) ) ),
+						h( 'div', { class: 'gs-sp-tags' }, h( 'span', { class: 'gs-st-badge ' + ( D.feed.published ? 'is-custom' : 'is-missing' ) }, D.feed.published ? __( 'Block layout live', 'gend-society' ) : __( 'Standard layout (not designed yet)', 'gend-society' ) ) ) ) ),
 				h( 'div', { class: 'gs-sp-card-actions' },
 					D.feed.url ? h( 'a', { class: 'gs-st-btn is-ghost is-sm', href: D.feed.url, target: '_blank', rel: 'noopener' }, icon( 'external' ), __( 'View', 'gend-society' ) ) : null,
 					h( 'button', { type: 'button', class: 'gs-st-btn is-primary is-sm', onclick: function ( e ) {
@@ -1527,6 +1620,15 @@
 				return;
 			}
 			content.appendChild( headerSection() );
+			if ( window.gsBannerManager ) {
+				// Owner 2026-12-01: the banners live here (groups: top of the group header; profiles: above the header).
+				if ( ! bannerBox ) {
+					bannerBox = window.gsBannerManager( kit, isGroups ? 'group' : 'profile' );
+				}
+				content.appendChild( section( '★', __( 'Banners', 'gend-society' ), isGroups
+					? __( 'Announcements at the top of the group header: the built-in ones (moving to its own storage, switching on payments, the group token) and your own. One shows at a time: yours first by priority, then the built-in one that applies.', 'gend-society' )
+					: __( 'Announcements above the profile header, with who sees them and when.', 'gend-society' ), bannerBox ) );
+			}
 			content.appendChild( menuSection() );
 			content.appendChild( sidebarSection() );
 			content.appendChild( directorySection() );

@@ -233,6 +233,19 @@ function gend_society_calendar_profile_screen_content() {
 		'nonce'   => wp_create_nonce( 'wp_rest' ),
 	) );
 
+	// Personal calendar tools (event editor, repeats, guests/RSVP, reminders, drag & drop, agenda, search, Share & sync).
+	// Layered on member-calendar.js through window.gsCalendarPro; file_exists-guarded so a missing asset just means no tools.
+	$pro_js_path  = GEND_SOCIETY_DIR . 'assets/calendar-pro.js';
+	$pro_css_path = GEND_SOCIETY_DIR . 'assets/calendar-pro.css';
+	if ( file_exists( $pro_js_path ) && file_exists( $pro_css_path ) ) {
+		wp_enqueue_style( 'gs-calendar-pro', GEND_SOCIETY_URL . 'assets/calendar-pro.css', array( 'gs-member-calendar' ), GEND_SOCIETY_VERSION . '.' . filemtime( $pro_css_path ) );
+		wp_enqueue_script( 'gs-calendar-pro', GEND_SOCIETY_URL . 'assets/calendar-pro.js', array( 'gs-member-calendar' ), GEND_SOCIETY_VERSION . '.' . filemtime( $pro_js_path ), true );
+		wp_localize_script( 'gs-calendar-pro', 'gsCalProData', array(
+			'restUrl' => esc_url_raw( rest_url( 'gs/v1/' ) ),
+			'nonce'   => wp_create_nonce( 'wp_rest' ),
+		) );
+	}
+
 	// Phase 28-03: the availability Settings panel + overlay styles. Depend on
 	// gs-member-calendar so they load after the calendar controller. filemtime-
 	// busted single-version idiom (file_exists-guarded so a missing asset degrades).
@@ -346,7 +359,7 @@ function gend_society_calendar_profile_screen_content() {
 		// numeric id at render time (the renderer casts it via parseInt).
 		echo '<template id="gs-jitsi-join-tpl">'
 			. '<button type="button" class="gs-jitsi-join-btn" data-gs-jitsi-join="{{meeting_id}}">'
-			. esc_html__( 'Join native video meeting', 'gend-society' )
+			. esc_html__( 'Join the video meeting', 'gend-society' )
 			. '</button>'
 			. '</template>';
 	}
@@ -354,6 +367,15 @@ function gend_society_calendar_profile_screen_content() {
 	// Resolve the member's IANA timezone (Plan 28-02 helper — availability row
 	// first, 60s wp_cache, site-tz fallback). Single source of truth for data-tz
 	// so the renderer relabels times in the member's own zone (AVAIL-03).
+	// Phone layout: loaded after every other calendar stylesheet (all rules sit in max-width media queries).
+	$gs_mob_css = GEND_SOCIETY_DIR . 'assets/calendar-mobile.css';
+	if ( file_exists( $gs_mob_css ) ) {
+		$gs_mob_deps = array_values( array_filter( array( 'gs-member-calendar', 'gs-calendar-pro', 'gs-availability-settings', 'gs-schedule-meeting', 'gs-jitsi-embed' ), static function ( $h ) {
+			return wp_style_is( $h, 'enqueued' );
+		} ) );
+		wp_enqueue_style( 'gs-calendar-mobile', GEND_SOCIETY_URL . 'assets/calendar-mobile.css', $gs_mob_deps, GEND_SOCIETY_VERSION . '.' . filemtime( $gs_mob_css ) );
+	}
+
 	$gs_member_tz = class_exists( 'Gend_GS_Calendar_Events_REST' )
 		? Gend_GS_Calendar_Events_REST::get_member_timezone( get_current_user_id() )
 		: ( wp_timezone_string() ?: 'UTC' );
