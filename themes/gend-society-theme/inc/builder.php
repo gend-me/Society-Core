@@ -1072,27 +1072,22 @@ function gend_builder_canvas() {
 				999
 			);
 		}
-		// Page scripts would change the DOM the builder saves, so the edit canvas runs none.
-		add_action(
-			'wp_print_scripts',
-			static function () {
-				global $wp_scripts;
-				if ( $wp_scripts instanceof WP_Scripts ) {
-					$wp_scripts->queue = array();
-				}
-			},
-			PHP_INT_MAX
-		);
-		add_action(
-			'wp_print_footer_scripts',
-			static function () {
-				global $wp_scripts;
-				if ( $wp_scripts instanceof WP_Scripts ) {
-					$wp_scripts->queue = array();
-				}
-			},
-			0
-		);
+		// Page scripts would change the DOM the builder saves, so the edit canvas runs none, except the few that only draw
+		// into parts the builder never saves ([data-gsb-runtime]), e.g. the Canvas Library's charts (2026-12-07).
+		$gsb_keep_scripts = static function () {
+			global $wp_scripts;
+			if ( $wp_scripts instanceof WP_Scripts ) {
+				/**
+				 * Script handles that may run in the builder's edit canvas.
+				 *
+				 * @param string[] $handles Handles (none by default).
+				 */
+				$keep              = array_map( 'strval', (array) apply_filters( 'gend_builder_canvas_scripts', array() ) );
+				$wp_scripts->queue = array_values( array_intersect( $wp_scripts->queue, $keep ) );
+			}
+		};
+		add_action( 'wp_print_scripts', $gsb_keep_scripts, PHP_INT_MAX );
+		add_action( 'wp_print_footer_scripts', $gsb_keep_scripts, 0 );
 		$body = gend_builder_editable( $content );
 		// WC endpoint page: build a nav-context strip so the editor mirrors the real My Account page.
 		$gsb_ep_nav = '';

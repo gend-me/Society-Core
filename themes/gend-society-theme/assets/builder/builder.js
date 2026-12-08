@@ -3008,7 +3008,7 @@
 
 		var k = kind(selectableFrom(target) || target);
 
-		if (/^(image|video|embed|divider|spacer|gallery|form|graphic|shape|live)$/.test(k)) return;
+		if (/^(image|video|embed|divider|spacer|gallery|form|graphic|shape|live|chart)$/.test(k)) return;
 
 		stopEditing();
 
@@ -5770,6 +5770,46 @@
 	}
 
 	/** Accordion / Tabs settings: items, behaviour and style (CSS variables --gsx-* on the block). */
+	// Canvas Library charts (round 6c, 2026-12-07): a chart's numbers and look live in its data-gs-* attributes;
+	// gend-society's chart module (assets/runtime/chart.js) draws them, here in the canvas too, as they change.
+	function chartControls(bd, ch) {
+		var A = function (n) { return ch.getAttribute('data-gs-' + n) || ''; };
+		var set = function (n, v) { if (v === '' || v === null || v === undefined) ch.removeAttribute('data-gs-' + n); else ch.setAttribute('data-gs-' + n, v); changed(); };
+		var timers = {};
+		var later = function (n) { return function (v) { clearTimeout(timers[n]); timers[n] = setTimeout(function () { set(n, v); }, 350); }; };
+		var tidy = function (v) { return String(v).split('\n').map(function (x) { return x.trim().replace(/\s*,\s*/g, ', ').replace(/,\s*$/, ''); }).filter(Boolean).join(' | '); };
+		var type = A('chart') || 'bar';
+		var redraw = function () { bd.innerHTML = ''; chartControls(bd, ch); };
+		var multi = /^(bar|hbar|line|area|spark)$/.test(type), ring = /^(donut|pie)$/.test(type);
+		bd.appendChild(selectCtl('Chart', [['bar', 'Bars'], ['hbar', 'Horizontal bars'], ['line', 'Line'], ['area', 'Area'], ['spark', 'Sparkline (no axes)'], ['donut', 'Donut'], ['pie', 'Pie'], ['gauge', 'Gauge (one number toward a goal)']], type, function (v) { set('chart', v); redraw(); }));
+		bd.appendChild(textCtl(type === 'gauge' ? 'Value' : multi ? 'Numbers (one line for each series)' : 'Numbers', A('values').split('|').map(function (x) { return x.trim(); }).join('\n'), function (v) { later('values')(tidy(v)); }, { area: multi, rows: 3, ph: type === 'gauge' ? '72' : '12, 18, 9, 24' }));
+		if (type !== 'gauge') bd.appendChild(hint('Separate numbers with commas, and write 1200 rather than 1,200.'));
+		if (type !== 'gauge') bd.appendChild(textCtl(ring ? 'Slice names' : 'Labels', A('labels'), later('labels'), { ph: ring ? 'Direct, Search, Social' : 'Jan, Feb, Mar, Apr' }));
+		if (multi) bd.appendChild(textCtl('Series names', A('series'), later('series'), { ph: 'This year, Last year' }));
+		if (type === 'gauge') bd.appendChild(textCtl('Goal', A('max'), later('max'), { ph: '100' }));
+		if (type === 'gauge' || type === 'donut') bd.appendChild(textCtl('Words under the number', A('center'), later('center'), { ph: type === 'gauge' ? 'of 100' : 'Total' }));
+		bd.appendChild(textCtl('Before each number', A('before'), later('before'), { ph: '$' }));
+		bd.appendChild(textCtl('After each number', A('after'), later('after'), { ph: '%' }));
+		bd.appendChild(selectCtl('Colours', [['', 'Brand colours'], ['mono', 'One colour in steps'], ['accent', 'Accent colours']], A('colors'), function (v) { set('colors', v); }));
+		var tg = function (label, n, def) {
+			var cur = A(n), on = cur === '' ? def : !/^(no|0|false|off)$/i.test(cur);
+			bd.appendChild(toggleCtl(label, on, function (v) { set(n, v === def ? '' : (v ? 'yes' : 'no')); }));
+		};
+		if (/^(bar|hbar)$/.test(type)) tg('Stack the series', 'stack', false);
+		if (/^(line|area|spark)$/.test(type)) tg('Smooth curve', 'smooth', true);
+		if (type === 'line') tg('Dots on the points', 'dots', true);
+		if (/^(bar|hbar|line|area)$/.test(type)) tg('Show the numbers', 'show-values', type === 'hbar');
+		if (/^(bar|line|area)$/.test(type)) tg('Grid lines', 'grid', true);
+		if (multi && type !== 'spark' || ring) tg('Legend', 'legend', ring || A('values').indexOf('|') !== -1);
+		tg('Short numbers (12.4k)', 'compact', false);
+		if (type !== 'hbar') {
+			var hNow = parseFloat(ch.style.getPropertyValue('--gs-chart-h')) || { spark: 56, donut: 220, pie: 220, gauge: 190 }[type] || 260;
+			var hl = document.createElement('div'); hl.className = 'gsb-lab'; hl.textContent = 'Height'; bd.appendChild(hl);
+			bd.appendChild(bgRangeCtl('Height', hNow, 40, 640, 10, 'px', function (v) { ch.style.setProperty('--gs-chart-h', v + 'px'); changed(); }));
+		}
+		bd.appendChild(textCtl('Name for screen readers', A('title'), later('title'), { ph: 'Monthly revenue, 2026' }));
+		bd.appendChild(hint('Visitors see the numbers on hover, and screen readers get them as a table.'));
+	}
 	function ixControls(bd, root) {
 		var acc = root.classList.contains('gs-acc');
 		var nav = function () { return root.querySelector(':scope > .gs-tabs__nav'); };
@@ -6125,6 +6165,8 @@
 		if (tplRoot && tplRoot !== S.root && window.GSB_LIB) out.unshift(['tpl', 'Template', function (bd) { tplControls(bd, tplRoot, el); }]);
 		var ixRoot = el.closest ? el.closest('.gs-acc, .gs-tabs') : null;
 		if (ixRoot) out.push(['ix', ixRoot.classList.contains('gs-acc') ? 'Accordion' : 'Tabs', function (bd) { ixControls(bd, ixRoot); }]);
+		var chRoot = el.closest ? el.closest('.gs-chart') : null;
+		if (chRoot) out.unshift(['chart', 'Chart', function (bd) { chartControls(bd, chRoot); }]);
 		// 2026-12-01 (owner: everything editable): any code-drawn widget without a ready layout becomes ordinary,
 		// fully editable content (inc/make-editable.php); per-group / per-member values stay live as {{tokens}}.
 		if (k === 'live' && window.GSB_LIVE && window.GSB_LIVE.editableUrl) {
