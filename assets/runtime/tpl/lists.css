@@ -32,3 +32,10 @@ h3.gsl-lists-term { font-size: clamp(20px, 1.9vw, 26px); font-weight: 700; }
 .gsl-lists-rankrow .gsl-chip { min-width: 104px; justify-content: center; }
 .gsl-lists-rankrow .gsl-lists-score { min-width: 3.2ch; }
 .gsl-lists-score { font-variant-numeric: tabular-nums; text-align: right; }
+
+/* ---- wave 3 ---- */
+.gsl-lists-sticky { position: sticky; top: 96px; }
+.gsl-lists-news { overflow: hidden; padding: clamp(26px, 3vw, 40px); }
+.gsl-lists-news-h { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.12; letter-spacing: -.02em; margin: 0; }
+@media (max-width: 767px) { .gsl-lists-sticky { position: static; } }
+@media (max-width: 767px) { .gsl-lists-col, .gsl-lists-news { flex: none !important; width: 100%; } }

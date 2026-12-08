@@ -32,3 +32,11 @@
 	.gsl-stats-spark--xl { height: 72px; }
 	.gsl-stats-ledger-row .gsl-stats-big { flex-basis: 40% !important; }
 }
+
+/* ---- wave 3 ---- */
+.gsl-stats-glance { padding: clamp(18px, 2.4vw, 28px); border-radius: 26px; background: color-mix(in srgb, currentColor 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 13%, transparent), 0 40px 80px -50px color-mix(in srgb, #000 80%, transparent); }
+.gsl-stats-glance__bar { display: flex; align-items: center; gap: 10px; color: var(--gsl-accent-text); }
+.gsl-stats-glance__bar .gsl-label { color: inherit; }
+.gsl-stats-glance .gs-live { --b-muted: color-mix(in srgb, currentColor 68%, transparent); --b-line: color-mix(in srgb, currentColor 16%, transparent); }
+.gsl-stats-glance__range { margin-left: auto; }
+@media (max-width: 767px) { .gsl-stats-glance { padding: 16px; border-radius: 20px; } }

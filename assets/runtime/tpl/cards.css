@@ -49,3 +49,11 @@
 	.gsl-cards-wide-media { flex: none; min-height: 0; aspect-ratio: 16 / 10; align-self: auto; }
 	.gsl-cards-glyph { font-size: 104px; }
 }
+
+/* ---- wave 3 ---- */
+.gsl-cards-masthead { padding-top: 6px; }
+.gsl-cards-issue { padding: 12px 0; border-top: 3px solid var(--gsl-primary); border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.gsl-cards-issue .gsl-label { margin: 0; }
+.gsl-cards-mast-h { padding-top: 14px; font-size: clamp(44px, 7vw, 96px); line-height: 1; letter-spacing: -.035em; margin: 0; }
+.gsl-cards-journal-foot { padding-top: 4px; }
+@media (max-width: 767px) { .gsl-cards-issue > .gsl-label:first-child, .gsl-cards-issue > .gsl-label:last-child { display: none; } .gsl-cards-issue { justify-content: center !important; } }
