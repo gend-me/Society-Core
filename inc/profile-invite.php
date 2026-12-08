@@ -23,12 +23,12 @@ if ( ! function_exists( 'gend_social_sharing_allowed' ) ) {
      * network app integrations await approval (owner 2026-11-14). Only these accounts keep it, for recording videos.
      * Same function (function_exists-guarded) in sales-team includes/grow-network.php.
      */
-    function gend_social_sharing_allowed( $user_id = 0 ) {
+    function gend_social_sharing_allowed( $user_id = 0 ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- established name, called from member-profile-pages.php.
         $user_id = $user_id ? (int) $user_id : get_current_user_id();
         if ( ! $user_id ) return false;
         $u = get_userdata( $user_id );
         if ( ! $u ) return false;
-        $allowed = (array) apply_filters( 'gend_social_sharing_allowed_emails', array( 'admin@gend.me', 'jordan@gend.me' ) );
+        $allowed = (array) apply_filters( 'gend_social_sharing_allowed_emails', array( 'admin@gend.me', 'jordan@gend.me' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- established filter name (gend_social_sharing_allowed).
         return in_array( strtolower( (string) $u->user_email ), array_map( 'strtolower', $allowed ), true );
     }
 }
@@ -321,7 +321,7 @@ function gend_society_group_recount( $group_id ) {
 add_action( 'groups_member_after_save', function ( $m ) { if ( is_object( $m ) && ! empty( $m->group_id ) ) gend_society_group_recount( $m->group_id ); }, 999 );
 add_action( 'groups_member_after_remove', function ( $m ) { if ( is_object( $m ) && ! empty( $m->group_id ) ) gend_society_group_recount( $m->group_id ); }, 999 );
 add_action( 'bp_groups_member_after_delete', function ( $user_id, $group_id ) { gend_society_group_recount( $group_id ); }, 999, 2 );
-foreach ( array( 'groups_join_group', 'groups_leave_group', 'groups_remove_member', 'groups_ban_member', 'groups_unban_member', 'groups_accept_invite', 'groups_membership_accepted' ) as $gs_h ) {
+foreach ( array( 'groups_join_group', 'groups_leave_group', 'groups_remove_member', 'groups_ban_member', 'groups_unban_member', 'groups_accept_invite', 'groups_membership_accepted' ) as $gs_h ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- loop variable at file scope.
     add_action( $gs_h, function ( $a = 0, $b = 0 ) use ( $gs_h ) {
         // groups_join_group / leave / remove / ban / unban pass ( group_id, user_id ); accept_invite / membership_accepted pass ( user_id, group_id )
         gend_society_group_recount( in_array( $gs_h, array( 'groups_accept_invite', 'groups_membership_accepted' ), true ) ? $b : $a );

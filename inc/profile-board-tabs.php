@@ -584,7 +584,7 @@ add_filter( 'bp_after_has_members_parse_args', function ( $r ) {
 }, 20 );
 
 // The card's counts are cached 10 minutes: drop both members' cache when a friendship is made or removed.
-foreach ( array( 'friends_friendship_accepted', 'friends_friendship_deleted' ) as $gs_hook ) { // both pass ( id, initiator, friend )
+foreach ( array( 'friends_friendship_accepted', 'friends_friendship_deleted' ) as $gs_hook ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- loop variable at file scope; both hooks pass ( id, initiator, friend ).
     add_action( $gs_hook, function ( $friendship_id, $a = 0, $b = 0 ) {
         foreach ( array( (int) $a, (int) $b ) as $id ) if ( $id ) delete_transient( 'gs_invite_cta_' . $id );
     }, 10, 3 );

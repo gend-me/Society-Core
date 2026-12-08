@@ -227,7 +227,7 @@ function gend_society_header_panel_render() {
     ob_start();
     // Register + enqueue what every page gets (the profile page already has
     // those), then keep only what the content adds on top.
-    do_action( 'wp_enqueue_scripts' );
+    do_action( 'wp_enqueue_scripts' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core hook.
     $scripts = wp_scripts();
     $styles  = wp_styles();
     $q_js    = $scripts->queue;

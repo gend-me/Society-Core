@@ -52,7 +52,7 @@ function gend_society_bar_notif_content($n)
   if (isset($bp->{$component}->notification_callback) && is_callable($bp->{$component}->notification_callback)) {
     $content = call_user_func($bp->{$component}->notification_callback, $n->component_action, $n->item_id, $n->secondary_item_id, 1, 'array', $n->id);
   } else {
-    $content = apply_filters_ref_array('bp_notifications_get_notifications_for_user', [$n->component_action, $n->item_id, $n->secondary_item_id, 1, 'object', $n->component_action, $component, $n->id]);
+    $content = apply_filters_ref_array('bp_notifications_get_notifications_for_user', [$n->component_action, $n->item_id, $n->secondary_item_id, 1, 'object', $n->component_action, $component, $n->id]); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- BuddyPress core filter.
   }
   if (is_string($content)) {
     return ['text' => $content, 'link' => ''];
@@ -1156,7 +1156,7 @@ function gend_society_mini_cart_fragments() {
     ob_start();
     woocommerce_mini_cart();
     $mini = ob_get_clean();
-    return apply_filters( 'woocommerce_add_to_cart_fragments', array(
+    return apply_filters( 'woocommerce_add_to_cart_fragments', array( // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
         'div.widget_shopping_cart_content' => '<div class="widget_shopping_cart_content">' . $mini . '</div>',
     ) );
 }
@@ -1195,15 +1195,15 @@ function gend_society_mini_cart_qty_html( $html, $cart_item, $cart_item_key ) {
     }
     $qty  = (int) $cart_item['quantity'];
     $name = wp_strip_all_tags( $product->get_name() );
-    $unit = apply_filters( 'woocommerce_cart_item_price', WC()->cart->get_product_price( $product ), $cart_item, $cart_item_key );
-    $line = apply_filters( 'woocommerce_cart_item_subtotal', WC()->cart->get_product_subtotal( $product, $qty ), $cart_item, $cart_item_key );
+    $unit = apply_filters( 'woocommerce_cart_item_price', WC()->cart->get_product_price( $product ), $cart_item, $cart_item_key ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
+    $line = apply_filters( 'woocommerce_cart_item_subtotal', WC()->cart->get_product_subtotal( $product, $qty ), $cart_item, $cart_item_key ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
     $max  = $product->is_sold_individually() ? 1 : (int) $product->get_max_purchase_quantity();
 
     // Bundled children follow their parent; plugins that lock quantity on the cart page replace its input.
     $locked = isset( $cart_item['gdc_bundled_by'] ) || 1 === $max;
     if ( ! $locked ) {
         $probe  = '<!--gs-mc-probe-->';
-        $locked = apply_filters( 'woocommerce_cart_item_quantity', $probe, $cart_item_key, $cart_item ) !== $probe;
+        $locked = apply_filters( 'woocommerce_cart_item_quantity', $probe, $cart_item_key, $cart_item ) !== $probe; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
     }
 
     if ( $locked ) {
@@ -1290,7 +1290,7 @@ function gend_society_mini_cart_qty() {
         if ( $max > 0 ) {
             $qty = min( $qty, $max );
         }
-        if ( apply_filters( 'woocommerce_update_cart_validation', true, $key, $item, $qty ) ) {
+        if ( apply_filters( 'woocommerce_update_cart_validation', true, $key, $item, $qty ) ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter.
             WC()->cart->set_quantity( $key, $qty, true );
         }
     }
