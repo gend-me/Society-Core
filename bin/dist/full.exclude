@@ -57,3 +57,15 @@ phpcs.xml*
 # allow-unreferenced: assets/runtime/tpl/progress.css
 # allow-unreferenced: assets/runtime/tpl/badges.css
 # allow-unreferenced: assets/runtime/tpl/events.css
+# allow-unreferenced: assets/runtime/tpl/images.css
+# allow-unreferenced: assets/runtime/tpl/dividers.css
+# allow-unreferenced: assets/runtime/tpl/timeline.css
+# allow-unreferenced: assets/runtime/tpl/menus.css
+# allow-unreferenced: assets/runtime/tpl/offers.css
+# allow-unreferenced: assets/runtime/tpl/downloads.css
+# allow-unreferenced: assets/runtime/tpl/profiles.css
+# allow-unreferenced: assets/runtime/tpl/jobs.css
+# allow-unreferenced: assets/runtime/tpl/error-pages.css
+# allow-unreferenced: assets/runtime/tpl/consent.css
+# allow-unreferenced: assets/runtime/tpl/wallet.css
+# allow-unreferenced: assets/runtime/tpl/onboarding.css

@@ -1,0 +1,77 @@
+/* Canvas Library: wallet */
+/* Wallet family: balance, points, gift and membership cards. Static numbers the member edits. */
+.gsl-wallet-text { display: grid; gap: 4px; min-width: 0; flex: 1 1 auto; }
+.gsl-wallet-text h2, .gsl-wallet-text h3, .gsl-wallet-text p { margin: 0; }
+.gsl-wallet-text h2 { font-family: inherit; }
+.gsl-wallet-text h3 { font-family: inherit; font-size: .98rem; line-height: 1.3; font-weight: 700; letter-spacing: 0; }
+.gsl-wallet-text p { font-size: .88rem; color: color-mix(in srgb, currentColor 70%, transparent); }
+.gsl-wallet-top .gsl-wallet-text { gap: 8px; }
+.gsl-wallet-tile { display: inline-grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 13px; font-size: 20px; color: var(--gsl-accent-text); background: color-mix(in srgb, var(--gsl-primary) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 28%, transparent); }
+.gsl-wallet-sub { margin: 0; }
+.gsl-wallet-card { width: 100%; max-width: var(--gsl-wallet-w, 460px); margin-left: auto; margin-right: auto; gap: 18px; padding: clamp(22px, 3vw, 32px); border-radius: 24px; box-shadow: 0 30px 70px -40px color-mix(in srgb, #000 80%, transparent); }
+.gsl-wallet-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.gsl-wallet-text p.gsl-wallet-big { font-size: clamp(40px, 5.4vw, 54px); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--gsl-on); }
+.gsl-wallet-text p.gsl-wallet-big span { font-size: .36em; font-weight: 600; letter-spacing: 0; color: color-mix(in srgb, currentColor 90%, transparent); }
+.gsl-wallet-delta { margin: -8px 0 0; font-size: .92rem; }
+.gsl-wallet-delta .gsl-good { font-weight: 700; }
+.gsl-wallet-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.gsl-wallet-actions .gsb-btn { justify-content: center; width: 100%; box-sizing: border-box; }
+.gsl-wallet-moves { display: grid; gap: 4px; padding-top: 6px; }
+.gsl-wallet-move { display: flex; align-items: center; gap: 14px; padding: 10px 0; box-shadow: 0 1px 0 color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-wallet-move:last-child { box-shadow: none; }
+.gsl-wallet-amt { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gsl-wallet-amt--in { color: color-mix(in srgb, var(--gsl-good) 40%, currentColor); }
+.gsl-wallet-amt--out { color: inherit; }
+.gsl-wallet-wide { width: 100%; box-sizing: border-box; justify-content: center; }
+
+/* Points */
+.gsl-wallet-tier { display: inline-grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; font-size: 22px; color: var(--gsl-on-primary); background: linear-gradient(140deg, var(--gsl-primary), color-mix(in srgb, var(--gsl-primary) 55%, var(--gsl-highlight))); box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--gsl-primary) 70%, transparent); }
+.gsl-wallet-meter { position: relative; height: 12px; margin-top: 2px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, currentColor 11%, transparent); }
+.gsl-wallet-meter > span { display: block; height: 100%; width: var(--p, 0%); border-radius: inherit; background: linear-gradient(90deg, var(--gsl-primary), var(--gsl-highlight)); }
+.gsl-wallet-meter__labels { display: flex; justify-content: space-between; gap: 12px; margin-top: -8px; font-size: .86rem; color: color-mix(in srgb, currentColor 70%, transparent); }
+.gsl-wallet-meter__labels strong { color: var(--gsl-on); }
+.gsl-wallet-perks { display: grid; gap: 12px; padding: 18px; border-radius: 16px; background: color-mix(in srgb, currentColor 5%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-wallet-perks .gsl-checks { font-size: .95rem; }
+
+/* Gift and member cards */
+.gsl-wallet-stage { width: 100%; }
+.gsl-wallet-gift, .gsl-wallet-member { position: relative; overflow: hidden; width: 100%; max-width: var(--gsl-wallet-w, 460px); aspect-ratio: 1.6 / 1; justify-content: space-between; gap: 12px; padding: clamp(22px, 3vw, 30px); border-radius: 24px; box-shadow: 0 34px 70px -36px color-mix(in srgb, #000 75%, transparent), inset 0 0 0 1px color-mix(in srgb, #fff 18%, transparent); }
+.gsl-wallet-gift::before { content: ""; position: absolute; right: -18%; top: -40%; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 40%, color-mix(in srgb, #fff 30%, transparent), transparent 66%); pointer-events: none; }
+.gsl-wallet-gift::after { content: ""; position: absolute; left: -12%; bottom: -46%; width: 62%; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 28px color-mix(in srgb, #fff 8%, transparent); pointer-events: none; }
+.gsl-wallet-gift > *, .gsl-wallet-member > * { position: relative; z-index: 1; }
+.gsl-wallet-gift__top, .gsl-wallet-member__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gsl-wallet-gift__top h2, .gsl-wallet-member__top h2 { margin: 0; font-family: inherit; }
+.gsl-wallet-gift__top .gsl-ic { font-size: 26px; }
+.gsl-wallet-gift__amt { margin: 0; font-size: clamp(54px, 8vw, 80px); font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.gsl-wallet-gift__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.gsl-wallet-code { padding: .5em .95em; border-radius: 12px; font-family: var(--gsl-mono, ui-monospace, monospace); font-size: .95rem; font-weight: 700; letter-spacing: .12em; background: color-mix(in srgb, #000 24%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 34%, transparent), 0 0 0 4px color-mix(in srgb, #fff 8%, transparent); }
+.gsl-wallet-gift__exp { font-size: .84rem; opacity: .9; }
+.gsl-wallet-note { margin: 0; max-width: 44ch; text-align: center; font-size: .95rem; }
+.gsl-wallet-member { background-image: radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--gsl-primary) 42%, transparent), transparent 60%), radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--gsl-secondary) 28%, transparent), transparent 62%); }
+.gsl-wallet-level { display: inline-flex; align-items: center; gap: 6px; padding: .3em .85em .3em .6em; border-radius: 999px; font-size: .8rem; font-weight: 700; color: var(--gsl-on-primary); background: linear-gradient(110deg, var(--gsl-primary), color-mix(in srgb, var(--gsl-primary) 60%, var(--gsl-highlight))); }
+.gsl-wallet-level .gsl-ic { font-size: 14px; }
+.gsl-wallet-member__main { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.gsl-wallet-text p.gsl-wallet-member__name { font-size: clamp(22px, 3vw, 28px); font-weight: 700; letter-spacing: -.01em; color: inherit; }
+.gsl-wallet-text p.gsl-wallet-member__num { font-family: var(--gsl-mono, ui-monospace, monospace); font-size: 1rem; letter-spacing: .14em; color: inherit; opacity: .9; }
+.gsl-wallet-text .gsl-wallet-member__since { font-size: .82rem; }
+.gsl-wallet-qr { --s: 92px; --m: calc(var(--s) / 13); --qd: color-mix(in srgb, #000 90%, var(--gsl-primary)); --ql: color-mix(in srgb, #fff 96%, var(--gsl-secondary)); flex: none; width: var(--s); aspect-ratio: 1; border-radius: 6px; box-shadow: 0 0 0 7px var(--ql);
+	background:
+		linear-gradient(var(--qd), var(--qd)) calc(var(--m) * 2) calc(var(--m) * 2) / calc(var(--m) * 1) calc(var(--m) * 1) no-repeat,
+		linear-gradient(var(--qd), var(--qd)) calc(var(--m) * 10) calc(var(--m) * 2) / calc(var(--m) * 1) calc(var(--m) * 1) no-repeat,
+		linear-gradient(var(--qd), var(--qd)) calc(var(--m) * 2) calc(var(--m) * 10) / calc(var(--m) * 1) calc(var(--m) * 1) no-repeat,
+		linear-gradient(var(--ql), var(--ql)) calc(var(--m) * 1) calc(var(--m) * 1) / calc(var(--m) * 3) calc(var(--m) * 3) no-repeat,
+		linear-gradient(var(--ql), var(--ql)) calc(var(--m) * 9) calc(var(--m) * 1) / calc(var(--m) * 3) calc(var(--m) * 3) no-repeat,
+		linear-gradient(var(--ql), var(--ql)) calc(var(--m) * 1) calc(var(--m) * 9) / calc(var(--m) * 3) calc(var(--m) * 3) no-repeat,
+		linear-gradient(var(--qd), var(--qd)) calc(var(--m) * 0) calc(var(--m) * 0) / calc(var(--m) * 5) calc(var(--m) * 5) no-repeat,
+		linear-gradient(var(--qd), var(--qd)) calc(var(--m) * 8) calc(var(--m) * 0) / calc(var(--m) * 5) calc(var(--m) * 5) no-repeat,
+		linear-gradient(var(--qd), var(--qd)) calc(var(--m) * 0) calc(var(--m) * 8) / calc(var(--m) * 5) calc(var(--m) * 5) no-repeat,
+		repeating-linear-gradient(0deg, var(--ql) 0 calc(var(--m) * 2), transparent calc(var(--m) * 2) calc(var(--m) * 3), var(--ql) calc(var(--m) * 3) calc(var(--m) * 4), transparent calc(var(--m) * 4) calc(var(--m) * 7)),
+		repeating-linear-gradient(90deg, var(--qd) 0 var(--m), transparent var(--m) calc(var(--m) * 2), var(--qd) calc(var(--m) * 2) calc(var(--m) * 4), transparent calc(var(--m) * 4) calc(var(--m) * 5), var(--qd) calc(var(--m) * 5) calc(var(--m) * 6), transparent calc(var(--m) * 6) calc(var(--m) * 9)),
+		var(--ql); }
+
+@media (max-width: 767px) {
+	.gsl-wallet-card { padding: 20px; gap: 16px; }
+	.gsl-wallet-gift, .gsl-wallet-member { aspect-ratio: auto; min-height: 210px; padding: 20px; }
+	.gsl-wallet-qr { --s: 72px; }
+	.gsl-wallet-member__main { align-items: flex-end; }
+}

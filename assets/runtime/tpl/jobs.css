@@ -1,0 +1,11 @@
+/* Canvas Library: jobs */
+/* Jobs family: only what base.css lacks. */
+.gsl-jobs-role { border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); transition: background-color .25s var(--gsl-ease); }
+.gsl-jobs-role:first-child { border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-jobs-role:hover { background-color: color-mix(in srgb, currentColor 4%, transparent); }
+.gsl-jobs-facts { border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-jobs-fact { padding: 18px 20px 18px 0; }
+@media (min-width: 768px) { .gsl-jobs-fact + .gsl-jobs-fact { padding-left: 24px; border-left: 1px solid color-mix(in srgb, currentColor 12%, transparent); } }
+@media (max-width: 767px) { .gsl-jobs-fact + .gsl-jobs-fact { border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); } }
+.gsl-jobs-value { border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+@media (prefers-reduced-motion: reduce) { .gsl-jobs-role { transition: none !important; } }

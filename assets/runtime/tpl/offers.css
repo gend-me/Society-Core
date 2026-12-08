@@ -1,0 +1,34 @@
+/* Canvas Library: offers */
+/* Offers family */
+.gsl-offers-coupon { --gsl-offers-stub: 320px; overflow: visible; -webkit-mask: radial-gradient(circle 15px at calc(100% - var(--gsl-offers-stub)) 0, transparent 14px, #000 15px), radial-gradient(circle 15px at calc(100% - var(--gsl-offers-stub)) 100%, transparent 14px, #000 15px); -webkit-mask-composite: source-in; mask: radial-gradient(circle 15px at calc(100% - var(--gsl-offers-stub)) 0, transparent 14px, #000 15px), radial-gradient(circle 15px at calc(100% - var(--gsl-offers-stub)) 100%, transparent 14px, #000 15px); mask-composite: intersect; }
+.gsl-offers-stub { flex: 0 0 var(--gsl-offers-stub); box-sizing: border-box; border-left: 2px dashed color-mix(in srgb, currentColor 28%, transparent); background: color-mix(in srgb, var(--gsl-primary) 6%, transparent); }
+.gsl-offers-big { font-family: var(--gs-font-heading, inherit); font-weight: 800; font-size: clamp(56px, 8vw, 104px); line-height: 1; letter-spacing: -.03em; }
+.gsl-offers-code { margin: 0; padding: .55em 1em; border-radius: 12px; font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: 1.45rem; font-weight: 700; letter-spacing: .14em; border: 2px dashed color-mix(in srgb, var(--gsl-primary) 60%, transparent); background: color-mix(in srgb, var(--gsl-primary) 12%, transparent); }
+.gsl-offers-stub p, .gsl-offers-main p { margin: 0; }
+.gsl-offers-was { margin: 0; font-size: 1.5rem; color: color-mix(in srgb, currentColor 62%, transparent); }
+.gsl-offers-was s { text-decoration-thickness: 2px; text-decoration-color: var(--gsl-accent-text); }
+.gsl-offers-badge { position: absolute; right: -14px; top: -18px; z-index: 2; display: grid; place-content: center; margin: 0; width: 96px; height: 96px; border-radius: 50%; text-align: center; line-height: 1; color: var(--gsl-on-primary); background: linear-gradient(135deg, var(--gsl-primary), color-mix(in srgb, var(--gsl-primary) 60%, var(--gsl-highlight))); box-shadow: 0 14px 30px -10px color-mix(in srgb, var(--gsl-primary) 80%, transparent); transform: rotate(10deg); }
+.gsl-offers-badge strong, .gsl-offers-badge span { display: block; }
+.gsl-offers-badge strong { font-family: var(--gs-font-heading, inherit); font-size: 1.7rem; }
+.gsl-offers-badge span { margin-top: .25em; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+.gsl-offers-pic { position: relative; }
+.gsl-offers-foot { margin: 0; padding-top: 16px; border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-offers-bitem { position: relative; }
+.gsl-offers-bitem:not(:last-child)::after { content: "+"; position: absolute; right: -36px; top: 38%; width: 36px; text-align: center; font-family: var(--gs-font-heading, inherit); font-size: 1.6rem; line-height: 1; color: var(--gsl-accent-text); }
+.gsl-offers-bitem p, .gsl-offers-bitem h3 { margin: 0; }
+.gsl-offers-total .gsb-btn { flex: none; white-space: nowrap; }
+.gsl-offers-iprice { font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: 1.15rem; padding-top: 4px; }
+.gsl-offers-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.gsl-offers-step { display: flex; align-items: flex-start; gap: 16px; line-height: 1.4; }
+.gsl-offers-n { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-weight: 700; color: var(--gsl-accent-text); background: color-mix(in srgb, var(--gsl-primary) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 32%, transparent); }
+.gsl-offers-give { padding: 18px 20px; border-radius: 16px; background: color-mix(in srgb, var(--gsl-primary) 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 24%, transparent); }
+.gsl-offers-give p { margin: 0; }
+.gsl-offers-amt { font-family: var(--gs-font-heading, inherit); font-weight: 800; font-size: clamp(40px, 4.5vw, 60px); line-height: 1.05; letter-spacing: -.03em; }
+.gsl-offers-link { margin: 0; padding: .85em 1.1em; border-radius: 12px; overflow-wrap: anywhere; font-size: .95rem; border: 1px dashed color-mix(in srgb, currentColor 30%, transparent); background: color-mix(in srgb, currentColor 5%, transparent); }
+@media (max-width: 767px) {
+	.gsl-offers-bitem .gsl-media { aspect-ratio: 16 / 9 !important; }
+	.gsl-offers-coupon { flex-direction: column !important; -webkit-mask: none; mask: none; }
+	.gsl-offers-stub { flex: 0 0 auto; border-left: 0; border-top: 2px dashed color-mix(in srgb, currentColor 28%, transparent); }
+	.gsl-offers-bitem:not(:last-child)::after { right: auto; left: 50%; top: auto; bottom: -22px; transform: translateX(-50%); width: 24px; }
+	.gsl-offers-badge { right: 6px; top: -22px; width: 80px; height: 80px; }
+}
