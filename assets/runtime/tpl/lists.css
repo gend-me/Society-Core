@@ -1,0 +1,16 @@
+/* Canvas Library: lists */
+/* Lists family: classes the shared base.css lacks. Built from --gsl-* variables only. */
+.gsl-lists-card { padding: clamp(8px, 1.2vw, 14px) clamp(22px, 2.6vw, 36px); }
+.gsl-lists-row, .gsl-lists-icon { padding: 20px 0; }
+.gsl-lists-term { font-weight: 600; font-size: 1.05rem; line-height: 1.35; margin: 0; }
+h3.gsl-lists-term { font-size: clamp(20px, 1.9vw, 26px); font-weight: 700; }
+.gsl-lists-chip { flex: none; margin-left: auto; font-size: .75rem; }
+.gsl-lists-steps > .gsl-lists-step { padding: clamp(24px, 3vw, 40px) 0; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-lists-num { flex: none; width: clamp(110px, 13vw, 190px); padding-bottom: .1em; font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: clamp(56px, 8vw, 112px); line-height: .95; letter-spacing: -.04em; margin: 0; background-image: linear-gradient(150deg, var(--gsl-highlight), var(--gsl-secondary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gsl-lists-steps { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-lists-def { align-items: baseline; }
+@media (max-width: 767px) {
+	.gsl-lists-num { font-size: 52px; width: 76px; }
+	.gsl-lists-chip { display: none; }
+}
+.gsl-lists-off li.is-off { color: color-mix(in srgb, currentColor 68%, transparent); }

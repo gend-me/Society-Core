@@ -1,0 +1,59 @@
+/* Canvas Library: progress */
+/* Progress family: bars, step trackers, module rows, CSS rings. */
+.gsl-progress-bar { position: relative; height: 12px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, currentColor 11%, transparent); }
+.gsl-progress-bar > span { display: block; height: 100%; width: var(--p, 0%); border-radius: inherit; background: linear-gradient(90deg, var(--gsl-primary), var(--gsl-highlight)); box-shadow: 0 0 18px -2px color-mix(in srgb, var(--gsl-primary) 70%, transparent); transform-origin: left; animation: gsl-progress-grow 1.1s var(--gsl-ease) both; }
+@keyframes gsl-progress-grow { from { transform: scaleX(0); } }
+.gsl-progress-fig { font-size: clamp(38px, 4.4vw, 58px); }
+.gsl-progress-amt { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--gsl-accent-text); }
+.gsl-progress-pct { font-weight: 700; font-variant-numeric: tabular-nums; }
+.gsl-progress-facts > div + div { padding-left: 18px; box-shadow: inset 1px 0 0 color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-progress-facts > div { min-width: 0; }
+
+/* Step tracker */
+.gsl-progress-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 0; }
+.gsl-progress-step { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 0 8px; margin: 0; }
+.gsl-progress-step::after { content: ""; position: absolute; top: 17px; left: calc(50% + 26px); width: calc(100% - 52px); height: 2px; border-radius: 2px; background: color-mix(in srgb, currentColor 16%, transparent); }
+.gsl-progress-step:last-child::after { display: none; }
+.gsl-progress-step.is-done::after { background: linear-gradient(90deg, var(--gsl-primary), var(--gsl-highlight)); }
+.gsl-progress-dot { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 8px; border-radius: 50%; font-size: 18px; color: color-mix(in srgb, currentColor 55%, transparent); background: color-mix(in srgb, currentColor 7%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 20%, transparent); }
+.gsl-progress-step:not(.is-done):not(.is-current) .gsl-progress-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, currentColor 30%, transparent); }
+.gsl-progress-step.is-done .gsl-progress-dot { color: var(--gsl-on-primary); background: linear-gradient(140deg, var(--gsl-primary), color-mix(in srgb, var(--gsl-primary) 55%, var(--gsl-highlight))); box-shadow: none; }
+.gsl-progress-step.is-current .gsl-progress-dot { color: var(--gsl-accent-text); background: color-mix(in srgb, var(--gsl-primary) 16%, transparent); box-shadow: inset 0 0 0 2px var(--gsl-primary), 0 0 0 6px color-mix(in srgb, var(--gsl-primary) 16%, transparent); }
+.gsl-progress-step__t { font-weight: 600; line-height: 1.3; }
+.gsl-progress-step:not(.is-done):not(.is-current) .gsl-progress-step__t { color: color-mix(in srgb, currentColor 62%, transparent); }
+
+/* Module rows */
+.gsl-progress-mod { display: grid; grid-template-columns: 40px minmax(0, 1.3fr) minmax(90px, 1fr) 56px; align-items: center; gap: 8px 18px; padding: 14px 14px; border-radius: 14px; }
+.gsl-progress-mod.is-now { background: color-mix(in srgb, var(--gsl-primary) 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 30%, transparent); }
+.gsl-progress-mod.is-lock .gsl-progress-mod__ic { color: color-mix(in srgb, currentColor 70%, transparent); }
+.gsl-progress-mod__ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-size: 17px; background: color-mix(in srgb, currentColor 8%, transparent); }
+.gsl-progress-mod.is-done .gsl-progress-mod__ic { color: var(--gsl-on-primary); background: linear-gradient(140deg, var(--gsl-primary), color-mix(in srgb, var(--gsl-primary) 55%, var(--gsl-highlight))); }
+.gsl-progress-mod.is-now .gsl-progress-mod__ic { color: var(--gsl-accent-text); background: color-mix(in srgb, var(--gsl-primary) 18%, transparent); }
+.gsl-progress-mod__t { min-width: 0; }
+.gsl-progress-mod__p { text-align: right; font-size: .9rem; }
+.gsl-progress-mod .gsl-progress-bar { height: 8px; }
+
+/* Rings */
+.gsl-progress-ring { --c1: var(--gsl-primary); --c2: var(--gsl-highlight); position: relative; width: min(100%, 148px); aspect-ratio: 1; flex: none; }
+.gsl-progress-ring--b { --c1: var(--gsl-secondary); --c2: color-mix(in srgb, var(--gsl-secondary) 60%, var(--gsl-highlight)); }
+.gsl-progress-ring--c { --c1: var(--gsl-good); --c2: color-mix(in srgb, var(--gsl-good) 60%, var(--gsl-secondary)); }
+.gsl-progress-ring--d { --c1: var(--gsl-gold); --c2: color-mix(in srgb, var(--gsl-gold) 60%, var(--gsl-highlight)); }
+.gsl-progress-ring__arc { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, var(--c1), var(--c2) calc(var(--p, 0) * 1%), color-mix(in srgb, currentColor 11%, transparent) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 13px), #000 calc(100% - 12px)); mask: radial-gradient(farthest-side, transparent calc(100% - 13px), #000 calc(100% - 12px)); }
+.gsl-progress-ring__num { position: absolute; inset: 0; display: flex; align-items: baseline; justify-content: center; padding-top: 38%; font-family: var(--gs-font-heading, inherit); font-size: 2.1rem; font-weight: 700; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.gsl-progress-ring__num small { font-size: .9rem; font-weight: 600; margin-left: 2px; opacity: .7; }
+
+@media (max-width: 767px) {
+	.gsl-progress-steps { grid-template-columns: 1fr; }
+	.gsl-progress-step { flex-direction: column; align-items: flex-start; text-align: left; padding: 0 0 24px 54px; min-height: 40px; gap: 2px; }
+	.gsl-progress-step:last-child { padding-bottom: 0; }
+	.gsl-progress-dot { position: absolute; left: 0; top: 0; margin: 0; }
+	.gsl-progress-step::after { top: 44px; bottom: 6px; left: 17px; width: 2px; height: auto; }
+	.gsl-progress-step.is-done::after { background: var(--gsl-primary); }
+	.gsl-progress-mod { grid-template-columns: 36px minmax(0, 1fr) auto; padding: 12px 10px; }
+	.gsl-progress-mod .gsl-progress-bar { grid-column: 1 / 3; grid-row: 2; }
+	.gsl-progress-mod__p { grid-column: 3; grid-row: 2; }
+	.gsl-progress-facts > div + div { padding-left: 12px; }
+	.gsl-progress-ring__num { font-size: 1.8rem; }
+}
+@media (prefers-reduced-motion: reduce) { .gsl-progress-bar > span { animation: none; } }
+.gsl-progress-step p, .gsl-progress-mod p { margin: 0; }
