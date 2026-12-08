@@ -628,6 +628,10 @@ function gend_builder_lib_show_assets() {
 add_action(
 	'wp',
 	static function () {
+		if ( is_category() && in_array( 'category-canvas-blocks', apply_filters( 'category_template_hierarchy', array() ), true ) ) {
+			add_action( 'wp_enqueue_scripts', 'gend_builder_lib_show_assets' );
+			return;
+		}
 		if ( is_singular() ) {
 			$p = get_queried_object();
 			if ( $p instanceof WP_Post && ( has_shortcode( $p->post_content, 'gend_template_showcase' ) || has_shortcode( $p->post_content, 'gend_template_gallery' ) ) ) {
@@ -649,15 +653,43 @@ function gend_builder_lib_icon( $name ) {
 		'tablet'   => '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 18h2"/>',
 		'phone'    => '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
 		'arrow'    => '<path d="M5 12h14M13 6l6 6-6 6"/>',
+		'prev'     => '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+		'eye'      => '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+		'search'   => '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+		'close'    => '<path d="M6 6l12 12M18 6 6 18"/>',
 	);
 	return '<svg class="gcb-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . ( isset( $paths[ $name ] ) ? $paths[ $name ] : '' ) . '</svg>';
+}
+
+/**
+ * Variant ids ("family/variant") whose blog post is published: one query, once per request. Only answerable on the
+ * registry blog, where the posts are; elsewhere it returns null and a card is shown when the manifest gives it a post.
+ *
+ * @return array<string,true>|null
+ */
+function gend_builder_lib_published_variants() {
+	static $set = false;
+	if ( false !== $set ) {
+		return $set;
+	}
+	$set = null;
+	if ( ! gend_builder_lib_is_registry() ) {
+		return $set;
+	}
+	global $wpdb;
+	$rows = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one indexed read, kept for the request.
+		"SELECT pm.meta_value FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+		 WHERE pm.meta_key = '_gsb_variant' AND p.post_type = 'post' AND p.post_status = 'publish'"
+	);
+	$set = array_fill_keys( array_map( 'strval', (array) $rows ), true );
+	return $set;
 }
 
 /**
  * Templates that have a published post, for the gallery and the "other styles" strip.
  *
  * @param string $family Only this family ('' for all).
- * @return array[]
+ * @return array[] [cards, families by slug].
  */
 function gend_builder_lib_public_cards( $family = '' ) {
 	$m     = gend_builder_lib_manifest();
@@ -669,12 +701,9 @@ function gend_builder_lib_public_cards( $family = '' ) {
 	foreach ( (array) $m['families'] as $f ) {
 		$fams[ $f['slug'] ] = $f;
 	}
+	$live = gend_builder_lib_published_variants();
 	foreach ( (array) $m['variants'] as $v ) {
-		if ( ( $family && $v['family'] !== $family ) || empty( $v['post'] ) ) {
-			continue;
-		}
-		$pid = url_to_postid( $v['post'] );
-		if ( ! $pid || 'publish' !== get_post_status( $pid ) ) {
+		if ( ( $family && $v['family'] !== $family ) || empty( $v['post'] ) || ( null !== $live && empty( $live[ $v['slug'] ] ) ) ) {
 			continue;
 		}
 		$v['family_name'] = isset( $fams[ $v['family'] ] ) ? $fams[ $v['family'] ]['name'] : $v['family'];
@@ -683,22 +712,117 @@ function gend_builder_lib_public_cards( $family = '' ) {
 	return array( $cards, $fams );
 }
 
-/** One gallery card. */
-function gend_builder_lib_card_html( array $v ) {
+/**
+ * The gallery's type tabs, in the order a page is built (whole pages first). Groups not listed follow, by name.
+ *
+ * @param array $fams  Families by slug.
+ * @param array $count Cards per family.
+ * @return array[] slug => [name, count, families[]].
+ */
+function gend_builder_lib_gallery_groups( array $fams, array $count ) {
+	$order  = array( 'Pages', 'Page openers', 'Content', 'Proof', 'Conversion', 'Media', 'Data', 'Store', 'Accounts', 'Structure', 'Controls', 'Feedback' );
+	$groups = array();
+	uasort(
+		$fams,
+		static function ( $a, $b ) {
+			return ( (int) $a['order'] <=> (int) $b['order'] ) ?: strcmp( $a['name'], $b['name'] );
+		}
+	);
+	foreach ( $fams as $slug => $f ) {
+		if ( empty( $count[ $slug ] ) ) {
+			continue;
+		}
+		$name = '' !== (string) $f['group'] ? (string) $f['group'] : __( 'More', 'gend-society' );
+		$key  = sanitize_title( $name );
+		if ( ! isset( $groups[ $key ] ) ) {
+			$groups[ $key ] = array(
+				'name'     => $name,
+				'count'    => 0,
+				'families' => array(),
+			);
+		}
+		$groups[ $key ]['count']     += $count[ $slug ];
+		$groups[ $key ]['families'][] = $slug;
+	}
+	uasort(
+		$groups,
+		static function ( $a, $b ) use ( $order ) {
+			$ia = array_search( $a['name'], $order, true );
+			$ib = array_search( $b['name'], $order, true );
+			$ia = false === $ia ? 99 : $ia;
+			$ib = false === $ib ? 99 : $ib;
+			return ( $ia <=> $ib ) ?: strcmp( $a['name'], $b['name'] );
+		}
+	);
+	return $groups;
+}
+
+/**
+ * Links to each family's archive (/society/category/canvas-blocks/canvas-<family>/), from one term read.
+ *
+ * @return array<string,string> family slug => URL.
+ */
+function gend_builder_lib_family_links() {
+	static $links = null;
+	if ( null !== $links ) {
+		return $links;
+	}
+	$links  = array();
+	$parent = get_term_by( 'slug', 'canvas-blocks', 'category' );
+	if ( ! $parent ) {
+		return $links;
+	}
+	$terms = get_terms(
+		array(
+			'taxonomy'   => 'category',
+			'parent'     => (int) $parent->term_id,
+			'hide_empty' => true,
+		)
+	);
+	foreach ( is_wp_error( $terms ) ? array() : $terms as $t ) {
+		if ( 0 === strpos( $t->slug, 'canvas-' ) ) {
+			$u = get_term_link( $t );
+			if ( ! is_wp_error( $u ) ) {
+				$links[ substr( $t->slug, 7 ) ] = $u;
+			}
+		}
+	}
+	return $links;
+}
+
+/**
+ * One gallery card. The name is the link to the block's page (it covers the card); Quick look opens the live preview.
+ *
+ * @param array $v    Card (a manifest variant plus family_name).
+ * @param array $opts eager: load the picture at once (the first row); peek: show the Quick look button.
+ * @return string
+ */
+function gend_builder_lib_card_html( array $v, array $opts = array() ) {
+	$opts  = wp_parse_args(
+		$opts,
+		array(
+			'eager' => false,
+			'peek'  => false,
+		)
+	);
 	$t     = is_array( $v['thumb'] ) ? $v['thumb'] : array();
 	$dark  = isset( $t['url'] ) ? $t['url'] : '';
 	$light = isset( $t['light'] ) ? $t['light'] : $dark;
-	$img   = $dark ? '<img src="' . esc_url( $dark ) . '" data-dark="' . esc_url( $dark ) . '" data-light="' . esc_url( $light ) . '" alt="" loading="lazy" decoding="async" width="480" height="300">' : '<span class="gcb-card-blank"></span>';
+	$img   = $dark ? '<img src="' . esc_url( $dark ) . '" data-dark="' . esc_url( $dark ) . '" data-light="' . esc_url( $light ) . '" alt=""' . ( $opts['eager'] ? '' : ' loading="lazy"' ) . ' decoding="async" width="480" height="300">' : '<span class="gcb-card-blank"></span>';
+	$badge = 'page' === ( isset( $v['role'] ) ? $v['role'] : '' ) ? '<span class="gcb-card-tag">' . esc_html__( 'Full page', 'gend-society' ) . '</span>' : '';
 	$uses  = (int) $v['pop'] > 0 ? '<span class="gcb-card-pop">' . esc_html( sprintf( _n( '%s use this month', '%s uses this month', (int) $v['pop'], 'gend-society' ), number_format_i18n( (int) $v['pop'] ) ) ) . '</span>' : '';
-	return '<a class="gcb-card" href="' . esc_url( $v['post'] ) . '" data-fam="' . esc_attr( $v['family'] ) . '" data-name="' . esc_attr( strtolower( $v['name'] . ' ' . $v['family_name'] . ' ' . implode( ' ', (array) $v['tags'] ) ) ) . '" data-pop="' . (int) $v['pop'] . '" data-date="' . esc_attr( $v['date'] ) . '">'
-		. '<span class="gcb-card-shot">' . $img . '</span>'
-		. '<span class="gcb-card-meta"><span class="gcb-card-name">' . esc_html( $v['name'] ) . '</span><span class="gcb-card-fam">' . esc_html( $v['family_name'] ) . '</span>' . $uses . '</span></a>';
+	$peek  = $opts['peek'] ? '<button type="button" class="gcb-card-peek" data-peek="' . esc_attr( $v['slug'] ) . '">' . gend_builder_lib_icon( 'eye' ) . '<span>' . esc_html__( 'Quick look', 'gend-society' ) . '<span class="screen-reader-text">: ' . esc_html( $v['name'] ) . '</span></span></button>' : '';
+	return '<article class="gcb-card" data-slug="' . esc_attr( $v['slug'] ) . '">'
+		. '<span class="gcb-card-shot">' . $img . $badge . '</span>'
+		. '<span class="gcb-card-meta"><a class="gcb-card-name" href="' . esc_url( $v['post'] ) . '">' . esc_html( $v['name'] ) . '</a><span class="gcb-card-fam">' . esc_html( $v['family_name'] ) . '</span>' . $uses . '</span>'
+		. $peek . '</article>';
 }
 
 add_shortcode( 'gend_template_gallery', 'gend_builder_lib_gallery_shortcode' );
 
 /**
- * [gend_template_gallery family="" sort="popular|new"].
+ * [gend_template_gallery family="" sort="popular|new|name"]: every published block, filtered by type tabs, family
+ * chips and search, with a Quick look preview. The first cards are in the page; the rest come from the JSON beside them.
  *
  * @param array $atts Attributes.
  * @return string
@@ -714,10 +838,16 @@ function gend_builder_lib_gallery_shortcode( $atts ) {
 	);
 	gend_builder_lib_show_assets();
 	list( $cards, $fams ) = gend_builder_lib_public_cards();
-	$sort = 'new' === $atts['sort'] ? 'new' : 'popular';
+	if ( ! $cards ) {
+		return '';
+	}
+	$sort = in_array( $atts['sort'], array( 'new', 'name' ), true ) ? $atts['sort'] : 'popular';
 	usort(
 		$cards,
 		static function ( $a, $b ) use ( $sort ) {
+			if ( 'name' === $sort ) {
+				return strcasecmp( $a['name'], $b['name'] );
+			}
 			return 'new' === $sort ? strcmp( $b['date'], $a['date'] ) : ( ( $b['pop'] <=> $a['pop'] ) ?: strcmp( $b['date'], $a['date'] ) );
 		}
 	);
@@ -725,37 +855,196 @@ function gend_builder_lib_gallery_shortcode( $atts ) {
 	foreach ( $cards as $c ) {
 		$count[ $c['family'] ] = isset( $count[ $c['family'] ] ) ? $count[ $c['family'] ] + 1 : 1;
 	}
-	$chips = '<button type="button" class="gcb-chip" data-fam="" aria-pressed="true">' . esc_html__( 'All', 'gend-society' ) . ' <span>' . count( $cards ) . '</span></button>';
-	foreach ( $fams as $slug => $f ) {
-		if ( ! empty( $count[ $slug ] ) ) {
-			$chips .= '<button type="button" class="gcb-chip" data-fam="' . esc_attr( $slug ) . '" aria-pressed="false">' . esc_html( $f['name'] ) . ' <span>' . (int) $count[ $slug ] . '</span></button>';
+	$groups  = gend_builder_lib_gallery_groups( $fams, $count );
+	$links   = gend_builder_lib_family_links();
+	$gallery = get_page_by_path( 'canvas-blocks' );
+	$gal_url = $gallery && 'publish' === $gallery->post_status ? get_permalink( $gallery ) : home_url( '/canvas-blocks/' );
+	$family  = sanitize_title( $atts['family'] );
+	$family  = isset( $count[ $family ] ) ? $family : '';
+	$group   = '';
+	foreach ( $groups as $gk => $g ) {
+		if ( $family && in_array( $family, $g['families'], true ) ) {
+			$group = $gk;
 		}
 	}
-	$grid = '';
+	$shown = array_values(
+		array_filter(
+			$cards,
+			static function ( $c ) use ( $family ) {
+				return ! $family || $c['family'] === $family;
+			}
+		)
+	);
+	$batch = 36;
+
+	// Compact data for the script: paths relative to the uploads folder and the site, so 360 cards stay small.
+	$up    = wp_get_upload_dir();
+	$tbase = trailingslashit( set_url_scheme( $up['baseurl'] ) ) . 'gsb-library/';
+	$home  = untrailingslashit( home_url() );
+	$short = static function ( $u, $base ) {
+		$u = (string) $u;
+		return 0 === strpos( $u, $base ) ? substr( $u, strlen( $base ) ) : $u;
+	};
+	$rows  = array();
 	foreach ( $cards as $c ) {
-		$grid .= gend_builder_lib_card_html( $c );
+		$t      = is_array( $c['thumb'] ) ? $c['thumb'] : array();
+		$rows[] = array(
+			's' => $c['slug'],
+			'n' => $c['name'],
+			'f' => $c['family'],
+			'k' => implode( ' ', array_map( 'strval', (array) $c['tags'] ) ),
+			'p' => $short( $c['post'], $home ),
+			'd' => isset( $t['url'] ) ? $short( $t['url'], $tbase ) : '',
+			'l' => isset( $t['light'] ) ? $short( $t['light'], $tbase ) : '',
+			'u' => (int) $c['pop'],
+			't' => (string) $c['date'],
+			'r' => 'page' === $c['role'] ? 1 : 0,
+		);
 	}
+	$fam_rows = array();
+	foreach ( $groups as $gk => $g ) {
+		foreach ( $g['families'] as $fs ) {
+			$fam_rows[ $fs ] = array(
+				'n' => $fams[ $fs ]['name'],
+				'g' => $gk,
+			);
+		}
+	}
+	$data = array(
+		'thumbs'  => $tbase,
+		'show'    => home_url( '/' ),
+		'batch'   => $batch,
+		'groups'  => array_map(
+			static function ( $g ) {
+				return $g['name'];
+			},
+			$groups
+		),
+		'fams'    => $fam_rows,
+		'cards'   => $rows,
+		'gallery' => $gal_url,
+	);
+	$chip = static function ( $slug, $label, $n, $href, $on, $hide ) {
+		return '<a class="gcb-chip" href="' . esc_url( $href ) . '" data-fam="' . esc_attr( $slug ) . '"' . ( $on ? ' aria-current="true"' : '' ) . ( $hide ? ' hidden' : '' ) . '>' . esc_html( $label ) . ' <span>' . (int) $n . '</span></a>';
+	};
 	ob_start();
 	?>
-<div class="gcb-gal" data-family="<?php echo esc_attr( sanitize_title( $atts['family'] ) ); ?>" data-sort="<?php echo esc_attr( $sort ); ?>">
+<div class="gcb-gal" data-family="<?php echo esc_attr( $family ); ?>" data-sort="<?php echo esc_attr( $sort ); ?>">
+	<div class="gcb-types" role="group" aria-label="<?php esc_attr_e( 'Block types', 'gend-society' ); ?>">
+		<button type="button" class="gcb-type" data-group="" aria-pressed="<?php echo $group ? 'false' : 'true'; ?>"><?php esc_html_e( 'All blocks', 'gend-society' ); ?> <span><?php echo (int) count( $cards ); ?></span></button>
+		<?php foreach ( $groups as $gk => $g ) : ?>
+		<button type="button" class="gcb-type" data-group="<?php echo esc_attr( $gk ); ?>" aria-pressed="<?php echo $gk === $group ? 'true' : 'false'; ?>"><?php echo esc_html( $g['name'] ); ?> <span><?php echo (int) $g['count']; ?></span></button>
+		<?php endforeach; ?>
+	</div>
+	<div class="gcb-chips" role="group" aria-label="<?php esc_attr_e( 'Block families', 'gend-society' ); ?>"<?php echo $group ? '' : ' hidden'; ?>>
+		<?php
+		foreach ( $groups as $gk => $g ) {
+			echo $chip( '', __( 'All', 'gend-society' ), $g['count'], $gal_url, $gk === $group && ! $family, $gk !== $group ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- escaped in $chip.
+			foreach ( $g['families'] as $fs ) {
+				$href = isset( $links[ $fs ] ) ? $links[ $fs ] : add_query_arg( 'family', $fs, $gal_url );
+				echo $chip( $fs, $fams[ $fs ]['name'], $count[ $fs ], $href, $fs === $family, $gk !== $group ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- escaped in $chip.
+			}
+		}
+		?>
+	</div>
 	<div class="gcb-gal-bar">
-		<label class="gcb-search"><span class="screen-reader-text"><?php esc_html_e( 'Search blocks', 'gend-society' ); ?></span><input type="search" placeholder="<?php esc_attr_e( 'Search blocks', 'gend-society' ); ?>" autocomplete="off"></label>
+		<label class="gcb-search"><span class="screen-reader-text"><?php esc_html_e( 'Search blocks', 'gend-society' ); ?></span><?php echo gend_builder_lib_icon( 'search' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped ?><input type="search" placeholder="<?php esc_attr_e( 'Search blocks, like pricing or dark hero', 'gend-society' ); ?>" autocomplete="off" enterkeyhint="search"></label>
+		<p class="gcb-gal-count" role="status" aria-live="polite"><?php echo esc_html( sprintf( _n( '%s block', '%s blocks', count( $shown ), 'gend-society' ), number_format_i18n( count( $shown ) ) ) ); ?></p>
 		<div class="gcb-seg" role="group" aria-label="<?php esc_attr_e( 'Sort', 'gend-society' ); ?>">
-			<button type="button" data-sort="popular" aria-pressed="<?php echo 'popular' === $sort ? 'true' : 'false'; ?>"><?php esc_html_e( 'Most popular', 'gend-society' ); ?></button>
+			<button type="button" data-sort="popular" aria-pressed="<?php echo 'popular' === $sort ? 'true' : 'false'; ?>"><?php esc_html_e( 'Popular', 'gend-society' ); ?></button>
 			<button type="button" data-sort="new" aria-pressed="<?php echo 'new' === $sort ? 'true' : 'false'; ?>"><?php esc_html_e( 'Newest', 'gend-society' ); ?></button>
+			<button type="button" data-sort="name" aria-pressed="<?php echo 'name' === $sort ? 'true' : 'false'; ?>"><?php esc_html_e( 'A to Z', 'gend-society' ); ?></button>
 		</div>
 		<div class="gcb-seg" role="group" aria-label="<?php esc_attr_e( 'Preview colours', 'gend-society' ); ?>">
 			<button type="button" data-scheme="dark" aria-pressed="true"><?php esc_html_e( 'Dark', 'gend-society' ); ?></button>
 			<button type="button" data-scheme="light" aria-pressed="false"><?php esc_html_e( 'Light', 'gend-society' ); ?></button>
 		</div>
 	</div>
-	<div class="gcb-chips" role="group" aria-label="<?php esc_attr_e( 'Block families', 'gend-society' ); ?>"><?php echo $chips; // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- escaped above. ?></div>
-	<div class="gcb-grid"><?php echo $grid; // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- escaped in gend_builder_lib_card_html(). ?></div>
-	<p class="gcb-gal-empty" hidden><?php esc_html_e( 'No blocks match. Try another word or family.', 'gend-society' ); ?></p>
+	<div class="gcb-grid">
+		<?php
+		foreach ( array_slice( $shown, 0, $batch ) as $i => $c ) {
+			echo gend_builder_lib_card_html( $c, array( 'eager' => $i < 4, 'peek' => true ) ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- escaped in gend_builder_lib_card_html().
+		}
+		?>
+	</div>
+	<p class="gcb-gal-empty" hidden><?php esc_html_e( 'No blocks match. Try another word, or pick All blocks.', 'gend-society' ); ?></p>
+	<div class="gcb-gal-more"<?php echo count( $shown ) > $batch ? '' : ' hidden'; ?>><button type="button" class="gcb-act"><?php esc_html_e( 'Show more blocks', 'gend-society' ); ?></button></div>
+	<script type="application/json" class="gcb-gal-data"><?php echo wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ); ?></script>
+	<dialog class="gcb-peek" closedby="any" aria-labelledby="gcb-peek-title">
+		<div class="gcb-peek-head">
+			<div class="gcb-peek-name">
+				<p class="gcb-peek-fam"></p>
+				<h2 id="gcb-peek-title"></h2>
+			</div>
+			<div class="gcb-peek-tools">
+				<div class="gcb-seg" role="group" aria-label="<?php esc_attr_e( 'Screen size', 'gend-society' ); ?>">
+					<button type="button" data-dev="d" aria-pressed="true" title="<?php esc_attr_e( 'Desktop', 'gend-society' ); ?>"><?php echo gend_builder_lib_icon( 'desktop' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped ?><span class="screen-reader-text"><?php esc_html_e( 'Desktop', 'gend-society' ); ?></span></button>
+					<button type="button" data-dev="t" aria-pressed="false" title="<?php esc_attr_e( 'Tablet', 'gend-society' ); ?>"><?php echo gend_builder_lib_icon( 'tablet' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped ?><span class="screen-reader-text"><?php esc_html_e( 'Tablet', 'gend-society' ); ?></span></button>
+					<button type="button" data-dev="m" aria-pressed="false" title="<?php esc_attr_e( 'Phone', 'gend-society' ); ?>"><?php echo gend_builder_lib_icon( 'phone' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped ?><span class="screen-reader-text"><?php esc_html_e( 'Phone', 'gend-society' ); ?></span></button>
+				</div>
+				<div class="gcb-seg" role="group" aria-label="<?php esc_attr_e( 'Preview colours', 'gend-society' ); ?>">
+					<button type="button" data-pscheme="dark" aria-pressed="true"><?php esc_html_e( 'Dark', 'gend-society' ); ?></button>
+					<button type="button" data-pscheme="light" aria-pressed="false"><?php esc_html_e( 'Light', 'gend-society' ); ?></button>
+				</div>
+				<div class="gcb-peek-step">
+					<button type="button" class="gcb-icon-btn" data-step="-1" title="<?php esc_attr_e( 'Previous block', 'gend-society' ); ?>"><?php echo gend_builder_lib_icon( 'prev' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped ?><span class="screen-reader-text"><?php esc_html_e( 'Previous block', 'gend-society' ); ?></span></button>
+					<span class="gcb-peek-pos" aria-live="polite"></span>
+					<button type="button" class="gcb-icon-btn" data-step="1" title="<?php esc_attr_e( 'Next block', 'gend-society' ); ?>"><?php echo gend_builder_lib_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped ?><span class="screen-reader-text"><?php esc_html_e( 'Next block', 'gend-society' ); ?></span></button>
+				</div>
+				<a class="gcb-act gcb-peek-open" href="#"><?php esc_html_e( 'Open block page', 'gend-society' ); ?></a>
+				<button type="button" class="gcb-icon-btn gcb-peek-x" autofocus title="<?php esc_attr_e( 'Close', 'gend-society' ); ?>"><?php echo gend_builder_lib_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped ?><span class="screen-reader-text"><?php esc_html_e( 'Close preview', 'gend-society' ); ?></span></button>
+			</div>
+		</div>
+		<div class="gcb-peek-stage"><div class="gcb-show-frame" data-dev="d"><iframe title=""></iframe></div></div>
+	</dialog>
 </div>
 	<?php
 	return (string) ob_get_clean();
 }
+
+add_shortcode( 'gend_template_archive', 'gend_builder_lib_archive_shortcode' );
+
+/**
+ * [gend_template_archive]: the Canvas Blocks category archives (templates/category-canvas-blocks.html). A family's
+ * archive opens the gallery on that family; the parent category opens it on everything.
+ *
+ * @return string
+ */
+function gend_builder_lib_archive_shortcode() {
+	$term = get_queried_object();
+	if ( ! ( $term instanceof WP_Term ) || 'category' !== $term->taxonomy ) {
+		return '';
+	}
+	$family  = 0 === strpos( $term->slug, 'canvas-' ) && 'canvas-blocks' !== $term->slug ? substr( $term->slug, 7 ) : '';
+	$gallery = get_page_by_path( 'canvas-blocks' );
+	$gal_url = $gallery && 'publish' === $gallery->post_status ? get_permalink( $gallery ) : '';
+	$title   = $family ? sprintf( /* translators: %s: family name */ __( '%s blocks', 'gend-society' ), $term->name ) : __( 'Canvas Blocks', 'gend-society' );
+	$lede    = '' !== trim( $term->description ) ? $term->description : __( 'Ready-made blocks for your web app. Each one follows your site\'s colours and fonts and works on phones.', 'gend-society' );
+	$out     = '<div class="wp-block-group gcb-post gcb-archive">';
+	if ( $family ) {
+		$out .= '<p class="gcb-post-crumb">' . ( $gal_url ? '<a href="' . esc_url( $gal_url ) . '">' . esc_html__( 'Canvas Blocks', 'gend-society' ) . '</a>' : esc_html__( 'Canvas Blocks', 'gend-society' ) ) . ' / ' . esc_html( $term->name ) . '</p>';
+	}
+	$out .= '<h1 class="wp-block-heading">' . esc_html( $title ) . '</h1>';
+	$out .= '<p class="gcb-post-lede">' . esc_html( wp_strip_all_tags( $lede ) ) . ' ' . esc_html__( 'Use Quick look to see any block live, in light and dark, on desktop and phone.', 'gend-society' ) . '</p>';
+	$out .= gend_builder_lib_gallery_shortcode( array( 'family' => $family ) );
+	return $out . '</div>';
+}
+
+// The Canvas Blocks category and its family categories use the gallery template, ahead of the site's category template.
+add_filter(
+	'category_template_hierarchy',
+	static function ( $templates ) {
+		$term = get_queried_object();
+		if ( ! ( $term instanceof WP_Term ) || ! gend_builder_lib_is_registry() ) {
+			return $templates;
+		}
+		$parent = get_term_by( 'slug', 'canvas-blocks', 'category' );
+		if ( $parent && ( (int) $term->term_id === (int) $parent->term_id || (int) $term->parent === (int) $parent->term_id ) ) {
+			array_unshift( $templates, 'category-canvas-blocks' );
+		}
+		return $templates;
+	}
+);
 
 add_shortcode( 'gend_template_showcase', 'gend_builder_lib_showcase_shortcode' );
 

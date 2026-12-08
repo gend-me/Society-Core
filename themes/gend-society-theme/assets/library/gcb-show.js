@@ -13,50 +13,228 @@
 
 	/* ------------------------------------------------------------------ gallery */
 
+	// Every card is in the JSON beside the grid; the page holds the first batch. Filters: a type tab (group), then a
+	// family chip inside it, and the search words. State lives in the URL so Back and shared links work.
 	function gallery(root) {
+		var dataEl = $('.gcb-gal-data', root);
+		if (!dataEl) return;
+		var D;
+		try { D = JSON.parse(dataEl.textContent); } catch (err) { return; }
 		var grid = $('.gcb-grid', root), empty = $('.gcb-gal-empty', root), input = $('.gcb-search input', root);
-		var cards = $$('.gcb-card', grid);
-		var url = new URLSearchParams(location.search);
-		var st = { fam: url.get('family') || root.getAttribute('data-family') || '', q: '', sort: root.getAttribute('data-sort') || 'popular' };
-		if (st.fam && !$$('.gcb-chip', root).some(function (b) { return b.getAttribute('data-fam') === st.fam; })) st.fam = '';
+		var more = $('.gcb-gal-more', root), count = $('.gcb-gal-count', root), chipsBox = $('.gcb-chips', root);
+		var archive = root.closest('.gcb-archive'), h1 = archive && $('h1', archive), crumb = archive && $('.gcb-post-crumb', archive);
+		var preset = root.getAttribute('data-family') || '', home = location.pathname;
+		var links = {};
+		$$('.gcb-chip[data-fam]', root).forEach(function (a) { if (a.getAttribute('data-fam')) links[a.getAttribute('data-fam')] = a.href; });
+		var famName = function (f) { return D.fams[f] ? D.fams[f].n : f; };
+		var famGroup = function (f) { return D.fams[f] ? D.fams[f].g : ''; };
+		D.cards.forEach(function (c) { c.hay = (c.n + ' ' + famName(c.f) + ' ' + (D.groups[famGroup(c.f)] || '') + ' ' + c.k + (c.r ? ' page full page' : '')).toLowerCase(); });
 
-		function apply() {
-			var q = st.q.trim().toLowerCase(), shown = 0;
-			cards.forEach(function (c) {
-				var ok = (!st.fam || c.getAttribute('data-fam') === st.fam) && (!q || c.getAttribute('data-name').indexOf(q) !== -1);
-				c.hidden = !ok;
-				if (ok) shown++;
-			});
-			empty.hidden = shown > 0;
-			$$('.gcb-chip', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-fam') === st.fam)); });
+		var st = { group: '', fam: '', q: '', sort: root.getAttribute('data-sort') || 'popular', scheme: 'dark', n: 0 };
+		var list = [];
+
+		// On an archive the family is in the path (/category/canvas-blocks/canvas-tabs/).
+		function pathFam() {
+			for (var f in links) if (new URL(links[f], location.href).pathname === location.pathname) return f;
+			return '';
 		}
-		function order() {
-			cards.sort(function (a, b) {
-				var d = String(b.getAttribute('data-date')).localeCompare(String(a.getAttribute('data-date')));
-				return st.sort === 'new' ? d : ((+b.getAttribute('data-pop') - +a.getAttribute('data-pop')) || d);
-			});
-			cards.forEach(function (c) { grid.appendChild(c); });
+		function fromUrl() {
+			var u = new URLSearchParams(location.search);
+			var fam = u.has('family') ? u.get('family') : (pathFam() || (location.pathname === home ? preset : ''));
+			st.fam = D.fams[fam] ? fam : '';
+			var g = u.get('group') || '';
+			st.group = st.fam ? famGroup(st.fam) : (D.groups[g] ? g : '');
+			st.q = u.get('q') || '';
+			var s = u.get('sort');
+			st.sort = s === 'new' || s === 'name' || s === 'popular' ? s : (root.getAttribute('data-sort') || 'popular');
+			if (input) input.value = st.q;
 		}
+		function toUrl(push) {
+			var base = location.href;
+			if (archive && st.fam && links[st.fam]) base = links[st.fam];
+			else if (archive) base = D.gallery;
+			var u = new URL(base, location.href);
+			['family', 'group', 'q', 'sort'].forEach(function (k) { u.searchParams.delete(k); });
+			if (st.fam && !(archive && links[st.fam])) u.searchParams.set('family', st.fam);
+			if (!st.fam && st.group) u.searchParams.set('group', st.group);
+			if (st.q.trim()) u.searchParams.set('q', st.q.trim());
+			if (st.sort !== (root.getAttribute('data-sort') || 'popular')) u.searchParams.set('sort', st.sort);
+			if (u.href === location.href) return;
+			// Keep the state already there: WordPress's Interactivity API reloads the page on Back when its id is missing.
+			history[push ? 'pushState' : 'replaceState'](Object.assign({}, history.state, { gcb: 1 }), '', u);
+		}
+
+		function thumb(u) { return !u ? '' : /^(https?:)?\//.test(u) ? u : D.thumbs + u; }
+		function cardHtml(c) {
+			var dark = thumb(c.d), light = thumb(c.l) || dark;
+			var img = dark ? '<img src="' + esc(st.scheme === 'light' ? light : dark) + '" data-dark="' + esc(dark) + '" data-light="' + esc(light) + '" alt="" loading="lazy" decoding="async" width="480" height="300">' : '<span class="gcb-card-blank"></span>';
+			var pop = c.u > 0 ? '<span class="gcb-card-pop">' + c.u.toLocaleString() + (c.u === 1 ? ' use' : ' uses') + ' this month</span>' : '';
+			return '<article class="gcb-card" data-slug="' + esc(c.s) + '"><span class="gcb-card-shot">' + img + (c.r ? '<span class="gcb-card-tag">Full page</span>' : '') + '</span>'
+				+ '<span class="gcb-card-meta"><a class="gcb-card-name" href="' + esc(c.p) + '">' + esc(c.n) + '</a><span class="gcb-card-fam">' + esc(famName(c.f)) + '</span>' + pop + '</span>'
+				+ '<button type="button" class="gcb-card-peek" data-peek="' + esc(c.s) + '">' + EYE + '<span>Quick look<span class="screen-reader-text">: ' + esc(c.n) + '</span></span></button></article>';
+		}
+
+		function compute() {
+			var words = st.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+			list = D.cards.filter(function (c) {
+				if (st.fam ? c.f !== st.fam : (st.group && famGroup(c.f) !== st.group)) return false;
+				return words.every(function (w) { return c.hay.indexOf(w) !== -1; });
+			});
+			list.sort(function (a, b) {
+				if (st.sort === 'name') return a.n.localeCompare(b.n);
+				var d = String(b.t).localeCompare(String(a.t));
+				return st.sort === 'new' ? d : ((b.u - a.u) || d);
+			});
+		}
+		function render(reset) {
+			var from = reset ? 0 : st.n, to = Math.min(list.length, from + D.batch);
+			var html = list.slice(from, to).map(cardHtml).join('');
+			if (reset) grid.innerHTML = html; else grid.insertAdjacentHTML('beforeend', html);
+			st.n = to;
+			more.hidden = st.n >= list.length;
+			empty.hidden = list.length > 0;
+			count.textContent = list.length.toLocaleString() + (list.length === 1 ? ' block' : ' blocks') + (st.q.trim() ? ' for “' + st.q.trim() + '”' : '');
+		}
+		function controls() {
+			$$('.gcb-type', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-group') === st.group)); });
+			chipsBox.hidden = !st.group;
+			$$('.gcb-chip', chipsBox).forEach(function (a) {
+				var f = a.getAttribute('data-fam');
+				a.hidden = f ? famGroup(f) !== st.group : a !== allChip(st.group);
+				if ((f && f === st.fam) || (!f && !st.fam && !a.hidden)) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+			});
+			$$('.gcb-gal-bar .gcb-seg button[data-sort]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-sort') === st.sort)); });
+			if (h1) {
+				h1.textContent = st.fam ? famName(st.fam) + ' blocks' : (st.group ? D.groups[st.group] + ' blocks' : 'Canvas Blocks');
+				if (crumb) crumb.hidden = !st.fam && !st.group;
+			}
+		}
+		// The "All" chip of each group sits just before that group's first family chip.
+		function allChip(g) {
+			var all = $$('.gcb-chip', chipsBox), first = all.filter(function (a) { return famGroup(a.getAttribute('data-fam')) === g; })[0];
+			var i = all.indexOf(first);
+			return i > 0 ? all[i - 1] : null;
+		}
+		function update(push, keepUrl) {
+			compute();
+			controls();
+			render(true);
+			if (!keepUrl) toUrl(push);
+		}
+
 		root.addEventListener('click', function (e) {
-			var chip = e.target.closest('.gcb-chip');
-			if (chip) {
+			var t = e.target;
+			var type = t.closest('.gcb-type');
+			if (type) { st.group = type.getAttribute('data-group') || ''; st.fam = ''; update(true); return; }
+			var chip = t.closest('.gcb-chip');
+			if (chip && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
+				e.preventDefault();
 				st.fam = chip.getAttribute('data-fam') || '';
-				var u = new URL(location.href);
-				if (st.fam) u.searchParams.set('family', st.fam); else u.searchParams.delete('family');
-				history.replaceState(null, '', u);
-				apply();
+				update(true);
 				return;
 			}
-			var b = e.target.closest('.gcb-seg button');
+			var peekBtn = t.closest('[data-peek]');
+			if (peekBtn) { peek.open(peekBtn.getAttribute('data-peek')); return; }
+			if (t.closest('.gcb-gal-more button')) {
+				var before = st.n;
+				render(false);
+				var next = grid.children[before];
+				var a = next && $('.gcb-card-name', next);
+				if (a) a.focus({ preventScroll: true });
+				return;
+			}
+			var b = t.closest('.gcb-gal-bar .gcb-seg button');
 			if (!b) return;
-			pressed(b.parentNode, b);
-			if (b.hasAttribute('data-sort')) { st.sort = b.getAttribute('data-sort'); order(); }
-			if (b.hasAttribute('data-scheme')) schemeImgs(root, b.getAttribute('data-scheme'));
+			if (b.hasAttribute('data-sort')) { st.sort = b.getAttribute('data-sort'); update(false); }
+			if (b.hasAttribute('data-scheme')) {
+				pressed(b.parentNode, b);
+				st.scheme = b.getAttribute('data-scheme');
+				schemeImgs(grid, st.scheme);
+			}
 		});
-		if (input) input.addEventListener('input', function () { st.q = input.value; apply(); });
-		order();
-		apply();
+		if (input) {
+			input.addEventListener('input', function () { st.q = input.value; update(false); });
+			input.addEventListener('keydown', function (e) { if (e.key === 'Escape' && input.value) { input.value = ''; st.q = ''; update(false); } });
+		}
+		window.addEventListener('popstate', function () { fromUrl(); update(false, true); });
+
+		/* Quick look: the block's live preview page in a modal, stepping through the current list. */
+		var dlg = $('.gcb-peek', root), frame = dlg && $('.gcb-show-frame', dlg), ifr = dlg && $('iframe', dlg);
+		var peek = { i: -1, scheme: 'dark' };
+		peek.src = function (c) {
+			var u = new URL(D.show, location.href);
+			u.searchParams.set('gsb_canvas', 'show');
+			u.searchParams.set('gsb_lib', c.s);
+			u.searchParams.set('scheme', peek.scheme);
+			return u.href;
+		};
+		peek.show = function (i) {
+			if (!list.length) return;
+			peek.i = (i + list.length) % list.length;
+			var c = list[peek.i];
+			$('#gcb-peek-title', dlg).textContent = c.n;
+			$('.gcb-peek-fam', dlg).textContent = famName(c.f);
+			$('.gcb-peek-open', dlg).href = c.p;
+			$('.gcb-peek-pos', dlg).textContent = (peek.i + 1) + ' / ' + list.length;
+			ifr.title = 'Live preview: ' + c.n;
+			ifr.src = peek.src(c);
+		};
+		peek.open = function (slug) {
+			if (!dlg) return;
+			var i = list.findIndex(function (c) { return c.s === slug; });
+			if (i === -1) return;
+			peek.scheme = st.scheme;
+			$$('[data-pscheme]', dlg).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-pscheme') === peek.scheme)); });
+			peek.show(i);
+			if (!dlg.open) dlg.showModal();
+		};
+		if (dlg) {
+			dlg.addEventListener('click', function (e) {
+				var t = e.target;
+				if (t.closest('.gcb-peek-x')) { dlg.close(); return; }
+				var step = t.closest('[data-step]');
+				if (step) { peek.show(peek.i + Number(step.getAttribute('data-step'))); return; }
+				var dev = t.closest('[data-dev]');
+				if (dev && dev.tagName === 'BUTTON') { pressed(dev.parentNode, dev); frame.setAttribute('data-dev', dev.getAttribute('data-dev')); return; }
+				var ps = t.closest('[data-pscheme]');
+				if (ps) { pressed(ps.parentNode, ps); peek.scheme = ps.getAttribute('data-pscheme'); peek.show(peek.i); }
+			});
+			dlg.addEventListener('keydown', function (e) {
+				if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+					if (e.target.closest && e.target.closest('input, select, textarea')) return;
+					e.preventDefault();
+					peek.show(peek.i + (e.key === 'ArrowRight' ? 1 : -1));
+				}
+			});
+			// Back on the card it came from, and the preview stops loading.
+			dlg.addEventListener('close', function () {
+				ifr.removeAttribute('src');
+				var c = list[peek.i], card = c && grid.querySelector('.gcb-card[data-slug="' + (window.CSS && CSS.escape ? CSS.escape(c.s) : c.s) + '"] .gcb-card-peek');
+				if (card) card.focus({ preventScroll: false });
+			});
+			// Click outside to close where <dialog closedby> is not supported yet.
+			if (!('closedBy' in HTMLDialogElement.prototype)) {
+				dlg.addEventListener('click', function (e) {
+					if (e.target !== dlg) return;
+					var r = dlg.getBoundingClientRect();
+					if (r.top <= e.clientY && e.clientY <= r.top + r.height && r.left <= e.clientX && e.clientX <= r.left + r.width) return;
+					dlg.close();
+				});
+			}
+		}
+
+		// Start: the page already shows the first batch for its own family; anything else in the URL redraws.
+		fromUrl();
+		compute();
+		controls();
+		if (st.fam !== preset || st.q || st.group !== (preset ? famGroup(preset) : '') || st.sort !== (root.getAttribute('data-sort') || 'popular')) render(true);
+		else {
+			st.n = grid.children.length;
+			more.hidden = st.n >= list.length;
+		}
 	}
+
+	var EYE = '<svg class="gcb-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 
 	function schemeImgs(root, scheme) {
 		$$('img[data-dark]', root).forEach(function (img) { img.src = img.getAttribute(scheme === 'light' ? 'data-light' : 'data-dark'); });
