@@ -1,0 +1,60 @@
+/* Canvas Library: empty-states */
+/* Empty states family: classes the shared base lacks. Built from --gsl-* variables only. */
+.gsl-empty-states { padding: clamp(32px, 5vw, 64px); min-width: 0; }
+.gsl-empty-states h3 { margin: 0; }
+.gsl-empty-states-chip { color: inherit; text-decoration: none; transition: background-color .2s, transform .2s var(--gsl-ease); }
+.gsl-empty-states-chip:hover { background-color: color-mix(in srgb, var(--gsl-primary) 18%, transparent); transform: translateY(-2px); }
+.gsl-empty-states-chip:focus-visible { outline: 2px solid var(--gsl-highlight); outline-offset: 3px; }
+.gsl-empty-states-stats { padding: 18px 8px; border-radius: 16px; background-color: color-mix(in srgb, currentColor 4%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-empty-states-stats .gsl-stat__num { font-size: clamp(26px, 3vw, 36px); }
+.gsl-empty-states-stats .gsl-stat__label { text-align: center; }
+
+/* celebration badge: a tick in a filled circle with soft rings and sparkles */
+.gsl-empty-states-burst {
+	position: relative; display: grid; place-items: center; width: 84px; height: 84px; margin: 8px 0 20px; border-radius: 50%; font-size: 38px; color: var(--gsl-on-primary);
+	background-image: linear-gradient(140deg, var(--gsl-primary), var(--gsl-highlight));
+	box-shadow: 0 0 0 12px color-mix(in srgb, var(--gsl-primary) 16%, transparent), 0 0 0 28px color-mix(in srgb, var(--gsl-primary) 8%, transparent), 0 0 0 46px color-mix(in srgb, var(--gsl-primary) 4%, transparent), 0 18px 40px -10px color-mix(in srgb, var(--gsl-primary) 70%, transparent);
+	animation: gsl-empty-states-pop .7s var(--gsl-ease) both;
+}
+.gsl-empty-states-burst::before, .gsl-empty-states-burst::after {
+	content: ""; position: absolute; inset: -64px; pointer-events: none; border-radius: 50%;
+	background-image: radial-gradient(circle, var(--gsl-gold) 0 3px, transparent 3.5px), radial-gradient(circle, var(--gsl-secondary) 0 2.5px, transparent 3px), radial-gradient(circle, var(--gsl-highlight) 0 3px, transparent 3.5px), radial-gradient(circle, var(--gsl-good) 0 2.5px, transparent 3px);
+	background-repeat: no-repeat; background-size: 8px 8px;
+	background-position: 6% 30%, 94% 24%, 18% 86%, 88% 80%;
+}
+.gsl-empty-states-burst::after { inset: -48px; background-position: 40% 0, 100% 56%, 0 58%, 66% 100%; transform: rotate(18deg); opacity: .8; }
+@keyframes gsl-empty-states-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+.gsl-empty-states--done { background-image: radial-gradient(60% 50% at 50% 0, color-mix(in srgb, var(--gsl-primary) 14%, transparent), transparent 70%); }
+
+/* offline: a warm tile and dot */
+.gsl-empty-states-tile--warn { color: var(--gsl-gold); background-color: color-mix(in srgb, var(--gsl-gold) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-gold) 40%, transparent); }
+.gsl-empty-states-dot--warn { background-color: var(--gsl-gold); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gsl-gold) 25%, transparent); }
+
+/* locked: a faded skeleton of the screen behind a lock */
+.gsl-empty-states--locked { padding: 0; }
+.gsl-empty-states-skel {
+	display: grid; grid-template-columns: repeat(6, 1fr); align-items: end; gap: 10px; width: 100%; height: 150px; padding: 28px 28px 0; box-sizing: border-box;
+	background-image: linear-gradient(180deg, color-mix(in srgb, var(--gsl-primary) 12%, transparent), transparent);
+	-webkit-mask-image: linear-gradient(180deg, #000 30%, transparent); mask-image: linear-gradient(180deg, #000 30%, transparent);
+}
+.gsl-empty-states-skel span { display: block; border-radius: 8px 8px 0 0; background-color: color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-empty-states-skel span:nth-child(1) { height: 38%; } .gsl-empty-states-skel span:nth-child(2) { height: 58%; } .gsl-empty-states-skel span:nth-child(3) { height: 46%; }
+.gsl-empty-states-skel span:nth-child(4) { height: 78%; } .gsl-empty-states-skel span:nth-child(5) { height: 64%; } .gsl-empty-states-skel span:nth-child(6) { height: 92%; }
+.gsl-empty-states-lock { margin-top: -34px; z-index: 1; color: var(--gsl-on-primary); background-image: linear-gradient(140deg, var(--gsl-primary), var(--gsl-highlight)); box-shadow: 0 0 0 8px var(--gsl-surface), 0 14px 30px -10px color-mix(in srgb, var(--gsl-primary) 70%, transparent); }
+
+@media (max-width: 767px) {
+	.gsl-empty-states { padding: 28px 20px; }
+	.gsl-empty-states--split { gap: 28px; }
+	.gsl-empty-states-skel { padding: 22px 20px 0; height: 120px; gap: 8px; }
+	.gsl-empty-states--locked { padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .gsl-empty-states-burst { animation: none; } .gsl-empty-states-chip { transition: none; } .gsl-empty-states-chip:hover { transform: none; } }
+.gsl-empty-states-suggest { min-width: 0; }
+.gsl-empty-states--error { min-width: 0; }
+.gsl-empty-states .gsl-chip--accent { color: color-mix(in srgb, var(--gsl-accent-text) 70%, currentColor); }
+.gsl-empty-states--center { text-align: center; }
+.gsl-empty-states-tile--warn { color: color-mix(in srgb, var(--gsl-gold) 62%, currentColor); }
+@media (max-width: 767px) {
+	.gsl-empty-states--split > [data-gsb-slot="media"] { flex: none !important; width: 100%; }
+	.gsl-empty-states--split > .gsb-c { flex: none !important; width: 100%; }
+}

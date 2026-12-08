@@ -1,0 +1,38 @@
+/* Canvas Library: bento */
+/* Bento family: classes the shared base.css lacks. Built from --gsl-* variables only. */
+.gsl-bento-s2 { grid-column: span 2; }
+.gsl-bento-s3 { grid-column: span 3; }
+.gsl-bento-s4 { grid-column: span 4; }
+.gsl-bento-r2 { grid-row: span 2; }
+.gsl-bento-tile { overflow: hidden; }
+.gsl-bento-row { min-width: 0; }
+.gsl-bento-pic { border-radius: max(calc(var(--gsl-radius) - 10px), 6px); }
+.gsl-bento-h { font-size: clamp(19px, 1.7vw, 22px); }
+.gsl-bento-h--lg { font-size: clamp(24px, 2.4vw, 32px); }
+.gsl-bento-body { font-size: .95rem; line-height: 1.6; }
+.gsl-bento-quote { font-family: var(--gs-font-heading, inherit); font-size: clamp(18px, 1.7vw, 22px); line-height: 1.35; letter-spacing: -.01em; text-wrap: balance; }
+.gsl-bento-quote--lg { font-size: clamp(21px, 2vw, 26px); }
+.gsl-bento-delta { display: inline-flex; align-items: center; gap: .4em; padding: .3em .8em; border-radius: 999px; font-size: .85rem; font-weight: 700; color: color-mix(in srgb, var(--gsl-good) 30%, currentColor); background: color-mix(in srgb, var(--gsl-good) 16%, transparent); }
+/* Photo tiles: the picture fills the tile, the caption sits on a shade that works on any photo. */
+.gsl-bento-photo { position: relative; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; border-radius: var(--gsl-radius); color: #fff; }
+.gsl-bento-photo > .gsl-media { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; transition: transform .6s var(--gsl-ease); }
+.gsl-bento-photo:hover > .gsl-media { transform: scale(1.04); }
+.gsl-bento-cap { position: relative; z-index: 2; gap: 6px; padding: clamp(56px, 7vw, 96px) clamp(20px, 2.2vw, 30px) clamp(20px, 2.2vw, 30px); background: linear-gradient(to top, color-mix(in srgb, #000 88%, transparent), color-mix(in srgb, #000 70%, transparent) 45%, transparent); }
+.gsl-bento-cap .gsl-h3, .gsl-bento-cap__label, .gsl-bento-cap__text { color: #fff; }
+.gsl-bento-cap__label { opacity: .85; }
+.gsl-bento-cap__text { max-width: 36ch; font-size: .95rem; line-height: 1.5; opacity: .9; }
+@media (max-width: 1024px) {
+	.gsl-bento-s3, .gsl-bento-s4 { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+	.gsl-bento-s2, .gsl-bento-s3, .gsl-bento-s4 { grid-column: 1 / -1; }
+	.gsl-bento-r2 { grid-row: auto; }
+	.gsl-bento-photo { min-height: 260px !important; }
+	.gsl-bento-grid > .gsl-bento-tile > .gsl-media--ui, .gsl-bento-grid > .gsl-bento-tile > .gsl-media--chart, .gsl-bento-grid > .gsl-bento-tile > .gsl-media--chat { flex: none !important; aspect-ratio: 16 / 10 !important; min-height: 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gsl-bento-photo > .gsl-media { transition: none !important; }
+}
+.gsl-bento-tile blockquote, .gsl-bento-tile p { margin: 0; }
+.gsl-bento-tile .gsl-avatars .gsl-avatar { width: 38px; height: 38px; font-size: .68rem; }
+.gsl-bento-tile .gsl-avatars > * + * { margin-left: -9px; }

@@ -1,0 +1,52 @@
+/* Canvas Library: badges */
+/* Badges family: topic pills, status badges, medals, filter chips. */
+.gsl-badges-pill, .gsl-badges-filter { display: inline-flex; align-items: center; gap: .6em; width: fit-content; padding: .5em .6em .5em 1.1em; border-radius: 999px; font-size: .95rem; font-weight: 500; line-height: 1.2; text-decoration: none; color: inherit; background: color-mix(in srgb, currentColor 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent); transition: background-color .25s, box-shadow .25s, transform .25s var(--gsl-ease); }
+.gsl-badges-pill:hover, .gsl-badges-filter:hover { background: color-mix(in srgb, var(--gsl-primary) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 45%, transparent); transform: translateY(-1px); }
+.gsl-badges-pill--s { font-size: .85rem; }
+.gsl-badges-pill--m { font-size: 1rem; }
+.gsl-badges-stat { margin: 0 auto; }
+.gsl-badges-pill--l { font-size: 1.15rem; padding: .55em .7em .55em 1.25em; }
+.gsl-badges-pill--xl { font-size: 1.4rem; padding: .55em .75em .55em 1.3em; font-weight: 600; font-family: var(--gs-font-heading, inherit); }
+.gsl-badges-count { display: inline-grid; place-items: center; min-width: 1.9em; padding: .15em .55em; border-radius: 999px; font-size: .72em; font-weight: 700; font-family: var(--gs-font-body, inherit); font-variant-numeric: tabular-nums; background: color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-badges-pill.is-active, .gsl-badges-filter.is-active { color: var(--gsl-on-primary); background: linear-gradient(110deg, var(--gsl-primary), color-mix(in srgb, var(--gsl-primary) 60%, var(--gsl-highlight))); box-shadow: 0 8px 24px -10px var(--gsl-primary); }
+.gsl-badges-pill.is-active .gsl-badges-count, .gsl-badges-filter.is-active .gsl-badges-count { background: color-mix(in srgb, #000 24%, transparent); }
+
+/* Status badges */
+.gsl-badges-b { --bc: currentColor; display: inline-flex; align-items: center; gap: .4em; width: fit-content; padding: .28em .8em .28em .65em; border-radius: 999px; font-size: .78rem; font-weight: 700; letter-spacing: .02em; line-height: 1.3; color: color-mix(in srgb, var(--bc) 30%, currentColor); background: color-mix(in srgb, var(--bc) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bc) 38%, transparent); }
+.gsl-badges-b .gsl-ic { font-size: 1.1em; }
+.gsl-badges-b > i { width: .5em; height: .5em; border-radius: 50%; background: var(--bc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bc) 25%, transparent); }
+.gsl-badges-b--good { --bc: var(--gsl-good); }
+.gsl-badges-b--warn { --bc: var(--gsl-gold); color: color-mix(in srgb, var(--gsl-gold) 22%, currentColor); }
+.gsl-badges-b--bad { --bc: var(--gsl-bad); color: color-mix(in srgb, var(--gsl-bad) 38%, currentColor); }
+.gsl-badges-b--info { --bc: var(--gsl-secondary); }
+.gsl-badges-b--accent { --bc: var(--gsl-primary); color: color-mix(in srgb, var(--gsl-accent-text) 45%, currentColor); }
+.gsl-badges-b--muted { --bc: currentColor; color: color-mix(in srgb, currentColor 70%, transparent); background: color-mix(in srgb, currentColor 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent); }
+
+/* Achievements */
+.gsl-badges-meter { height: 8px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, currentColor 11%, transparent); }
+.gsl-badges-meter > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gsl-primary), var(--gsl-highlight)); }
+.gsl-badges-ach p, .gsl-badges-ach h3 { margin: 0; }
+.gsl-badges-medal { position: relative; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; font-size: 36px; color: var(--gsl-on-primary); background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--gsl-highlight) 70%, #fff), var(--gsl-primary) 62%, color-mix(in srgb, var(--gsl-primary) 70%, #000)); box-shadow: 0 0 0 5px color-mix(in srgb, var(--gsl-primary) 18%, transparent), 0 14px 30px -12px var(--gsl-primary), inset 0 -4px 10px color-mix(in srgb, #000 25%, transparent); }
+.gsl-badges-medal::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gsl-on-primary) 40%, transparent); pointer-events: none; }
+.gsl-badges-date { margin-top: 6px !important; font-size: .78rem; font-weight: 600; letter-spacing: .02em; color: var(--gsl-accent-text); }
+.is-locked .gsl-badges-medal { color: color-mix(in srgb, currentColor 55%, transparent); background: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 18%, transparent); }
+.is-locked .gsl-badges-medal::after { display: none; }
+.is-locked .gsl-badges-date { color: color-mix(in srgb, currentColor 74%, transparent); font-weight: 500; }
+.gsl-badges-ach.is-earned { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 30%, transparent); }
+
+/* Filter bar */
+.gsl-badges-bar { padding: 14px 16px; border-radius: 24px; background: color-mix(in srgb, currentColor 4%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-badges-scroll { display: flex; align-items: center; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.gsl-badges-scroll::-webkit-scrollbar { display: none; }
+.gsl-badges-scroll > * { flex: none; }
+.gsl-badges-scroll--sub { padding-top: 12px; box-shadow: 0 -1px 0 color-mix(in srgb, currentColor 9%, transparent); margin-top: 2px; }
+.gsl-badges-filter--sm { font-size: .85rem; padding: .4em .95em; gap: .4em; }
+.gsl-badges-filter--sm.is-on { color: inherit; background: color-mix(in srgb, var(--gsl-primary) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 40%, transparent); }
+.gsl-badges-sort { margin-left: auto; }
+
+@media (max-width: 767px) {
+	.gsl-badges-pill--xl { font-size: 1.2rem; }
+	.gsl-badges-pill--l { font-size: 1.05rem; }
+	.gsl-badges-medal { width: 68px; height: 68px; font-size: 30px; }
+	.gsl-badges-bar { padding: 12px; }
+}

@@ -1,0 +1,24 @@
+/* Canvas Library: logos */
+/* Logos family: wordmark placeholders in image widgets, wall rows, proof card. */
+.gsl-logos-img { position: relative; display: flex; align-items: center; justify-content: center; gap: .55em; min-width: 0; height: 52px; font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: 1.2rem; letter-spacing: -.01em; white-space: nowrap; color: color-mix(in srgb, currentColor 56%, transparent); background-repeat: no-repeat; background-position: center; background-size: contain; transition: color .25s, opacity .25s; }
+.gsl-logos-img::before { content: ""; flex: none; width: 1.05em; height: 1.05em; border-radius: 32%; background: linear-gradient(140deg, var(--gsl-primary), var(--gsl-secondary)); opacity: .75; }
+.gsl-logos-img::after { content: attr(data-name); overflow: hidden; text-overflow: ellipsis; }
+.gsl-logos-img:nth-child(3n+2)::before { border-radius: 50%; }
+.gsl-logos-img:nth-child(3n+3)::before { border-radius: 4px 50% 4px 50%; }
+.gsl-logos-img:nth-child(4n+3)::after { font-style: italic; font-weight: 600; }
+.gsl-logos-img:nth-child(5n+2)::after { letter-spacing: .05em; font-weight: 500; }
+.gsl-logos-img:hover { color: inherit; }
+.gsl-logos-img[style*="url("] { opacity: .72; }
+.gsl-logos-img[style*="url("]:hover { opacity: 1; }
+.gsl-logos-img[style*="url("]::before, .gsl-logos-img[style*="url("]::after { display: none; }
+.gsl-logos-img img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.gsl-logos-img:has(img)::before, .gsl-logos-img:has(img)::after { display: none; }
+.gsl-logos-cell { align-items: center; justify-content: center; padding: clamp(28px, 3.5vw, 44px) 20px; }
+.gsl-logos-cell .gsl-logos-img { width: 100%; }
+.gsl-logos-rev .gsl-marquee__track { animation-direction: reverse; }
+.gsl-logos-wall { display: flex; flex-direction: column; width: 100%; }
+.gsl-logos-wall .gsl-logos-img { flex: none; width: auto; min-width: 150px; font-size: 1.45rem; height: 60px; }
+.gsl-logos-proof { padding: clamp(32px, 5vw, 64px) clamp(20px, 4vw, 56px); }
+.gsl-logos-quote { font-family: var(--gs-font-heading, inherit); font-size: clamp(1.15rem, 1.8vw, 1.5rem); line-height: 1.45; text-wrap: pretty; }
+.gsl-logos-who { display: inline-flex; align-items: center; gap: 12px; line-height: 1.35; }
+@media (max-width: 767px) { .gsl-logos-img { height: 44px; font-size: 1rem; } .gsl-logos-wall .gsl-logos-img { height: 48px; font-size: 1.2rem; min-width: 120px; } }

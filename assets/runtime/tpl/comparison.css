@@ -1,0 +1,93 @@
+/* Canvas Library: comparison */
+/* Comparison family: classes the shared base lacks. Built from --gsl-* variables only. */
+.gsl-comparison-wrap {
+	--gsl-cmp-bg: color-mix(in srgb, var(--gsl-on) 3.5%, var(--gsl-surface));
+	--gsl-cmp-line: color-mix(in srgb, currentColor 11%, transparent);
+	position: relative; width: 100%; max-width: 1040px; margin-left: auto; margin-right: auto; overflow-x: auto; -webkit-overflow-scrolling: touch;
+	border-radius: var(--gsl-radius); background-color: var(--gsl-cmp-bg);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 11%, transparent), 0 24px 60px -36px color-mix(in srgb, #000 55%, transparent);
+}
+.gsl-comparison { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .98rem; line-height: 1.45; }
+.gsl-comparison th, .gsl-comparison td { padding: 16px 24px; text-align: left; vertical-align: middle; border: 0; border-bottom: 1px solid var(--gsl-cmp-line); background-color: transparent; }
+.gsl-comparison tbody tr:last-child > *, .gsl-comparison tfoot tr:last-child > * { border-bottom: 0; }
+.gsl-comparison tbody th { font-weight: 600; color: inherit; }
+.gsl-comparison thead th { background-color: color-mix(in srgb, currentColor 5%, var(--gsl-cmp-bg)); border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent); vertical-align: bottom; }
+.gsl-comparison tbody tr:not(.gsl-comparison-group):hover > * { background-color: color-mix(in srgb, var(--gsl-primary) 6%, transparent); }
+.gsl-comparison .is-mid { text-align: center; }
+.gsl-comparison small { display: block; margin-top: 2px; font-size: .82rem; font-weight: 400; color: color-mix(in srgb, currentColor 70%, transparent); }
+.gsl-comparison td.is-hl, .gsl-comparison th.is-hl { background-color: color-mix(in srgb, var(--gsl-primary) 11%, transparent); border-left: 1px solid color-mix(in srgb, var(--gsl-primary) 34%, transparent); border-right: 1px solid color-mix(in srgb, var(--gsl-primary) 34%, transparent); }
+.gsl-comparison thead th.is-hl { background-color: color-mix(in srgb, var(--gsl-primary) 24%, var(--gsl-cmp-bg)); border-top: 3px solid var(--gsl-primary); }
+.gsl-comparison tbody tr:last-child td.is-hl, .gsl-comparison tfoot tr:last-child td.is-hl { border-bottom: 1px solid color-mix(in srgb, var(--gsl-primary) 34%, transparent); }
+.gsl-comparison-plan { display: grid; gap: 4px; justify-items: start; }
+.gsl-comparison-plan--mid { justify-items: center; text-align: center; }
+.gsl-comparison-plan strong { font-family: var(--gs-font-heading, inherit); font-size: 1.2rem; letter-spacing: -.01em; font-weight: 700; color: inherit; }
+.gsl-comparison-plan span { font-size: .85rem; font-weight: 400; color: color-mix(in srgb, currentColor 72%, transparent); }
+.gsl-comparison-plan .gsl-tag { color: var(--gsl-on-primary); }
+.gsl-comparison-plan .gsl-comparison-price { font-family: var(--gs-font-heading, inherit); font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: inherit; }
+.gsl-comparison tr.gsl-comparison-group > th { padding-top: 22px; padding-bottom: 8px; font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: .72rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--gsl-accent-text); background-color: color-mix(in srgb, var(--gsl-primary) 5%, transparent); }
+.gsl-comparison-sticky { min-width: 600px; }
+.gsl-comparison-sticky tbody th:first-child, .gsl-comparison-sticky thead th:first-child { position: sticky; left: 0; z-index: 1; }
+.gsl-comparison-sticky tbody th:first-child { background-color: var(--gsl-cmp-bg); }
+.gsl-comparison-sticky thead th:first-child { background-color: color-mix(in srgb, currentColor 5%, var(--gsl-cmp-bg)); }
+.gsl-comparison-sticky tr.gsl-comparison-group > th:first-child { background-color: color-mix(in srgb, var(--gsl-primary) 5%, var(--gsl-cmp-bg)); }
+.gsl-comparison tfoot th, .gsl-comparison tfoot td { background-color: color-mix(in srgb, currentColor 4%, var(--gsl-cmp-bg)); border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-comparison-cell { display: flex; align-items: center; gap: 12px; }
+.gsl-comparison-yes, .gsl-comparison-no { flex: none; display: inline-block; width: 1.6em; height: 1.6em; border-radius: 50%; position: relative; vertical-align: middle; }
+.gsl-comparison-yes { background-color: color-mix(in srgb, var(--gsl-good) 22%, transparent); }
+.gsl-comparison-no { background-color: color-mix(in srgb, var(--gsl-bad) 16%, transparent); }
+.gsl-comparison-yes::after, .gsl-comparison-no::after { content: ""; position: absolute; left: 25%; top: 25%; width: 50%; height: 50%; background-color: color-mix(in srgb, var(--gsl-good) 70%, currentColor); -webkit-mask: var(--gsl-i-check) center / contain no-repeat; mask: var(--gsl-i-check) center / contain no-repeat; }
+.gsl-comparison-no::after { background-color: color-mix(in srgb, var(--gsl-bad) 70%, currentColor); -webkit-mask-image: var(--gsl-i-x); mask-image: var(--gsl-i-x); }
+.gsl-comparison-dash { display: inline-block; width: .9em; height: 2px; vertical-align: middle; border-radius: 2px; background-color: color-mix(in srgb, currentColor 40%, transparent); }
+.gsl-comparison-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* old way / new way */
+.gsl-comparison-card { min-width: 0; padding: clamp(24px, 3vw, 40px); }
+.gsl-comparison-card--old { background-color: color-mix(in srgb, currentColor 3%, transparent); }
+.gsl-comparison-card--old .gsl-comparison-list strong { color: color-mix(in srgb, currentColor 88%, transparent); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--gsl-bad) 60%, transparent); text-decoration-thickness: 1.5px; }
+.gsl-comparison-card--old .gsl-comparison-list li span { color: color-mix(in srgb, currentColor 80%, transparent); }
+.gsl-comparison-card--new { min-width: 0; }
+.gsl-comparison-list { display: grid; gap: 18px; padding: 0; margin: 0; list-style: none; }
+.gsl-comparison-list li { padding-left: 2.1em; line-height: 1.45; }
+.gsl-comparison-list li strong, .gsl-comparison-list li span { display: block; }
+.gsl-comparison-list li strong { font-size: 1.05rem; margin-bottom: 3px; }
+.gsl-comparison-list li span { font-size: .93rem; color: color-mix(in srgb, currentColor 72%, transparent); }
+.gsl-comparison-list li::after { top: .4em; }
+.gsl-comparison-card--old .gsl-comparison-list li::before { background-color: color-mix(in srgb, var(--gsl-bad) 16%, transparent); }
+.gsl-comparison-card--old .gsl-comparison-list li::after { background-color: color-mix(in srgb, var(--gsl-bad) 70%, currentColor); -webkit-mask-image: var(--gsl-i-x); mask-image: var(--gsl-i-x); }
+
+@media (max-width: 767px) {
+	.gsl-comparison th, .gsl-comparison td { padding: 13px 14px; }
+	.gsl-comparison { font-size: .9rem; }
+	.gsl-comparison-cell { gap: 9px; align-items: flex-start; }
+	.gsl-comparison-sticky tbody th:first-child { min-width: 132px; }
+	.gsl-comparison-plan strong { font-size: 1.05rem; }
+}
+
+/* us-vs-them stacks on phones: one card per row, the two answers labelled underneath */
+@media (max-width: 767px) {
+	.gsl-comparison--stack, .gsl-comparison--stack tbody, .gsl-comparison--stack tr, .gsl-comparison--stack th, .gsl-comparison--stack td { display: block; width: 100%; box-sizing: border-box; }
+	.gsl-comparison--stack thead { display: none; }
+	.gsl-comparison--stack tbody tr { padding: 6px 0 12px; border-bottom: 1px solid var(--gsl-cmp-line); }
+	.gsl-comparison--stack tbody tr:last-child { border-bottom: 0; }
+	.gsl-comparison--stack tbody th { padding: 14px 16px 4px; border: 0; font-size: 1rem; }
+	.gsl-comparison--stack tbody td { padding: 8px 16px; border: 0 !important; background-color: transparent !important; }
+	.gsl-comparison--stack tbody td::before { content: attr(data-label); display: block; margin-bottom: 4px; font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, currentColor 62%, transparent); }
+	.gsl-comparison--stack tbody td.is-hl::before { color: var(--gsl-accent-text); }
+	.gsl-comparison--stack tbody td.is-hl { background-color: color-mix(in srgb, var(--gsl-primary) 9%, transparent) !important; border-left: 3px solid var(--gsl-primary) !important; margin: 2px 0; }
+}
+
+/* plan matrix on phones: all three plans stay in view, no sideways scroll */
+@media (max-width: 767px) {
+	.gsl-comparison-sticky { min-width: 0; table-layout: fixed; font-size: .84rem; }
+	.gsl-comparison-sticky th, .gsl-comparison-sticky td { padding: 11px 5px; }
+	.gsl-comparison-sticky th:first-child { width: 34%; padding-left: 14px; }
+	.gsl-comparison-sticky tbody th:first-child { min-width: 0; }
+	.gsl-comparison-sticky thead th { padding-top: 14px; }
+	.gsl-comparison-sticky .gsl-comparison-plan { gap: 3px; }
+	.gsl-comparison-sticky .gsl-comparison-plan strong { font-size: .95rem; }
+	.gsl-comparison-sticky .gsl-comparison-plan .gsl-comparison-price { font-size: 1.25rem; }
+	.gsl-comparison-sticky .gsl-comparison-plan span:not(.gsl-comparison-price):not(.gsl-tag) { font-size: .68rem; line-height: 1.25; }
+	.gsl-comparison-sticky .gsl-comparison-plan .gsl-tag { font-size: .62rem; padding: 2px 7px; }
+	.gsl-comparison-sticky tfoot .gsb-btn { display: flex; width: 100%; box-sizing: border-box; justify-content: center; padding: 8px 3px; font-size: .6rem; letter-spacing: .03em; white-space: normal; line-height: 1.2; min-height: 0; text-align: center; }
+	.gsl-comparison-sticky tfoot th { font-size: .75rem; }
+}

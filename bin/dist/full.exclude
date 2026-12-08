@@ -45,3 +45,15 @@ phpcs.xml*
 # allow-unreferenced: assets/runtime/tpl/modals.css
 # allow-unreferenced: assets/runtime/tpl/charts.css
 # allow-unreferenced: assets/runtime/tpl/dashboards.css
+# allow-unreferenced: assets/runtime/tpl/bento.css
+# allow-unreferenced: assets/runtime/tpl/lists.css
+# allow-unreferenced: assets/runtime/tpl/quotes.css
+# allow-unreferenced: assets/runtime/tpl/logos.css
+# allow-unreferenced: assets/runtime/tpl/reviews.css
+# allow-unreferenced: assets/runtime/tpl/case-studies.css
+# allow-unreferenced: assets/runtime/tpl/footers.css
+# allow-unreferenced: assets/runtime/tpl/comparison.css
+# allow-unreferenced: assets/runtime/tpl/empty-states.css
+# allow-unreferenced: assets/runtime/tpl/progress.css
+# allow-unreferenced: assets/runtime/tpl/badges.css
+# allow-unreferenced: assets/runtime/tpl/events.css

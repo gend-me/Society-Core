@@ -1,0 +1,60 @@
+/* Canvas Library: events */
+/* Events family: date blocks, rows, feature card, agenda timeline. */
+.gsl-events-date { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; flex: none; width: 68px; padding: 10px 0 9px; border-radius: 16px; text-align: center; line-height: 1; background: color-mix(in srgb, var(--gsl-primary) 13%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 32%, transparent); }
+.gsl-events-date small { font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--gsl-accent-text) 45%, currentColor); }
+.gsl-events-date strong { margin: 5px 0 4px; font-family: var(--gs-font-heading, inherit); font-size: 1.85rem; font-weight: 700; letter-spacing: -.02em; }
+.gsl-events-date em { font-style: normal; font-size: .72rem; opacity: .7; }
+.gsl-events-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font-size: .9rem; color: color-mix(in srgb, currentColor 72%, transparent); }
+.gsl-events-meta > span, .gsl-events-when { display: inline-flex; align-items: center; gap: .45em; }
+.gsl-events-when { margin: 0; font-size: .9rem; font-weight: 600; }
+.gsl-events-meta .gsl-ic, .gsl-events-when .gsl-ic { font-size: 1.1em; color: color-mix(in srgb, var(--gsl-accent-text) 40%, currentColor); }
+.gsl-events-tag { display: inline-flex; align-items: center; width: fit-content; padding: .3em .85em; border-radius: 999px; font-size: .76rem; font-weight: 700; letter-spacing: .02em; white-space: nowrap; line-height: 1.3; --tc: var(--gsl-primary); color: color-mix(in srgb, var(--tc) 30%, currentColor); background: color-mix(in srgb, var(--tc) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 36%, transparent); }
+.gsl-events-tag--accent { color: inherit; }
+.gsl-events-tag--good { --tc: var(--gsl-good); }
+.gsl-events-tag--warn { --tc: var(--gsl-gold); color: color-mix(in srgb, var(--gsl-gold) 22%, currentColor); }
+.gsl-events-tag--info { --tc: var(--gsl-secondary); }
+.gsl-events-tag--muted { --tc: currentColor; color: color-mix(in srgb, currentColor 72%, transparent); background: color-mix(in srgb, currentColor 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent); }
+
+/* List rows */
+.gsl-events-row { display: grid; grid-template-columns: 68px minmax(0, 1fr) auto auto; align-items: center; gap: 12px 24px; padding: 22px 0; }
+.gsl-events-row h3 { text-wrap: balance; }
+
+/* Feature */
+.gsl-events-line { display: flex; align-items: flex-start; gap: 14px; margin: 0; line-height: 1.45; }
+.gsl-events-feature .gsl-media { position: relative; }
+
+/* Agenda */
+.gsl-events-slot { display: grid; grid-template-columns: 96px 28px minmax(0, 1fr); gap: 0 18px; align-items: stretch; padding: 0; }
+.gsl-events-time { display: flex; flex-direction: column; align-items: flex-end; padding-top: 22px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.gsl-events-time strong { font-size: 1.15rem; }
+.gsl-events-time span { font-size: .85rem; opacity: .65; }
+.gsl-events-rail { position: relative; }
+.gsl-events-rail::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-events-slot:first-child .gsl-events-rail::before { top: 30px; }
+.gsl-events-slot:last-child .gsl-events-rail::before { bottom: calc(100% - 30px); }
+.gsl-events-rail::after { content: ""; position: absolute; left: 50%; top: 24px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--gsl-primary); box-shadow: 0 0 0 5px color-mix(in srgb, var(--gsl-primary) 20%, transparent); }
+.gsl-events-slot.is-break .gsl-events-rail::after { width: 10px; height: 10px; margin-left: -5px; top: 26px; background: color-mix(in srgb, currentColor 35%, transparent); box-shadow: none; }
+.gsl-events-slot__card { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; padding: 18px 22px; border-radius: 18px; background: color-mix(in srgb, currentColor 4%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-events-slot.is-break .gsl-events-slot__card { background: transparent; box-shadow: none; padding-top: 22px; padding-bottom: 14px; }
+.gsl-events-slot__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.gsl-events-slot p, .gsl-events-slot h3 { margin: 0; }
+
+@media (max-width: 1023px) {
+	.gsl-events-feature { flex-direction: column !important; }
+	.gsl-events-feature .gsl-media { flex: none !important; min-height: 260px !important; width: 100%; }
+}
+@media (max-width: 767px) {
+	.gsl-events-row { grid-template-columns: 60px minmax(0, 1fr); gap: 12px 16px; padding: 20px 0; }
+	.gsl-events-row .gsl-events-tag { grid-column: 2; justify-self: start; }
+	.gsl-events-row .gsb-btn { grid-column: 2; justify-self: start; }
+	.gsl-events-date { width: 60px; }
+	.gsl-events-slot { grid-template-columns: 22px minmax(0, 1fr); gap: 0 12px; }
+	.gsl-events-time { grid-column: 2; grid-row: 1; flex-direction: row; align-items: baseline; gap: 6px; padding: 14px 0 0; }
+	.gsl-events-time span::before { content: "to "; }
+	.gsl-events-rail { grid-column: 1; grid-row: 1 / span 2; }
+	.gsl-events-slot__card { grid-column: 2; grid-row: 2; margin: 6px 0 12px; padding: 14px 16px; }
+	.gsl-events-rail::after { top: 18px; }
+	.gsl-events-slot:first-child .gsl-events-rail::before { top: 24px; }
+	.gsl-events-slot:last-child .gsl-events-rail::before { bottom: calc(100% - 24px); }
+}
+.gsl-events-agenda, .gsl-events-row__body { min-width: 0; }
