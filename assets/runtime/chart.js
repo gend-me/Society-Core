@@ -277,6 +277,7 @@
 				var widest = Math.max.apply(null, o.labels.map(function (l) { return l.length; })) * 7 + 14;
 				var room = bars ? band : n > 1 ? pw / (n - 1) : pw;
 				var every = Math.max(1, Math.ceil(widest / Math.max(1, room)));
+				var shown = [];
 				for (i = 0; i < n; i++) {
 					if (i % every) {
 						continue;
@@ -284,7 +285,26 @@
 					var anchor = !bars && n > 1 ? (i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle') : 'middle';
 					var xl = svg('text', { x: r1(x(i)), y: H - 8, 'text-anchor': anchor }, ax);
 					xl.textContent = labelOf(o, i);
+					shown.push(xl);
 				}
+				// The estimate above can be short for wide fonts: measure, and drop any label that would touch the one before.
+				var right = -Infinity;
+				shown.forEach(function (t) {
+					var bb;
+					try {
+						bb = t.getBBox();
+					} catch (e) {
+						return;
+					}
+					if (!bb.width) {
+						return;
+					}
+					if (bb.x < right + 8) {
+						t.remove();
+					} else {
+						right = bb.x + bb.width;
+					}
+				});
 			}
 		}
 		var base = y(Math.max(sc.lo, Math.min(0, sc.hi)));
