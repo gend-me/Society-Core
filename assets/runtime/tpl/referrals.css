@@ -1,0 +1,34 @@
+/* Canvas Library: referrals */
+/* Referrals family: classes the shared base lacks. Built from --gsl-* variables only. */
+.gsl-referrals-card, .gsl-referrals-progress { padding: clamp(24px, 3vw, 36px); min-width: 0; }
+.gsl-referrals-progress h3, .gsl-referrals-step h3 { margin: 0; }
+.gsl-referrals-code {
+	display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0; padding: 16px 18px; border-radius: 14px; font-size: clamp(20px, 2.4vw, 26px); font-weight: 700; letter-spacing: .08em;
+	background-color: color-mix(in srgb, currentColor 5%, transparent); border: 1.5px dashed color-mix(in srgb, var(--gsl-primary) 55%, transparent);
+}
+.gsl-referrals-code [data-gsb-slot="code"] { min-width: 0; overflow-wrap: anywhere; }
+.gsl-referrals-copy { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: inherit; background-color: color-mix(in srgb, var(--gsl-primary) 18%, transparent); }
+.gsl-referrals-reward { padding: 16px; border-radius: 16px; background-color: color-mix(in srgb, currentColor 4%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent); min-width: 0; }
+.gsl-referrals-reward p { margin: 0; }
+.gsl-referrals-foot { display: flex; align-items: center; gap: 8px; margin: 0; }
+
+/* how it works */
+.gsl-referrals-step { padding: clamp(22px, 2.4vw, 32px); min-width: 0; }
+.gsl-referrals-step p { margin: 0; }
+.gsl-referrals-n { font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: clamp(30px, 3vw, 42px); font-weight: 700; line-height: 1; color: color-mix(in srgb, currentColor 18%, transparent); }
+
+/* progress card */
+.gsl-referrals-meter { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.gsl-referrals-meter span { height: 14px; border-radius: 999px; background-color: color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-referrals-meter span.is-on { background-image: linear-gradient(90deg, var(--gsl-primary), var(--gsl-highlight)); box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--gsl-primary) 70%, transparent); }
+.gsl-referrals-miles { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.gsl-referrals-mile { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background-color: color-mix(in srgb, currentColor 4%, transparent); }
+.gsl-referrals-mile.is-done { background-color: color-mix(in srgb, var(--gsl-primary) 10%, transparent); }
+.gsl-referrals-tick { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; font-size: 15px; box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 22%, transparent); }
+.gsl-referrals-mile.is-done .gsl-referrals-tick { color: var(--gsl-on-primary); background-image: linear-gradient(135deg, var(--gsl-primary), var(--gsl-highlight)); box-shadow: none; }
+
+@media (max-width: 767px) {
+	.gsl-referrals-code { font-size: 19px; letter-spacing: .04em; padding: 14px; }
+	.gsl-referrals-reward { padding: 14px; }
+}
+.gsl-referrals-steps { min-width: 0; }

@@ -1,0 +1,44 @@
+/* Canvas Library: breadcrumbs */
+/* Breadcrumbs: <nav aria-label="Breadcrumb"><ol>. One line, scrolls sideways on phones. */
+.gsl-breadcrumbs-bar { display: block; }
+.gsl-breadcrumbs-nav { width: 100%; min-width: 0; font-size: .9rem; }
+.gsl-breadcrumbs-list { display: flex; align-items: center; flex-wrap: nowrap; margin: 0; padding: 0; list-style: none; overflow-x: auto; white-space: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.gsl-breadcrumbs-list::-webkit-scrollbar { display: none; }
+.gsl-breadcrumbs-item { display: inline-flex; align-items: center; flex: none; margin: 0; padding: 0; list-style: none; }
+.gsl-breadcrumbs-item::before { content: none; }
+.gsl-breadcrumbs-item a, .gsl-breadcrumbs-here { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; line-height: 1.4; }
+.gsl-breadcrumbs-item .gsl-ic { width: 16px; height: 16px; flex: none; }
+
+/* Plain: slash separators, underline on hover, current page bold. */
+.gsl-breadcrumbs-nav--plain .gsl-breadcrumbs-item a { color: color-mix(in srgb, currentColor 70%, transparent); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: color .2s var(--gsl-ease), text-decoration-color .2s var(--gsl-ease); }
+.gsl-breadcrumbs-nav--plain .gsl-breadcrumbs-item a:hover { color: inherit; text-decoration-color: currentColor; }
+.gsl-breadcrumbs-nav--plain .gsl-breadcrumbs-item + .gsl-breadcrumbs-item::before { content: "/" / ""; margin: 0 .75em; color: color-mix(in srgb, currentColor 38%, transparent); }
+.gsl-breadcrumbs-nav--plain .gsl-breadcrumbs-here { font-weight: 700; }
+.gsl-breadcrumbs-nav--wrap .gsl-breadcrumbs-list { flex-wrap: wrap; white-space: normal; overflow: visible; row-gap: 4px; }
+
+/* Pills: chevron separators drawn with borders, current page filled. */
+.gsl-breadcrumbs-nav--pills .gsl-breadcrumbs-list { gap: 0; padding: 4px 2px; }
+.gsl-breadcrumbs-nav--pills .gsl-breadcrumbs-item a, .gsl-breadcrumbs-nav--pills .gsl-breadcrumbs-here { padding: .45em .95em; border-radius: 999px; font-weight: 600; }
+.gsl-breadcrumbs-nav--pills .gsl-breadcrumbs-item a { background: color-mix(in srgb, currentColor 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); transition: background-color .2s var(--gsl-ease), box-shadow .2s var(--gsl-ease); }
+.gsl-breadcrumbs-nav--pills .gsl-breadcrumbs-item a:hover { background: color-mix(in srgb, var(--gsl-primary) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 45%, transparent); }
+.gsl-breadcrumbs-nav--pills .gsl-breadcrumbs-item + .gsl-breadcrumbs-item::before { content: ""; width: 7px; height: 7px; margin: 0 .7em 0 .55em; border-right: 2px solid color-mix(in srgb, currentColor 45%, transparent); border-top: 2px solid color-mix(in srgb, currentColor 45%, transparent); transform: rotate(45deg); }
+.gsl-breadcrumbs-nav--pills .gsl-breadcrumbs-here { background: var(--gsl-primary); color: var(--gsl-on-primary); }
+
+/* Trail + title + meta */
+.gsl-breadcrumbs-head { display: block; box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-breadcrumbs-head .gsl-h2 { margin: 0; }
+.gsl-breadcrumbs-meta { padding-top: 6px; font-size: .9rem; color: color-mix(in srgb, currentColor 72%, transparent); }
+.gsl-breadcrumbs-by, .gsl-breadcrumbs-fact { display: inline-flex; align-items: center; gap: 8px; }
+.gsl-breadcrumbs-by { color: inherit; font-weight: 600; }
+.gsl-breadcrumbs-by .gsl-avatar { width: 28px; height: 28px; font-size: .68rem; }
+.gsl-breadcrumbs-fact .gsl-ic { width: 16px; height: 16px; color: var(--gsl-accent-text); }
+
+@media (max-width: 767px) {
+	.gsl-breadcrumbs-nav { font-size: .85rem; }
+	.gsl-breadcrumbs-head .gsl-breadcrumbs-meta { gap: 8px 16px; }
+	.gsl-breadcrumbs-nav--pills .gsl-breadcrumbs-list { flex-wrap: wrap; white-space: normal; overflow: visible; row-gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gsl-breadcrumbs-nav--plain .gsl-breadcrumbs-item a, .gsl-breadcrumbs-nav--pills .gsl-breadcrumbs-item a { transition: none; }
+}
+.gsl-breadcrumbs-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

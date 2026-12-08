@@ -1,0 +1,44 @@
+/* Canvas Library: share */
+/* Share family: plain-link share buttons. Built from --gsl-* variables only. */
+.gsl-share { min-width: 0; }
+.gsl-share--row, .gsl-share--end { padding: clamp(24px, 3.4vw, 40px); }
+.gsl-share h3 { margin: 0; }
+
+.gsl-share-pill {
+	display: inline-flex; align-items: center; gap: 10px; padding: 11px 20px; border-radius: 999px; font-size: 15px; font-weight: 600; line-height: 1.2; color: inherit; text-decoration: none; white-space: nowrap;
+	background-color: color-mix(in srgb, currentColor 6%, transparent);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent);
+	transition: background-color .2s, box-shadow .2s, transform .2s var(--gsl-ease);
+}
+.gsl-share-pill .gsl-ic { font-size: 17px; color: var(--gsl-accent-text); }
+.gsl-share-pill:hover { transform: translateY(-2px); background-color: color-mix(in srgb, var(--gsl-primary) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 55%, transparent); }
+.gsl-share-pill:focus-visible, .gsl-share-rbtn:focus-visible { outline: 2px solid var(--gsl-highlight); outline-offset: 3px; }
+.gsl-share-pill--main { color: var(--gsl-on-primary); background-image: linear-gradient(135deg, var(--gsl-primary), var(--gsl-highlight)); box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--gsl-primary) 80%, transparent); }
+.gsl-share-pill--main .gsl-ic { color: var(--gsl-on-primary); }
+.gsl-share-pill--main:hover { background-color: transparent; box-shadow: 0 14px 28px -10px color-mix(in srgb, var(--gsl-primary) 90%, transparent); }
+.gsl-share-pill--sm { padding: 10px 16px; font-size: 14px; }
+
+/* side rail */
+.gsl-share-rail { padding: 14px 10px; border-radius: 22px; }
+.gsl-share-railhead { padding: 4px 0 8px; }
+.gsl-share-rbtn { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px; padding: 8px 4px; border-radius: 14px; color: inherit; text-decoration: none; transition: background-color .2s, transform .2s var(--gsl-ease); }
+.gsl-share-rico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-size: 19px; color: var(--gsl-accent-text); background-color: color-mix(in srgb, var(--gsl-primary) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 32%, transparent); transition: background-color .2s, color .2s; }
+.gsl-share-rlab { font-size: 12px; font-weight: 600; letter-spacing: .01em; color: color-mix(in srgb, currentColor 78%, transparent); }
+.gsl-share-rbtn:hover { background-color: color-mix(in srgb, currentColor 6%, transparent); transform: translateX(2px); }
+.gsl-share-rbtn:hover .gsl-share-rico { background-color: var(--gsl-primary); color: var(--gsl-on-primary); }
+.gsl-share-rail > .gsl-share-railhead { margin: 0; }
+
+@media (max-width: 767px) {
+	.gsl-share-rail { flex-direction: row; flex-wrap: nowrap; justify-content: center; gap: 0; width: 100%; box-sizing: border-box; padding: 12px 6px; }
+	.gsl-share-railhead { display: none; }
+	.gsl-share-rbtn { flex: 1 1 0; width: auto; min-width: 0; padding: 6px 0; } .gsl-share-rlab { font-size: 11px; }
+	.gsl-share-rbtn:hover { transform: none; }
+	.gsl-share-pill { padding: 10px 16px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gsl-share-pill, .gsl-share-rbtn, .gsl-share-rico { transition: none; }
+	.gsl-share-pill:hover, .gsl-share-rbtn:hover { transform: none; }
+}
+.gsl-share-list { min-width: 0; }
+.gsl-share--rail { padding: 0; }
+@media (max-width: 767px) { .gsl-share-rail { margin-bottom: 16px; } }
