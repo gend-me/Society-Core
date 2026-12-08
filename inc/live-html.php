@@ -271,16 +271,20 @@ function gend_society_lh_fill( $html, $ctx, $preview = false ) {
 		);
 	}
 
-	// Live parts and live blocks.
+	// Live parts and live blocks: an empty div holding only these attributes, in either order (WordPress 7.2's kses
+	// sorts attributes, so a member's save puts data-gs-attrs first).
 	$html = preg_replace_callback(
-		'/<div\s+data-gs-live-(part|block)="([\w\/-]+)"(?:\s+data-gs-attrs=(?:\'([^\']*)\'|"([^"]*)"))?\s*><\/div>/',
+		'/<div((?:\s+(?:data-gs-live-(?:part|block)="[\w\/-]+"|data-gs-attrs=(?:\'[^\']*\'|"[^"]*")))+)\s*><\/div>/',
 		static function ( $m ) use ( $ctx, $preview ) {
-			if ( 'part' === $m[1] ) {
-				return gend_society_lh_part( $m[2], $ctx );
+			$p = gend_society_lh_placeholder( $m[1] );
+			if ( ! $p ) {
+				return $m[0];
 			}
-			$raw   = isset( $m[4] ) && '' !== $m[4] ? $m[4] : ( isset( $m[3] ) ? $m[3] : '' );
-			$attrs = json_decode( html_entity_decode( $raw, ENT_QUOTES ), true );
-			return gend_society_lh_live_block( $m[2], is_array( $attrs ) ? $attrs : array(), $preview );
+			if ( 'part' === $p[0] ) {
+				return gend_society_lh_part( $p[1], $ctx );
+			}
+			$attrs = json_decode( html_entity_decode( $p[2], ENT_QUOTES ), true );
+			return gend_society_lh_live_block( $p[1], is_array( $attrs ) ? $attrs : array(), $preview );
 		},
 		$html
 	);
@@ -294,6 +298,28 @@ function gend_society_lh_fill( $html, $ctx, $preview = false ) {
 		},
 		$html
 	);
+}
+
+/**
+ * Reads a live placeholder's attributes, left to right, so text inside data-gs-attrs is never taken for an attribute.
+ *
+ * @param string $attr_text The div's attributes.
+ * @return array|null [ part|block, name, raw attrs JSON ] or null when it names no part or block.
+ */
+function gend_society_lh_placeholder( $attr_text ) {
+	$kind = '';
+	$name = '';
+	$raw  = '';
+	preg_match_all( '/data-gs-live-(part|block)="([\w\/-]+)"|data-gs-attrs=(?:\'([^\']*)\'|"([^"]*)")/', (string) $attr_text, $all, PREG_SET_ORDER );
+	foreach ( $all as $a ) {
+		if ( ! empty( $a[1] ) && '' === $kind ) {
+			$kind = $a[1];
+			$name = $a[2];
+		} elseif ( empty( $a[1] ) ) {
+			$raw = isset( $a[4] ) && '' !== $a[4] ? $a[4] : ( isset( $a[3] ) ? $a[3] : '' );
+		}
+	}
+	return '' === $kind ? null : array( $kind, $name, $raw );
 }
 
 /**

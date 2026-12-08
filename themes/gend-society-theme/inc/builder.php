@@ -455,15 +455,29 @@ function gend_builder_render_live( $markup ) {
  * @return string
  */
 function gend_builder_fill_live_blocks( $out ) {
+	// Either attribute order: WordPress 7.2's kses sorts attributes, so a member's save puts data-gs-attrs first.
 	return (string) preg_replace_callback(
-		'/<div\s+data-gs-live-block="([\w\/-]+)"(?:\s+data-gs-attrs=(?:\'([^\']*)\'|"([^"]*)"))?\s*><\/div>/',
+		'/<div((?:\s+(?:data-gs-live-block="[\w\/-]+"|data-gs-attrs=(?:\'[^\']*\'|"[^"]*")))+)\s*><\/div>/',
 		static function ( $m ) {
-			if ( ! WP_Block_Type_Registry::get_instance()->is_registered( $m[1] ) ) {
+			$name = '';
+			$raw  = '';
+			// Left to right, so text inside data-gs-attrs is never taken for an attribute.
+			preg_match_all( '/data-gs-live-block="([\w\/-]+)"|data-gs-attrs=(?:\'([^\']*)\'|"([^"]*)")/', $m[1], $all, PREG_SET_ORDER );
+			foreach ( $all as $a ) {
+				if ( ! empty( $a[1] ) ) {
+					$name = '' === $name ? $a[1] : $name;
+				} else {
+					$raw = isset( $a[3] ) && '' !== $a[3] ? $a[3] : ( isset( $a[2] ) ? $a[2] : '' );
+				}
+			}
+			if ( '' === $name ) {
+				return $m[0];
+			}
+			if ( ! WP_Block_Type_Registry::get_instance()->is_registered( $name ) ) {
 				return '';
 			}
-			$raw   = isset( $m[3] ) && '' !== $m[3] ? $m[3] : ( isset( $m[2] ) ? $m[2] : '' );
 			$attrs = json_decode( html_entity_decode( $raw, ENT_QUOTES ), true );
-			return render_block( array( 'blockName' => $m[1], 'attrs' => is_array( $attrs ) ? $attrs : array(), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) );
+			return render_block( array( 'blockName' => $name, 'attrs' => is_array( $attrs ) ? $attrs : array(), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) );
 		},
 		$out
 	);
