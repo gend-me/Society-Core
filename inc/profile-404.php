@@ -70,7 +70,7 @@ add_filter(
 			gend_builder_maybe_enqueue_runtime( $p->post_content, array() );
 		}
 		get_header();
-		echo '<main class="gs-p404-page">' . $html . '</main>'; // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- the page's own builder content.
+		echo '<main class="gs-p404-page">' . $html . '</main>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the page's own builder content.
 		get_footer();
 		exit;
 	},

@@ -152,12 +152,14 @@ function gend_society_live_pro_assets() {
 			'nonce'   => wp_create_nonce( 'wp_rest' ),
 			'error'   => __( 'The latest numbers could not be loaded.', 'gend-society' ),
 			'retry'   => __( 'Try again', 'gend-society' ),
+			/* translators: %s: the period shown, e.g. "Last 30 days". */
 			'showing' => __( 'Showing %s', 'gend-society' ),
 			/* translators: 1: column name, 2: ascending or descending */
 			'sorted'  => __( 'Sorted by %1$s, %2$s', 'gend-society' ),
 			'asc'     => __( 'ascending', 'gend-society' ),
 			'desc'    => __( 'descending', 'gend-society' ),
 			'prev'    => __( 'Previous period', 'gend-society' ),
+			/* translators: %s: the first day of the week. */
 			'weekOf'  => __( 'Week of %s', 'gend-society' ),
 		)
 	);

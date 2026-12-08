@@ -155,7 +155,7 @@ function gend_society_mk_convert( $source, $post_id ) {
 			$st = isset( $wp_styles->registered[ $h ] ) ? $wp_styles->registered[ $h ] : null;
 			if ( $st && $st->src ) {
 				$src     = preg_match( '#^(https?:)?//#', $st->src ) ? $st->src : site_url( $st->src );
-				$assets .= '<link rel="stylesheet" href="' . esc_url( add_query_arg( 'ver', $st->ver ? $st->ver : GEND_SOCIETY_VERSION, $src ) ) . '">';
+				$assets .= '<link rel="stylesheet" href="' . esc_url( add_query_arg( 'ver', $st->ver ? $st->ver : GEND_SOCIETY_VERSION, $src ) ) . '">'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- styles a block queued while drawing, carried in the returned editable part.
 			}
 			$inline = $wp_styles->get_data( $h, 'after' );
 			if ( $inline ) {

@@ -292,7 +292,7 @@ function gend_society_gap_visitor_page( $atts ) {
 	$link = '';
 	if ( ! $css && defined( 'PSOO_FILE' ) && defined( 'PSOO_PATH' ) && file_exists( PSOO_PATH . 'assets/group-visitor-sales.css' ) ) {
 		$css  = true;
-		$link = '<link rel="stylesheet" href="' . esc_url( plugin_dir_url( PSOO_FILE ) . 'assets/group-visitor-sales.css?ver=' . (int) filemtime( PSOO_PATH . 'assets/group-visitor-sales.css' ) ) . '">';
+		$link = '<link rel="stylesheet" href="' . esc_url( plugin_dir_url( PSOO_FILE ) . 'assets/group-visitor-sales.css?ver=' . (int) filemtime( PSOO_PATH . 'assets/group-visitor-sales.css' ) ) . '">'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- printed once with the visitor sales section (also inside AJAX-loaded tabs).
 	}
 	return $link . $html;
 }

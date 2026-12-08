@@ -1870,7 +1870,7 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                 $gs_acc_ver  = function ( $f ) { return PSOO_VER . '-' . (int) @filemtime( PSOO_PATH . 'assets/' . $f ); };
                 foreach ( array( 'group-access.css', 'group-access-rules.css', 'group-webapp-access.css' ) as $gs_acc_f ) {
                     if ( file_exists( PSOO_PATH . 'assets/' . $gs_acc_f ) ) {
-                        $gs_access_html .= '<link rel="stylesheet" href="' . esc_url( $gs_acc_base . $gs_acc_f . '?ver=' . $gs_acc_ver( $gs_acc_f ) ) . '">';
+                        $gs_access_html .= '<link rel="stylesheet" href="' . esc_url( $gs_acc_base . $gs_acc_f . '?ver=' . $gs_acc_ver( $gs_acc_f ) ) . '">'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- projects plugin panel styles inside the hosting tab's HTML.
                     }
                 }
                 $gs_access_html .= $gs_acc_panel;
@@ -1879,7 +1879,7 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                 }
                 foreach ( ( $gs_acc_only_wa ? array( 'group-webapp-access.js' ) : array( 'group-access-rules.js', 'group-webapp-access.js' ) ) as $gs_acc_f ) {
                     if ( file_exists( PSOO_PATH . 'assets/' . $gs_acc_f ) ) {
-                        $gs_access_html .= '<script src="' . esc_url( $gs_acc_base . $gs_acc_f . '?ver=' . $gs_acc_ver( $gs_acc_f ) ) . '" defer></script>';
+                        $gs_access_html .= '<script src="' . esc_url( $gs_acc_base . $gs_acc_f . '?ver=' . $gs_acc_ver( $gs_acc_f ) ) . '" defer></script>'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- projects plugin panel script inside the hosting tab's HTML.
                     }
                 }
             }

@@ -1575,10 +1575,10 @@ function gend_society_studio_wc_endpoint_shortcode( $output, $tag, $attr ) {
 	ob_start();
 	if ( 'dashboard' === $ep ) {
 		if ( function_exists( 'gw_acct_account_dashboard_on' ) && gw_acct_account_dashboard_on() && shortcode_exists( 'gend_wallet' ) ) {
-			$GLOBALS['gw_acct_first'] = 'invoices';
+			$GLOBALS['gw_acct_first'] = 'invoices'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- read by the online-store plugin's account layout (its own name).
 			echo '<div class="gw-acct-dash">' . do_shortcode( '[gend_wallet]' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			unset( $GLOBALS['gw_acct_first'] );
-			do_action( 'woocommerce_account_dashboard' );
+			do_action( 'woocommerce_account_dashboard' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook.
 		} else {
 			wc_get_template(
 				'myaccount/dashboard.php',
@@ -1589,7 +1589,7 @@ function gend_society_studio_wc_endpoint_shortcode( $output, $tag, $attr ) {
 		}
 	} else {
 		$arg = isset( $attr['order_id'] ) ? sanitize_text_field( (string) $attr['order_id'] ) : '';
-		do_action( 'woocommerce_account_' . $ep . '_endpoint', $arg );
+		do_action( 'woocommerce_account_' . $ep . '_endpoint', $arg ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- WooCommerce core endpoint hook.
 	}
 	$GLOBALS['gend_society_wc_sc_rendering'] = false;
 	$ep_css = '<style>'
@@ -1643,7 +1643,7 @@ function gend_society_studio_wc_account_content_shortcode() {
 		return '<div class="woocommerce">' . ob_get_clean() . '</div>';
 	}
 	ob_start();
-	do_action( 'woocommerce_account_content' );
+	do_action( 'woocommerce_account_content' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook.
 	return '<div class="woocommerce gend-account-content-wrap"><div class="woocommerce-MyAccount-content">' . ob_get_clean() . '</div></div>';
 }
 
@@ -2466,7 +2466,7 @@ function gend_society_order_cards_shortcode( $atts ) {
 
 				case 'order_number':
 					$out .= '<div class="gend-oc-field gend-oc-meta">';
-					$out .= '<a class="gend-oc-num" href="' . esc_url( $order->get_view_order_url() ) . '" style="text-decoration:none;">' . esc_html( sprintf( __( 'Order #%s', 'gend-society' ), $order->get_order_number() ) ) . '</a>';
+					$out .= '<a class="gend-oc-num" href="' . esc_url( $order->get_view_order_url() ) . '" style="text-decoration:none;">' . esc_html( sprintf( /* translators: %s: order number. */ __( 'Order #%s', 'gend-society' ), $order->get_order_number() ) ) . '</a>';
 					if ( '' !== $summary_name ) {
 						$out .= '<span class="gend-oc-sub">' . esc_html( $summary_name ) . '</span>';
 					}
@@ -2477,7 +2477,7 @@ function gend_society_order_cards_shortcode( $atts ) {
 					$out .= '<div class="gend-oc-field gend-oc-date">';
 					$out .= esc_html( $date_str );
 					if ( $item_count > 0 ) {
-						$out .= ' &middot; ' . esc_html( sprintf( _n( '%d item', '%d items', $item_count, 'gend-society' ), $item_count ) );
+						$out .= ' &middot; ' . esc_html( sprintf( /* translators: %d: number of items in the order. */ _n( '%d item', '%d items', $item_count, 'gend-society' ), $item_count ) );
 					}
 					$out .= '</div>';
 					break;
@@ -2558,7 +2558,7 @@ function gend_society_download_cards_shortcode( $atts ) {
 		$file_name = isset( $dl['file']['name'] ) ? $dl['file']['name'] : ( isset( $dl['download_name'] ) ? $dl['download_name'] : '' );
 		$dl_url    = isset( $dl['download_url'] ) ? $dl['download_url'] : '';
 		$remaining = ( isset( $dl['downloads_remaining'] ) && '' !== (string) $dl['downloads_remaining'] )
-			? sprintf( _n( '%s remaining', '%s remaining', (int) $dl['downloads_remaining'], 'gend-society' ), $dl['downloads_remaining'] )
+			? sprintf( /* translators: %s: number of downloads left. */ _n( '%s remaining', '%s remaining', (int) $dl['downloads_remaining'], 'gend-society' ), $dl['downloads_remaining'] )
 			: __( 'Unlimited', 'gend-society' );
 		$expires   = ! empty( $dl['access_expires'] )
 			? date_i18n( get_option( 'date_format' ), strtotime( $dl['access_expires'] ) )

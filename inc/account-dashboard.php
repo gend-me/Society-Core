@@ -492,7 +492,7 @@ function gend_society_ad_content_mid() {
 	if ( gend_society_ad_wallet_block() ) {
 		echo '</section>';
 	} else {
-		do_action( 'woocommerce_account_dashboard' );
+		do_action( 'woocommerce_account_dashboard' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook.
 	}
 }
 

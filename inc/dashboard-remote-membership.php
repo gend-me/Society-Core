@@ -4551,7 +4551,7 @@ function gend_society_render_membership_panel( $payload = null ) {
     $gs_mx_html = (string) ob_get_clean();
     $gs_mx_html = str_replace(
         array( '<!--GS_MX_TABS-->', 'data-tab="GS_MX_DEFTAB"' ),
-        array( isset( $gs_mx_tabs ) && '' !== trim( strip_tags( $gs_mx_tabs ) ) ? '<div class="gs-mx-tabbar">' . $gs_mx_tabs . '</div>' : '', 'data-tab="' . esc_attr( isset( $gs_default_tab ) ? $gs_default_tab : 'app' ) . '"' ),
+        array( isset( $gs_mx_tabs ) && '' !== trim( wp_strip_all_tags( $gs_mx_tabs ) ) ? '<div class="gs-mx-tabbar">' . $gs_mx_tabs . '</div>' : '', 'data-tab="' . esc_attr( isset( $gs_default_tab ) ? $gs_default_tab : 'app' ) . '"' ),
         $gs_mx_html
     );
     return $gs_mx_html . gend_society_membership_brand_css();

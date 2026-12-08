@@ -85,7 +85,7 @@ function gend_society_acct_content( $atts = array() ) {
 	if ( function_exists( 'wc_print_notices' ) ) {
 		wc_print_notices();
 	}
-	do_action( 'woocommerce_account_content' );
+	do_action( 'woocommerce_account_content' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook.
 	return '<div class="gs-acct-content woocommerce" data-gs-acct-content data-mode="' . esc_attr( $mode ) . '"><div class="woocommerce-MyAccount-content">' . ob_get_clean() . '</div></div>' . ( 'ajax' === $mode ? gend_society_acct_script() : '' );
 }
 

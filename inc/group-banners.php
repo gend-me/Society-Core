@@ -671,7 +671,7 @@ add_action(
 	'youzify_profile_before_header',
 	static function () {
 		if ( function_exists( 'bp_is_user' ) && bp_is_user() ) {
-			echo gend_society_gb_profile_banner( (int) bp_displayed_user_id() ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- rendered blocks of an admin-made banner.
+			echo gend_society_gb_profile_banner( (int) bp_displayed_user_id() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered blocks of an admin-made banner.
 		}
 	},
 	0
