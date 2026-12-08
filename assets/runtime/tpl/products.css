@@ -116,3 +116,24 @@
 	.gsl-products-stagger > div:nth-child(even) { margin-top: 28px; }
 	.gsl-products-plan { padding: 14px; gap: 12px !important; }
 }
+
+/* ---- wave 3 ---- */
+.gsl-products-rank { flex-direction: row; align-items: center; gap: 16px; --gsb-m-flex-direction: row; padding-top: 18px; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.gsl-products-rank p { margin: 0; }
+.gsl-products-ranknum { flex: none; font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: 1.1rem; letter-spacing: .08em; color: var(--gsl-accent-text); }
+.gsl-products-rankbig { font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: 1.2rem; }
+.gsl-products-edhead p { margin: 0; }
+.gsl-products-ranks, .gsl-products-split { min-width: 0; }
+.gsl-products-saleband { padding: clamp(24px, 3.4vw, 40px); }
+.gsl-products-saleband p, .gsl-products-saleband h2 { margin: 0; }
+.gsl-products-ends { font-weight: 600; font-size: .95rem; padding: .55em 1.1em; }
+.gsl-products-salefoot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; }
+.gsl-products-salefoot__i { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.gsl-products-score { margin: 0; font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: clamp(3.4rem, 6vw, 4.8rem); line-height: 1; letter-spacing: -.03em; }
+.gsl-products-quote { padding: clamp(20px, 2.6vw, 30px); position: relative; }
+.gsl-products-quote p, .gsl-products-quotetext { margin: 0; }
+.gsl-products-quotetext { font-size: clamp(1.05rem, 1.6vw, 1.25rem); line-height: 1.5; }
+.gsl-products-side { padding-left: clamp(0px, 2vw, 28px); border-left: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-products-side p { margin: 0; }
+@media (max-width: 1023px) { .gsl-products-side { padding-left: 0; border-left: 0; } }
+@media (max-width: 767px) { .gsl-products-saleband .gsb-btn { width: 100%; box-sizing: border-box; justify-content: center; } .gsl-products-rank { padding-top: 14px; } }

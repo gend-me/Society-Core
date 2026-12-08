@@ -18,3 +18,9 @@
 	.gsl-split-media-stats .gsl-stat__num { font-size: clamp(26px, 8vw, 34px); }
 }
 .gsl-split-media-over { background: var(--gsl-surface); }
+
+/* ---- wave 3 ---- */
+.gsl-split-media-latest { padding: clamp(22px, 2.6vw, 36px); }
+.gsl-split-media-latest .gsl-label { margin: 0; }
+.gsl-split-media-story { min-height: 220px; }
+@media (max-width: 767px) { .gsl-split-media-col { flex: none !important; width: 100%; } }

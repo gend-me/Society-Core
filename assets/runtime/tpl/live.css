@@ -1,0 +1,208 @@
+/* Canvas Library: live */
+/*
+ * GenD Canvas Library: live data in templates (round 9b), runtime module "tpl-live", loaded where gsl-live- appears.
+ *
+ * A template frames one of the site's own live sources in a live widget (see AUTHORING.md "Live data"). The site
+ * renders the source with its own markup and stylesheet (WooCommerce product grids, WordPress latest posts,
+ * gend-society [gs_live] widgets); these rules restyle that markup in the template's look and the site's palette.
+ * Every rule is scoped to a .gsl-live-* wrapper, so nothing changes outside templates.
+ *
+ *   .gsl-live-store    a WooCommerce product grid   (+ --plain, --row, --compact)
+ *   .gsl-live-posts    WordPress latest posts       (+ --plain, --list, --compact)
+ *   .gsl-live-dash     a team [gs_live] widget      (+ --flat)
+ *   .gsl-live-account  a viewer [gs_live] widget    (+ --flat)
+ * When a source is off (no store, no posts, a visitor who is not on the team) the site renders nothing and the
+ * widget takes no room.
+ */
+
+/* ---------------------------------------------------------------- shared */
+.gsl-live-store:empty, .gsl-live-posts:empty, .gsl-live-dash:empty, .gsl-live-account:empty,
+.gsl-live-dash:has(> .gsb-live-src:empty), .gsl-live-account:has(> .gsb-live-src:empty) { display: none; }
+.gsl-live-store, .gsl-live-posts, .gsl-live-dash, .gsl-live-account { width: 100%; min-width: 0; }
+
+/* ---------------------------------------------------------------- store: WooCommerce product grids */
+.gsl-live-store { --gsl-live-cols: 4; --gsl-live-gap: clamp(14px, 2vw, 24px); }
+.gsb-live.gsl-live-store .wc-block-grid { margin: 0; text-align: left; }
+.gsb-live.gsl-live-store .wc-block-grid.has-1-columns { --gsl-live-cols: 1; }
+.gsb-live.gsl-live-store .wc-block-grid.has-2-columns { --gsl-live-cols: 2; }
+.gsb-live.gsl-live-store .wc-block-grid.has-3-columns { --gsl-live-cols: 3; }
+.gsb-live.gsl-live-store .wc-block-grid.has-4-columns { --gsl-live-cols: 4; }
+.gsb-live.gsl-live-store .wc-block-grid.has-5-columns { --gsl-live-cols: 5; }
+.gsb-live.gsl-live-store .wc-block-grid.has-6-columns { --gsl-live-cols: 6; }
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__products {
+	display: grid; grid-template-columns: repeat(var(--gsl-live-cols), minmax(0, 1fr)); gap: var(--gsl-live-gap);
+	margin: 0; padding: 0; list-style: none;
+}
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product {
+	position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+	width: auto; max-width: none; flex: none; margin: 0; padding: 10px 10px 16px; border: 0; text-align: left; font-size: 1rem;
+	border-radius: var(--gsl-radius); background-color: color-mix(in srgb, currentColor 4%, transparent);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent);
+	transition: box-shadow .3s var(--gsl-ease), transform .3s var(--gsl-ease);
+}
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent); transform: translateY(-2px); }
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-link { display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none; }
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-image {
+	display: block; position: relative; margin: 0 0 8px; overflow: hidden; aspect-ratio: 1;
+	border-radius: calc(var(--gsl-radius) - 8px); background-color: color-mix(in srgb, currentColor 6%, transparent);
+}
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-image img { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; transition: transform .6s var(--gsl-ease); }
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product:hover .wc-block-grid__product-image img { transform: scale(1.04); }
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-title {
+	margin: 0; padding: 0 6px; color: inherit; font-family: var(--gs-font-heading, inherit); font-size: 1.02rem; font-weight: 650;
+	line-height: 1.3; letter-spacing: -.005em; text-wrap: balance;
+}
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-price { margin: 0; padding: 0 6px; font-family: inherit; font-size: .98rem; font-weight: 700; color: inherit; }
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-price .woocommerce-Price-amount { font-family: inherit; font-size: inherit; }
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-price del { margin-right: .45em; font-weight: 500; opacity: 1; color: color-mix(in srgb, currentColor 80%, transparent); }
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-price ins { text-decoration: none; color: var(--gsl-accent-text); }
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-rating { margin: 0; padding: 0 6px; font-size: 1rem; }
+/* Stars drawn here: WooCommerce's star font is not on every site. */
+.gsb-live.gsl-live-store .wc-block-grid .star-rating {
+	position: relative; display: inline-block; width: 5.6em; height: 1em; margin: 0; overflow: hidden;
+	font: 400 13px/1 system-ui, sans-serif; letter-spacing: .12em; color: color-mix(in srgb, currentColor 22%, transparent);
+}
+.gsb-live.gsl-live-store .wc-block-grid .star-rating::before { content: "\2605\2605\2605\2605\2605"; position: absolute; inset: 0; font-family: inherit; float: none; color: inherit; }
+.gsb-live.gsl-live-store .wc-block-grid .star-rating span { position: absolute; inset: 0 auto 0 0; overflow: hidden; padding: 0; font-size: 0; color: color-mix(in srgb, var(--gsl-gold) 70%, currentColor); }
+.gsb-live.gsl-live-store .wc-block-grid .star-rating span::before { content: "\2605\2605\2605\2605\2605"; position: absolute; inset: 0; font: 400 13px/1 system-ui, sans-serif; letter-spacing: .12em; color: inherit; }
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-onsale {
+	position: absolute; top: 20px; left: 20px; right: auto; z-index: 2; display: inline-flex; align-items: center;
+	min-width: 0; min-height: 0; margin: 0; padding: .4em .75em; border: 0; border-radius: 999px;
+	font: 700 .72rem/1 var(--gs-font-body, inherit); letter-spacing: .04em; text-transform: none; color: var(--gsl-on-primary);
+	background: linear-gradient(110deg, var(--gsl-primary), color-mix(in srgb, var(--gsl-primary) 60%, var(--gsl-highlight)));
+	box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--gsl-primary) 80%, transparent);
+}
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-add-to-cart { margin: auto 0 0; padding: 6px 6px 0; }
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-add-to-cart .wp-block-button__link {
+	display: flex; justify-content: center; box-sizing: border-box; width: 100%; max-width: 100%; margin: 0; padding: .72em 1.1em; border: 0; border-radius: 999px;
+	font: 600 .875rem/1.2 var(--gs-font-body, inherit); text-decoration: none; color: var(--gsl-on-primary);
+	background: var(--gsl-primary); box-shadow: none; transition: filter .2s, transform .2s var(--gsl-ease);
+}
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-add-to-cart .wp-block-button__link:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-add-to-cart .wp-block-button__link::after { content: none; }
+.gsb-live.gsl-live-store .wc-block-grid .added_to_cart { display: block; margin-top: 6px; font-size: .8125rem; text-align: center; color: var(--gsl-accent-text); }
+/* plain: no card, pictures carry it (editorial shops) */
+.gsb-live.gsl-live-store--plain .wc-block-grid .wc-block-grid__product { padding: 0; background: none; box-shadow: none; }
+.gsb-live.gsl-live-store--plain .wc-block-grid .wc-block-grid__product:hover { box-shadow: none; }
+.gsb-live.gsl-live-store--plain .wc-block-grid .wc-block-grid__product-image { border-radius: var(--gsl-radius); margin-bottom: 10px; }
+.gsb-live.gsl-live-store--plain .wc-block-grid .wc-block-grid__product-title,
+.gsb-live.gsl-live-store--plain .wc-block-grid .wc-block-grid__product-price,
+.gsb-live.gsl-live-store--plain .wc-block-grid .wc-block-grid__product-rating,
+.gsb-live.gsl-live-store--plain .wc-block-grid .wc-block-grid__product-add-to-cart { padding-left: 0; padding-right: 0; }
+.gsb-live.gsl-live-store--plain .wc-block-grid .wc-block-grid__product-onsale { top: 12px; left: 12px; }
+.gsb-live.gsl-live-store--plain .wc-block-grid .wc-block-grid__product-add-to-cart .wp-block-button__link { width: auto; display: inline-flex; color: inherit; background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent); }
+/* row: one sideways-scrolling row (any number of products) */
+.gsb-live.gsl-live-store--row .wc-block-grid .wc-block-grid__products {
+	grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(220px, calc((100% - 3 * var(--gsl-live-gap)) / 4));
+	overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; scrollbar-width: thin;
+}
+.gsb-live.gsl-live-store--row .wc-block-grid .wc-block-grid__product { scroll-snap-align: start; }
+/* compact: small picture beside the words (sidebars, footers, narrow columns) */
+.gsb-live.gsl-live-store--compact .wc-block-grid .wc-block-grid__products { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.gsb-live.gsl-live-store--compact .wc-block-grid .wc-block-grid__product { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: center; padding: 8px; }
+.gsb-live.gsl-live-store--compact .wc-block-grid .wc-block-grid__product-link { display: contents; }
+.gsb-live.gsl-live-store--compact .wc-block-grid .wc-block-grid__product-image { grid-row: span 3; width: 72px; margin: 0; border-radius: 12px; }
+.gsb-live.gsl-live-store--compact .wc-block-grid .wc-block-grid__product-title { padding: 0; font-size: .95rem; }
+.gsb-live.gsl-live-store--compact .wc-block-grid .wc-block-grid__product-price, .gsb-live.gsl-live-store--compact .wc-block-grid .wc-block-grid__product-rating { padding: 0; font-size: .875rem; }
+.gsb-live.gsl-live-store--compact .wc-block-grid .wc-block-grid__product-add-to-cart, .gsb-live.gsl-live-store--compact .wc-block-grid .wc-block-grid__product-onsale { display: none; }
+@media (max-width: 1024px) {
+	.gsb-live.gsl-live-store .wc-block-grid.has-4-columns, .gsb-live.gsl-live-store .wc-block-grid.has-5-columns, .gsb-live.gsl-live-store .wc-block-grid.has-6-columns { --gsl-live-cols: 3; }
+}
+@media (max-width: 767px) {
+	.gsb-live.gsl-live-store .wc-block-grid:not(.has-1-columns) { --gsl-live-cols: 2; }
+	.gsl-live-store { --gsl-live-gap: 12px; }
+	.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product { padding: 8px 8px 12px; }
+	.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-title { font-size: .95rem; padding: 0 4px; }
+	.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-onsale { top: 14px; left: 14px; }
+	.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-add-to-cart { padding: 4px 2px 0; }
+	.gsb-live.gsl-live-store .wc-block-grid .wc-block-grid__product-add-to-cart .wp-block-button__link { padding: .7em .5em; font-size: .78rem; letter-spacing: .02em; white-space: nowrap; }
+	.gsb-live.gsl-live-store--row .wc-block-grid .wc-block-grid__products { grid-auto-columns: 64%; }
+	.gsb-live.gsl-live-store--compact .wc-block-grid:not(.has-1-columns) { --gsl-live-cols: 1; }
+}
+
+/* ---------------------------------------------------------------- posts: WordPress latest posts */
+.gsl-live-posts { --gsl-live-cols: 3; --gsl-live-gap: clamp(16px, 2.2vw, 28px); }
+.gsb-live.gsl-live-posts .wp-block-latest-posts.wp-block-latest-posts__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gsl-live-gap); margin: 0; padding: 0; list-style: none; }
+.gsb-live.gsl-live-posts .wp-block-latest-posts.wp-block-latest-posts__list.is-grid { grid-template-columns: repeat(var(--gsl-live-cols), minmax(0, 1fr)); }
+.gsb-live.gsl-live-posts .wp-block-latest-posts.wp-block-latest-posts__list.columns-2 { --gsl-live-cols: 2; }
+.gsb-live.gsl-live-posts .wp-block-latest-posts.wp-block-latest-posts__list.columns-3 { --gsl-live-cols: 3; }
+.gsb-live.gsl-live-posts .wp-block-latest-posts.wp-block-latest-posts__list.columns-4 { --gsl-live-cols: 4; }
+.gsb-live.gsl-live-posts .wp-block-latest-posts.wp-block-latest-posts__list > li {
+	display: flex; flex-direction: column; gap: 8px; width: auto; min-width: 0; margin: 0; padding: 10px 10px 20px;
+	border-radius: var(--gsl-radius); background-color: color-mix(in srgb, currentColor 4%, transparent);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent);
+	transition: box-shadow .3s var(--gsl-ease), transform .3s var(--gsl-ease);
+}
+.gsb-live.gsl-live-posts .wp-block-latest-posts.wp-block-latest-posts__list > li:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent); transform: translateY(-2px); }
+.gsb-live.gsl-live-posts .wp-block-latest-posts__featured-image { margin: 0 0 8px; overflow: hidden; aspect-ratio: 16 / 10; border-radius: calc(var(--gsl-radius) - 8px); background-color: color-mix(in srgb, currentColor 6%, transparent); }
+.gsb-live.gsl-live-posts .wp-block-latest-posts__featured-image a { display: block; height: 100%; }
+.gsb-live.gsl-live-posts .wp-block-latest-posts__featured-image img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: transform .6s var(--gsl-ease); }
+.gsb-live.gsl-live-posts .wp-block-latest-posts.wp-block-latest-posts__list > li:hover .wp-block-latest-posts__featured-image img { transform: scale(1.04); }
+.gsb-live.gsl-live-posts .wp-block-latest-posts__featured-image.alignleft, .gsb-live.gsl-live-posts .wp-block-latest-posts__featured-image.alignright { float: none; margin: 0 0 8px; }
+.gsb-live.gsl-live-posts .wp-block-latest-posts__post-title {
+	order: 2; display: block; padding: 0 8px; color: inherit; text-decoration: none; font-family: var(--gs-font-heading, inherit);
+	font-size: 1.15rem; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; text-wrap: balance;
+}
+.gsb-live.gsl-live-posts .wp-block-latest-posts__post-title:hover { color: var(--gsl-accent-text); }
+.gsb-live.gsl-live-posts .wp-block-latest-posts__post-date, .gsb-live.gsl-live-posts .wp-block-latest-posts__post-author {
+	order: 1; padding: 0 8px; font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: .72rem; letter-spacing: .12em;
+	text-transform: uppercase; color: color-mix(in srgb, currentColor 66%, transparent);
+}
+.gsb-live.gsl-live-posts .wp-block-latest-posts__featured-image { order: 0; }
+.gsb-live.gsl-live-posts .wp-block-latest-posts__post-excerpt, .gsb-live.gsl-live-posts .wp-block-latest-posts__post-full-content {
+	order: 3; margin: 0; padding: 0 8px; font-size: .95rem; line-height: 1.6; color: color-mix(in srgb, currentColor 76%, transparent);
+}
+.gsb-live.gsl-live-posts .wp-block-latest-posts__post-excerpt a { color: var(--gsl-accent-text); }
+/* plain: no card */
+.gsb-live.gsl-live-posts--plain .wp-block-latest-posts.wp-block-latest-posts__list > li { padding: 0; background: none; box-shadow: none; }
+.gsb-live.gsl-live-posts--plain .wp-block-latest-posts.wp-block-latest-posts__list > li:hover { box-shadow: none; }
+.gsb-live.gsl-live-posts--plain .wp-block-latest-posts__featured-image { border-radius: var(--gsl-radius); }
+.gsb-live.gsl-live-posts--plain .wp-block-latest-posts__post-title, .gsb-live.gsl-live-posts--plain .wp-block-latest-posts__post-date,
+.gsb-live.gsl-live-posts--plain .wp-block-latest-posts__post-excerpt { padding: 0; }
+/* list: picture beside the words, one post per row */
+.gsb-live.gsl-live-posts--list .wp-block-latest-posts.wp-block-latest-posts__list, .gsb-live.gsl-live-posts--list .wp-block-latest-posts.wp-block-latest-posts__list.is-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.gsb-live.gsl-live-posts--list .wp-block-latest-posts.wp-block-latest-posts__list > li { display: grid; grid-template-columns: minmax(0, 32%) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: clamp(16px, 2.4vw, 28px); row-gap: 8px; align-content: start; padding: 10px; }
+.gsb-live.gsl-live-posts--list .wp-block-latest-posts__featured-image { grid-row: 1 / span 3; margin: 0; }
+.gsb-live.gsl-live-posts--list .wp-block-latest-posts__post-date { padding-top: 10px; }
+/* compact: a short list of titles and dates (sidebars) */
+.gsb-live.gsl-live-posts--compact .wp-block-latest-posts.wp-block-latest-posts__list, .gsb-live.gsl-live-posts--compact .wp-block-latest-posts.wp-block-latest-posts__list.is-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.gsb-live.gsl-live-posts--compact .wp-block-latest-posts.wp-block-latest-posts__list > li { padding: 14px 0; gap: 4px; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 10%, transparent); }
+.gsb-live.gsl-live-posts--compact .wp-block-latest-posts.wp-block-latest-posts__list > li:hover { transform: none; box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 22%, transparent); }
+.gsb-live.gsl-live-posts--compact .wp-block-latest-posts__featured-image, .gsb-live.gsl-live-posts--compact .wp-block-latest-posts__post-excerpt { display: none; }
+.gsb-live.gsl-live-posts--compact .wp-block-latest-posts__post-title, .gsb-live.gsl-live-posts--compact .wp-block-latest-posts__post-date { padding: 0; }
+.gsb-live.gsl-live-posts--compact .wp-block-latest-posts__post-title { font-size: 1rem; }
+@media (max-width: 1024px) { .gsb-live.gsl-live-posts .wp-block-latest-posts.wp-block-latest-posts__list.columns-4 { --gsl-live-cols: 2; } }
+@media (max-width: 767px) {
+	.gsb-live.gsl-live-posts .wp-block-latest-posts.wp-block-latest-posts__list.is-grid { grid-template-columns: minmax(0, 1fr); }
+	.gsb-live.gsl-live-posts--list .wp-block-latest-posts.wp-block-latest-posts__list > li { grid-template-columns: minmax(0, 1fr); }
+	.gsb-live.gsl-live-posts--list .wp-block-latest-posts__featured-image { grid-row: auto; }
+	.gsb-live.gsl-live-posts--list .wp-block-latest-posts__post-date { padding-top: 0; }
+}
+
+/* ---------------------------------------------------------------- dash and account: gend-society [gs_live] widgets */
+.gsl-live-dash > .gsb-live-src, .gsl-live-account > .gsb-live-src { display: block; padding: 0; border: 0; font: inherit; }
+.gsl-live-dash .gs-live, .gsl-live-account .gs-live { margin: 0; text-align: left; }
+.gsl-live-dash .gs-live__title, .gsl-live-account .gs-live__title { font-family: var(--gs-font-heading, inherit); }
+.gsl-live-dash .gs-live__tile b, .gsl-live-account .gs-live__tile b { font-family: var(--gs-font-heading, inherit); letter-spacing: -.02em; }
+/* tiles followed by a list or rows (tasks, pipeline): the widget's own CSS sets no space between them */
+.gsb-live .gs-live__tiles + .gs-live__list, .gsb-live .gs-live__tiles + .gs-live__rows { margin-top: 14px; }
+/* list items (tasks, orders) set no size of their own and would take the theme's list size; match the rows */
+.gsb-live .gs-live__list li { font-size: .95rem; line-height: 1.4; }
+/* flat: the template's own card frames the widget */
+.gsl-live-dash--flat .gs-live, .gsl-live-account--flat .gs-live { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.gsl-live-dash--flat .gs-live::before, .gsl-live-account--flat .gs-live::before { content: none; }
+.gsl-live-dash--flat .gs-live, .gsl-live-account--flat .gs-live { --b-surface: transparent; --b-text: currentColor; }
+/* status colours that read on light and dark palettes (the widget's own are fixed for light pages) */
+.gsb-live.gsl-live-dash .gs-live__list li.is-late em, .gsb-live.gsl-live-account .gs-live__list li.is-late em { color: color-mix(in srgb, var(--gsl-bad) 70%, currentColor); }
+.gsb-live.gsl-live-dash .gs-live__chip, .gsb-live.gsl-live-account .gs-live__chip { color: color-mix(in srgb, var(--gsl-primary) 45%, currentColor) !important; }
+.gsb-live.gsl-live-dash .gs-live__chip--completed, .gsb-live.gsl-live-account .gs-live__chip--completed { color: color-mix(in srgb, var(--gsl-good) 32%, currentColor) !important; background: color-mix(in srgb, var(--gsl-good) 14%, transparent); }
+/* narrow columns: a row's note goes under its name instead of running out of the card */
+@media (max-width: 767px) {
+	.gsb-live.gsl-live-dash .gs-live__row-head, .gsb-live.gsl-live-account .gs-live__row-head { flex-wrap: wrap; row-gap: 2px; }
+	.gsb-live.gsl-live-dash .gs-live__row-head span, .gsb-live.gsl-live-account .gs-live__row-head span { white-space: normal; }
+	/* tiles three across; a task's date goes under its name */
+	.gsb-live.gsl-live-dash .gs-live__tiles, .gsb-live.gsl-live-account .gs-live__tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: 8px; }
+	.gsb-live.gsl-live-dash .gs-live__tile, .gsb-live.gsl-live-account .gs-live__tile { padding: 12px; }
+	.gsb-live.gsl-live-dash .gs-live__list li:not(:has(strong)), .gsb-live.gsl-live-account .gs-live__list li:not(:has(strong)) { grid-template-columns: minmax(0, 1fr); }
+	.gsb-live.gsl-live-dash .gs-live__list li:not(:has(strong)) em, .gsb-live.gsl-live-account .gs-live__list li:not(:has(strong)) em { grid-column: 1; grid-row: auto; text-align: left; }
+}

@@ -104,3 +104,4 @@ phpcs.xml*
 # allow-unreferenced: assets/runtime/tpl/split-media.css
 # allow-unreferenced: assets/runtime/tpl/steps.css
 # allow-unreferenced: assets/runtime/tpl/text.css
+# allow-unreferenced: assets/runtime/tpl/live.css
