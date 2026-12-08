@@ -1,0 +1,43 @@
+/* Canvas Library: consent */
+/* Consent family: cookie and privacy notices (visual only). */
+.gsl-consent-tile { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 14px; font-size: 22px; color: var(--gsl-accent-text); background: color-mix(in srgb, var(--gsl-primary) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 32%, transparent); }
+.gsl-consent-text { display: grid; gap: 4px; min-width: 0; flex: 1 1 auto; }
+.gsl-consent-text h2, .gsl-consent-text h3, .gsl-consent-head h3, .gsl-consent-intro h2 { margin: 0; font-family: inherit; font-size: 1.02rem; line-height: 1.3; font-weight: 700; letter-spacing: 0; }
+.gsl-consent-text p, .gsl-consent-card > p, .gsl-consent-intro p { margin: 0; font-size: .93rem; line-height: 1.55; color: color-mix(in srgb, currentColor 76%, transparent); }
+.gsl-consent-link { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; white-space: nowrap; }
+.gsl-consent-link:hover { text-decoration-color: currentColor; }
+.gsl-consent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; flex: none; }
+/* The dismiss hook draws a close cross; on a button it must stay a normal button. */
+.gsl-consent-actions .gsb-btn[data-gs-dismiss] { display: inline-flex; align-items: center; justify-content: center; width: auto; height: auto; opacity: 1; border-radius: 999px; }
+.gsl-consent-actions .gsb-btn[data-gs-dismiss]::before, .gsl-consent-actions .gsb-btn[data-gs-dismiss]::after { content: none; }
+
+/* Bar */
+.gsl-consent-bar { display: block; background-color: color-mix(in srgb, currentColor 6%, var(--gsl-surface)); box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 14%, transparent), 0 -18px 40px -28px color-mix(in srgb, #000 70%, transparent); }
+.gsl-consent-bar__row { display: flex; align-items: center; gap: 20px; max-width: 1080px; width: 100%; margin-left: auto; margin-right: auto; }
+
+/* Cards */
+.gsl-consent-card { flex-direction: column; align-items: stretch; gap: 14px; max-width: 400px; width: 100%; padding: 20px; border-radius: 20px; color: var(--gsl-on); background-color: color-mix(in srgb, currentColor 7%, var(--gsl-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent), 0 24px 50px -22px color-mix(in srgb, #000 75%, transparent); }
+.gsl-consent-head { display: flex; align-items: center; gap: 12px; }
+.gsl-consent-card .gsl-consent-actions { justify-content: flex-end; }
+.gsl-consent-card .gsb-btn { flex: 1 1 0; }
+
+/* Centred with categories */
+.gsl-consent-center { display: block; }
+.gsl-consent-panel { display: flex; flex-direction: column; gap: 22px; max-width: 580px; width: 100%; margin-left: auto; margin-right: auto; padding: clamp(24px, 3vw, 36px); }
+.gsl-consent-intro { display: grid; gap: 10px; justify-items: start; }
+.gsl-consent-cats { display: grid; gap: 10px; }
+.gsl-consent-cat { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, currentColor 5%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 11%, transparent); }
+.gsl-consent-cat h3 { font-size: .98rem; }
+.gsl-consent-pill { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: .32em .8em .32em .5em; border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap; color: color-mix(in srgb, currentColor 86%, transparent); background: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent); }
+.gsl-consent-pill::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: color-mix(in srgb, currentColor 38%, transparent); }
+.gsl-consent-pill.is-on, .gsl-consent-pill.is-locked { color: inherit; background: color-mix(in srgb, var(--gsl-primary) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 40%, transparent); }
+.gsl-consent-pill.is-on::before, .gsl-consent-pill.is-locked::before { background: var(--gsl-primary); }
+.gsl-consent-panel > .gsl-consent-actions { justify-content: flex-end; }
+
+@media (max-width: 767px) {
+	.gsl-consent-bar__row { align-items: flex-start; gap: 14px; }
+	.gsl-consent-bar .gsl-consent-actions { width: 100%; }
+	.gsl-consent-bar .gsl-consent-actions .gsb-btn, .gsl-consent-panel > .gsl-consent-actions .gsb-btn { flex: 1 1 0; }
+	.gsl-consent-card { max-width: none; padding: 18px; }
+	.gsl-consent-cat { padding: 12px 14px; gap: 12px; }
+}

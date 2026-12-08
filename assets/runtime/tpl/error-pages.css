@@ -1,0 +1,19 @@
+/* Canvas Library: error-pages */
+/* Error pages family: only what base.css lacks. */
+.gsl-error-pages-slot { width: 100%; }
+.gsl-error-pages-num { margin: 0; font-family: var(--gs-font-heading, inherit); font-weight: 800; font-size: clamp(120px, 24vw, 280px); line-height: .9; letter-spacing: -.04em; }
+.gsl-error-pages-chip { color: inherit; text-decoration: none; padding: .55em 1em; transition: background-color .2s, transform .2s var(--gsl-ease); }
+.gsl-error-pages-chip:hover { background-color: color-mix(in srgb, var(--gsl-primary) 18%, transparent); transform: translateY(-2px); }
+.gsl-error-pages-chip:focus-visible, .gsl-error-pages-dest:focus-visible { outline: 2px solid var(--gsl-highlight); outline-offset: 3px; }
+.gsl-error-pages-note { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.gsl-error-pages-tile { width: 64px; height: 64px; font-size: 28px; }
+.gsl-error-pages-bar { height: 8px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-error-pages-bar > span { display: block; height: 100%; border-radius: inherit; background-image: linear-gradient(90deg, var(--gsl-primary), var(--gsl-highlight)); }
+.gsl-error-pages-fact { padding: 13px 0; border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-error-pages-fact:first-child { border-top: 0; padding-top: 4px; }
+.gsl-error-pages-dest { display: flex; align-items: flex-start; gap: 16px; text-decoration: none; color: inherit; }
+.gsl-error-pages-dest__text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.gsl-error-pages-dest__go { font-size: 20px; transition: transform .25s var(--gsl-ease), color .25s; }
+.gsl-error-pages-dest:hover .gsl-error-pages-dest__go { transform: translate(3px, -3px); color: var(--gsl-accent-text); }
+@media (max-width: 767px) { .gsl-error-pages-fact { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { .gsl-error-pages-chip, .gsl-error-pages-dest__go { transition: none !important; } }

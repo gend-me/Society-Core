@@ -1,0 +1,14 @@
+/* Canvas Library: downloads */
+/* Downloads family */
+.gsl-downloads-cover { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent), 22px 28px 60px -24px color-mix(in srgb, #000 60%, transparent), 0 0 0 6px color-mix(in srgb, currentColor 6%, transparent); border-left: 8px solid color-mix(in srgb, #000 22%, transparent); }
+.gsl-downloads-file p, .gsl-downloads-file h3, .gsl-downloads-cap p, .gsl-downloads-cap h3 { margin: 0; }
+.gsl-downloads-type { display: inline-grid; place-items: center; min-width: 54px; height: 54px; padding: 0 10px; box-sizing: border-box; border-radius: 12px; font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: .85rem; font-weight: 700; letter-spacing: .08em; color: inherit; background: color-mix(in srgb, var(--gsl-primary) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 32%, transparent); }
+.gsl-downloads-link { align-self: flex-start; display: inline-flex; align-items: center; gap: .5em; }
+.gsl-downloads-apptile { width: 72px; height: 72px; font-size: 34px; border-radius: 20px; color: var(--gsl-on-primary); background: color-mix(in srgb, var(--gsl-on-primary) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-on-primary) 30%, transparent); }
+.gsl-downloads-incl { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 28px; font-weight: 600; }
+.gsl-downloads-incl li { display: inline-flex; align-items: center; gap: .6em; }
+.gsl-downloads-incl .gsl-ic { color: var(--gsl-accent-text); font-size: 1.2em; }
+@media (max-width: 767px) {
+	.gsl-downloads-apptile { width: 56px; height: 56px; font-size: 26px; border-radius: 16px; }
+	.gsl-downloads-cover { max-width: 260px !important; }
+}

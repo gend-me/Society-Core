@@ -1,0 +1,19 @@
+/* Canvas Library: profiles */
+/* Profiles family: only what base.css lacks. */
+.gsl-media.gsl-profiles-ring { border-radius: 50%; box-shadow: 0 0 0 4px var(--gsl-surface), inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-profiles-stats { border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-profiles-stats > * + * { border-left: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-profiles-note { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 12px; }
+.gsl-profiles-link { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 4px; text-decoration: none; color: inherit; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); transition: padding .25s var(--gsl-ease), background-color .25s; }
+.gsl-profiles-link:first-child { border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-profiles-link strong { display: block; font-weight: 600; }
+.gsl-profiles-link small { display: block; font-size: .85rem; margin-top: 2px; }
+.gsl-profiles-link:hover { padding-left: 12px; background-color: color-mix(in srgb, currentColor 4%, transparent); }
+.gsl-profiles-link:focus-visible { outline: 2px solid var(--gsl-highlight); outline-offset: 2px; }
+.gsl-profiles-line { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.gsl-profiles-line a { text-decoration: none; font-weight: 500; font-size: 1rem; }
+.gsl-profiles-line a:hover { text-decoration: underline; }
+@media (max-width: 767px) {
+	.gsl-profiles-stack .gsl-media { width: 52px !important; margin-left: -12px !important; }
+}
+@media (prefers-reduced-motion: reduce) { .gsl-profiles-link { transition: none !important; } }
