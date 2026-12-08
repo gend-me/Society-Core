@@ -1,0 +1,28 @@
+/* Canvas Library: newsletter */
+/* Newsletter family (round 6a). The form is drawn by the form slot; this file only sizes the slot and styles the words around it. */
+.gsl-newsletter-slot { width: 100%; }
+.gsl-newsletter-points { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; }
+.gsl-newsletter-points li { display: inline-flex; align-items: center; gap: 8px; font-size: .95rem; }
+.gsl-newsletter-points .gsl-ic { width: 18px; height: 18px; color: var(--gsl-accent-text); }
+.gsl-newsletter-narrow { width: 100%; max-width: 520px; }
+.gsl-newsletter-note { margin: 0; }
+.gsl-newsletter-issue { position: relative; display: grid; gap: 16px; padding: 22px; transform: rotate(1.6deg); max-width: 400px; width: 100%; }
+.gsl-newsletter-issue__mast { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; border-bottom: 2px solid currentColor; }
+.gsl-newsletter-issue__mast strong { font-size: 1.25rem; letter-spacing: -.01em; }
+.gsl-newsletter-issue__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: iss; }
+.gsl-newsletter-issue__list li { counter-increment: iss; display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 11px 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); font-weight: 600; font-size: .95rem; line-height: 1.35; }
+.gsl-newsletter-issue__list li::before { content: "0" counter(iss); font-family: var(--gsl-mono, monospace); font-size: .75rem; opacity: .6; padding-top: 3px; }
+.gsl-newsletter-strip { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: clamp(20px, 4vw, 48px); }
+.gsl-newsletter-strip__words { display: flex; align-items: center; gap: 18px; flex: 1 1 0; min-width: 0; }
+.gsl-newsletter-strip__form { flex: 1 1 0; min-width: 0; max-width: 460px; }
+.gsl-newsletter-proof { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.gsl-newsletter-proof p { margin: 0; font-weight: 600; }
+.gsl-newsletter-proof .gsl-avatar { margin-left: -6px; } .gsl-newsletter-proof .gsl-avatar:first-child { margin-left: 0; }
+.gsl-newsletter-quote { margin: 0; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, currentColor 6%, transparent); font-size: .95rem; line-height: 1.5; text-align: left; }
+.gsl-newsletter-quote cite { display: block; margin-top: 6px; font-style: normal; font-size: .8rem; opacity: .65; }
+@media (max-width: 767px) {
+	.gsl-newsletter-issue { transform: none; max-width: none; }
+	.gsl-newsletter-strip { flex-direction: column; align-items: stretch; }
+	.gsl-newsletter-strip__form { max-width: none; }
+	.gsl-newsletter-points { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
