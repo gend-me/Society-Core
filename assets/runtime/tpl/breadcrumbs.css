@@ -42,3 +42,28 @@
 	.gsl-breadcrumbs-nav--plain .gsl-breadcrumbs-item a, .gsl-breadcrumbs-nav--pills .gsl-breadcrumbs-item a { transition: none; }
 }
 .gsl-breadcrumbs-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* ---- wave 2 ---- */
+.gsl-breadcrumbs-backbar { box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-breadcrumbs-backrow { display: flex; align-items: center; gap: 12px 24px; width: 100%; max-width: 1180px; margin-left: auto; margin-right: auto; }
+.gsl-breadcrumbs-back { flex: none; gap: 8px; }
+.gsl-breadcrumbs-back .gsl-ic { width: 14px; height: 14px; }
+.gsl-breadcrumbs-flip { display: inline-flex; transform: rotate(180deg); }
+.gsl-breadcrumbs-mid { flex: 1 1 0; min-width: 0; }
+.gsl-breadcrumbs-step { flex: none; display: inline-flex; gap: 8px; }
+.gsl-breadcrumbs-arrow { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: inherit; background: color-mix(in srgb, currentColor 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent); transition: background-color .2s var(--gsl-ease), box-shadow .2s var(--gsl-ease); }
+.gsl-breadcrumbs-arrow:hover { background: color-mix(in srgb, var(--gsl-primary) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 45%, transparent); }
+.gsl-breadcrumbs-arrow .gsl-ic { width: 16px; height: 16px; }
+.gsl-breadcrumbs-arrow--prev .gsl-ic { transform: rotate(180deg); }
+
+.gsl-breadcrumbs-banner { display: block; box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-breadcrumbs-banner .gsl-h2 { margin: 0; }
+.gsl-breadcrumbs-banner .gsl-lead { margin: 0; }
+.gsl-breadcrumbs-nav--centre .gsl-breadcrumbs-list { justify-content: center; }
+.gsl-breadcrumbs-banner .gsl-chip .gsl-ic { width: 15px; height: 15px; color: var(--gsl-accent-text); }
+.gsl-breadcrumbs-banner .gsl-breadcrumbs-nav--plain .gsl-breadcrumbs-here { font-weight: 600; }
+@media (max-width: 767px) {
+	.gsl-breadcrumbs-backrow { flex-wrap: wrap; align-items: center; justify-content: space-between; }
+	.gsl-breadcrumbs-mid { order: 3; flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .gsl-breadcrumbs-arrow { transition: none; } }

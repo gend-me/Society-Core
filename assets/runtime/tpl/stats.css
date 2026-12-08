@@ -17,3 +17,18 @@
 .gsl-stats-ghost { position: relative; }
 @media (max-width: 767px) { .gsl-stats-spark { max-width: 120px; } }
 @media (prefers-reduced-motion: reduce) { .gsl-stats-bar > span { animation: none; } }
+/* ---- wave 2 ---- */
+.gsl-stats-ledger-row { border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-stats-ledger-row:first-child { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-stats-sticky { position: sticky; top: 96px; }
+.gsl-card.gsl-stats-solid { background: var(--gsl-surface); }
+.gsl-stats-onbrand .gsl-label, .gsl-stats-onbrand .gsl-muted { color: color-mix(in srgb, currentColor 94%, transparent); opacity: 1; }
+.gsl-stats-mosaic-main { grid-column: span 2; grid-row: span 2; min-height: 360px; }
+.gsl-stats-spark--xl { height: 96px; max-width: none; gap: 6px; }
+.gsl-stats-spark--xl > span { border-radius: 5px; }
+@media (max-width: 767px) {
+	.gsl-stats-sticky { position: static; }
+	.gsl-stats-mosaic-main { grid-row: auto; min-height: 0; }
+	.gsl-stats-spark--xl { height: 72px; }
+	.gsl-stats-ledger-row .gsl-stats-big { flex-basis: 40% !important; }
+}

@@ -11,3 +11,24 @@
 .gsl-modals-no { color: inherit; font-weight: 600; font-size: .95rem; text-decoration: underline; text-underline-offset: 4px; padding: 8px 4px; }
 .gsl-modals-no:hover { text-decoration-thickness: 2px; }
 .gsl-modals-nowrap { white-space: nowrap; flex: none; }
+
+/* ---- wave 2 ---- */
+.gsl-modals-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 0; }
+.gsl-modals-price strong { font-family: var(--gs-font-heading, inherit); font-size: clamp(26px, 3vw, 34px); font-weight: 700; line-height: 1.1; }
+.gsl-modals-price span { font-size: .9rem; color: color-mix(in srgb, currentColor 72%, transparent); }
+.gsl-modals-night { position: relative; border-radius: 24px; background-image: radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--gsl-primary) 34%, transparent), transparent 60%); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-modals-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.gsl-modals-note { display: flex; align-items: flex-start; gap: 16px; padding: 18px 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-modals-note:last-child { border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-modals-note .gsl-ic-tile { flex: none; }
+.gsl-modals-note h3 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 700; }
+.gsl-modals-note p { margin: 0; font-size: .95rem; line-height: 1.55; color: color-mix(in srgb, currentColor 74%, transparent); }
+.gsl-modals-side { justify-content: center; color: var(--gsl-on-primary); background-image: linear-gradient(150deg, var(--gsl-primary), color-mix(in srgb, var(--gsl-primary) 82%, var(--gsl-secondary))); }
+.gsl-modals-side__mark { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; font-size: 24px; background: color-mix(in srgb, var(--gsl-on-primary) 18%, transparent); }
+.gsl-modals-side__title { margin: 0; font-family: var(--gs-font-heading, inherit); font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; line-height: 1.2; }
+.gsl-modals-side__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.gsl-modals-side__list li { display: flex; align-items: center; gap: 10px; font-size: .98rem; }
+.gsl-modals-side__list .gsl-ic { flex: none; width: 18px; height: 18px; }
+@media (max-width: 767px) { .gsl-modals-note { gap: 12px; } }
+.gsl-modals-split { width: 100%; }
+.gsl-modals-sel { background: var(--gsl-primary); color: var(--gsl-on-primary); border-color: transparent; }

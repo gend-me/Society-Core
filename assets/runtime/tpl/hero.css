@@ -1,0 +1,39 @@
+/* Canvas Library: hero */
+/* Hero family: classes the shared base.css lacks (wave 2). Built from --gsl-* variables only. */
+.gsl-hero-stage { position: relative; isolation: isolate; min-width: 0; }
+.gsl-hero-float { position: absolute; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; max-width: 260px; line-height: 1.25; background: color-mix(in srgb, var(--gsl-surface) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent), 0 24px 48px -20px color-mix(in srgb, #000 55%, transparent); }
+.gsl-hero-float strong { display: block; font-size: .95rem; }
+.gsl-hero-float small { display: block; font-size: .78rem; opacity: .7; }
+.gsl-hero-float .gsl-ic-tile { flex: none; }
+.gsl-hero-float--bl { left: -9%; bottom: 12%; }
+.gsl-hero-float--tr { right: -5%; top: 9%; }
+.gsl-hero-float--br { right: -5%; bottom: 8%; }
+.gsl-hero-float--tl { left: -9%; top: 12%; }
+.gsl-hero-offset::before { content: ""; position: absolute; inset: 20px -20px -20px 20px; z-index: -1; border-radius: var(--gsl-radius); border: 1px solid color-mix(in srgb, var(--gsl-primary) 55%, transparent); background: color-mix(in srgb, var(--gsl-primary) 7%, transparent); }
+.gsl-hero-steps { position: relative; display: grid; gap: 6px; padding: clamp(24px, 3vw, 36px); }
+.gsl-hero-steps ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; counter-reset: stp; }
+.gsl-hero-steps li { counter-increment: stp; position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 18px; padding-bottom: 26px; }
+.gsl-hero-steps li:last-child { padding-bottom: 0; }
+.gsl-hero-steps li::before { content: counter(stp); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-weight: 700; font-family: var(--gs-font-heading, inherit); color: var(--gsl-on-primary); background: var(--gsl-primary); box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--gsl-primary) 90%, transparent); position: relative; z-index: 1; }
+.gsl-hero-steps li::after { content: ""; position: absolute; left: 21px; top: 44px; bottom: 0; width: 2px; background: linear-gradient(color-mix(in srgb, var(--gsl-primary) 60%, transparent), color-mix(in srgb, var(--gsl-primary) 8%, transparent)); }
+.gsl-hero-steps li:last-child::after { display: none; }
+.gsl-hero-steps li > div { display: grid; gap: 4px; padding-top: 10px; }
+.gsl-hero-steps h3 { margin: 0; line-height: 1.2; }
+.gsl-hero-steps li p { margin: 0; }
+.gsl-card.gsl-hero-overlap { background: var(--gsl-surface); position: relative; z-index: 2; width: 100%; max-width: 1040px; margin: clamp(-150px, -11vw, -72px) auto 0; }
+.gsl-hero-info { display: grid; gap: 18px; align-content: center; min-width: 0; padding-left: clamp(0px, 3vw, 40px); border-left: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-hero-info > div { display: grid; gap: 3px; }
+.gsl-hero-info p { margin: 0; }
+.gsl-hero-trio { display: flex; flex-wrap: wrap; gap: 14px 30px; }
+.gsl-hero-trio > div { display: grid; gap: 2px; }
+.gsl-hero-trio p { margin: 0; }
+@media (max-width: 767px) {
+	.gsl-hero-float { max-width: calc(100% - 24px); }
+	.gsl-hero-float--bl, .gsl-hero-float--br { left: 12px; right: auto; bottom: 12px; top: auto; }
+	.gsl-hero-float--tr, .gsl-hero-float--tl { display: none; }
+	.gsl-hero-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+	.gsl-hero-offset::before { inset: 12px -8px -12px 12px; }
+	.gsl-hero-overlap { margin-top: -64px; }
+	.gsl-hero-steps li { column-gap: 14px; }
+}
+@media (max-width: 767px) { .gsl-hero-info { padding: 18px 0 0; border-left: 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); } }

@@ -91,3 +91,45 @@
 	.gsl-comparison-sticky tfoot .gsb-btn { display: flex; width: 100%; box-sizing: border-box; justify-content: center; padding: 8px 3px; font-size: .6rem; letter-spacing: .03em; white-space: normal; line-height: 1.2; min-height: 0; text-align: center; }
 	.gsl-comparison-sticky tfoot th { font-size: .75rem; }
 }
+
+/* ---- wave 2 ---- */
+.gsl-comparison-duel { position: relative; }
+.gsl-comparison-vs { align-self: center; display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; font-family: var(--gs-font-heading, inherit); font-style: italic; font-weight: 700; font-size: 1.05rem; text-transform: lowercase; color: var(--gsl-on-primary); background: linear-gradient(140deg, var(--gsl-primary), var(--gsl-secondary)); box-shadow: 0 0 0 6px color-mix(in srgb, var(--gsl-primary) 18%, transparent); }
+.gsl-comparison-prod { min-width: 0; padding: clamp(20px, 2.4vw, 30px); }
+.gsl-comparison-prod .gsl-media { border-radius: calc(var(--gsl-radius) - 8px); }
+.gsl-comparison-pr { margin: 0; font-size: 1rem; }
+.gsl-comparison-pr strong { font-family: var(--gs-font-heading, inherit); font-size: 1.9rem; letter-spacing: -.02em; }
+.gsl-comparison-spec { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 11%, transparent); font-size: .96rem; }
+.gsl-comparison-spec:last-child { border-bottom: 0; }
+.gsl-comparison-spec > span { color: color-mix(in srgb, currentColor 72%, transparent); }
+.gsl-comparison-spec > strong { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; text-align: right; }
+.gsl-comparison-spec.is-win > strong { color: var(--gsl-accent-text); }
+.gsl-comparison-spec .gsl-comparison-yes { width: 1.35em; height: 1.35em; }
+.gsl-comparison-scores { gap: clamp(18px, 2.4vw, 26px); padding: clamp(24px, 3.4vw, 44px); }
+.gsl-comparison-legend { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: .88rem; }
+.gsl-comparison-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.gsl-comparison-sw { display: inline-block; width: 28px; height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--gsl-primary), var(--gsl-secondary)); }
+.gsl-comparison-sw--them { background: color-mix(in srgb, currentColor 34%, transparent); }
+.gsl-comparison-scorerow { display: grid !important; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); align-items: center; gap: 12px clamp(16px, 3vw, 40px); padding-top: clamp(14px, 1.8vw, 20px); border-top: 1px solid color-mix(in srgb, currentColor 11%, transparent); }
+.gsl-comparison-crit { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.gsl-comparison-bars { display: grid; gap: 10px; }
+.gsl-comparison-barline { display: grid; grid-template-columns: minmax(0, 1fr) 2.6em; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; }
+.gsl-comparison-barline > strong, .gsl-comparison-barline > span { text-align: right; font-size: .95rem; }
+.gsl-comparison-barline > strong { color: var(--gsl-accent-text); font-size: 1.05rem; }
+.gsl-comparison-bar { display: block; height: 12px; border-radius: 99px; background: color-mix(in srgb, currentColor 9%, transparent); overflow: hidden; }
+.gsl-comparison-bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--gsl-primary), var(--gsl-secondary)); }
+.gsl-comparison-bar--them { height: 8px; }
+.gsl-comparison-bar--them > i { background: color-mix(in srgb, currentColor 34%, transparent); }
+.gsl-comparison-opt { position: relative; min-width: 0; padding: clamp(24px, 2.8vw, 36px); }
+.gsl-comparison-opt p { margin: 0; }
+.gsl-comparison-opt .gsl-comparison-spec { flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 0; }
+.gsl-comparison-eff { flex-direction: row; gap: 10px; text-align: left; }
+.gsl-comparison-eff > span:last-child { font-size: .92rem; }
+.gsl-comparison-dots { display: inline-flex; gap: 4px; }
+.gsl-comparison-dots i { display: block; width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, currentColor 20%, transparent); }
+.gsl-comparison-dots i.on { background: var(--gsl-primary); }
+@media (max-width: 767px) {
+	.gsl-comparison-vs { justify-self: center; width: 44px; height: 44px; }
+	.gsl-comparison-scorerow { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+	.gsl-comparison-spec { font-size: .92rem; }
+}

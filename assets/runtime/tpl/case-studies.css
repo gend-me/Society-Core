@@ -36,3 +36,27 @@
 .gsl-case-studies-flow { flex-wrap: nowrap; }
 .gsl-case-studies-flow > div { display: grid; gap: 4px; flex: 0 1 auto; width: auto; }
 .gsl-case-studies-out { font-size: 1.12rem; line-height: 1.45; text-wrap: pretty; }
+
+/* ---- wave 2 ---- */
+.gsl-case-studies-quote { padding: clamp(26px, 3.4vw, 44px); justify-content: space-between; }
+.gsl-case-studies-q { margin: 0; font-family: var(--gs-font-heading, inherit); font-size: clamp(1.4rem, 2.5vw, 2.1rem); line-height: 1.42; letter-spacing: -.01em; font-weight: 500; }
+.gsl-case-studies-who .gsl-case-studies-logo { flex: none; height: 32px; max-width: 46%; }
+.gsl-case-studies-mrow { flex: 1; justify-content: center; gap: 6px; padding: clamp(20px, 2.4vw, 30px); border-left: 3px solid var(--gsl-primary); }
+.gsl-case-studies-mrow .gsl-case-studies-num { font-size: clamp(36px, 4vw, 52px); }
+.gsl-case-studies-ml, .gsl-case-studies-mrow p { margin: 0; }
+.gsl-case-studies-tile { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 20px; padding: clamp(20px, 2.4vw, 28px); }
+.gsl-case-studies-tt { font-size: 1.15rem; line-height: 1.35; margin: 0; }
+.gsl-case-studies-tm { flex: none; align-self: flex-end; text-align: right; min-width: 108px; }
+.gsl-case-studies-tm p { margin: 0; }
+.gsl-case-studies-tile .gsl-case-studies-logo { height: 32px; min-width: 150px; flex: none; }
+.gsl-case-studies-step { gap: 12px; padding-top: 22px; border-top: 2px solid color-mix(in srgb, currentColor 16%, transparent); }
+.gsl-case-studies-step:last-child { border-top-color: var(--gsl-primary); }
+.gsl-case-studies-step p { margin: 0; line-height: 1.6; }
+.gsl-case-studies-stepnum { font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: .8rem; letter-spacing: .16em; color: var(--gsl-accent-text); }
+@media (max-width: 767px) {
+	.gsl-case-studies-banner { aspect-ratio: 16 / 10 !important; }
+	.gsl-case-studies-tile { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+	.gsl-case-studies-tm { text-align: left; align-self: flex-start; }
+	.gsl-case-studies-who { flex-wrap: wrap; }
+	.gsl-case-studies-who .gsl-case-studies-logo { flex-basis: 100%; max-width: none; }
+}

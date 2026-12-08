@@ -78,3 +78,31 @@
 }
 .gsl-tables-chip--info { --c: var(--gsl-secondary); }
 .gsl-tables-cap > p { margin: 0; } .gsl-tables-cap { padding-bottom: 16px; }
+
+/* ---- wave 2 ---- */
+.gsl-tables-lb th, .gsl-tables-lb td { padding-top: 14px; padding-bottom: 14px; }
+.gsl-tables-rankcell { width: 64px; padding-right: 0 !important; }
+.gsl-tables-rank { display: inline-flex; align-items: center; justify-content: center; width: 2em; height: 2em; border-radius: 50%; font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: .85rem; font-weight: 700; background-color: color-mix(in srgb, currentColor 8%, transparent); }
+.gsl-tables-rank.is-first { background-color: var(--gsl-primary); color: var(--gsl-on-primary); }
+.gsl-tables-bar { display: block; width: 100%; min-width: 140px; height: 10px; border-radius: 999px; background-color: color-mix(in srgb, currentColor 9%, transparent); overflow: hidden; }
+.gsl-tables-bar > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gsl-primary), var(--gsl-secondary)); }
+.gsl-tables-price { font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: 1.15rem; letter-spacing: -.01em; }
+.gsl-tables-note { margin: 0; padding: 14px 22px 18px; border-top: 1px solid var(--gsl-tbl-line); }
+.gsl-tables-say { display: flex; align-items: flex-start; gap: 10px; }
+.gsl-tables-say > .gsl-tables-yes, .gsl-tables-say > .gsl-tables-no { flex: none; margin-top: .05em; }
+.gsl-tables-say > span:last-child { min-width: 0; }
+.gsl-tables td.is-hl { font-weight: 600; }
+@media (max-width: 767px) {
+	.gsl-tables-rankcell { width: 48px; }
+	.gsl-tables-note { padding: 12px 16px 16px; }
+	.gsl-tables-lb .gsl-tables-who { white-space: normal; }
+}
+@media (max-width: 767px) {
+	.gsl-tables-fit { min-width: 0; font-size: .85rem; }
+	.gsl-tables-fit th, .gsl-tables-fit td { padding: 12px 6px; }
+	.gsl-tables-fit th:first-child, .gsl-tables-fit td:first-child { padding-left: 14px; }
+	.gsl-tables-fit thead th { white-space: normal; font-size: .62rem; letter-spacing: .06em; }
+	.gsl-tables-fit .gsl-tables-plan strong { font-size: .92rem; }
+	.gsl-tables-fit .gsl-tables-plan span { font-size: .7rem; }
+	.gsl-tables-fit .gsl-tables-price { font-size: .92rem; }
+}

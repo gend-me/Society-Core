@@ -1,0 +1,20 @@
+/* Canvas Library: split-media */
+/* Split media family: classes the shared base.css lacks. Built from --gsl-* variables only. */
+.gsl-split-media-stats > * + * { padding-left: clamp(14px, 2vw, 28px); box-shadow: inset 1px 0 0 color-mix(in srgb, currentColor 16%, transparent); }
+.gsl-split-media-stats > * { padding-top: 6px; padding-bottom: 6px; }
+.gsl-split-media-stats .gsl-stat__num { font-size: clamp(30px, 3.4vw, 46px); }
+.gsl-split-media-stats { padding-top: 10px; padding-bottom: 10px; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-split-media-over { position: relative; z-index: 2; margin-left: clamp(-140px, -9vw, -56px); padding: clamp(26px, 3vw, 44px); }
+.gsl-split-media-card-h { font-size: clamp(28px, 3vw, 40px); }
+.gsl-split-media-bleed { position: relative; }
+.gsl-split-media-bleed::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(to right, transparent 55%, color-mix(in srgb, #000 40%, transparent)); }
+.gsl-split-media-side { padding: clamp(40px, 6vw, 96px) clamp(24px, 6vw, 96px); }
+.gsl-split-media-second { box-shadow: 0 0 0 clamp(5px, .8vw, 9px) var(--gsl-surface), 0 24px 50px -24px color-mix(in srgb, #000 60%, transparent); }
+@media (max-width: 767px) {
+	.gsl-split-media-over { margin: -56px 14px 0; }
+	.gsl-split-media-wide, .gsl-split-media-tall { flex: none !important; width: 100%; }
+	.gsl-split-media-bleed { flex: none !important; width: 100%; min-height: 340px !important; }
+	.gsl-split-media-bleed::after { background: linear-gradient(to bottom, transparent 55%, color-mix(in srgb, #000 40%, transparent)); }
+	.gsl-split-media-stats .gsl-stat__num { font-size: clamp(26px, 8vw, 34px); }
+}
+.gsl-split-media-over { background: var(--gsl-surface); }

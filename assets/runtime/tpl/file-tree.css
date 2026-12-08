@@ -87,3 +87,20 @@ details[open] > summary > .gsl-file-tree-folder { background: var(--gsl-primary)
 .gsl-file-tree-list { list-style: none; margin: 0; padding: 0; }
 .gsl-file-tree-git--m { color: color-mix(in srgb, var(--gsl-gold) 60%, #fff); }
 .gsl-file-tree-doc--doc { color: inherit; }
+
+/* ---- wave 2 ---- */
+.gsl-file-tree-rel .gsl-file-tree-row--file:hover .gsl-file-tree-name { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.gsl-file-tree-meter { height: 8px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-file-tree-meter span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gsl-primary), var(--gsl-highlight)); }
+.gsl-file-tree-st .gsl-ic { order: -1; margin-left: -2px; }
+.gsl-file-tree-st::before { display: none; }
+.gsl-file-tree-st--done .gsl-ic { color: var(--gsl-good); }
+.gsl-file-tree-st--done .gsl-file-tree-name { color: color-mix(in srgb, currentColor 70%, transparent); }
+.gsl-file-tree-st--next .gsl-ic { color: var(--gsl-accent-text); }
+.gsl-file-tree-st--now .gsl-ic { color: var(--gsl-primary); }
+.gsl-file-tree-st--lock .gsl-file-tree-name, .gsl-file-tree-st--lock .gsl-ic { color: color-mix(in srgb, currentColor 76%, transparent); }
+.gsl-file-tree-st--now .gsl-file-tree-name { font-weight: 600; }
+.gsl-file-tree-card .gsl-file-tree-st:hover .gsl-ic { transform: none; }
+@media (max-width: 767px) {
+	.gsl-file-tree-relcol { flex: none !important; max-width: none !important; width: 100%; }
+}

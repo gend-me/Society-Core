@@ -12,3 +12,34 @@
 	.gsl-downloads-apptile { width: 56px; height: 56px; font-size: 26px; border-radius: 16px; }
 	.gsl-downloads-cover { max-width: 260px !important; }
 }
+
+
+/* ---- wave 2 ---- */
+.gsl-downloads-plats { overflow: hidden; }
+.gsl-downloads-plat { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 4px 18px; padding: 20px 0; border-top: 1px solid color-mix(in srgb, currentColor 11%, transparent); }
+.gsl-downloads-plat:first-child { border-top: 0; }
+.gsl-downloads-plat p, .gsl-downloads-plat h3, .gsl-downloads-asset p, .gsl-downloads-asset h3 { margin: 0; }
+.gsl-downloads-plat .gsb-btn { white-space: nowrap; display: inline-flex; align-items: center; gap: .5em; }
+.gsl-downloads-sum { font-size: .78rem; padding-top: 4px; }
+
+.gsl-downloads-fan { flex-direction: row; justify-content: center; align-items: flex-end; width: 100%; padding-top: 18px; --gsb-m-flex-direction: row; }
+.gsl-downloads-sheet { flex: none; width: clamp(120px, 20vw, 230px); box-sizing: border-box; border-radius: 8px; box-shadow: 0 30px 50px -26px color-mix(in srgb, #000 70%, transparent), 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-downloads-sheet--l { transform: rotate(-9deg) translate(34px, 8px); }
+.gsl-downloads-sheet--m { position: relative; z-index: 2; width: clamp(140px, 23vw, 270px); transform: translateY(-14px); }
+.gsl-downloads-sheet--r { transform: rotate(9deg) translate(-34px, 8px); }
+.gsl-downloads-kitchip { display: inline-flex; align-items: center; gap: .7em; padding: 8px 16px 8px 8px; border-radius: 14px; font-weight: 500; background: color-mix(in srgb, currentColor 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-downloads-kitchip .gsl-downloads-type { min-width: 46px; height: 38px; font-size: .75rem; border-radius: 9px; }
+
+.gsl-downloads-asset { gap: 14px; padding: 12px 12px 16px; }
+
+@media (max-width: 767px) {
+	.gsl-downloads-plat { grid-template-columns: 44px minmax(0, 1fr); gap: 4px 14px; padding: 18px 0; }
+	.gsl-downloads-plat .gsb-btn { grid-column: 1 / -1; justify-content: center; width: 100%; box-sizing: border-box; margin-top: 10px; }
+	.gsl-downloads-plats { flex: none !important; width: 100%; box-sizing: border-box; }
+	.gsl-downloads-sheet { width: 27vw; }
+	.gsl-downloads-sheet--m { width: 33vw; }
+	.gsl-downloads-sheet--l { transform: rotate(-8deg) translate(16px, 6px); }
+	.gsl-downloads-sheet--r { transform: rotate(8deg) translate(-16px, 6px); }
+	.gsl-downloads-asset { padding: 8px 8px 12px; gap: 10px; }
+	.gsl-downloads-asset .gsl-media { aspect-ratio: 1 / 1 !important; }
+}

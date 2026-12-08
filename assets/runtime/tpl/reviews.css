@@ -20,3 +20,9 @@
 .gsl-reviews-masonry > .gsl-reviews-note { display: flex !important; break-inside: avoid; margin: 0 0 20px; width: 100% !important; }
 @media (max-width: 1024px) { .gsl-reviews-masonry { column-count: 2; } }
 @media (max-width: 767px) { .gsl-reviews-masonry { column-count: 1; } .gsl-reviews-panel { padding: 22px; } }
+
+/* Wave 2 */
+.gsl-reviews-reply { padding: 14px 16px; border-radius: calc(var(--gsl-radius) * .6); background: color-mix(in srgb, var(--gsl-primary) 12%, transparent); box-shadow: inset 3px 0 0 var(--gsl-primary); }
+.gsl-reviews-sticky { min-width: 0; }
+@media (min-width: 1025px) { .gsl-reviews-sticky { position: sticky; top: 96px; } }
+.gsl-reviews-cons li.is-off { color: color-mix(in srgb, currentColor 90%, transparent); }
