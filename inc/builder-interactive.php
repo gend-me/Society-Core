@@ -34,7 +34,8 @@ function gend_society_bix_css() {
 	. '[data-gs-acc-icon=arrow]>.gs-acc__item>.gs-acc__head::after{content:"\2192";font-size:18px}[data-gs-acc-icon=arrow]>.gs-acc__item.is-open>.gs-acc__head::after{transform:translateY(-50%) rotate(90deg)}'
 	. '[data-gs-acc-icon=none]>.gs-acc__item>.gs-acc__head::after{display:none}[data-gs-acc-icon=none]>.gs-acc__item>.gs-acc__head{padding:var(--gsx-hp,16px)!important}'
 	. '.gs-acc__item.is-open>.gs-acc__head{background:var(--gsx-abg,var(--gsx-hbg,transparent));color:var(--gsx-afg,var(--gsx-hfg,inherit))!important}'
-	. '.gs-acc__body{padding:0 var(--gsx-hp,16px) var(--gsx-bp,16px)!important;color:var(--gsx-bfg,inherit)}'
+	// The answer has its own top padding (owner 2026-12-08) so its text never sits on the question's edge.
+	. '.gs-acc__body{padding:calc(var(--gsx-hp,16px)*.5) var(--gsx-hp,16px) var(--gsx-bp,16px)!important;color:var(--gsx-bfg,inherit)}'
 	. 'html.gsx-on .gs-acc.gsx-ready>.gs-acc__item:not(.is-open)>.gs-acc__body{display:none!important}'
 	. 'html.gsx-on .gs-acc.gsx-ready>.gs-acc__item.is-open>.gs-acc__body{animation:gsxIn var(--gsx-dur,250ms) ease both}'
 	. '@keyframes gsxIn{from{opacity:0;transform:translateY(-6px)}}@keyframes gsxFade{from{opacity:0}}'
