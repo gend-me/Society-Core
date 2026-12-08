@@ -1030,7 +1030,11 @@ add_action(
  */
 function gend_builder_lib_bump( $slug, $source, $kind = 'insert' ) {
 	if ( gend_builder_lib_registry_blog() <= 0 ) {
-		return; // Remote sites report in round 5.
+		// Round 8: a web app keeps an anonymous daily tally and reports it to gend.me once a day (library-usage.php).
+		if ( function_exists( 'gend_builder_lib_usage_tally' ) ) {
+			gend_builder_lib_usage_tally( $slug, $kind );
+		}
+		return;
 	}
 	$site = get_current_blog_id();
 	gend_builder_lib_on_registry(
@@ -1379,4 +1383,8 @@ if ( file_exists( __DIR__ . '/library-showcase.php' ) ) {
 // Round 4: template settings and content on the server (Leo's library tools).
 if ( file_exists( __DIR__ . '/library-apply.php' ) ) {
 	require_once __DIR__ . '/library-apply.php';
+}
+// Round 8: template use on web apps, reported to gend.me (signed).
+if ( file_exists( __DIR__ . '/library-usage.php' ) ) {
+	require_once __DIR__ . '/library-usage.php';
 }
