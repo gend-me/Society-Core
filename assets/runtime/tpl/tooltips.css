@@ -1,0 +1,61 @@
+/* Canvas Library: tooltips */
+/* Tooltips family: CSS-only tips (no script). Shown on hover, focus-within, and always in the edit canvas. */
+.gsl-tooltips-wrap { position: relative; display: inline-flex; align-items: center; }
+.gsl-tooltips-tip { position: absolute; z-index: 30; left: 50%; bottom: calc(100% + 12px); width: max-content; max-width: min(260px, calc(100vw - 56px)); padding: .6em .85em; border-radius: 10px; font-size: .85rem; line-height: 1.5; font-weight: 500; font-style: normal; letter-spacing: 0; text-transform: none; text-align: left; white-space: normal; background: var(--gsl-on); color: var(--gsl-surface); box-shadow: 0 16px 36px -14px color-mix(in srgb, #000 60%, transparent); opacity: 0; visibility: hidden; pointer-events: none; transform: translate(var(--gsl-tx, -50%), var(--gsl-ty, 6px)); transition: opacity .18s ease, transform .22s var(--gsl-ease), visibility 0s linear .18s; }
+.gsl-tooltips-tip::before { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px; }
+.gsl-tooltips-tip::after { content: ""; position: absolute; left: 50%; top: 100%; width: 10px; height: 10px; background: inherit; border-radius: 2px; transform: translate(-50%, -50%) rotate(45deg); }
+.gsl-tooltips-wrap:hover > .gsl-tooltips-tip, .gsl-tooltips-wrap:focus-within > .gsl-tooltips-tip { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(var(--gsl-tx, -50%), 0); transition-delay: 0s; }
+.gsl-tooltips-tip--below { bottom: auto; top: calc(100% + 12px); --gsl-ty: -6px; }
+.gsl-tooltips-tip--below::before { top: -16px; }
+.gsl-tooltips-tip--below::after { top: 0; }
+.gsl-tooltips-tip--end { left: auto; right: -6px; --gsl-tx: 0px; }
+.gsl-tooltips-tip--end::after { left: auto; right: 14px; transform: translate(0, -50%) rotate(45deg); }
+.gsl-tooltips-tip--short { white-space: nowrap; font-weight: 600; padding: .45em .7em; }
+.gsl-tooltips-tip--wide { max-width: min(300px, calc(100vw - 56px)); }
+.gsl-tooltips-key { display: inline-block; margin-left: .35em; padding: .05em .45em; border-radius: 5px; font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: .85em; font-weight: 600; background: color-mix(in srgb, var(--gsl-surface) 22%, transparent); }
+.gsl-tooltips-info, .gsl-tooltips-tool, .gsl-tooltips-term { appearance: none; margin: 0; font: inherit; color: inherit; cursor: help; -webkit-tap-highlight-color: transparent; }
+.gsl-tooltips-info:focus-visible, .gsl-tooltips-tool:focus-visible, .gsl-tooltips-term:focus-visible { outline: 2px solid var(--gsl-highlight); outline-offset: 3px; }
+.gsl-tooltips-info { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; font-size: 16px; background: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent); opacity: .8; transition: background-color .2s, opacity .2s, box-shadow .2s; }
+.gsl-tooltips-info:hover, .gsl-tooltips-wrap:focus-within .gsl-tooltips-info { opacity: 1; color: var(--gsl-accent-text); background: color-mix(in srgb, var(--gsl-primary) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 50%, transparent); }
+.gsl-tooltips-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.gsl-tooltips-list { gap: 1em; }
+.gsl-tooltips-list li { padding-top: .2em; }
+.gsl-tooltips-list li::before { top: .55em; }
+.gsl-tooltips-list li::after { top: .8em; }
+.gsl-tooltips-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.gsl-tooltips-cell { display: flex; flex-direction: column; align-items: center; }
+.gsl-tooltips-tool { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; font-size: 21px; background: color-mix(in srgb, currentColor 5%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent); transition: background-color .2s, box-shadow .2s, transform .25s var(--gsl-ease); }
+.gsl-tooltips-tool:hover, .gsl-tooltips-wrap:focus-within .gsl-tooltips-tool { color: var(--gsl-accent-text); background: color-mix(in srgb, var(--gsl-primary) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 50%, transparent); transform: translateY(-1px); }
+.gsl-tooltips-bar { border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-tooltips-article { position: relative; }
+.gsl-tooltips-text { font-size: 1.1rem; line-height: 1.85; }
+.gsl-tooltips-article .gsl-lead { line-height: 1.7; }
+.gsl-tooltips-article .gsl-tooltips-wrap { display: inline-block; vertical-align: baseline; }
+.gsl-tooltips-term { display: inline; padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline dotted; text-decoration-color: var(--gsl-accent-text); text-decoration-thickness: 2px; text-underline-offset: .22em; border-radius: 3px; transition: background-color .2s, color .2s; }
+.gsl-tooltips-term:hover, .gsl-tooltips-wrap:focus-within .gsl-tooltips-term { color: var(--gsl-accent-text); background: color-mix(in srgb, var(--gsl-primary) 14%, transparent); }
+.gsl-tooltips-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.gsl-tooltips-num { margin: 0; font-family: var(--gs-font-heading, inherit); font-size: clamp(2.2rem, 4vw, 3rem); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; }
+.gsl-tooltips-delta { margin: 0; font-weight: 600; }
+.gsl-tooltips-delta--good { color: color-mix(in srgb, var(--gsl-good) 32%, var(--gsl-on)); }
+.gsl-tooltips-delta--bad { color: color-mix(in srgb, var(--gsl-bad) 45%, var(--gsl-on)); }
+.gsl-tooltips-tip--card { width: 290px; max-width: min(290px, calc(100vw - 56px)); padding: 16px 18px; border-radius: 14px; background: color-mix(in srgb, var(--gsl-surface) 90%, var(--gsl-on)); color: var(--gsl-on); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-on) 18%, transparent), 0 24px 54px -18px color-mix(in srgb, #000 70%, transparent); font-weight: 400; }
+.gsl-tooltips-tip--card::after { box-shadow: 1px 1px 0 color-mix(in srgb, var(--gsl-on) 18%, transparent); border-radius: 0 0 3px 0; }
+.gsl-tooltips-title { display: block; margin-bottom: 4px; font-size: .98rem; font-weight: 700; font-family: var(--gs-font-heading, inherit); }
+.gsl-tooltips-line { display: block; font-size: .88rem; line-height: 1.55; color: color-mix(in srgb, var(--gsl-on) 78%, transparent); }
+.gsl-tooltips-more { display: inline-flex; align-items: center; gap: .4em; margin-top: 12px; font-size: .88rem; font-weight: 600; color: var(--gsl-accent-text); text-decoration: none; }
+.gsl-tooltips-more:hover { text-decoration: underline; }
+@media (max-width: 767px) {
+	.gsl-tooltips-article .gsl-tooltips-wrap { position: static; }
+	.gsl-tooltips-article .gsl-tooltips-tip { left: 0; right: 0; width: auto; max-width: none; margin-top: 1.9em; bottom: auto; --gsl-tx: 0px; }
+	.gsl-tooltips-article .gsl-tooltips-tip::after, .gsl-tooltips-article .gsl-tooltips-tip::before { display: none; }
+	.gsl-tooltips-text { font-size: 1.02rem; }
+}
+/* The edit canvas: every tip shows open, in the flow, so members can change the words. */
+html.gsb-editing .gsl-tooltips-wrap { display: contents; }
+html.gsb-editing .gsl-tooltips-tip, html.gsb-editing .gsl-tooltips-article .gsl-tooltips-tip { position: static; display: block; opacity: 1; visibility: visible; pointer-events: auto; transform: none; margin: 4px 0 0; flex: 0 0 100%; width: auto; max-width: 100%; box-sizing: border-box; }
+html.gsb-editing .gsl-tooltips-tip::before, html.gsb-editing .gsl-tooltips-tip::after { display: none; }
+html.gsb-editing .gsl-tooltips-tip--short { flex: none; width: max-content; margin-top: 6px; }
+html.gsb-editing .gsl-tooltips-tip--card { width: auto; margin-bottom: 6px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-on) 18%, transparent); }
+html.gsb-editing .gsl-tooltips-article .gsl-tooltips-wrap { display: inline; }
+html.gsb-editing .gsl-tooltips-article .gsl-tooltips-tip { display: inline; flex: none; margin: 0 0 0 .4em; padding: .12em .6em; font-size: .78em; line-height: 1.6; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+@media (prefers-reduced-motion: reduce) { .gsl-tooltips-tip, .gsl-tooltips-info, .gsl-tooltips-tool, .gsl-tooltips-term { transition: none !important; } }

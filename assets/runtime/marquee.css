@@ -1,0 +1,24 @@
+/* Canvas Library marquee (runtime module "marquee", round 6e). Still and wrapping until the script runs; the gap
+ * between items is --gs-marquee-gap (also used between copies so the loop has no seam). */
+.gs-marquee { --gs-marquee-gap: clamp(28px, 4vw, 56px); position: relative; overflow: hidden; }
+.gs-marquee__track { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--gs-marquee-gap) * .5) var(--gs-marquee-gap); }
+.gs-marquee.is-running .gs-marquee__rail { display: flex; width: max-content; }
+.gs-marquee.is-running .gs-marquee__track { flex-wrap: nowrap; flex: none; justify-content: flex-start; padding-right: var(--gs-marquee-gap); animation: gs-marquee var(--gs-marquee-dur, 30s) linear infinite; }
+.gs-marquee.is-running[data-gs-marquee-dir="right"] .gs-marquee__track { animation-direction: reverse; }
+.gs-marquee.is-running:hover .gs-marquee__track, .gs-marquee.is-running:focus-within .gs-marquee__track, .gs-marquee.is-paused .gs-marquee__track { animation-play-state: paused; }
+.gs-marquee.is-running .gs-marquee__track > * { flex: none; }
+@keyframes gs-marquee { to { transform: translateX(var(--gs-marquee-dist, -50%)); } }
+/* Soft fade at both ends while scrolling. */
+.gs-marquee.is-running .gs-marquee__view { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.gs-marquee.is-running { padding-inline-end: 44px; }
+.gs-marquee__toggle { position: absolute; z-index: 2; right: 4px; top: 50%; margin-top: -16px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 999px; cursor: pointer; color: inherit; background: color-mix(in srgb, currentColor 12%, transparent); opacity: .55; transition: opacity .2s; }
+.gs-marquee__toggle:hover, .gs-marquee__toggle:focus-visible { opacity: 1; }
+.gs-marquee__toggle:focus-visible { outline: 2px solid var(--wp--preset--color--brand-secondary, #6ec1e4); outline-offset: 2px; }
+/* Pause bars; a play triangle when paused. */
+.gs-marquee__toggle::before, .gs-marquee__toggle::after { content: ""; position: absolute; top: 10px; width: 4px; height: 12px; border-radius: 1px; background: currentColor; }
+.gs-marquee__toggle::before { left: 11px; }
+.gs-marquee__toggle::after { right: 11px; }
+.gs-marquee.is-paused .gs-marquee__toggle::before { left: 12px; width: 0; height: 0; border-radius: 0; background: none; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent currentColor; }
+.gs-marquee.is-paused .gs-marquee__toggle::after { display: none; }
+.gs-marquee__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .gs-marquee__track { animation: none !important; } }

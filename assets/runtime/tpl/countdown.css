@@ -1,0 +1,35 @@
+/* Canvas Library: countdown */
+/* Countdown family */
+.gsl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gs-count [data-gs-count][data-gs-count], .gsl-countdown-day { font-variant-numeric: lining-nums tabular-nums; }
+.gsl-countdown-tiles { align-items: stretch; }
+.gsl-countdown-tile { box-sizing: border-box; min-width: 0; padding: clamp(14px, 2.4vw, 28px) 6px; border-radius: var(--gsl-radius); background: color-mix(in srgb, currentColor 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent); text-align: center; }
+.gsl-countdown-tile p { margin: 0; }
+.gsl-countdown-num { font-family: var(--gs-font-heading, inherit); font-weight: 800; font-size: clamp(34px, 6.4vw, 84px); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; background: linear-gradient(135deg, var(--gsl-on), var(--gsl-accent-text)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: var(--gsl-on); }
+.gsl-countdown-lab { font-size: clamp(10px, 1.1vw, 13px); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: color-mix(in srgb, currentColor 82%, transparent); }
+.gsl-countdown-done { margin: 0; font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: clamp(22px, 3vw, 32px); text-align: center; }
+.gsl-countdown-band .gsl-small { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.gsl-countdown-barrow { }
+.gsl-countdown-bar .gsl-countdown-barmsg { margin: 0; font-family: inherit; font-weight: 600; font-size: 1.05rem; line-height: 1.4; }
+.gsl-countdown-clock { display: inline-flex; gap: .6em; margin-left: .35em; white-space: nowrap; }
+.gsl-countdown-unit { font-family: inherit; font-weight: 800; font-variant-numeric: tabular-nums; }
+.gsl-countdown-u { margin-left: 1px; font-weight: 600; opacity: .8; }
+.gsl-countdown-event { position: relative; }
+.gsl-countdown-date { gap: 8px !important; flex: 0 0 auto; box-sizing: border-box; width: clamp(120px, 14vw, 156px); padding: 14px 10px 18px; border-radius: var(--gsl-radius); text-align: center; color: var(--gsl-on-primary); background: linear-gradient(160deg, var(--gsl-primary), color-mix(in srgb, var(--gsl-primary) 68%, #000)); box-shadow: 0 20px 40px -22px color-mix(in srgb, var(--gsl-primary) 80%, transparent); }
+.gsl-countdown-date p { margin: 0; }
+.gsl-countdown-month { font-size: .95rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.gsl-countdown-day { font-family: var(--gs-font-heading, inherit); font-weight: 800; font-size: clamp(56px, 6vw, 76px); line-height: 1; }
+.gsl-countdown-year { font-size: .85rem; font-weight: 600; }
+.gsl-countdown-event .gsl-muted { margin: 0; font-size: 1rem; display: flex; gap: 8px; align-items: flex-start; }
+.gsl-countdown-mini .gsl-countdown-tile { padding: 12px 4px; border-radius: 14px; }
+.gsl-countdown-mini .gsl-countdown-num { font-size: clamp(24px, 3vw, 36px); }
+.gsl-countdown-mini .gsl-countdown-lab { font-size: 10px; letter-spacing: .08em; }
+.gsl-countdown-event h2, .gsl-countdown-event p { margin-top: 0; margin-bottom: 0; }
+@media (max-width: 767px) {
+	.gsl-countdown-num { font-size: clamp(26px, 8.4vw, 40px); }
+	.gsl-countdown-lab { font-size: 10px; letter-spacing: .06em; }
+	.gsl-countdown-date { width: auto; flex-direction: row !important; gap: 12px; padding: 12px 20px; }
+	.gsl-countdown-day { font-size: 44px; }
+	.gsl-countdown-bar .gsl-countdown-barmsg { text-align: center; font-size: 1rem; }
+	.gsl-countdown-mini .gsl-countdown-num { font-size: 26px; }
+}

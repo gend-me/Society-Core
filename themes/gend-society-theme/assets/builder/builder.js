@@ -10968,9 +10968,12 @@
 
 		pickVideo: function (el) {
 
-			media({ title: 'Choose a video', type: 'video' }, function (att) {
+			// An audio player (Canvas Library audio family, round 6e) takes an audio file and keeps its own element.
+			var aud = el.tagName === 'AUDIO' ? el : (el.querySelector('video') ? null : el.querySelector('audio'));
 
-				var v = el.tagName === 'VIDEO' ? el : el.querySelector('video');
+			media({ title: aud ? 'Choose an audio file' : 'Choose a video', type: aud ? 'audio' : 'video' }, function (att) {
+
+				var v = aud || (el.tagName === 'VIDEO' ? el : el.querySelector('video'));
 
 				if (v) { v.src = att.url; changed(); return; }
 

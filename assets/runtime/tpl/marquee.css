@@ -1,0 +1,40 @@
+/* Canvas Library: marquee */
+/* Marquee family: still state is a centred, wrapping row; the module scrolls it. */
+.gsl-marquee-bleed { width: 100vw; max-width: 100vw; margin-inline: calc(50% - 50vw); padding-block: 6px; box-sizing: border-box; --gs-marquee-gap: clamp(36px, 5vw, 72px); }
+.gsl-marquee-bleed:not(.is-running) .gs-marquee__track { padding-inline: clamp(20px, 4vw, 56px); }
+/* logo marks */
+.gsl-marquee-mark { position: relative; display: flex; align-items: center; justify-content: center; gap: .55em; min-width: 150px; height: 60px; font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: 1.4rem; letter-spacing: -.01em; white-space: nowrap; color: color-mix(in srgb, currentColor 58%, transparent); background-repeat: no-repeat; background-position: center; background-size: contain; transition: color .25s, opacity .25s; }
+.gsl-marquee-mark::before { content: ""; flex: none; width: 1.05em; height: 1.05em; border-radius: 32%; background: linear-gradient(140deg, var(--gsl-primary), var(--gsl-secondary)); opacity: .75; }
+.gsl-marquee-mark::after { content: attr(data-name); }
+.gsl-marquee-mark:nth-child(3n+2)::before { border-radius: 50%; }
+.gsl-marquee-mark:nth-child(3n+3)::before { border-radius: 4px 50% 4px 50%; }
+.gsl-marquee-mark:nth-child(4n+3)::after { font-style: italic; font-weight: 600; }
+.gsl-marquee-mark:nth-child(5n+2)::after { letter-spacing: .05em; font-weight: 500; }
+.gsl-marquee-mark:hover { color: inherit; }
+.gsl-marquee-mark[style*="url("], .gsl-marquee-mark:has(img) { opacity: .72; }
+.gsl-marquee-mark[style*="url("]:hover, .gsl-marquee-mark:has(img):hover { opacity: 1; }
+.gsl-marquee-mark[style*="url("]::before, .gsl-marquee-mark[style*="url("]::after, .gsl-marquee-mark:has(img)::before, .gsl-marquee-mark:has(img)::after { display: none; }
+.gsl-marquee-mark img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.gsl-marquee-logos { --gs-marquee-gap: clamp(40px, 6vw, 88px); }
+.gsl-marquee-logos:not(.is-running) .gs-marquee__track { max-width: 1040px; margin-inline: auto; }
+/* ticker */
+.gsl-marquee-band { overflow: hidden; border-block: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-marquee-ticker { --gs-marquee-gap: clamp(20px, 3vw, 44px); }
+.gsl-marquee-ticker .gs-marquee__track { row-gap: 4px; }
+.gsl-marquee-word { display: inline-flex; align-items: center; gap: var(--gs-marquee-gap); font-family: var(--gs-font-heading, inherit); font-weight: 800; font-size: clamp(2.4rem, 6vw, 5.25rem); line-height: 1.1; letter-spacing: -.035em; white-space: nowrap; }
+.gsl-marquee-word::after { content: "\2726"; font-size: .38em; font-weight: 400; letter-spacing: 0; color: var(--gsl-accent-text, var(--gsl-primary)); }
+.gsl-marquee-word.is-outline { color: transparent; -webkit-text-stroke: 1.5px var(--gsl-on); }
+.gsl-marquee-word.is-outline::after { -webkit-text-stroke: 0; }
+/* cards */
+.gsl-marquee-cards { --gs-marquee-gap: 20px; }
+.gsl-marquee-cards .gs-marquee__track { align-items: stretch; }
+.gsl-marquee-card { width: min(340px, 86vw); margin: 0; padding: 26px; gap: 16px; box-sizing: border-box; text-align: left; }
+.gsl-marquee-quote { margin: 0; flex: 1; font-size: 1.02rem; line-height: 1.55; }
+.gsl-marquee-who { display: flex; align-items: center; gap: 12px; line-height: 1.35; }
+@media (max-width: 767px) {
+	.gsl-marquee-mark { min-width: 120px; height: 48px; font-size: 1.1rem; }
+	.gsl-marquee-card { padding: 22px; }
+	.gsl-marquee-word { font-size: 2.2rem; }
+	.gsl-marquee-word.is-outline { -webkit-text-stroke-width: 1px; }
+	.gsl-marquee-bleed:not(.is-running) .gs-marquee__track { gap: 24px 28px; }
+}
