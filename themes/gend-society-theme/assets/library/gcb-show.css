@@ -120,7 +120,7 @@
 @media (hover: none) { .gcb-card-peek { opacity: 1; translate: 0 0; } }
 .gcb-gal-empty { margin: 30px 0; color: var(--gcb-muted); text-align: center; }
 .gcb-gal-more { display: flex; justify-content: center; margin-top: 28px; }
-.gcb-gal-more[hidden] { display: none; }
+.gcb-gal-more[hidden], .gcb-act[hidden] { display: none; }
 
 /* Quick look */
 .gcb-peek {
