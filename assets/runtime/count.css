@@ -1,0 +1,4 @@
+/* Canvas Library countdowns (runtime module "count", round 6e). Looks come from each family's stylesheet; this only
+ * keeps the digits from jumping as they change. */
+.gs-count [data-gs-count] { font-variant-numeric: tabular-nums; }
+.gs-count [hidden] { display: none !important; }

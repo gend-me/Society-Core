@@ -1,0 +1,3 @@
+/* Canvas Library tooltips (runtime module "tip", round 6e): Esc hides every showing tip until the pointer moves or focus
+ * changes. Never in the builder's edit canvas, where tips stay open so they can be edited. */
+html.gs-tip-off:not(.gsb-editing) [role="tooltip"] { visibility: hidden !important; opacity: 0 !important; }

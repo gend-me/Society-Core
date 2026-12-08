@@ -1,0 +1,12 @@
+/* Canvas Library: before-after */
+/* Before and after family */
+.gsl-before-after-fig .gs-compare__stage { border-radius: var(--gsl-radius); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent), 0 30px 60px -34px color-mix(in srgb, var(--gsl-primary) 60%, #000); }
+.gsl-before-after-was { background-image: linear-gradient(135deg, color-mix(in srgb, currentColor 14%, transparent), color-mix(in srgb, currentColor 5%, transparent)), repeating-linear-gradient(45deg, color-mix(in srgb, currentColor 7%, transparent) 0 10px, transparent 10px 20px); filter: saturate(0) contrast(.9) brightness(.92); }
+.gsl-before-after-now { background-image: radial-gradient(75% 85% at 18% 12%, color-mix(in srgb, var(--gsl-primary) 90%, transparent), transparent 64%), radial-gradient(70% 80% at 90% 88%, color-mix(in srgb, var(--gsl-secondary) 85%, transparent), transparent 64%), radial-gradient(45% 55% at 74% 20%, color-mix(in srgb, var(--gsl-highlight) 80%, transparent), transparent 68%); background-color: color-mix(in srgb, var(--gsl-primary) 22%, var(--gsl-surface)); filter: saturate(1.25); }
+.gsl-before-after-notes p { margin: 0; }
+.gsl-before-after-accent { color: var(--gsl-accent-text); }
+.gsl-before-after-fig + div h3, .gsl-before-after-fig + div p { margin: 0; }
+@media (max-width: 767px) {
+	.gsl-before-after-fig .gs-compare__label { font-size: .7rem; padding: 5px 10px; bottom: 10px; }
+	.gs-compare[data-gs-compare-dir="v"].gsl-before-after-fig .gs-compare__label--before { top: 10px; }
+}

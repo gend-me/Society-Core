@@ -1,0 +1,26 @@
+/* Canvas Library before and after (runtime module "compare", round 6e). The split is --gs-compare-pos (default 50%);
+ * the template may set it inline on the stage, which needs its own aspect-ratio. Vertical splits: data-gs-compare-dir="v" on the figure. */
+.gs-compare { margin: 0; }
+.gs-compare__stage { --gs-compare-pos: 50%; position: relative; overflow: hidden; isolation: isolate; touch-action: pan-y; user-select: none; }
+.gs-compare[data-gs-compare-dir="v"] .gs-compare__stage { touch-action: pan-x; }
+/* The first two children are the pictures (before, then after): placeholders, or the <img> the builder puts in their
+ * place when a member picks one (it keeps the position, not the classes). Both cover the stage. */
+.gs-compare__stage > :nth-child(-n + 2) { position: absolute !important; inset: 0 !important; display: block; width: 100% !important; height: 100% !important; max-width: none !important; margin: 0 !important; aspect-ratio: auto !important; object-fit: cover; }
+.gs-compare__stage > :nth-child(2) { clip-path: inset(0 0 0 var(--gs-compare-pos)); }
+.gs-compare[data-gs-compare-dir="v"] .gs-compare__stage > :nth-child(2) { clip-path: inset(var(--gs-compare-pos) 0 0 0); }
+.gs-compare__label { position: absolute; z-index: 2; bottom: 14px; padding: 6px 12px; border-radius: 999px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: color-mix(in srgb, #000 58%, transparent); pointer-events: none; }
+.gs-compare__label--before { left: 14px; }
+.gs-compare__label--after { right: 14px; }
+.gs-compare[data-gs-compare-dir="v"] .gs-compare__label--before { top: 14px; bottom: auto; }
+/* Divider line and grip; without the script the line still marks the split. */
+.gs-compare__stage::after { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; left: var(--gs-compare-pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px color-mix(in srgb, #000 22%, transparent); pointer-events: none; }
+.gs-compare[data-gs-compare-dir="v"] .gs-compare__stage::after { top: var(--gs-compare-pos); bottom: auto; left: 0; right: 0; width: auto; height: 2px; margin: -1px 0 0; }
+.gs-compare__handle { position: absolute; z-index: 3; top: 50%; left: var(--gs-compare-pos); width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 999px; background: #fff; box-shadow: 0 6px 20px color-mix(in srgb, #000 28%, transparent); pointer-events: none; }
+.gs-compare__handle::before, .gs-compare__handle::after { content: ""; position: absolute; top: 50%; width: 0; height: 0; margin-top: -6px; border: 6px solid transparent; }
+.gs-compare__handle::before { left: 7px; border-right-color: #1a1d24; }
+.gs-compare__handle::after { right: 7px; border-left-color: #1a1d24; }
+.gs-compare[data-gs-compare-dir="v"] .gs-compare__handle { top: var(--gs-compare-pos); left: 50%; transform: rotate(90deg); }
+.gs-compare__range { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; }
+.gs-compare[data-gs-compare-dir="v"] .gs-compare__range { cursor: ns-resize; writing-mode: vertical-lr; direction: ltr; }
+.gs-compare__range:focus-visible + .gs-compare__handle, .gs-compare__stage:has(.gs-compare__range:focus-visible) .gs-compare__handle { outline: 3px solid var(--wp--preset--color--brand-secondary, #6ec1e4); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) { .gs-compare.is-live .gs-compare__handle { transition: box-shadow .2s; } }
