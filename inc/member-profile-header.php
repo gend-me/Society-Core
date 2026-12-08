@@ -161,6 +161,116 @@ function gend_society_handle_wallet_topup_purchase() {
     exit;
 }
 
+// ─── Header card popups: the page itself, not an iframe ─────────────────────
+// Earn, Retainers and AI Builder Tokens open their page INSIDE the popup. This
+// returns that page's content rendered for the signed-in member, plus the
+// styles/scripts it enqueued and the footer scripts it registered, so the
+// popup can mount it in place (GET /?gdc_hdr_panel=<kind>&_n=<gdc_topup nonce>).
+// A frontend request (not admin-ajax) so WooCommerce and the frontend
+// registrations load exactly as they do for the page.
+function gend_society_header_panel_source( $kind ) {
+    if ( 'ai' === $kind ) {
+        $pid = function_exists( 'aipa_token_parent_id' ) ? (int) aipa_token_parent_id() : 0;
+        return $pid ? [ 'post' => $pid ] : null;
+    }
+    if ( 'tasks' === $kind ) {
+        $pid = class_exists( 'ST_Contract_Settings' ) ? (int) ( ST_Contract_Settings::get()['retainer_product_id'] ?? 0 ) : 0;
+        return $pid ? [ 'post' => $pid ] : null;
+    }
+    if ( 'earn' === $kind ) {
+        return shortcode_exists( 'affiliate_sales_dashboard' ) ? [ 'shortcode' => '[affiliate_sales_dashboard]' ] : null;
+    }
+    // Store Credits > Spend: the store page for spending credits (reward-programs shop-page.php).
+    if ( 'store' === $kind ) {
+        return shortcode_exists( 'gend_shop_spend' ) ? [ 'shortcode' => '[gend_shop_spend]' ] : null;
+    }
+    return null;
+}
+
+/** Published page/product URL behind a header card popup ('' when there is none). */
+function gend_society_header_panel_url( $kind ) {
+    $src = gend_society_header_panel_source( $kind );
+    if ( empty( $src['post'] ) || 'publish' !== get_post_status( $src['post'] ) ) return '';
+    return (string) get_permalink( $src['post'] );
+}
+
+add_action( 'template_redirect', 'gend_society_header_panel_render', 0 );
+function gend_society_header_panel_render() {
+    if ( empty( $_GET['gdc_hdr_panel'] ) ) return;
+    nocache_headers();
+    if ( ! is_user_logged_in() ) {
+        wp_send_json_error( [ 'message' => 'Please sign in to continue.' ], 401 );
+    }
+    if ( ! wp_verify_nonce( isset( $_GET['_n'] ) ? sanitize_text_field( wp_unslash( $_GET['_n'] ) ) : '', 'gdc_topup' ) ) {
+        wp_send_json_error( [ 'message' => 'Your session expired. Reload the page and try again.' ], 403 );
+    }
+    $src = gend_society_header_panel_source( sanitize_key( wp_unslash( $_GET['gdc_hdr_panel'] ) ) );
+    if ( ! $src ) {
+        wp_send_json_error( [ 'message' => 'This page is not available.' ], 404 );
+    }
+    if ( ! empty( $src['post'] ) ) {
+        $p = get_post( $src['post'] );
+        if ( ! $p || 'publish' !== $p->post_status ) {
+            wp_send_json_error( [ 'message' => 'This page is not available.' ], 404 );
+        }
+        $GLOBALS['post'] = $p;
+        setup_postdata( $p );
+        $content = (string) $p->post_content;
+    } else {
+        $content = (string) $src['shortcode'];
+    }
+
+    show_admin_bar( false );
+    // Anything plugins echo along the way (some print <style> on enqueue)
+    // would corrupt the JSON: buffer it and throw it away.
+    $ob_level = ob_get_level();
+    ob_start();
+    // Register + enqueue what every page gets (the profile page already has
+    // those), then keep only what the content adds on top.
+    do_action( 'wp_enqueue_scripts' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core hook.
+    $scripts = wp_scripts();
+    $styles  = wp_styles();
+    $q_js    = $scripts->queue;
+    $q_css   = $styles->queue;
+    global $wp_filter;
+    $footer_before = [];
+    if ( isset( $wp_filter['wp_footer'] ) ) {
+        foreach ( $wp_filter['wp_footer']->callbacks as $prio => $cbs ) {
+            foreach ( $cbs as $id => $cb ) $footer_before[ $prio . '|' . $id ] = true;
+        }
+    }
+
+    $html = do_shortcode( shortcode_unautop( do_blocks( $content ) ) );
+
+    // Every dependency is printed; the popup skips any tag whose id the
+    // profile page already has.
+    $new_css = array_values( array_diff( $styles->queue, $q_css ) );
+    $new_js  = array_values( array_diff( $scripts->queue, $q_js ) );
+    ob_start();
+    if ( $new_css ) $styles->do_items( $new_css );
+    if ( $new_js ) $scripts->do_items( $new_js );
+    $assets = (string) ob_get_clean();
+
+    // Footer scripts the content registered (the AI tokens and retainer pages
+    // print their script from wp_footer because wptexturize breaks inline code).
+    ob_start();
+    if ( isset( $wp_filter['wp_footer'] ) ) {
+        $cbs_by_prio = $wp_filter['wp_footer']->callbacks;
+        ksort( $cbs_by_prio );
+        foreach ( $cbs_by_prio as $prio => $cbs ) {
+            foreach ( $cbs as $id => $cb ) {
+                if ( isset( $footer_before[ $prio . '|' . $id ] ) ) continue;
+                call_user_func_array( $cb['function'], array_slice( [ '' ], 0, (int) $cb['accepted_args'] ) );
+            }
+        }
+    }
+    $footer = (string) ob_get_clean();
+    wp_reset_postdata();
+    while ( ob_get_level() > $ob_level ) ob_end_clean();
+
+    wp_send_json_success( [ 'html' => $html, 'assets' => $assets, 'footer' => $footer ] );
+}
+
 // When the checkout is loaded inside the Top-Up popup iframe (?gend_embed=1),
 // strip the theme header/footer/admin-bar/chat-widget so only the checkout
 // payment form shows. Scoped strictly to that query flag — never affects normal
@@ -174,6 +284,17 @@ function gend_society_topup_embed_hide_admin_bar( $show ) {
 // methods) instead of the React checkout BLOCK — the block hydrates client-side
 // and reliably fails to surface payment gateways inside an iframe. Classic
 // checkout prints every enabled gateway in the HTML and works in the frame.
+// Short-circuit via pre_render_block so the Checkout block never executes its
+// enqueue_data()/dequeue_woocommerce_core_scripts(), and keep render_block as
+// belt-and-suspenders.
+add_filter( 'pre_render_block', 'gend_society_topup_embed_pre_render_checkout', 10, 2 );
+function gend_society_topup_embed_pre_render_checkout( $pre_render, $block ) {
+    if ( empty( $_GET['gend_embed'] ) ) return $pre_render;
+    if ( ! empty( $block['blockName'] ) && 'woocommerce/checkout' === $block['blockName'] ) {
+        return do_shortcode( '[woocommerce_checkout]' );
+    }
+    return $pre_render;
+}
 add_filter( 'render_block', 'gend_society_topup_embed_classic_checkout', 10, 2 );
 function gend_society_topup_embed_classic_checkout( $block_content, $block ) {
     if ( empty( $_GET['gend_embed'] ) ) return $block_content;
@@ -185,24 +306,41 @@ function gend_society_topup_embed_classic_checkout( $block_content, $block ) {
 
 // Inside the embed iframe, drop the heavy site-wide frontend assets the checkout
 // doesn't need (youzify ~175 refs, the LEO AI widget bundle, the gend-society
-// frontend bar / template modal, BuddyPress). Keeps everything WooCommerce /
-// payment-gateway / jQuery / WP-core so the classic checkout still works. This
-// is the bulk of the embed's load weight.
+// frontend bar / template modal, BuddyPress, Woo Blocks bundle, nice-select).
+// Keeps everything WooCommerce / payment-gateway / jQuery / WP-core so classic
+// checkout, coupon toggle (.showcoupon), country/state selectors, and gateways
+// all work reliably.
 add_action( 'wp_enqueue_scripts', 'gend_society_topup_embed_trim_assets', 9999 );
 // Also run right before footer scripts/styles print — the Woo blocks bundle is
 // enqueued during block render (the_content), AFTER wp_enqueue_scripts, so the
 // early pass alone misses it. wp_print_footer_scripts (10) prints them; we run
-// at 1 to dequeue first.
+// at 1 to dequeue first, then restore classic checkout scripts at priority 2
+// (before WC_Frontend_Scripts::localize_printed_scripts at priority 5).
 add_action( 'wp_print_footer_scripts', 'gend_society_topup_embed_trim_assets', 1 );
 function gend_society_topup_embed_trim_assets() {
     if ( empty( $_GET['gend_embed'] ) ) return;
-    $kill = [ 'youzify', 'aipa-widget', 'leo-flow', 'leo-widget', 'gs-frontend-bar', 'gs-template-modal', 'gs-site-editor', 'gs-animation', 'buddypress', 'bp-' ];
-    $keep = [ 'woocommerce', 'wc-', 'wc_', 'ppcp', 'paypal', 'jquery', 'wp-', 'select', 'sourcebuster', 'stripe', 'checkout', 'dashicons' ];
-    $hit  = function ( $h ) use ( $kill, $keep ) {
+    $is_embed_co = function_exists( 'is_checkout' ) && is_checkout()
+        && ( ! function_exists( 'is_wc_endpoint_url' ) || ! is_wc_endpoint_url( 'order-received' ) );
+    $kill = [ 'youzify', 'gend-society-yz-', 'gend-society-nice-select', 'aipa-widget', 'leo-flow', 'leo-widget', 'gs-frontend-bar', 'gs-template-modal', 'gs-site-editor', 'gs-animation', 'buddypress', 'bp-' ];
+    $drop_exact = [
+        'wc-settings', 'wc-types', 'wc-price-format', 'wc-sanitize',
+        'wc-ppcp-blocks', 'wc-ppcp-axo-block',
+        'ppcp-checkout-block', 'ppcp-advanced-card-checkout-block',
+    ];
+    $keep = [ 'woocommerce', 'wc-', 'wc_', 'ppcp', 'paypal', 'jquery', 'wp-', 'select2', 'selectwoo', 'sourcebuster', 'stripe', 'checkout', 'dashicons' ];
+    $hit  = function ( $h ) use ( $kill, $keep, $drop_exact, $is_embed_co ) {
         $h = (string) $h;
-        // The Woo cart/checkout BLOCKS bundle is dead weight here — we render the
-        // CLASSIC checkout. Drop it BEFORE the keep-list (which keeps wc-*).
-        if ( strpos( $h, 'wc-blocks' ) === 0 ) return true;
+        if ( strpos( $h, 'wc-blocks' ) === 0
+            || strpos( $h, 'wc-cart-checkout-' ) === 0
+            || strpos( $h, 'wc-checkout-block' ) === 0
+            || strpos( $h, 'blocks-checkout' ) === 0
+            || in_array( $h, $drop_exact, true ) ) {
+            return true;
+        }
+        if ( strpos( $h, 'nice-select' ) !== false ) return true;
+        if ( $is_embed_co && ( strpos( $h, 'wu-' ) === 0 || $h === 'gdc-customer-shared' || $h === 'gdc-launch-modal-helpers' ) ) {
+            return true;
+        }
         foreach ( $keep as $k ) { if ( strpos( $h, $k ) !== false ) return false; }
         foreach ( $kill as $p ) { if ( strpos( $h, $p ) === 0 ) return true; }
         return false;
@@ -213,6 +351,25 @@ function gend_society_topup_embed_trim_assets() {
     }
     if ( $wp_styles && ! empty( $wp_styles->registered ) ) {
         foreach ( array_keys( $wp_styles->registered ) as $h ) { if ( $hit( $h ) ) wp_dequeue_style( $h ); }
+    }
+}
+
+add_action( 'wp_enqueue_scripts', 'gend_society_topup_embed_restore_classic_scripts', 10000 );
+add_action( 'wp_print_footer_scripts', 'gend_society_topup_embed_restore_classic_scripts', 2 );
+function gend_society_topup_embed_restore_classic_scripts() {
+    if ( empty( $_GET['gend_embed'] ) ) return;
+    if ( ! function_exists( 'is_checkout' ) || ! is_checkout() ) return;
+    if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) return;
+    if ( class_exists( 'WC_Frontend_Scripts' ) && ! wp_script_is( 'wc-checkout', 'registered' ) && method_exists( 'WC_Frontend_Scripts', 'load_scripts' ) ) {
+        WC_Frontend_Scripts::load_scripts();
+    }
+    wp_enqueue_style( 'select2' );
+    wp_enqueue_script( 'jquery-blockui' );
+    wp_enqueue_script( 'selectWoo' );
+    wp_enqueue_script( 'wc-country-select' );
+    wp_enqueue_script( 'wc-address-i18n' );
+    if ( ! function_exists( 'is_wc_endpoint_url' ) || ! is_wc_endpoint_url( 'order-pay' ) ) {
+        wp_enqueue_script( 'wc-checkout' );
     }
 }
 
@@ -272,16 +429,292 @@ function gend_society_topup_embed_checkout_css() {
     // chat widget so the iframe shows ONLY the checkout. Float-bar selectors are
     // kept as belt-and-suspenders.
     $css = '
-        html { margin-top: 0 !important; }
-        body { background: #0a0f1a !important; padding: 16px !important; }
+        html { margin-top: 0 !important; color-scheme: dark; }
+        body { background: #0a0f1a !important; color: #e2e8f0 !important; padding: 18px !important; margin: 0 !important; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important; scrollbar-width: thin; scrollbar-color: rgba(148,163,184,.34) transparent; }
+        body::-webkit-scrollbar { width: 8px; height: 8px; }
+        body::-webkit-scrollbar-track { background: transparent; }
+        body::-webkit-scrollbar-thumb { background: rgba(148,163,184,.32); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
         #wpadminbar, header, footer, #masthead, #colophon, .site-header, .site-footer,
         .youzify-mobile-nav, #gdc-profile-nav,
         .gs-float-menu, #gs-float-menu, #gs-front-sidebar, .gs-front-sidebar, .gs-float-dock,
         #gs-mini-cart-overlay, #gs-mini-cart-trigger,
+        #gm-cc, #gm-cc-dock, .gm-cc, .gm-cc-dock, #gend-cc-consent-banner,
         aipa-widget, leo-widget, #aipa-widget, .aipa-widget, [id^="aipa-"], [class*="leo-launcher"] {
             display: none !important;
             visibility: hidden !important;
         }
+        .woocommerce, .wc-block-checkout, .wp-block-woocommerce-checkout { background: transparent !important; color: #e2e8f0 !important; }
+        body.woocommerce-checkout .wp-site-blocks,
+        body.woocommerce-checkout main,
+        body.woocommerce-checkout .entry-content { max-width: none !important; padding: 0 !important; margin: 0 !important; background: transparent !important; }
+
+        /* ══ Notice banners & coupon toggle ══ */
+        body.woocommerce-checkout .woocommerce-form-coupon-toggle,
+        body.woocommerce-checkout .woocommerce-form-login-toggle,
+        body.woocommerce-checkout .woocommerce-notices-wrapper { margin: 0 0 14px !important; }
+        body.woocommerce-checkout :is(.wc-block-components-notice-banner, .woocommerce-info, .woocommerce-message, .woocommerce-error) {
+            position: relative !important;
+            display: flex !important;
+            align-items: flex-start !important;
+            gap: 12px !important;
+            margin: 0 0 14px !important;
+            padding: 13px 16px !important;
+            border-radius: 14px !important;
+            border: 1px solid rgba(110,193,228,.28) !important;
+            border-top-width: 1px !important;
+            background: linear-gradient(160deg, rgba(17,24,39,.92), rgba(10,14,24,.96)) !important;
+            color: #e2e8f0 !important;
+            font-size: 13.5px !important;
+            line-height: 1.5 !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.05) !important;
+            list-style: none !important;
+        }
+        body.woocommerce-checkout :is(.wc-block-components-notice-banner, .woocommerce-info, .woocommerce-message, .woocommerce-error)::before {
+            display: none !important;
+            content: none !important;
+        }
+        body.woocommerce-checkout .wc-block-components-notice-banner > svg {
+            flex: 0 0 20px !important;
+            width: 20px !important;
+            height: 20px !important;
+            margin: 1px 0 0 !important;
+            fill: #67e8f9 !important;
+            color: #67e8f9 !important;
+        }
+        body.woocommerce-checkout .wc-block-components-notice-banner.is-error > svg { fill: #f87171 !important; color: #f87171 !important; }
+        body.woocommerce-checkout .wc-block-components-notice-banner.is-success > svg { fill: #34d399 !important; color: #34d399 !important; }
+        body.woocommerce-checkout .wc-block-components-notice-banner__content { flex: 1 1 auto !important; min-width: 0 !important; padding: 0 !important; }
+        body.woocommerce-checkout .woocommerce-error {
+            flex-direction: column !important;
+            gap: 6px !important;
+            border-color: rgba(248,113,113,.48) !important;
+            background: rgba(127,29,29,.26) !important;
+            color: #fecaca !important;
+        }
+        body.woocommerce-checkout .woocommerce-error li { list-style: none !important; margin: 0 !important; padding: 0 !important; }
+        body.woocommerce-checkout :is(.woocommerce-info, .wc-block-components-notice-banner) a.showcoupon,
+        body.woocommerce-checkout :is(.woocommerce-info, .wc-block-components-notice-banner) a {
+            color: #67e8f9 !important;
+            font-weight: 700 !important;
+            text-decoration: underline !important;
+            text-underline-offset: 3px !important;
+            cursor: pointer !important;
+        }
+        body.woocommerce-checkout :is(.woocommerce-info, .wc-block-components-notice-banner) a:hover { color: #a5f3fc !important; }
+
+        /* ══ Coupon form ══ */
+        body.woocommerce-checkout form.checkout_coupon.woocommerce-form-coupon {
+            padding: 16px 18px !important;
+            margin: 0 0 18px !important;
+            border-radius: 16px !important;
+            border: 1px solid rgba(110,193,228,.24) !important;
+            background: rgba(13,19,33,.9) !important;
+            color: #e2e8f0 !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;
+        }
+        body.woocommerce-checkout form.checkout_coupon.woocommerce-form-coupon p:first-child { margin: 0 0 10px !important; font-size: 13px !important; color: #cbd5e1 !important; }
+        body.woocommerce-checkout form.checkout_coupon.woocommerce-form-coupon .form-row-first,
+        body.woocommerce-checkout form.checkout_coupon.woocommerce-form-coupon .form-row-last {
+            float: none !important; width: 100% !important; margin: 0 0 10px !important; padding: 0 !important;
+        }
+        body.woocommerce-checkout form.checkout_coupon.woocommerce-form-coupon .form-row-last { margin-bottom: 0 !important; }
+        @media (min-width: 520px) {
+            body.woocommerce-checkout form.checkout_coupon.woocommerce-form-coupon:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: end; }
+            body.woocommerce-checkout form.checkout_coupon.woocommerce-form-coupon > p:first-child { grid-column: 1 / -1; margin-bottom: 2px !important; }
+            body.woocommerce-checkout form.checkout_coupon.woocommerce-form-coupon .form-row-first,
+            body.woocommerce-checkout form.checkout_coupon.woocommerce-form-coupon .form-row-last { margin: 0 !important; }
+            body.woocommerce-checkout form.checkout_coupon.woocommerce-form-coupon .clear { display: none !important; }
+        }
+        body.woocommerce-checkout form.checkout_coupon .input-text {
+            width: 100% !important; height: 42px !important; padding: 9px 13px !important;
+            border-radius: 11px !important; border: 1px solid rgba(255,255,255,.14) !important;
+            background: #080d18 !important; color: #f8fafc !important; font-size: 13.5px !important; box-sizing: border-box !important;
+        }
+        body.woocommerce-checkout form.checkout_coupon button[name="apply_coupon"] {
+            height: 42px !important; padding: 0 20px !important; border: 0 !important; border-radius: 999px !important;
+            background: linear-gradient(135deg, #b608c9, #7c3aed) !important; color: #fff !important;
+            font-weight: 700 !important; font-size: 13px !important; cursor: pointer !important; white-space: nowrap !important;
+        }
+
+        /* ══ Classic checkout layout: billing + order review + payment ══ */
+        body.woocommerce-checkout form.checkout.woocommerce-checkout { display: block !important; width: 100% !important; margin: 0 !important; }
+        body.woocommerce-checkout #customer_details { display: grid !important; grid-template-columns: minmax(0,1fr) !important; gap: 16px !important; margin: 0 0 18px !important; width: 100% !important; float: none !important; }
+        body.woocommerce-checkout #customer_details .col-1,
+        body.woocommerce-checkout #customer_details .col-2 { float: none !important; width: 100% !important; max-width: none !important; padding: 0 !important; margin: 0 !important; }
+        body.woocommerce-checkout .woocommerce-billing-fields,
+        body.woocommerce-checkout .woocommerce-shipping-fields,
+        body.woocommerce-checkout .woocommerce-additional-fields {
+            padding: 20px 22px !important; border-radius: 18px !important;
+            background: linear-gradient(160deg, rgba(17,22,35,.92), rgba(10,14,24,.95)) !important;
+            border: 1px solid rgba(255,255,255,.09) !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.05) !important;
+            color: #e2e8f0 !important;
+        }
+        body.woocommerce-checkout .woocommerce-shipping-fields:not(:has(input:not([type="hidden"]), select, textarea)),
+        body.woocommerce-checkout .woocommerce-shipping-fields:empty { display: none !important; }
+        body.woocommerce-checkout .blockUI.blockOverlay {
+            background: rgba(10,15,26,.68) !important; opacity: 1 !important; backdrop-filter: blur(2px) !important; -webkit-backdrop-filter: blur(2px) !important;
+        }
+        body.woocommerce-checkout .woocommerce-additional-fields h3,
+        body.woocommerce-checkout .woocommerce-billing-fields h3,
+        body.woocommerce-checkout .woocommerce-shipping-fields h3,
+        body.woocommerce-checkout #order_review_heading {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+            font-size: 15px !important; font-weight: 800 !important; letter-spacing: -.01em !important;
+            color: #f8fafc !important; margin: 0 0 14px !important; padding: 0 !important; text-transform: none !important;
+        }
+        body.woocommerce-checkout #order_review_heading { margin-top: 4px !important; }
+        body.woocommerce-checkout .woocommerce-billing-fields__field-wrapper,
+        body.woocommerce-checkout .woocommerce-shipping-fields__field-wrapper,
+        body.woocommerce-checkout .woocommerce-additional-fields__field-wrapper {
+            display: grid !important; grid-template-columns: minmax(0,1fr) !important; gap: 12px 14px !important;
+        }
+        @media (min-width: 560px) {
+            body.woocommerce-checkout .woocommerce-billing-fields__field-wrapper { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+            body.woocommerce-checkout .woocommerce-billing-fields__field-wrapper .form-row { grid-column: 1 / -1 !important; }
+            body.woocommerce-checkout .woocommerce-billing-fields__field-wrapper .form-row-first { grid-column: 1 / 2 !important; }
+            body.woocommerce-checkout .woocommerce-billing-fields__field-wrapper .form-row-last { grid-column: 2 / 3 !important; }
+        }
+        body.woocommerce-checkout form.checkout .form-row {
+            float: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important;
+            display: flex !important; flex-direction: column !important; gap: 6px !important;
+        }
+        body.woocommerce-checkout form.checkout .form-row label {
+            margin: 0 !important; font-size: 11px !important; font-weight: 700 !important;
+            letter-spacing: .08em !important; text-transform: uppercase !important; color: #94a3b8 !important; line-height: 1.3 !important;
+        }
+        body.woocommerce-checkout form.checkout .form-row label .required { color: #fb7185 !important; text-decoration: none !important; border: 0 !important; }
+        body.woocommerce-checkout form.checkout .form-row .optional { color: #64748b !important; font-weight: 500 !important; text-transform: none !important; letter-spacing: 0 !important; }
+        body.woocommerce-checkout form.checkout :is(input.input-text, input[type="text"], input[type="email"], input[type="tel"], input[type="password"], textarea, select) {
+            width: 100% !important; min-height: 44px !important; padding: 10px 13px !important;
+            border-radius: 11px !important; border: 1px solid rgba(255,255,255,.13) !important;
+            background: #080d18 !important; color: #f8fafc !important; font-size: 13.5px !important;
+            line-height: 1.4 !important; box-shadow: none !important; box-sizing: border-box !important; margin: 0 !important;
+            transition: border-color .18s ease, box-shadow .18s ease !important;
+        }
+        body.woocommerce-checkout form.checkout textarea.input-text { min-height: 76px !important; resize: vertical !important; }
+        body.woocommerce-checkout form.checkout :is(input.input-text, textarea, select):focus {
+            outline: none !important; border-color: rgba(110,193,228,.7) !important;
+            box-shadow: 0 0 0 3px rgba(110,193,228,.16) !important;
+        }
+        body.woocommerce-checkout form.checkout .form-row.woocommerce-invalid :is(input, select, .select2-selection--single) {
+            border-color: rgba(248,113,113,.85) !important; box-shadow: 0 0 0 3px rgba(248,113,113,.16) !important;
+        }
+        /* Select2 / SelectWoo dark skin */
+        body.woocommerce-checkout .select2-container { width: 100% !important; }
+        body.woocommerce-checkout .select2-container--default .select2-selection--single {
+            height: 44px !important; padding: 0 34px 0 13px !important; border-radius: 11px !important;
+            border: 1px solid rgba(255,255,255,.13) !important; background: #080d18 !important;
+            display: flex !important; align-items: center !important; box-shadow: none !important;
+        }
+        body.woocommerce-checkout .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: #f8fafc !important; padding: 0 !important; line-height: 42px !important; font-size: 13.5px !important;
+        }
+        body.woocommerce-checkout .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 42px !important; right: 8px !important;
+        }
+        body.woocommerce-checkout .select2-container--default.select2-container--open .select2-selection--single {
+            border-color: rgba(110,193,228,.7) !important; box-shadow: 0 0 0 3px rgba(110,193,228,.16) !important;
+        }
+        body.woocommerce-checkout .select2-dropdown {
+            background: #0b1120 !important; border: 1px solid rgba(110,193,228,.35) !important;
+            border-radius: 12px !important; color: #f8fafc !important; box-shadow: 0 22px 48px rgba(0,0,0,.75) !important; overflow: hidden !important;
+        }
+        body.woocommerce-checkout .select2-search--dropdown { padding: 8px !important; background: #0b1120 !important; }
+        body.woocommerce-checkout .select2-search--dropdown .select2-search__field {
+            background: #060a14 !important; border: 1px solid rgba(255,255,255,.15) !important;
+            color: #f8fafc !important; border-radius: 8px !important; padding: 7px 10px !important;
+        }
+        body.woocommerce-checkout .select2-results__option { color: #cbd5e1 !important; padding: 9px 12px !important; font-size: 13px !important; background: transparent !important; }
+        body.woocommerce-checkout .select2-results__option--highlighted[aria-selected],
+        body.woocommerce-checkout .select2-results__option--highlighted[data-selected] {
+            background: rgba(110,193,228,.18) !important; color: #fff !important;
+        }
+        body.woocommerce-checkout .select2-results__option[aria-selected="true"] {
+            background: rgba(182,8,201,.22) !important; color: #fff !important; font-weight: 600 !important;
+        }
+
+        /* ══ Order review table ══ */
+        body.woocommerce-checkout #order_review { width: 100% !important; float: none !important; }
+        body.woocommerce-checkout table.shop_table.woocommerce-checkout-review-order-table {
+            width: 100% !important; margin: 0 0 18px !important; border-collapse: separate !important; border-spacing: 0 !important;
+            border-radius: 16px !important; border: 1px solid rgba(255,255,255,.09) !important;
+            background: linear-gradient(160deg, rgba(17,22,35,.9), rgba(10,14,24,.94)) !important;
+            overflow: hidden !important; color: #e2e8f0 !important;
+        }
+        body.woocommerce-checkout table.shop_table.woocommerce-checkout-review-order-table :is(thead, tbody, tfoot, tr) {
+            background: transparent !important;
+        }
+        body.woocommerce-checkout table.shop_table.woocommerce-checkout-review-order-table tbody tr:nth-child(even) {
+            background: rgba(255,255,255,.02) !important;
+        }
+        body.woocommerce-checkout table.woocommerce-checkout-review-order-table :is(th, td) {
+            padding: 13px 18px !important; background: transparent !important; color: #e2e8f0 !important;
+            border: 0 !important; border-bottom: 1px solid rgba(255,255,255,.07) !important;
+            font-size: 13.5px !important; line-height: 1.45 !important; text-align: left !important; vertical-align: middle !important;
+        }
+        body.woocommerce-checkout table.woocommerce-checkout-review-order-table :is(th.product-total, td.product-total, tfoot td) {
+            text-align: right !important; white-space: nowrap !important; font-weight: 700 !important;
+        }
+        body.woocommerce-checkout table.woocommerce-checkout-review-order-table thead th,
+        body.woocommerce-checkout table.woocommerce-checkout-review-order-table thead tr {
+            font-size: 11px !important; font-weight: 800 !important; letter-spacing: .12em !important;
+            text-transform: uppercase !important; color: #94a3b8 !important; background: rgba(255,255,255,.03) !important;
+        }
+        body.woocommerce-checkout table.woocommerce-checkout-review-order-table tfoot tr:last-child,
+        body.woocommerce-checkout table.woocommerce-checkout-review-order-table tfoot tr:last-child :is(th, td) {
+            border-bottom: 0 !important; background: rgba(110,193,228,.07) !important; color: #fff !important; font-size: 15px !important; font-weight: 800 !important;
+        }
+
+        /* ══ Payment box & methods ══ */
+        body.woocommerce-checkout #payment {
+            background: linear-gradient(160deg, rgba(17,22,35,.92), rgba(10,14,24,.96)) !important;
+            border: 1px solid rgba(255,255,255,.09) !important; border-radius: 18px !important;
+            padding: 18px 20px !important; color: #e2e8f0 !important;
+        }
+        body.woocommerce-checkout #payment ul.wc_payment_methods {
+            list-style: none !important; margin: 0 0 16px !important; padding: 0 !important; border: 0 !important;
+            display: flex !important; flex-direction: column !important; gap: 10px !important;
+        }
+        body.woocommerce-checkout #payment ul.wc_payment_methods li.wc_payment_method {
+            margin: 0 !important; padding: 13px 15px !important; border-radius: 13px !important;
+            background: rgba(255,255,255,.025) !important; border: 1px solid rgba(255,255,255,.09) !important;
+            color: #f1f5f9 !important; list-style: none !important;
+        }
+        body.woocommerce-checkout #payment ul.wc_payment_methods li.wc_payment_method > label {
+            display: inline-flex !important; align-items: center !important; gap: 8px !important; flex-wrap: wrap !important;
+            font-weight: 700 !important; font-size: 14px !important; color: #f8fafc !important; cursor: pointer !important; margin: 0 !important;
+        }
+        body.woocommerce-checkout #payment ul.wc_payment_methods li.wc_payment_method input.input-radio {
+            accent-color: #b608c9 !important; width: 16px !important; height: 16px !important; margin: 0 6px 0 0 !important; vertical-align: middle !important;
+        }
+        body.woocommerce-checkout #payment div.payment_box {
+            margin: 10px 0 0 !important; padding: 12px 14px !important; border-radius: 11px !important;
+            background: rgba(8,13,24,.82) !important; border: 1px solid rgba(255,255,255,.08) !important;
+            color: #cbd5e1 !important; font-size: 13px !important; line-height: 1.5 !important; width: 100% !important; box-sizing: border-box !important;
+        }
+        body.woocommerce-checkout #payment div.payment_box::before { display: none !important; content: none !important; }
+        body.woocommerce-checkout #payment div.payment_box p:last-child { margin-bottom: 0 !important; }
+        body.woocommerce-checkout #payment div.form-row.place-order {
+            padding: 14px 0 0 !important; margin: 0 !important; border-top: 1px solid rgba(255,255,255,.08) !important;
+        }
+        body.woocommerce-checkout #payment .woocommerce-terms-and-conditions-wrapper,
+        body.woocommerce-checkout #payment .woocommerce-privacy-policy-text {
+            color: #94a3b8 !important; font-size: 12.5px !important; line-height: 1.55 !important; margin: 0 0 12px !important;
+        }
+        body.woocommerce-checkout #payment .woocommerce-terms-and-conditions-wrapper a,
+        body.woocommerce-checkout #payment .woocommerce-privacy-policy-text a { color: #67e8f9 !important; }
+        body.woocommerce-checkout #payment #place_order,
+        body.woocommerce-checkout #payment button[type="submit"] {
+            float: none !important; width: 100% !important; min-height: 48px !important; padding: 13px 24px !important;
+            border: 0 !important; border-radius: 999px !important;
+            background: linear-gradient(135deg, #b608c9, #7c3aed) !important; color: #fff !important;
+            font-weight: 800 !important; font-size: 14.5px !important; letter-spacing: .01em !important;
+            cursor: pointer !important; box-shadow: 0 14px 32px -12px rgba(182,8,201,.65) !important;
+            transition: transform .15s ease, filter .15s ease !important;
+        }
+        body.woocommerce-checkout #payment #place_order:hover { filter: brightness(1.08) !important; transform: translateY(-1px) !important; }
+
         .woocommerce, .wc-block-checkout, .wp-block-woocommerce-checkout { background: transparent !important; }
         /* Order-pay page (Compute Gas Pay Now): light text on the dark embed */
         body.woocommerce-order-pay, body.woocommerce-order-pay #order_review,
@@ -384,10 +817,36 @@ function gend_society_topup_embed_strip_widget() {
     <script>
     (function () {
         function strip() {
-            document.querySelectorAll('aipa-widget, leo-widget, [id^="aipa-"], [class*="leo-launcher"], .gs-float-dock, #gs-front-sidebar, #gs-float-menu').forEach(function (n) {
+            document.querySelectorAll('aipa-widget, leo-widget, [id^="aipa-"], [class*="leo-launcher"], .gs-float-dock, #gs-front-sidebar, #gs-float-menu, #gm-cc, #gm-cc-dock, #gend-cc-consent-banner').forEach(function (n) {
                 if (n && n.parentNode) n.parentNode.removeChild(n);
             });
+            document.querySelectorAll('form.woocommerce-checkout select + .nice-select').forEach(function (ns) {
+                var sel = ns.previousElementSibling;
+                if (sel && sel.tagName === 'SELECT') sel.style.display = '';
+                if (ns.parentNode) ns.parentNode.removeChild(ns);
+            });
         }
+        // Fallback: if a theme/cache strips wc-checkout handlers, ensure .showcoupon still toggles smoothly.
+        document.addEventListener('click', function (e) {
+            var a = e.target && e.target.closest ? e.target.closest('a.showcoupon') : null;
+            if (!a) return;
+            e.preventDefault();
+            setTimeout(function () {
+                var f = document.querySelector('form.checkout_coupon, #woocommerce-checkout-form-coupon');
+                if (!f) return;
+                if (window.jQuery && jQuery.fn && jQuery.fn.wc_checkout_form && f.style.display === 'none') {
+                    // wc_checkout_coupons runs slideToggle cleanly when loaded; only intervene if still display:none.
+                }
+                if (getComputedStyle(f).display === 'none') {
+                    f.style.display = 'block';
+                    a.setAttribute('aria-expanded', 'true');
+                    var inp = f.querySelector('#coupon_code');
+                    if (inp && inp.focus) try { inp.focus(); } catch (err) {}
+                } else if (!window.jQuery || !jQuery(f).is(':animated')) {
+                    // Leave native slideToggle untouched when wc-checkout is driving it.
+                }
+            }, 60);
+        });
         strip();
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', strip);
         var n = 0, t = setInterval(function () { strip(); if (++n > 12) clearInterval(t); }, 250);
@@ -591,6 +1050,58 @@ function gend_society_profile_connected_webapps( $user_id ) {
         ];
     }
     return $targets;
+}
+
+/**
+ * Tags for the shared profile photo / cover editor (assets/profile-media-editor.{css,js}), used by the profile
+ * header and the Settings popup page. Printed once per page; returns '' if the asset is missing.
+ */
+function gend_society_media_editor_tags() {
+    static $done = false;
+    $dir = dirname( __DIR__ ) . '/assets/';
+    if ( $done || ! file_exists( $dir . 'profile-media-editor.js' ) || ! file_exists( $dir . 'profile-media-editor.css' ) ) return '';
+    $done = true;
+    $url  = plugins_url( 'assets/', __DIR__ );
+    $i18n = array(
+        'choose'     => __( 'Choose a new image', 'gend-society' ),
+        'zoom'       => __( 'Zoom', 'gend-society' ),
+        'zoomIn'     => __( 'Zoom in', 'gend-society' ),
+        'zoomOut'    => __( 'Zoom out', 'gend-society' ),
+        'reset'      => __( 'Reset', 'gend-society' ),
+        'filter'     => __( 'Filter', 'gend-society' ),
+        'brightness' => __( 'Brightness', 'gend-society' ),
+        'contrast'   => __( 'Contrast', 'gend-society' ),
+        'quality'    => __( 'Image quality', 'gend-society' ),
+        'cancel'     => __( 'Cancel', 'gend-society' ),
+        'save'       => __( 'Save', 'gend-society' ),
+        'saving'     => __( 'Saving…', 'gend-society' ),
+        'close'      => __( 'Close', 'gend-society' ),
+        'drag'       => __( 'Drag the picture to reposition it. Scroll, pinch or use Zoom to crop in closer.', 'gend-society' ),
+        'viewOnly'   => __( 'This image cannot be edited here. Choose a new image to replace it.', 'gend-society' ),
+        'empty'      => __( 'No image yet. Choose one to get started.', 'gend-society' ),
+        /* translators: 1: image size in px, 2: recommended size in px */
+        'small'      => __( 'This image is %1$s px, smaller than the recommended %2$s px, so it may look soft. Choose a larger image for a sharp result.', 'gend-society' ),
+        /* translators: %s: size limit in MB */
+        'tooBig'     => __( 'That file is too large. The limit is %s MB.', 'gend-society' ),
+        'badImage'   => __( 'That file is not a readable image.', 'gend-society' ),
+        'failed'     => __( 'Could not save. Please try again.', 'gend-society' ),
+        'f'          => array(
+            'none'  => __( 'Original', 'gend-society' ),
+            'vivid' => __( 'Vivid', 'gend-society' ),
+            'warm'  => __( 'Warm', 'gend-society' ),
+            'cool'  => __( 'Cool', 'gend-society' ),
+            'mono'  => __( 'B&W', 'gend-society' ),
+            'sepia' => __( 'Sepia', 'gend-society' ),
+            'fade'  => __( 'Fade', 'gend-society' ),
+        ),
+        'avatarTitle' => __( 'Edit profile photo', 'gend-society' ),
+        'avatarRec'   => __( 'Recommended: a square image at least 600 × 600 px. JPG, PNG, WebP or GIF, up to 5 MB.', 'gend-society' ),
+        'coverTitle'  => __( 'Edit cover photo', 'gend-society' ),
+        'coverRec'    => __( 'Recommended: 1920 × 1080 px or larger (16:9 landscape). JPG, PNG, WebP or GIF, up to 10 MB. It fills the background behind your profile header.', 'gend-society' ),
+    );
+    return '<link rel="stylesheet" id="gdc-media-editor-css" href="' . esc_url( $url . 'profile-media-editor.css?ver=' . filemtime( $dir . 'profile-media-editor.css' ) ) . '">'
+        . '<script>window.gdcMediaEditorI18n = ' . wp_json_encode( $i18n, JSON_HEX_TAG | JSON_HEX_AMP ) . ';</script>'
+        . '<script id="gdc-media-editor-js" src="' . esc_url( $url . 'profile-media-editor.js?ver=' . filemtime( $dir . 'profile-media-editor.js' ) ) . '"></script>';
 }
 
 add_action( 'rest_api_init', 'gend_society_profile_avatar_register_routes' );
@@ -875,9 +1386,14 @@ add_action( 'wp_ajax_gend_society_profile_connect', function () {
     $status = (string) friends_check_friendship_status( $me, $target );
     $next   = $status;
     $ok     = true;
+    $chat   = false;
     if ( 'not_friends' === $status ) {
         $ok   = (bool) friends_add_friend( $me, $target );
         $next = 'pending';
+        $note = isset( $_POST['note'] ) ? trim( sanitize_textarea_field( wp_unslash( $_POST['note'] ) ) ) : '';
+        if ( $ok && '' !== $note ) {
+            $chat = gend_society_connect_note_send( $me, $target, mb_substr( $note, 0, 500 ) );
+        }
     } elseif ( 'pending' === $status ) {
         $ok   = (bool) friends_withdraw_friendship( $me, $target );
         $next = 'not_friends';
@@ -888,7 +1404,172 @@ add_action( 'wp_ajax_gend_society_profile_connect', function () {
     if ( ! $ok ) {
         wp_send_json_error( array( 'message' => __( 'That did not work. Please try again.', 'gend-society' ) ), 500 );
     }
-    wp_send_json_success( array( 'status' => $next, 'label' => gend_society_connect_label( $next ) ) );
+    wp_send_json_success( array( 'status' => $next, 'label' => gend_society_connect_label( $next ), 'chat' => $chat ) );
+} );
+
+/* ── Connection request notes (2026-11-07) ─────────────────────────────────
+   Kept on the recipient (user meta gs_connect_notes [initiator id => [note, t]]) while the request is pending, and
+   sent to them as a chat message (BuddyPress private message, which the chat widget shows). */
+function gend_society_connect_notes( $user_id ) {
+    $notes = get_user_meta( (int) $user_id, 'gs_connect_notes', true );
+    return is_array( $notes ) ? $notes : array();
+}
+function gend_society_connect_note( $recipient, $initiator ) {
+    $notes = gend_society_connect_notes( $recipient );
+    return isset( $notes[ (int) $initiator ]['note'] ) ? (string) $notes[ (int) $initiator ]['note'] : '';
+}
+function gend_society_connect_note_forget( $recipient, $initiator ) {
+    $notes = gend_society_connect_notes( $recipient );
+    if ( ! isset( $notes[ (int) $initiator ] ) ) return;
+    unset( $notes[ (int) $initiator ] );
+    $notes ? update_user_meta( (int) $recipient, 'gs_connect_notes', $notes ) : delete_user_meta( (int) $recipient, 'gs_connect_notes' );
+}
+/** Saves the note and sends it to the recipient's chat; true when the chat message went out. */
+function gend_society_connect_note_send( $from, $to, $note ) {
+    $notes          = gend_society_connect_notes( $to );
+    $notes[ $from ] = array( 'note' => $note, 't' => time() );
+    update_user_meta( $to, 'gs_connect_notes', array_slice( $notes, -50, null, true ) );
+    if ( ! function_exists( 'messages_new_message' ) || ! bp_is_active( 'messages' ) ) return false;
+    $sender   = get_userdata( $from );
+    $requests = add_query_arg( 'gs_req', (int) $from, trailingslashit( bp_core_get_user_domain( $to ) . bp_get_friends_slug() ) . 'requests/' );
+    $content  = esc_html( $note ) . "\n\n" . sprintf(
+        /* translators: 1: member name, 2: link to the Requests page. */
+        __( '%1$s sent you a connection request. %2$s', 'gend-society' ),
+        esc_html( $sender ? $sender->display_name : '' ),
+        '<a href="' . esc_url( $requests ) . '">' . esc_html__( 'Accept or decline', 'gend-society' ) . '</a>'
+    );
+    $thread = messages_new_message( array(
+        'sender_id'  => $from,
+        'recipients' => array( $to ),
+        'subject'    => __( 'Connection request', 'gend-society' ),
+        'content'    => $content,
+    ) );
+    return $thread && ! is_wp_error( $thread );
+}
+// The note goes once the request is answered or withdrawn.
+add_action( 'friends_friendship_accepted', function ( $id, $initiator, $friend ) { gend_society_connect_note_forget( $friend, $initiator ); }, 10, 3 );
+add_action( 'friends_friendship_rejected', function ( $id, $friendship ) { if ( is_object( $friendship ) ) gend_society_connect_note_forget( $friendship->friend_user_id, $friendship->initiator_user_id ); }, 10, 2 );
+add_action( 'friends_friendship_withdrawn', function ( $id, $friendship ) { if ( is_object( $friendship ) ) gend_society_connect_note_forget( $friendship->friend_user_id, $friendship->initiator_user_id ); }, 10, 2 );
+
+// Chat (and the BuddyPress message screen): a connection request message shows as a request card, with Accept /
+// Reject while it is pending for the viewer, otherwise its outcome. Runs last (99): BuddyPress kses at priority 1
+// would strip the card, so it is built from the finished paragraphs.
+add_filter( 'bp_get_the_thread_message_content', 'gend_society_connect_chat_card', 99 );
+function gend_society_connect_chat_card( $content ) {
+    $content = (string) $content;
+    if ( false === strpos( $content, 'gs_req=' ) || ! preg_match( '/[?&](?:amp;|#038;)?gs_req=(\d+)/', $content, $m ) ) return $content;
+    $from   = (int) $m[1];
+    $viewer = get_current_user_id();
+    $sender = get_userdata( $from );
+    if ( ! $sender || ! $viewer || ! function_exists( 'friends_check_friendship_status' ) ) return $content;
+    // The note is every paragraph before the closing "sent you a connection request" one.
+    $text  = preg_replace( '#<br\s*/?>#i', "\n", $content );
+    $parts = ( preg_match_all( '#<p[^>]*>(.*?)</p>#s', $text, $pm ) && count( $pm[1] ) > 1 ) ? $pm[1] : preg_split( "/\r?\n\r?\n/", trim( $text ) );
+    $note  = count( $parts ) > 1 ? trim( html_entity_decode( wp_strip_all_tags( implode( "\n\n", array_slice( $parts, 0, -1 ) ) ), ENT_QUOTES, 'UTF-8' ) ) : '';
+    $mine   = ( $viewer === $from );
+    $status = $mine ? '' : (string) friends_check_friendship_status( $viewer, $from );
+    $avatar = function_exists( 'bp_core_fetch_avatar' ) ? bp_core_fetch_avatar( array( 'item_id' => $from, 'type' => 'thumb', 'html' => false ) ) : get_avatar_url( $from );
+    $out  = '<div class="gs-cc" data-gs-cc="' . $from . '">';
+    $out .= '<div class="gs-cc__who"><img src="' . esc_url( $avatar ) . '" alt=""><div><strong>' . esc_html( $sender->display_name ) . '</strong><span>'
+          . esc_html( $mine ? __( 'You sent a connection request', 'gend-society' ) : __( 'wants to connect with you', 'gend-society' ) ) . '</span></div></div>';
+    if ( '' !== $note ) {
+        $out .= '<div class="gs-cc__note">' . str_replace( array( "\r\n", "\n" ), '<br>', esc_html( $note ) ) . '</div>';
+    }
+    if ( 'awaiting_response' === $status ) {
+        $out .= '<div class="gs-cc__acts"><button type="button" class="gs-cc__btn is-accept" data-gs-cc-act="accept" data-gs-cc-from="' . $from . '">' . esc_html__( 'Accept', 'gend-society' ) . '</button>'
+              . '<button type="button" class="gs-cc__btn" data-gs-cc-act="decline" data-gs-cc-from="' . $from . '">' . esc_html__( 'Reject', 'gend-society' ) . '</button></div>';
+    } else {
+        if ( $mine ) {
+            $state = __( 'Sent', 'gend-society' );
+        } elseif ( 'is_friend' === $status ) {
+            $state = __( 'You are connected', 'gend-society' );
+        } else {
+            $state = __( 'This request is no longer pending', 'gend-society' );
+        }
+        $out .= '<div class="gs-cc__state' . ( 'is_friend' === $status ? ' is-ok' : '' ) . '">' . esc_html( $state ) . '</div>';
+    }
+    return $out . '</div>';
+}
+
+// The chat card buttons (the chat widget is on every page for signed-in members).
+add_action( 'wp_footer', function () {
+    if ( ! is_user_logged_in() ) return;
+    ?>
+    <style id="gs-cc-css">
+    .gs-cc { display: flex; flex-direction: column; gap: 10px; min-width: 220px; max-width: 320px; padding: 14px; border-radius: 14px; border: 1px solid rgba(182,8,201,.35); background: radial-gradient(120% 90% at 0% 0%, rgba(182,8,201,.18), transparent 60%), #0d1420; color: #e8edf5 !important; text-align: left; box-shadow: 0 10px 30px -14px rgba(0,0,0,.8); }
+    .gs-cc .gs-cc__who { display: flex; align-items: center; gap: 10px; }
+    .gs-cc .gs-cc__who img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: 0 0 40px; border: 2px solid rgba(182,8,201,.55); }
+    .gs-cc .gs-cc__who strong { display: block; font-weight: 800; font-size: .92rem; }
+    .gs-cc .gs-cc__who span { display: block; font-size: .76rem; opacity: .75; }
+    .gs-cc .gs-cc__note { padding: 9px 12px; border-left: 3px solid #b608c9; border-radius: 10px; background: rgba(182,8,201,.12); font-size: .88rem; line-height: 1.45; }
+    .gs-cc .gs-cc__acts { display: flex; gap: 8px; }
+    .gs-cc .gs-cc__btn { flex: 1; padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #fff !important; font: 800 .72rem/1 Inter, system-ui, sans-serif; letter-spacing: .8px; text-transform: uppercase; cursor: pointer; transition: filter .15s, transform .15s; }
+    .gs-cc .gs-cc__btn.is-accept { border: 0; background: linear-gradient(135deg, #b608c9, #8b5cf6); box-shadow: 0 8px 20px -10px rgba(182,8,201,.9); }
+    .gs-cc .gs-cc__btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .gs-cc .gs-cc__btn[disabled] { opacity: .55; pointer-events: none; }
+    .gs-cc .gs-cc__state { font-size: .78rem; font-weight: 800; opacity: .8; }
+    .gs-cc .gs-cc__state.is-ok { color: #34d399 !important; opacity: 1; }
+    </style>
+    <script id="gs-cc-js">
+    (function () {
+        if (window.__gsCcBound) return;
+        window.__gsCcBound = true;
+        var ajax = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
+        var nonce = <?php echo wp_json_encode( wp_create_nonce( 'gs_bar_notif' ) ); ?>;
+        var done = <?php echo wp_json_encode( array( 'accept' => __( 'You are connected', 'gend-society' ), 'decline' => __( 'Request rejected', 'gend-society' ) ) ); ?>;
+        document.addEventListener('click', function (e) {
+            var b = e.target.closest && e.target.closest('[data-gs-cc-act]');
+            if (!b) return;
+            e.preventDefault();
+            e.stopPropagation();
+            var card = b.closest('.gs-cc'), acts = b.parentNode, act = b.getAttribute('data-gs-cc-act');
+            acts.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+            var fd = new FormData();
+            fd.append('action', 'gend_society_connect_respond'); fd.append('nonce', nonce);
+            fd.append('user_id', b.getAttribute('data-gs-cc-from')); fd.append('do', act);
+            fetch(ajax, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+                var s = document.createElement('div');
+                s.className = 'gs-cc__state' + (j && j.success && act === 'accept' ? ' is-ok' : '');
+                s.textContent = j && j.success ? done[act] : ((j && j.data && j.data.message) || 'That did not work.');
+                acts.replaceWith(s);
+                // Every other copy of this card on the page (chat + Requests page) follows.
+                document.querySelectorAll('.gs-cc[data-gs-cc="' + card.getAttribute('data-gs-cc') + '"] .gs-cc__acts').forEach(function (o) { o.replaceWith(s.cloneNode(true)); });
+            }).catch(function () { acts.querySelectorAll('button').forEach(function (x) { x.disabled = false; }); });
+        }, true);
+    })();
+    </script>
+    <?php
+}, 50 );
+
+// Requests page: the note under each request.
+add_action( 'bp_friend_requests_item', function () {
+    if ( ! function_exists( 'bp_get_member_user_id' ) ) return;
+    $note = gend_society_connect_note( bp_loggedin_user_id(), bp_get_member_user_id() );
+    if ( '' === $note ) return;
+    echo '<blockquote class="gs-connect-note" style="margin:12px auto 0;max-width:280px;padding:10px 14px;border-left:3px solid #b608c9;border-radius:10px;background:rgba(182,8,201,.08);color:#dbe2ee;font-size:.86rem;line-height:1.45;text-align:left;white-space:pre-line">' . esc_html( $note ) . '</blockquote>';
+} );
+
+// Accept / decline a request from the top-right menu notification list (only requests sent to you).
+add_action( 'wp_ajax_gend_society_connect_respond', function () {
+    check_ajax_referer( 'gs_bar_notif', 'nonce' );
+    $me        = get_current_user_id();
+    $initiator = isset( $_POST['user_id'] ) ? absint( $_POST['user_id'] ) : 0;
+    $do        = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
+    if ( ! $me || ! $initiator || ! in_array( $do, array( 'accept', 'decline' ), true ) || ! function_exists( 'friends_check_friendship_status' ) ) {
+        wp_send_json_error( array( 'message' => __( 'That request could not be found.', 'gend-society' ) ), 400 );
+    }
+    if ( 'awaiting_response' !== friends_check_friendship_status( $me, $initiator ) ) {
+        wp_send_json_error( array( 'message' => __( 'That request is no longer pending.', 'gend-society' ) ), 409 );
+    }
+    $fid = (int) friends_get_friendship_id( $initiator, $me );
+    $ok  = 'accept' === $do ? friends_accept_friendship( $fid ) : friends_reject_friendship( $fid );
+    if ( ! $ok ) {
+        wp_send_json_error( array( 'message' => __( 'That did not work. Please try again.', 'gend-society' ) ), 500 );
+    }
+    if ( function_exists( 'bp_notifications_mark_notifications_by_item_id' ) ) {
+        bp_notifications_mark_notifications_by_item_id( $me, $initiator, 'friends', 'friendship_request', false, 0 );
+    }
+    wp_send_json_success( array( 'done' => $do ) );
 } );
 
 add_action( 'wp_ajax_gend_society_notif_count', function () {
@@ -1088,9 +1769,10 @@ function gend_society_profile_header_nav_items( $user_id ) {
 
     // Apply requested society stylings modifications to the nav array
     foreach ( $nav_items as $index => $item ) {
-        // Show the groups tab as "Projects" (was "App Projects", originally "Groups").
+        // Show the groups tab as "Apps" (owner 2026-11-14; was "Projects", "App Projects", originally "Groups"). Its count
+        // badge moved to Apps → My Projects (gend_society_apps_count(): owned app memberships + app groups joined).
         if ( $item->slug === 'groups' ) {
-            $item->name = str_replace( array( 'App Projects', 'Groups' ), 'Projects', $item->name );
+            $item->name = esc_html__( 'Apps', 'gend-society' );
         }
     }
 
@@ -1193,8 +1875,7 @@ function gend_society_profile_header_nav_items( $user_id ) {
         $gs_ov_tabs = array(
             'cover'  => __( 'Cover', 'gend-society' ),
             'resume' => __( 'Resume', 'gend-society' ),
-            'social' => __( 'Social', 'gend-society' ),
-            'media'  => __( 'Portfolio', 'gend-society' ),
+            'media'  => __( 'Portfolio', 'gend-society' ), // Social removed (owner 2026-11-14)
         );
         $nav_items = array();
         foreach ( $gs_ov_tabs as $gs_ov_key => $gs_ov_label ) {
@@ -1375,6 +2056,9 @@ function gend_society_render_profile_header() {
         if ( ! empty( $result['groups'] ) ) {
             foreach ( $result['groups'] as $grp ) {
                 if ( ! groups_is_user_admin( $user_id, $grp->id ) ) continue;
+                // Owner 2026-11-26: the private personal workspace is not a hub (it has no web app; its Details fell
+                // back to the legacy popup of the member's first membership).
+                if ( function_exists( 'groups_get_groupmeta' ) && groups_get_groupmeta( $grp->id, '_gend_personal_workspace' ) ) continue;
                 $admin_group        = $grp;
                 $admin_group_app    = ( function_exists( 'psoo_get_group_app_url' ) && psoo_get_group_app_url( $grp->id ) )
                                         ? psoo_get_group_app_url( $grp->id )
@@ -1446,12 +2130,18 @@ function gend_society_render_profile_header() {
 
     ?>
     <?php if ( $cover_url ) : ?>
-    <style>.gdc-profile-uplink::before { background-image: url("<?php echo esc_url( $cover_url ); ?>"); }</style>
+    <style id="gdc-cover-style">.gdc-profile-uplink::before { background-image: url("<?php echo esc_url( $cover_url ); ?>"); }</style>
     <?php endif; ?>
     <section class="gdc-profile-uplink">
 
         <!-- Cinematic boot sequence: light sweep + top bloom (pure CSS, plays once) -->
         <div class="gdc-boot-fx" aria-hidden="true"></div>
+        <?php if ( $is_own_profile ) : ?>
+        <button type="button" id="gdc-cover-edit-btn" class="gdc-cover-edit-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+            <span><?php esc_html_e( 'Change cover photo', 'gend-society' ); ?></span>
+        </button>
+        <?php endif; ?>
 
         <div class="gdc-profile-hub">
 
@@ -1510,10 +2200,43 @@ function gend_society_render_profile_header() {
                                 var st = b.getAttribute('data-status');
                                 if (st === 'is_friend') return;
                                 if (st === 'pending' && !window.confirm(<?php echo wp_json_encode( __( 'Cancel your connection request?', 'gend-society' ) ); ?>)) return;
+                                if (st === 'not_friends' || st === '') { notePopup(b); return; }
+                                send(b, '');
+                            });
+                            // "+ Connect": a popup to add a note, which goes to their chat with the request.
+                            function notePopup(b) {
+                                var name = <?php echo wp_json_encode( $display_name ); ?>;
+                                var ov = document.createElement('div');
+                                ov.className = 'gs-cn-overlay';
+                                ov.innerHTML = '<div class="gs-cn-box" role="dialog" aria-modal="true" aria-labelledby="gs-cn-title">' +
+                                    '<button type="button" class="gs-cn-x" aria-label="Close">&times;</button>' +
+                                    '<div class="gs-cn-head"><img alt="" src="' + <?php echo wp_json_encode( esc_url( $avatar_url ) ); ?> + '"><div><h3 id="gs-cn-title"></h3><p></p></div></div>' +
+                                    '<label class="gs-cn-lbl" for="gs-cn-note"></label>' +
+                                    '<textarea id="gs-cn-note" maxlength="500" rows="4"></textarea>' +
+                                    '<div class="gs-cn-foot"><span class="gs-cn-count">0 / 500</span><button type="button" class="gs-cn-cancel"></button><button type="button" class="gs-cn-send"></button></div></div>';
+                                ov.querySelector('h3').textContent = <?php echo wp_json_encode( __( 'Connect with', 'gend-society' ) ); ?> + ' ' + name;
+                                ov.querySelector('.gs-cn-head p').textContent = <?php echo wp_json_encode( __( 'Add a note and it arrives in their chat with your request.', 'gend-society' ) ); ?>;
+                                ov.querySelector('.gs-cn-lbl').textContent = <?php echo wp_json_encode( __( 'Note (optional)', 'gend-society' ) ); ?>;
+                                ov.querySelector('textarea').placeholder = <?php echo wp_json_encode( __( 'Hi! I would like to connect because…', 'gend-society' ) ); ?>;
+                                ov.querySelector('.gs-cn-cancel').textContent = <?php echo wp_json_encode( __( 'Cancel', 'gend-society' ) ); ?>;
+                                ov.querySelector('.gs-cn-send').textContent = <?php echo wp_json_encode( __( 'Send request', 'gend-society' ) ); ?>;
+                                var ta = ov.querySelector('textarea'), cnt = ov.querySelector('.gs-cn-count');
+                                ta.addEventListener('input', function () { cnt.textContent = ta.value.length + ' / 500'; });
+                                function shut() { ov.classList.remove('is-open'); document.removeEventListener('keydown', onKey); setTimeout(function () { ov.remove(); }, 200); }
+                                function onKey(e) { if (e.key === 'Escape') shut(); }
+                                ov.addEventListener('click', function (e) { if (e.target === ov) shut(); });
+                                ov.querySelector('.gs-cn-x').addEventListener('click', shut);
+                                ov.querySelector('.gs-cn-cancel').addEventListener('click', shut);
+                                ov.querySelector('.gs-cn-send').addEventListener('click', function () { shut(); send(b, ta.value); });
+                                document.addEventListener('keydown', onKey);
+                                document.body.appendChild(ov);
+                                requestAnimationFrame(function () { ov.classList.add('is-open'); ta.focus(); });
+                            }
+                            function send(b, note) {
                                 var was = b.textContent;
                                 b.disabled = true; b.classList.add('is-busy');
                                 var fd = new FormData();
-                                fd.append('action', 'gend_society_profile_connect'); fd.append('nonce', nonce); fd.append('user_id', b.getAttribute('data-gs-connect'));
+                                fd.append('action', 'gend_society_profile_connect'); fd.append('nonce', nonce); fd.append('user_id', b.getAttribute('data-gs-connect')); fd.append('note', note || '');
                                 fetch(ajax, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
                                     if (!j || !j.success) throw new Error((j && j.data && j.data.message) || '');
                                     b.setAttribute('data-status', j.data.status); b.textContent = j.data.label;
@@ -1521,7 +2244,7 @@ function gend_society_render_profile_header() {
                                     b.textContent = was;
                                     window.alert(e.message || <?php echo wp_json_encode( __( 'That did not work. Please try again.', 'gend-society' ) ); ?>);
                                 }).then(function () { b.disabled = false; b.classList.remove('is-busy'); });
-                            });
+                            }
                         })();
                         </script>
                         <?php endif; ?>
@@ -1531,274 +2254,104 @@ function gend_society_render_profile_header() {
 
             <?php if ( $is_own_profile ) :
                 $gdc_avatar_targets = gend_society_profile_connected_webapps( $user_id );
+                $gdc_cover_custom   = function_exists( 'bp_attachments_get_attachment' )
+                    ? (string) bp_attachments_get_attachment( 'url', [ 'object_dir' => 'members', 'item_id' => $user_id ] ) : '';
+                echo gend_society_media_editor_tags(); // phpcs:ignore WordPress.Security.EscapeOutput -- built and escaped in the helper
             ?>
-            <!-- ── Change profile photo popup (own profile only) ────────── -->
-            <div id="gdc-avatar-modal" class="gdc-avatar-modal" hidden aria-hidden="true">
-                <div class="gdc-avatar-modal-inner">
-                    <button type="button" class="gdc-avatar-modal-close" id="gdc-avatar-modal-close" aria-label="<?php esc_attr_e( 'Close', 'gend-society' ); ?>">&times;</button>
-                    <h3><?php esc_html_e( 'Change Profile Photo', 'gend-society' ); ?></h3>
-                    <div class="gdc-avatar-modal-preview">
-                        <canvas id="gdc-avatar-crop-canvas" class="gdc-avatar-crop-canvas" width="240" height="240"></canvas>
-                    </div>
-                    <label class="gdc-avatar-modal-pick">
-                        <?php esc_html_e( 'Choose an image…', 'gend-society' ); ?>
-                        <input type="file" id="gdc-avatar-file-input" accept="image/png,image/jpeg,image/webp">
-                    </label>
-                    <div class="gdc-avatar-modal-slider-row" id="gdc-avatar-zoom-row" hidden>
-                        <label for="gdc-avatar-zoom"><?php esc_html_e( 'Zoom', 'gend-society' ); ?></label>
-                        <input type="range" id="gdc-avatar-zoom" min="1" max="3" step="0.01" value="1">
-                    </div>
-                    <div class="gdc-avatar-modal-slider-row" id="gdc-avatar-quality-row" hidden>
-                        <label for="gdc-avatar-quality"><?php esc_html_e( 'Image quality', 'gend-society' ); ?></label>
-                        <input type="range" id="gdc-avatar-quality" min="0.5" max="1" step="0.05" value="0.9">
-                        <span id="gdc-avatar-quality-val" class="gdc-avatar-quality-val">90%</span>
-                    </div>
-                    <p class="gdc-avatar-modal-hint" id="gdc-avatar-drag-hint" hidden><?php esc_html_e( 'Drag to reposition.', 'gend-society' ); ?></p>
-                    <?php if ( ! empty( $gdc_avatar_targets ) ) : ?>
-                    <div class="gdc-avatar-modal-targets">
-                        <p class="gdc-avatar-modal-targets-label"><?php esc_html_e( 'Also update on connected Web Apps:', 'gend-society' ); ?></p>
-                        <?php foreach ( $gdc_avatar_targets as $t ) : ?>
-                        <label class="gdc-avatar-target-row">
-                            <input type="checkbox" class="gdc-avatar-target-cb" value="<?php echo esc_attr( $t['group_id'] ); ?>">
-                            <span><?php echo esc_html( $t['name'] ); ?></span>
-                        </label>
-                        <?php endforeach; ?>
-                    </div>
-                    <?php endif; ?>
-                    <div class="gdc-avatar-modal-error" id="gdc-avatar-modal-error" hidden></div>
-                    <div class="gdc-avatar-modal-actions">
-                        <button type="button" class="gdc-action-btn" id="gdc-avatar-modal-cancel"><?php esc_html_e( 'Cancel', 'gend-society' ); ?></button>
-                        <button type="button" class="gdc-action-btn gdc-action-btn--connect" id="gdc-avatar-modal-save" disabled><?php esc_html_e( 'Save', 'gend-society' ); ?></button>
-                    </div>
-                </div>
-            </div>
+            <?php if ( ! empty( $gdc_avatar_targets ) ) : ?>
+            <!-- Shown inside the photo editor while it is open. -->
+            <div hidden><div id="gdc-avatar-targets" class="gdc-avatar-modal-targets">
+                <p class="gdc-avatar-modal-targets-label"><?php esc_html_e( 'Also update on connected Web Apps:', 'gend-society' ); ?></p>
+                <?php foreach ( $gdc_avatar_targets as $t ) : ?>
+                <label class="gdc-avatar-target-row">
+                    <input type="checkbox" class="gdc-avatar-target-cb" value="<?php echo esc_attr( $t['group_id'] ); ?>">
+                    <span><?php echo esc_html( $t['name'] ); ?></span>
+                </label>
+                <?php endforeach; ?>
+            </div></div>
+            <?php endif; ?>
             <script>
+            /* Profile photo + cover: the shared editor (assets/profile-media-editor.js). */
             (function () {
-                var modal   = document.getElementById('gdc-avatar-modal');
-                var openBtn = document.getElementById('gdc-avatar-edit-btn');
-                if (!modal || !openBtn) { return; }
-                // .gdc-profile-hub has perspective, and .gdc-kbx has
-                // will-change:transform — both establish a containing block
-                // for position:fixed descendants, which traps this modal
-                // inside the header box instead of the viewport. Re-parent to
-                // <body> (same fix already used elsewhere in this file for
-                // the wallet/top-up popups) so position:fixed is relative to
-                // the real viewport.
-                if (modal.parentNode !== document.body) {
-                    document.body.appendChild(modal);
+                var headerImg = document.getElementById('gdc-avatar-img');
+                var coverUrl  = <?php echo wp_json_encode( $gdc_cover_custom ? $gdc_cover_custom : (string) $cover_url ); ?>;
+                function bust(u) { return u + (u.indexOf('?') < 0 ? '?' : '&') + 'v=' + Date.now(); }
+                function L(k) { return (window.gdcMediaEditorI18n || {})[k] || ''; }
+                function bind(id, fn) {
+                    var b = document.getElementById(id);
+                    if (b) { b.addEventListener('click', function (e) { e.preventDefault(); if (window.gdcMediaEditor) { fn(); } }); }
                 }
-                var closeBtn   = document.getElementById('gdc-avatar-modal-close');
-                var cancelBtn  = document.getElementById('gdc-avatar-modal-cancel');
-                var saveBtn    = document.getElementById('gdc-avatar-modal-save');
-                var fileInput  = document.getElementById('gdc-avatar-file-input');
-                var canvas     = document.getElementById('gdc-avatar-crop-canvas');
-                var ctx        = canvas ? canvas.getContext('2d') : null;
-                var zoomRow    = document.getElementById('gdc-avatar-zoom-row');
-                var zoomInput  = document.getElementById('gdc-avatar-zoom');
-                var qualityRow = document.getElementById('gdc-avatar-quality-row');
-                var qualityInput = document.getElementById('gdc-avatar-quality');
-                var qualityVal = document.getElementById('gdc-avatar-quality-val');
-                var dragHint   = document.getElementById('gdc-avatar-drag-hint');
-                var errorBox   = document.getElementById('gdc-avatar-modal-error');
-                var headerImg  = document.getElementById('gdc-avatar-img');
-                var nonce      = <?php echo wp_json_encode( wp_create_nonce( 'wp_rest' ) ); ?>;
-                var restUrl    = <?php echo wp_json_encode( esc_url_raw( rest_url( 'gs/v1/profile/avatar' ) ) ); ?>;
-
-                // ── Crop/zoom/pan state (canvas-based, no external library) ──
-                var V = canvas ? canvas.width : 280;   // on-screen viewport (square)
-                var OUT = 600;                          // export resolution (square)
-                var img = null;                         // loaded HTMLImageElement
-                var baseScale = 1;                       // scale that makes the image just COVER the viewport at zoom=1
-                var zoom = 1;
-                var offsetX = 0, offsetY = 0;            // top-left of the drawn image, in viewport px
-                var dragging = false, dragStartX = 0, dragStartY = 0, dragOrigX = 0, dragOrigY = 0;
-
-                function clampOffsets() {
-                    var dw = img.naturalWidth * baseScale * zoom;
-                    var dh = img.naturalHeight * baseScale * zoom;
-                    var minX = V - dw, maxX = 0;
-                    var minY = V - dh, maxY = 0;
-                    offsetX = Math.min(maxX, Math.max(minX, offsetX));
-                    offsetY = Math.min(maxY, Math.max(minY, offsetY));
-                }
-
-                function draw() {
-                    if (!ctx || !img) { return; }
-                    var dw = img.naturalWidth * baseScale * zoom;
-                    var dh = img.naturalHeight * baseScale * zoom;
-                    ctx.clearRect(0, 0, V, V);
-                    ctx.drawImage(img, offsetX, offsetY, dw, dh);
-                }
-
-                function loadImage(dataUrl) {
-                    var image = new Image();
-                    image.onload = function () {
-                        img = image;
-                        baseScale = Math.max(V / img.naturalWidth, V / img.naturalHeight);
-                        zoom = 1;
-                        zoomInput.value = '1';
-                        offsetX = (V - img.naturalWidth * baseScale) / 2;
-                        offsetY = (V - img.naturalHeight * baseScale) / 2;
-                        clampOffsets();
-                        draw();
-                        zoomRow.hidden = false;
-                        qualityRow.hidden = false;
-                        dragHint.hidden = false;
-                        saveBtn.disabled = false;
-                    };
-                    image.onerror = function () {
-                        showError(<?php echo wp_json_encode( __( 'That file is not a readable image.', 'gend-society' ) ); ?>);
-                    };
-                    image.src = dataUrl;
-                }
-
-                function openModal() { modal.hidden = false; modal.setAttribute('aria-hidden', 'false'); }
-                function closeModal() { modal.hidden = true; modal.setAttribute('aria-hidden', 'true'); }
-                function showError(msg) { errorBox.textContent = msg; errorBox.hidden = false; }
-                function clearError() { errorBox.hidden = true; errorBox.textContent = ''; }
-
-                openBtn.addEventListener('click', function (e) { e.preventDefault(); clearError(); openModal(); });
-                closeBtn.addEventListener('click', closeModal);
-                cancelBtn.addEventListener('click', closeModal);
-                modal.addEventListener('click', function (e) { if (e.target === modal) { closeModal(); } });
-                document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) { closeModal(); } });
-
-                fileInput.addEventListener('change', function () {
-                    var file = fileInput.files && fileInput.files[0];
-                    clearError();
-                    if (!file) { return; }
-                    if (file.size > 5 * 1024 * 1024) {
-                        showError(<?php echo wp_json_encode( __( 'Image must be under 5MB.', 'gend-society' ) ); ?>);
-                        return;
-                    }
-                    var reader = new FileReader();
-                    reader.onload = function (ev) { loadImage(ev.target.result); };
-                    reader.readAsDataURL(file);
+                bind('gdc-avatar-edit-btn', function () {
+                    window.gdcMediaEditor.open({
+                        kind: 'avatar', title: L('avatarTitle'), rec: L('avatarRec'),
+                        current: headerImg ? headerImg.currentSrc || headerImg.src : '',
+                        outW: 600, outH: 600, recW: 600, recH: 600, maxBytes: 5 * 1048576,
+                        extra: document.getElementById('gdc-avatar-targets'),
+                        // gs/v1/profile/avatar also pushes the photo to the ticked web apps.
+                        save: function (out, q) {
+                            var targets = Array.prototype.slice.call(document.querySelectorAll('.gdc-avatar-target-cb:checked')).map(function (cb) { return cb.value; });
+                            return fetch(<?php echo wp_json_encode( esc_url_raw( rest_url( 'gs/v1/profile/avatar' ) ) ); ?>, {
+                                method: 'POST', credentials: 'same-origin',
+                                headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': <?php echo wp_json_encode( wp_create_nonce( 'wp_rest' ) ); ?> },
+                                body: JSON.stringify({ image_base64: out.toDataURL('image/jpeg', q), targets: targets })
+                            }).then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
+                              .then(function (r) {
+                                if (!r.ok || !r.d || r.d.ok === false) { throw new Error((r.d && r.d.message) || 'save_failed'); }
+                                if (headerImg && r.d.avatar_url) { headerImg.src = r.d.avatar_url; }
+                            });
+                        }
+                    });
                 });
-
-                zoomInput.addEventListener('input', function () {
-                    if (!img) { return; }
-                    // Re-center on zoom change (no focal-point tracking) — simple,
-                    // predictable behavior without needing pinch/scroll math.
-                    zoom = parseFloat(zoomInput.value) || 1;
-                    var dw = img.naturalWidth * baseScale * zoom;
-                    var dh = img.naturalHeight * baseScale * zoom;
-                    offsetX = (V - dw) / 2;
-                    offsetY = (V - dh) / 2;
-                    clampOffsets();
-                    draw();
-                });
-
-                qualityInput.addEventListener('input', function () {
-                    qualityVal.textContent = Math.round(parseFloat(qualityInput.value) * 100) + '%';
-                });
-
-                function dragStart(x, y) {
-                    if (!img) { return; }
-                    dragging = true;
-                    dragStartX = x; dragStartY = y;
-                    dragOrigX = offsetX; dragOrigY = offsetY;
-                }
-                function dragMove(x, y) {
-                    if (!dragging || !img) { return; }
-                    offsetX = dragOrigX + (x - dragStartX);
-                    offsetY = dragOrigY + (y - dragStartY);
-                    clampOffsets();
-                    draw();
-                }
-                function dragEnd() { dragging = false; }
-
-                if (canvas) {
-                    canvas.addEventListener('mousedown', function (e) { dragStart(e.clientX, e.clientY); });
-                    window.addEventListener('mousemove', function (e) { dragMove(e.clientX, e.clientY); });
-                    window.addEventListener('mouseup', dragEnd);
-                    canvas.addEventListener('touchstart', function (e) {
-                        var t = e.touches[0]; if (t) { dragStart(t.clientX, t.clientY); }
-                    }, { passive: true });
-                    canvas.addEventListener('touchmove', function (e) {
-                        var t = e.touches[0]; if (t) { dragMove(t.clientX, t.clientY); e.preventDefault(); }
-                    }, { passive: false });
-                    canvas.addEventListener('touchend', dragEnd);
-                }
-
-                saveBtn.addEventListener('click', function () {
-                    if (!img) { return; }
-                    clearError();
-                    saveBtn.disabled = true;
-                    var orig = saveBtn.textContent;
-                    saveBtn.textContent = <?php echo wp_json_encode( __( 'Saving…', 'gend-society' ) ); ?>;
-
-                    // Render the SAME crop viewport onto a higher-resolution
-                    // export canvas at the chosen JPEG quality (this is the
-                    // reposition/zoom/compression the popup exposes — the
-                    // server then only does a defensive centered-square crop
-                    // on whatever square image it receives).
-                    var exportScale = OUT / V;
-                    var outCanvas = document.createElement('canvas');
-                    outCanvas.width = OUT; outCanvas.height = OUT;
-                    var outCtx = outCanvas.getContext('2d');
-                    var dw = img.naturalWidth * baseScale * zoom * exportScale;
-                    var dh = img.naturalHeight * baseScale * zoom * exportScale;
-                    outCtx.drawImage(img, offsetX * exportScale, offsetY * exportScale, dw, dh);
-
-                    var quality = parseFloat(qualityInput.value) || 0.9;
-                    var dataUrl = outCanvas.toDataURL('image/jpeg', quality);
-
-                    var targets = Array.prototype.slice.call(document.querySelectorAll('.gdc-avatar-target-cb:checked')).map(function (cb) { return cb.value; });
-                    fetch(restUrl, {
-                        method: 'POST',
-                        credentials: 'same-origin',
-                        headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce },
-                        body: JSON.stringify({ image_base64: dataUrl, targets: targets })
-                    })
-                        .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
-                        .then(function (result) {
-                            if (!result.ok || !result.data || result.data.ok === false) {
-                                throw new Error((result.data && result.data.message) || 'save_failed');
-                            }
-                            if (headerImg) { headerImg.src = result.data.avatar_url; }
-                            closeModal();
-                        })
-                        .catch(function (err) {
-                            showError(err && err.message ? err.message : <?php echo wp_json_encode( __( 'Could not save your photo. Please try again.', 'gend-society' ) ); ?>);
-                        })
-                        .finally(function () {
-                            saveBtn.disabled = false;
-                            saveBtn.textContent = orig;
-                        });
+                bind('gdc-cover-edit-btn', function () {
+                    window.gdcMediaEditor.open({
+                        kind: 'cover', title: L('coverTitle'), rec: L('coverRec'), current: coverUrl,
+                        outW: 1920, outH: 1080, recW: 1920, recH: 1080, maxBytes: 10 * 1048576,
+                        // BuddyPress' own cover upload (members get 1920x1080, see member-settings-popup.php).
+                        save: function (out, q) {
+                            return new Promise(function (ok, no) {
+                                out.toBlob(function (b) { b ? ok(b) : no(new Error('save_failed')); }, 'image/jpeg', q);
+                            }).then(function (blob) {
+                                var fd = new FormData();
+                                fd.append('action', 'bp_cover_image_upload');
+                                fd.append('bp_params[object]', 'user');
+                                fd.append('bp_params[item_id]', <?php echo (int) $user_id; ?>);
+                                fd.append('_wpnonce', <?php echo wp_json_encode( wp_create_nonce( 'bp-uploader' ) ); ?>);
+                                fd.append('file', blob, 'cover.jpg');
+                                return fetch(<?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>, { method: 'POST', body: fd, credentials: 'same-origin' });
+                            }).then(function (r) { return r.json(); }).then(function (j) {
+                                if (!j || !j.success || !j.data || !j.data.url) {
+                                    throw new Error((j && j.data && (j.data.message || j.data.feedback)) || 'save_failed');
+                                }
+                                coverUrl = bust(j.data.url);
+                                var st = document.getElementById('gdc-cover-style');
+                                if (!st) { st = document.createElement('style'); st.id = 'gdc-cover-style'; document.head.appendChild(st); }
+                                st.textContent = '.gdc-profile-uplink::before { background-image: url("' + coverUrl.replace(/["\\]/g, '') + '"); }';
+                            });
+                        }
+                    });
                 });
             })();
             </script>
             <style>
             .gdc-avatar-btn { position: relative; display: block; border: none; background: none; padding: 0; cursor: pointer; }
             .gdc-avatar-edit-overlay { position: absolute; right: 4px; bottom: 4px; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.65); border: 1px solid rgba(255,255,255,.35); color: #fff; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s ease; }
-            .gdc-avatar-btn:hover .gdc-avatar-edit-overlay { opacity: 1; }
+            .gdc-avatar-btn:hover .gdc-avatar-edit-overlay, .gdc-avatar-btn:focus-visible .gdc-avatar-edit-overlay { opacity: 1; }
             /* Settings gear — top-LEFT of the avatar on hover; opens the
                settings POPUP (the Settings nav tab is gone). */
             .gdc-avatar-settings-overlay { position: absolute; left: 4px; top: 4px; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.65); border: 1px solid rgba(255,255,255,.35); color: #fff; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s ease, transform .15s ease; cursor: pointer; }
             .gdc-avatar-btn:hover .gdc-avatar-settings-overlay,
             .gdc-avatar-settings-overlay:focus { opacity: 1; }
             .gdc-avatar-settings-overlay:hover { transform: rotate(30deg); background: rgba(182,8,201,.6); }
-            .gdc-avatar-modal { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; }
-            .gdc-avatar-modal[hidden] { display: none; }
-            .gdc-avatar-modal-inner { position: relative; width: 100%; max-width: 420px; background: #0b0e14; border: 1px solid rgba(255,255,255,.12); border-radius: 20px; padding: 28px; color: #fff; font-family: 'Inter', system-ui, sans-serif; }
-            .gdc-avatar-modal-inner h3 { margin: 0 0 16px; }
-            .gdc-avatar-modal-close { position: absolute; top: 14px; right: 14px; background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; line-height: 1; }
-            .gdc-avatar-modal-preview { width: 240px; height: 240px; margin: 0 auto 16px; border-radius: 50%; overflow: hidden; border: 1px solid rgba(255,255,255,.2); background: #000; }
-            .gdc-avatar-crop-canvas { width: 240px; height: 240px; display: block; cursor: grab; touch-action: none; }
-            .gdc-avatar-crop-canvas:active { cursor: grabbing; }
-            .gdc-avatar-modal-pick { display: block; text-align: center; margin-bottom: 14px; padding: 10px; border: 1px dashed rgba(255,255,255,.3); border-radius: 12px; cursor: pointer; font-size: 13px; }
-            .gdc-avatar-modal-pick input { display: none; }
-            .gdc-avatar-modal-slider-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 12px; color: rgba(255,255,255,.75); }
-            .gdc-avatar-modal-slider-row label { flex: 0 0 auto; min-width: 76px; }
-            .gdc-avatar-modal-slider-row input[type="range"] { flex: 1; }
-            .gdc-avatar-quality-val { flex: 0 0 auto; min-width: 34px; text-align: right; }
-            .gdc-avatar-modal-hint { text-align: center; font-size: 11px; color: rgba(255,255,255,.5); margin: -6px 0 14px; }
-            .gdc-avatar-modal-targets { margin-bottom: 16px; max-height: 160px; overflow-y: auto; }
-            .gdc-avatar-modal-targets-label { font-size: 12px; color: rgba(255,255,255,.6); margin: 0 0 8px; }
-            .gdc-avatar-target-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; cursor: pointer; }
-            .gdc-avatar-modal-error { color: #fca5a5; font-size: 12px; margin-bottom: 12px; }
-            .gdc-avatar-modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+            /* Change cover photo: shows at the top of the header while it is hovered (always on touch screens). */
+            .gdc-profile-uplink .gdc-cover-edit-btn { position: absolute; top: 18px; left: 50%; z-index: 5; transform: translate(-50%, -6px); display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(8,11,17,.62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font: 600 13px/1.2 'Inter', system-ui, sans-serif; letter-spacing: .01em; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease, background .15s ease, border-color .15s ease; }
+            .gdc-profile-uplink:hover .gdc-cover-edit-btn, .gdc-profile-uplink .gdc-cover-edit-btn:focus-visible { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+            .gdc-profile-uplink .gdc-cover-edit-btn:hover { background: rgba(182,8,201,.55); border-color: rgba(255,255,255,.5); }
+            .gdc-profile-uplink .gdc-cover-edit-btn:focus-visible { outline: 2px solid #89C2E0; outline-offset: 2px; }
+            @media (hover: none) { .gdc-profile-uplink .gdc-cover-edit-btn { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); padding: 7px 12px; } }
+            @media (prefers-reduced-motion: reduce) { .gdc-profile-uplink .gdc-cover-edit-btn { transition: none; } }
+            .gdc-avatar-modal-targets-label { font-size: 12px; color: rgba(255,255,255,.66); margin: 0 0 6px; }
+            .gdc-avatar-target-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 13px; color: #fff; cursor: pointer; }
+            .gdc-avatar-modal-targets { max-height: 132px; overflow-y: auto; }
             </style>
             <?php endif; ?>
 
@@ -1835,7 +2388,19 @@ function gend_society_render_profile_header() {
                         $current_uid  = get_current_user_id();
                         $is_owner     = $current_uid && $admin_group && isset($admin_group->creator_id) && (int) $admin_group->creator_id === $current_uid;
                         $details_mid  = 0;
-                        if ($is_owner && function_exists('wu_get_current_customer')) {
+                        // 2026-11-24: this card's own web app (the group's site), not the customer's first membership.
+                        if ($is_owner && function_exists('gdc_member_dashboard_membership_for_group')) {
+                            $details_mid = gdc_member_dashboard_membership_for_group((int) $admin_group->id);
+                        }
+                        // The new dashboard popup, loaded in place (no frame of the whole My Account page, which was
+                        // slow and then opened the legacy card on top).
+                        $details_popup = ($details_mid && function_exists('gdc_member_dashboard_popup'))
+                            ? gdc_member_dashboard_popup($details_mid, 'gdc-action-btn gdc-details-btn', __('Details', 'gend-society'), 'margin-left:8px;background:rgba(182,8,201,.2);color:#fff;border:1px solid rgba(224,107,255,.55);cursor:pointer;')
+                            : '';
+                        if ('' !== $details_popup) {
+                            echo $details_popup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts by gdc_member_dashboard_popup().
+                            $details_mid = 0; // the legacy frame below is not needed
+                        } elseif (!$details_mid && $is_owner && function_exists('wu_get_current_customer')) {
                             $cust = wu_get_current_customer();
                             if ($cust && method_exists($cust, 'get_memberships')) {
                                 $mems = (array) $cust->get_memberships();
@@ -1847,6 +2412,8 @@ function gend_society_render_profile_header() {
                                 }
                             }
                         }
+                        // Owner 2026-11-26: the legacy membership popup is retired; only the new dashboard popup above opens.
+                        $details_mid = 0;
                         if ($details_mid) {
                             $details_nonce = wp_create_nonce('gdc_membership_modal');
                             $details_ajax  = admin_url('admin-ajax.php');
@@ -1944,6 +2511,12 @@ function gend_society_render_profile_header() {
                             <a href="<?php echo esc_url( $admin_group_gas['stations_url'] ); ?>"
                                class="gdc-group-gas__btn gdc-group-gas__btn--ghost">Devices</a>
                         </div>
+                        <p class="gdc-group-gas__info">
+                            <span>1 GAS = $1 CAD. One invoice on the 1st for the month before. A desktop or server you connect earns 70% of the gas for the jobs it runs.</span>
+                            <a href="<?php echo esc_url( home_url( '/hosting/' ) ); ?>" target="_blank" rel="noopener">How gas is billed</a>
+                            <a href="<?php echo esc_url( home_url( '/grow/blockchain/gas-station/' ) ); ?>" target="_blank" rel="noopener">Earn with a Gas Station</a>
+                            <a href="<?php echo esc_url( home_url( '/grow/blockchain/managed-server-hosting/' ) ); ?>" target="_blank" rel="noopener">Run on your own server</a>
+                        </p>
                     </div>
                     <?php endif; ?>
                 </div>
@@ -2022,6 +2595,19 @@ function gend_society_render_profile_header() {
                         style="--gdc-nav-i: <?php echo (int) $gdc_tool_i; ?>">
                     <span class="gdc-nav-icon" aria-hidden="true"><?php echo gend_society_get_profile_nav_icon( 'notifications' ); ?><span class="gdc-nav-badge" id="gdc-nav-notif-count" data-count="<?php echo (int) $gdc_notif_count; ?>" <?php echo $gdc_notif_count ? '' : 'hidden'; ?>><?php echo $gdc_notif_count > 99 ? '99+' : (int) $gdc_notif_count; ?></span></span>
                     <span class="gdc-nav-text"><?php esc_html_e( 'Alerts', 'gend-society' ); ?></span>
+                </button>
+                <?php endif; ?>
+                <?php
+                // Calendar (owner 2026-12-01): moved out of Apps' tab row to an icon between notifications and settings.
+                $gdc_cal_url = function_exists( 'gend_society_calendar_profile_screen' )
+                    ? add_query_arg( array( 'gdc_tab_only' => '1', 'gs_embed' => 'calendar' ), trailingslashit( bp_displayed_user_domain() ) . 'member-calendar/' ) : '';
+                if ( $gdc_cal_url ) : ?>
+                <button type="button" class="gdc-nav-item gdc-nav-tool gdc-nav-tool--calendar" id="gdc-nav-calendar"
+                        data-popup-url="<?php echo esc_attr( $gdc_cal_url ); ?>" data-popup-title="<?php esc_attr_e( 'Calendar', 'gend-society' ); ?>"
+                        title="<?php esc_attr_e( 'Calendar', 'gend-society' ); ?>" aria-label="<?php esc_attr_e( 'Calendar', 'gend-society' ); ?>"
+                        style="--gdc-nav-i: <?php echo (int) $gdc_tool_i; ?>">
+                    <span class="gdc-nav-icon" aria-hidden="true"><?php echo gend_society_get_profile_nav_icon( 'calendar' ); ?></span>
+                    <span class="gdc-nav-text"><?php esc_html_e( 'Calendar', 'gend-society' ); ?></span>
                 </button>
                 <?php endif; ?>
                 <?php if ( ! empty( $gdc_settings_popup_url ) ) : ?>
@@ -2128,6 +2714,16 @@ function gend_society_render_profile_header() {
             var btn = e.target.closest && e.target.closest('.gdc-nav-tool');
             if (btn) { e.preventDefault(); openPopup(btn); }
         });
+        // #gs-settings (the top-right menu Settings link from other pages) opens the settings popup.
+        function settingsFromHash() {
+            if (location.hash !== '#gs-settings') return;
+            var sb = document.getElementById('gdc-nav-settings');
+            if (!sb) return;
+            try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+            openPopup(sb);
+        }
+        settingsFromHash();
+        window.addEventListener('hashchange', settingsFromHash);
     })();
     </script>
     <?php endif; ?>
@@ -2170,6 +2766,10 @@ function gend_society_render_profile_header() {
             'creditValue' => (float) $gdc_task_credit_rate,
             'retainerUrl' => ( $task_topup_pid && function_exists( 'get_permalink' ) ) ? ( get_permalink( $task_topup_pid ) ?: '' ) : '',
             'checkoutUrl' => function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : home_url( '/checkout/' ),
+            'panelUrl'    => home_url( '/' ),
+            'aiPageUrl'   => gend_society_header_panel_url( 'ai' ),
+            'storeType'   => 'mycred_default',
+            'spendPanel'  => shortcode_exists( 'gend_shop_spend' ),
             'nonce'       => wp_create_nonce( 'gdc_topup' ),
         ] ); ?>;
 
@@ -2342,7 +2942,30 @@ function gend_society_render_profile_header() {
             mount(d, accent);
         }
 
-        // Big iframe popup shared by Earn + Retainers (same shell as Spend).
+        // ── Store Credits → Spend: the wallet's own Spend tab (search, category
+        // chips, products these credits can pay for). The wallet only offers
+        // Spend for a held balance; with none, the shop opens as before. ─
+        function openSpend() {
+            // 2026-11-15: the store page itself (balance, how credits are used, what to buy), mounted in the popup.
+            if (CFG.spendPanel) {
+                return openPage({
+                    kind: 'store',
+                    accent: 'var(--gph-red)',
+                    bar: 'Spend Store Credits &middot; <strong style="color:var(--gph-accent)">' + CFG.sym + fmt(CFG.storeBalance) + '</strong> available',
+                    loading: 'Opening the store&hellip;',
+                    foot: 'Store credits come off your total at checkout &middot; <a href="' + CFG.shopUrl + '" target="_blank" rel="noopener">Open the store in a new tab &rarr;</a>'
+                });
+            }
+            var GW = window.GendWallet;
+            if (GW && typeof GW.openModal === 'function' && typeof GW.actions === 'function' && GW.actions(CFG.storeType).indexOf('spend') !== -1) {
+                closeOverlay();
+                document.dispatchEvent(new Event('gdc:release-tilt'));
+                return GW.openModal(CFG.storeType, 'spend');
+            }
+            return openShop();
+        }
+
+        // Big iframe popup for Gas Pay Now (checkout).
         function openFramePopup(o) {
             var d = el('div', 'gdc-tp-dialog gdc-tp-dialog--shop');
             d.style.setProperty('--gph-accent', o.accent);
@@ -2385,12 +3008,134 @@ function gend_society_render_profile_header() {
             return fb;
         }
 
+        // ── Page popups (Earn / Retainers / AI Builder Tokens) ───────────
+        // The page's own content is rendered by the hub (?gdc_hdr_panel=) and
+        // mounted straight into a box with the styles/scripts it needs — no
+        // iframe. Each page exists once per document: the header popups and the
+        // wallet's Buy tab (window.gdcPagePanel) move the same node between them,
+        // so its script runs once and its element ids never repeat.
+        var PAGES = {};    // header dialog shell per kind
+        var CONTENT = {};  // kind -> { node, ready: Promise }
+        function panelUrl(kind) {
+            var b = CFG.panelUrl;
+            return b + (b.indexOf('?') === -1 ? '?' : '&') + 'gdc_hdr_panel=' + encodeURIComponent(kind) + '&_n=' + encodeURIComponent(CFG.nonce);
+        }
+        // Re-create a parsed <script> so the browser runs it (external ones in order).
+        function runScript(n, replace) {
+            return new Promise(function (res) {
+                var s = document.createElement('script');
+                Array.prototype.forEach.call(n.attributes, function (a) { s.setAttribute(a.name, a.value); });
+                if (n.src) {
+                    s.async = false;
+                    s.onload = s.onerror = function () { res(); };
+                } else {
+                    s.text = n.textContent;
+                }
+                if (replace) n.parentNode.replaceChild(s, n); else document.body.appendChild(s);
+                if (!n.src) res();
+            });
+        }
+        // Add the tags in `markup` in order. Assets this page already has (same
+        // id) are skipped; `always` runs every script (the page's own boot code).
+        function addAssets(markup, always) {
+            var t = document.createElement('template');
+            t.innerHTML = markup || '';
+            var nodes = Array.prototype.filter.call(t.content.childNodes, function (n) { return n.nodeType === 1; });
+            return nodes.reduce(function (p, n) {
+                return p.then(function () {
+                    if (!always && n.id && document.getElementById(n.id)) return;
+                    if (n.tagName === 'LINK' || n.tagName === 'STYLE') { document.head.appendChild(n); return; }
+                    if (n.tagName === 'SCRIPT') return runScript(n, false);
+                });
+            }, Promise.resolve());
+        }
+        // Scripts inside the content itself (innerHTML never runs them).
+        function runInline(box) {
+            return Array.prototype.reduce.call(box.querySelectorAll('script'), function (p, n) {
+                return p.then(function () { return runScript(n, true); });
+            }, Promise.resolve());
+        }
+        function playMedia(box) {
+            Array.prototype.forEach.call(box.querySelectorAll('video[autoplay]'), function (v) {
+                try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+            });
+        }
+        // Mount page `kind` into `box` (which must be in the document). Resolves
+        // once its scripts ran; rejects with the reason it could not load.
+        function mountPage(box, kind) {
+            var c = CONTENT[kind];
+            if (c) { box.appendChild(c.node); playMedia(c.node); return c.ready; }
+            var node = el('div', 'gdc-page-content gdc-page-content--' + kind);
+            box.appendChild(node);
+            c = CONTENT[kind] = { node: node };
+            // Its scripts look their markup up in the document: if the box was
+            // closed before they ran, drop this copy and start again next time.
+            function attached() { if (!node.isConnected) throw new Error('closed'); }
+            c.ready = fetch(panelUrl(kind), { credentials: 'same-origin', cache: 'no-store' })
+                .then(function (r) { return r.json().catch(function () { return null; }); })
+                .then(function (res) {
+                    if (!res || !res.success || !res.data) throw new Error((res && res.data && res.data.message) || 'Could not load this page.');
+                    attached();
+                    node.innerHTML = res.data.html || '';
+                    return addAssets(res.data.assets, false)
+                        .then(function () { attached(); return runInline(node); })
+                        .then(function () { attached(); return addAssets(res.data.footer, true); })
+                        .then(function () {
+                            if (typeof window.aasInitDashboards === 'function') { try { window.aasInitDashboards(); } catch (e) {} }
+                        });
+                })
+                .catch(function (err) {
+                    if (CONTENT[kind] === c) delete CONTENT[kind];
+                    if (node.parentNode) node.parentNode.removeChild(node);
+                    throw err;
+                });
+            return c.ready;
+        }
+        window.gdcPagePanel = { mount: mountPage };
+
+        function openPage(o) {
+            var d = PAGES[o.kind];
+            if (!d) {
+                d = el('div', 'gdc-tp-dialog gdc-tp-dialog--page');
+                d.style.setProperty('--gph-accent', o.accent);
+                d.appendChild(el('div', 'gdc-tp-scan'));
+                var close = el('button', 'gdc-tp-close', '&times;');
+                close.type = 'button'; close.setAttribute('aria-label', 'Close');
+                close.addEventListener('click', closeOverlay);
+                d.appendChild(close);
+                d.appendChild(el('div', 'gdc-tp-cobar', '<span class="gdc-tp-cobar__dot"></span> ' + o.bar));
+                d.appendChild(el('div', 'gdc-tp-loading', '<div class="gdc-tp-spinner"></div><p class="gdc-tp-loadmsg"></p>'));
+                d.appendChild(el('div', 'gdc-tp-pagebody gdc-tp-pagebody--' + o.kind));
+                d.appendChild(el('div', 'gdc-tp-foot', o.foot));
+                PAGES[o.kind] = d;
+            }
+            var body = d.querySelector('.gdc-tp-pagebody');
+            var loading = d.querySelector('.gdc-tp-loading');
+            mount(d, o.accent);
+            var cached = CONTENT[o.kind];
+            if (!(cached && cached.node.parentNode === body && body.classList.contains('is-loaded'))) {
+                body.classList.remove('is-loaded');
+                loading.style.display = '';
+                loading.innerHTML = '<div class="gdc-tp-spinner"></div><p class="gdc-tp-loadmsg">' + o.loading + '</p>';
+            }
+            mountPage(body, o.kind).then(function () {
+                loading.style.display = 'none';
+                body.classList.add('is-loaded');
+            }, function (err) {
+                if (!d.isConnected || (err && err.message === 'closed')) return;
+                var p = loading.querySelector('.gdc-tp-loadmsg');
+                var sp = loading.querySelector('.gdc-tp-spinner');
+                if (sp) sp.remove();
+                if (p) p.textContent = (err && err.message) || 'Could not load this page.';
+            });
+            return d.querySelector('.gdc-tp-foot');
+        }
+
         // ── DGEN Coins → Earn: the viewer's affiliate (commissions) dashboard ─
         function openEarn() {
-            openFramePopup({
+            openPage({
+                kind: 'earn',
                 accent: 'var(--gph-green)',
-                url: CFG.earnUrl,
-                title: 'Affiliate dashboard',
                 bar: 'Earn DGEN Coins &middot; your referral links, team and commissions',
                 loading: 'Loading your affiliate dashboard&hellip;',
                 foot: 'Commissions are paid out in DGEN &middot; <a href="' + CFG.earnUrl + '" target="_blank" rel="noopener">Open in a new tab &rarr;</a>'
@@ -2401,17 +3146,30 @@ function gend_society_render_profile_header() {
         // the one-off task-credit purchase kept one click away. ─
         function openRetainers() {
             if (!CFG.retainerUrl) return openTasks();
-            var fb = openFramePopup({
+            var fb = openPage({
+                kind: 'tasks',
                 accent: 'var(--gph-magenta)',
-                url: CFG.retainerUrl,
-                title: 'Retainers',
                 bar: 'Task Services Retainers &middot; <strong style="color:var(--gph-accent)">' + fmt(CFG.taskBalance) + '</strong> credits available',
                 loading: 'Loading retainer plans&hellip;',
-                foot: 'Need a one-off request? <a href="#" data-gdc-buy-credits="1">Buy individual task credits &rarr;</a>',
-                onReveal: styleShopEmbed
+                foot: 'Need a one-off request? <a href="#" data-gdc-buy-credits="1">Buy individual Human-in-the-loop credits &rarr;</a>'
             });
-            var a = fb.querySelector('[data-gdc-buy-credits]');
-            if (a) a.addEventListener('click', function (e) { e.preventDefault(); openTasks(); });
+            var a = fb && fb.querySelector('[data-gdc-buy-credits]');
+            if (a && !a.__gdcBound) {
+                a.__gdcBound = true;
+                a.addEventListener('click', function (e) { e.preventDefault(); openTasks(); });
+            }
+        }
+
+        // ── AI Builder Tokens → Top Up: the AI Builder Tokens page (the same
+        // content as the wallet's Buy tab for this point type). ─
+        function openAIPage() {
+            openPage({
+                kind: 'ai',
+                accent: 'var(--gph-blue)',
+                bar: 'AI Builder Tokens &middot; <strong style="color:var(--gph-accent)">' + fmt(CFG.aiBalance) + '</strong> tokens available',
+                loading: 'Loading AI Builder Tokens&hellip;',
+                foot: 'Tokens are credited as soon as payment completes &middot; <a href="' + CFG.aiPageUrl + '" target="_blank" rel="noopener">Open this page on its own &rarr;</a>'
+            });
         }
 
         // ── Gas Owed → Pay Now: bill the balance now, pay it in a checkout popup ─
@@ -2649,7 +3407,7 @@ function gend_society_render_profile_header() {
             var benefits = el('div', 'gdc-tp-benefits',
                 '<div class="gdc-tp-benefit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="5" y1="19" x2="19" y2="5"/></svg><span><strong>0% transaction fees</strong>Spend DGEN anywhere on the network, fee-free.</span></div>' +
                 '<div class="gdc-tp-benefit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-9"/><polyline points="14 7 21 7 21 14"/></svg><span><strong>Earns Hold-Accelerator interest</strong>Held DGEN accrues yDGEN yield automatically.</span></div>' +
-                '<div class="gdc-tp-benefit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8V6a5 5 0 0 1 10 0v2"/></svg><span><strong>Unlocks Fund Token investing</strong>Use DGEN to buy Fund Tokens and profit-share.</span></div>');
+                '<div class="gdc-tp-benefit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8V6a5 5 0 0 1 10 0v2"/></svg><span><strong>Works across gend.me</strong>Use DGEN to pay for services, tasks and AI anywhere on the network.</span></div>');
             var amtLabel = el('div', 'gdc-tp-label', 'Buy as many DGEN as you like');
             var totalRow = el('div', 'gdc-tp-total', '');
             function paint(v) { totalRow.innerHTML = 'Total <strong>' + CFG.sym + fmt(v) + '</strong> <small>' + fmt(v) + ' DGEN</small>'; }
@@ -2682,9 +3440,9 @@ function gend_society_render_profile_header() {
             var rate = CFG.creditValue || 50;
             var head = el('div', 'gdc-tp-head',
                 '<span class="gdc-tp-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/></svg></span>' +
-                '<div><h2>Top Up Task Credits</h2><p class="gdc-tp-tag">On-demand dev support — 1 credit covers one request (CSS / code / feature, up to 30 min).</p></div>');
+                '<div><h2>Top Up Human-in-the-loop Credits</h2><p class="gdc-tp-tag">On-demand dev support — 1 credit covers one request (CSS / code / feature, up to 30 min).</p></div>');
             var bal = el('div', 'gdc-tp-balance', 'Current balance &middot; <strong>' + fmt(CFG.taskBalance) + '</strong> credits');
-            var amtLabel = el('div', 'gdc-tp-label', 'How many task credits would you like?');
+            var amtLabel = el('div', 'gdc-tp-label', 'How many Human-in-the-loop credits would you like?');
             var totalRow = el('div', 'gdc-tp-total', '');
             function paint(v) { totalRow.innerHTML = 'Total <strong>' + CFG.sym + fmt(v * rate) + '</strong> <small>' + fmt(v) + ' &times; ' + CFG.sym + fmt(rate) + '</small>'; }
             var amt = amountField([1, 5, 10, 25], 'credits', paint);
@@ -2708,9 +3466,9 @@ function gend_society_render_profile_header() {
             var kind = btn.getAttribute('data-gdc-topup');
             if (kind === 'earn' && CFG.earn) return openEarn();
             if (kind === 'tasks' && CFG.tasks) return openRetainers();
-            if (kind === 'ai' && CFG.ai) return openAI();
+            if (kind === 'ai' && CFG.ai) return CFG.aiPageUrl ? openAIPage() : openAI();
             if (kind === 'dgen' && CFG.dgen) return openDGEN();
-            if (kind === 'store' && CFG.store) return openShop();
+            if (kind === 'store' && CFG.store) return openSpend();
         });
 
         // The embedded wallet card's action buttons (Exchange/Transfer/Withdraw/
@@ -3258,7 +4016,7 @@ function gend_society_render_profile_header() {
     </script>
     <!-- ── Popup vs floating-chrome guard (phones) ──────────────────────
          While any large fixed overlay (membership Details modal, PM task
-         modals, ready overlay, …) is visible, tag <body> with
+         modals, ready overlay, …) is visible, tag the body element with
          gdc-popup-open — CSS hides the floating Society menu / dock /
          chat so they can never sit on top of a popup's close button.
          Detection is geometric (fixed, visible, covers most of the
@@ -3895,6 +4653,22 @@ button.gdc-action-btn { font-family: inherit; line-height: inherit; cursor: poin
 .gdc-action-btn--connect[data-status="pending"] { border-style: dashed; }
 .gdc-action-btn--connect[data-status="awaiting_response"] { border-color: var(--gph-magenta); background: rgba(182,8,201,0.18); }
 .gdc-action-btn--connect.is-busy { opacity: 0.6; pointer-events: none; }
+.gs-cn-overlay { position: fixed; inset: 0; z-index: 2147483600; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(3,6,12,0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; transition: opacity 0.2s ease; font-family: Inter, system-ui, sans-serif; }
+.gs-cn-overlay.is-open { opacity: 1; }
+.gs-cn-box { position: relative; width: min(480px, 100%); padding: 22px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.14); background: radial-gradient(120% 80% at 0% 0%, rgba(182,8,201,0.16), transparent 60%), #0d1420; box-shadow: 0 40px 120px -20px rgba(0,0,0,0.85); color: #e8edf5; transform: translateY(12px) scale(0.98); transition: transform 0.3s cubic-bezier(0.22,1,0.36,1); }
+.gs-cn-overlay.is-open .gs-cn-box { transform: none; }
+.gs-cn-x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.05); color: #e8edf5; font-size: 18px; line-height: 1; cursor: pointer; }
+.gs-cn-head { display: flex; align-items: center; gap: 14px; margin: 0 30px 18px 0; }
+.gs-cn-head img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(182,8,201,0.6); }
+.gs-cn-head h3 { margin: 0; font-size: 1.05rem; font-weight: 800; color: #fff; }
+.gs-cn-head p { margin: 3px 0 0; font-size: 0.8rem; color: #8e9ab0; }
+.gs-cn-lbl { display: block; margin-bottom: 6px; font-size: 0.68rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #aeb8cb; }
+.gs-cn-box textarea { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #e8edf5; font: 500 0.92rem/1.5 Inter, system-ui, sans-serif; resize: vertical; outline: none; }
+.gs-cn-box textarea:focus { border-color: rgba(182,8,201,0.7); box-shadow: 0 0 0 3px rgba(182,8,201,0.18); }
+.gs-cn-foot { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.gs-cn-count { margin-right: auto; font-size: 0.74rem; color: #8e9ab0; }
+.gs-cn-cancel, .gs-cn-send { padding: 10px 18px; border-radius: 999px; font: 800 0.78rem Inter, system-ui, sans-serif; letter-spacing: 0.5px; cursor: pointer; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color: #e8edf5; }
+.gs-cn-send { border: 0; background: linear-gradient(135deg, #b608c9, #8b5cf6); color: #fff; box-shadow: 0 12px 30px -12px rgba(182,8,201,0.8); }
 .gdc-action-btn--connect:hover {
     border-color: var(--gph-blue);
     background: rgba(137,194,224,0.1);
@@ -4068,6 +4842,10 @@ button.gdc-group-gas__btn:focus-visible {
     outline: none;
 }
 .gdc-group-gas__btn--ghost { border-color: rgba(255,255,255,0.18); color: #cbd5e1 !important; }
+.gdc-group-gas__info { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; padding: 0 4px; font-size: 0.68rem; line-height: 1.5; color: #7c8aa0; }
+.gdc-group-gas__info span { flex: 1 1 320px; min-width: 0; }
+.gdc-group-gas__info a { color: #89c2e0 !important; font-weight: 700; text-decoration: none !important; white-space: nowrap; border-bottom: 1px solid rgba(137,194,224,0.35); }
+.gdc-group-gas__info a:hover, .gdc-group-gas__info a:focus-visible { color: #fff !important; border-bottom-color: #fff; outline: none; }
 .gdc-group-gas__btn.is-done { border-color: rgba(0,255,136,0.35); color: var(--gph-green) !important; cursor: default; }
 @media (max-width: 720px) {
     .gdc-group-gas { grid-template-columns: 1fr; padding: 0 16px 16px; }
@@ -4102,7 +4880,10 @@ button.gdc-group-gas__btn:focus-visible {
 .gdc-profile-nav {
     margin-top: 60px;
     border-top: 1px solid var(--gph-border);
-    background: rgba(0,0,0,0.3);
+    /* Near-solid glass: covers show unfrosted now (2026-11-06), so the menu carries its own backing. */
+    background: rgba(8,11,17,0.86);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+            backdrop-filter: blur(14px) saturate(1.2);
     opacity: 0;
     animation: gdcNavReveal 0.4s ease forwards 0.2s;
 }
@@ -4306,7 +5087,7 @@ button.gdc-group-gas__btn:focus-visible {
     /* Nav wrapper — sits as a dashboard tray below the cards */
     .gdc-profile-nav {
         margin-top: 28px;
-        background: rgba(0,0,0,0.45);
+        background: rgba(8,11,17,0.86);
         padding: 14px 12px 18px;
         border-top: 1px solid var(--gph-border);
         border-radius: 16px 16px 0 0;
@@ -5602,6 +6383,58 @@ html.gdc-tp-lock { overflow: hidden !important; }
 .gdc-tp-dialog--shop .gdc-tp-foot a:hover { text-decoration: underline; }
 @media (max-width: 480px) {
     .gdc-tp-dialog--shop { padding: 0; height: 94vh; }
+}
+
+/* ── Page popups (Earn / Retainers / AI Builder Tokens) — the page content itself
+   content mounted in the popup (no iframe). The dialog drops its entrance
+   transform/filter once open so fixed-position layers inside the page (its
+   checkout modal, member modals) cover the screen, not just the dialog. */
+.gdc-tp-dialog.gdc-tp-dialog--page {
+    width: min(1180px, 96vw);
+    height: min(92vh, 980px);
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.gdc-tp-overlay.is-open .gdc-tp-dialog--page { filter: none; }
+.gdc-tp-pagebody {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #05070a;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+.gdc-tp-pagebody.is-loaded { opacity: 1; }
+.gdc-page-content .gat-wrap,
+.gdc-page-content .grt-wrap { width: auto !important; left: auto !important; margin-left: 0 !important; }
+.gdc-page-content .gat-hero,
+.gdc-page-content .grt-hero { min-height: 0 !important; padding-top: 28px !important; padding-bottom: 28px !important; }
+.gdc-page-content .gat-nav,
+.gdc-page-content .grt-nav { display: none !important; }
+.gdc-page-content .gat-sec,
+.gdc-page-content .grt-sec { scroll-margin-top: 12px !important; }
+/* Wallet Buy tab (reward-programs): the same page, mounted by window.gdcPagePanel. */
+.gw-buy__page { border-radius: 18px; overflow: hidden; background: #05070a; }
+.gw-buy__page.is-loading { min-height: 320px; display: flex; align-items: center; justify-content: center; }
+.gw-buy__page.is-loading::before { content: ""; width: 38px; height: 38px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.1); border-top-color: #89C2E0; animation: gdcTpSpin 0.8s linear infinite; }
+.gw-buy__page-msg { padding: 24px; text-align: center; color: #94a3b8; }
+.gdc-tp-pagebody--earn { padding: 18px; background: #0b0e14; color: #e2e8f0; }
+.gdc-tp-dialog--page .gdc-tp-foot {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 10px 20px 14px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+}
+.gdc-tp-dialog--page .gdc-tp-foot a { color: var(--gph-accent); font-weight: 700; text-decoration: none; }
+.gdc-tp-dialog--page .gdc-tp-foot a:hover { text-decoration: underline; }
+@media (max-width: 480px) {
+    .gdc-tp-dialog.gdc-tp-dialog--page { padding: 0; height: 94vh; border-radius: 20px; }
+    .gdc-tp-pagebody--earn { padding: 12px; }
 }
 
 /* ── Embedded wallet card atop the DGEN popup ──────────────────────────────

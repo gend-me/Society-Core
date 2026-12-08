@@ -1,0 +1,122 @@
+/* gend.me member calendar - phone layout (vh capped in px: inside the content-height profile frame vh = whole frame). Load AFTER every other calendar CSS.
+ * Everything is inside max-width media queries, so desktop is untouched. */
+@media (max-width: 760px) {
+
+	/* Never let the calendar create page-level horizontal scroll. */
+	.gs-cal-root, .gs-cal-actionbar { max-width: 100%; overflow-x: clip; }
+
+	/* ── Action bar: even 3-up row of 44px buttons (inline style is plain, no !important) ── */
+	.gs-cal-actionbar { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 8px; margin: 12px 0 10px; }
+	.gs-cal-actionbar .gs-cal-toolbtn,
+	.gs-cal-actionbar .gs-cal-newbtn {
+		justify-content: center; min-height: 44px; padding: 8px 6px; border-radius: 12px;
+		font-size: 12px; letter-spacing: .02em; white-space: nowrap; box-sizing: border-box;
+	}
+	.gs-cal-actionbar .gs-cal-newbtn { gap: 5px; }
+
+	/* ── Toolbar: title row, nav row, view-switch row, tools rows ── */
+	.gs-cal-root .gs-cal-toolbar { padding: 12px; gap: 10px; margin-bottom: 10px; }
+	.gs-cal-root .gs-cal-range { order: -2; flex: 1 1 100%; text-align: center; font-size: 17px; }
+	.gs-cal-root .gs-cal-nav { order: -1; flex: 1 1 100%; display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px; }
+	.gs-cal-root .gs-cal-btn { min-height: 44px; }
+	.gs-cal-root .gs-cal-seg { order: 0; flex: 1 1 100%; display: grid; grid-template-columns: repeat(4, 1fr); }
+	.gs-cal-root .gs-cal-seg__btn { min-height: 40px; padding: 0 4px; font-size: 13px; }
+	/* search full width, then New event + Share & sync side by side */
+	.gs-cal-root .gs-pro-tools { order: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; justify-content: stretch; }
+	.gs-cal-root .gs-pro-searchwrap { grid-column: 1 / -1; max-width: none; flex: none; }
+	.gs-cal-root .gs-pro-search { height: 44px; font-size: 16px; /* 16px stops iOS zoom */ }
+	.gs-cal-root .gs-pro-tools .gs-cal-btn { width: 100%; padding: 0 8px; white-space: nowrap; }
+
+	/* Legend: compact pills, 40px tap height. */
+	.gs-cal-root .gs-cal-legend { gap: 6px; margin-bottom: 8px; }
+	.gs-cal-root .gs-cal-legend__item { min-height: 36px; padding: 0 10px; font-size: 12px; }
+
+	/* ── Month: 7 compact cells, events become tappable colour dots ── */
+	.gs-cal-root .gs-cal-cells { grid-auto-rows: minmax(58px, auto); gap: 3px; }
+	.gs-cal-root .gs-cal-cell { min-height: 58px; padding: 5px 2px 4px; border-radius: 8px; text-align: center; }
+	.gs-cal-root .gs-cal-cell__num { font-size: 13px; text-align: center; }
+	.gs-cal-root .gs-cal-cell__events {
+		display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center;
+		gap: 4px 4px; margin-top: 4px; padding: 0 2px;
+	}
+	.gs-cal-root .gs-cal-cell__events .gs-cal-chip {
+		position: relative; overflow: visible; flex: 0 0 auto; width: 9px; height: 9px; min-height: 0; padding: 0;
+		border: 0; border-radius: 50%; font-size: 0; line-height: 0;
+		background: var(--chip-accent, #89c2e0);
+	}
+	.gs-cal-root .gs-cal-cell__events .gs-cal-chip:hover { transform: none; }
+	.gs-cal-root .gs-cal-cell__events .gs-cal-chip::after { content: ''; position: absolute; inset: -6px; } /* bigger hit area */
+	.gs-cal-root .gs-cal-cell__events .gs-cal-chip--allday { border-radius: 3px; width: 12px; }
+	.gs-cal-root .gs-cal-cell__events .gs-cal-chip__title,
+	.gs-cal-root .gs-cal-cell__events .gs-cal-chip__time { display: none; }
+	.gs-cal-root .gs-cal-dow { font-size: 10px; letter-spacing: 0; }
+
+	/* ── Week / Day: grid scrolls inside its own box; time column + headers stay put ── */
+	.gs-cal-root .gs-cal-grid--time { max-height: min(74vh, 640px); overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; border-radius: 12px; }
+	.gs-cal-root .gs-cal-grid--week > * { min-width: 620px; }
+	.gs-cal-root .gs-cal-grid--day > * { min-width: 0; }
+	.gs-cal-root .gs-cal-time-head,
+	.gs-cal-root .gs-cal-allday-row { position: sticky; top: 0; z-index: 6; background: #0b0e14; margin: 0; padding-bottom: 4px; }
+	.gs-cal-root .gs-cal-allday-row { top: 58px; z-index: 5; }
+	.gs-cal-root .gs-cal-grid--week .gs-cal-time-head,
+	.gs-cal-root .gs-cal-grid--week .gs-cal-allday-row { grid-template-columns: 44px repeat(7, minmax(0, 1fr)); }
+	.gs-cal-root .gs-cal-grid--day .gs-cal-time-head,
+	.gs-cal-root .gs-cal-grid--day .gs-cal-allday-row { grid-template-columns: 44px 1fr; }
+	.gs-cal-root .gs-cal-time-body { grid-template-columns: 44px repeat(var(--day-cols, 7), minmax(0, 1fr)); }
+	.gs-cal-root .gs-cal-time-scroll { max-height: none; overflow: visible; border-radius: 0; border-width: 1px 0 0; background: transparent; }
+	.gs-cal-root .gs-cal-time-corner,
+	.gs-cal-root .gs-cal-allday-label,
+	.gs-cal-root .gs-cal-hour-rail { position: sticky; left: 0; z-index: 7; background: #0b0e14; }
+	.gs-cal-root .gs-cal-time-corner, .gs-cal-root .gs-cal-allday-label { font-size: 9px; padding-right: 4px; }
+	.gs-cal-root .gs-cal-hour-mark { font-size: 10px; padding-right: 4px; }
+	.gs-cal-root .gs-cal-time-colhead { padding: 6px 2px; font-size: 12px; }
+	.gs-cal-root .gs-cal-chip--abs { left: 2px; right: 2px; padding: 2px 4px; font-size: 10.5px; }
+	.gs-cal-root .gs-cal-chip--abs .gs-cal-chip__time { font-size: 10px; }
+	.gs-cal-root .gs-cal-grid--week .gs-cal-chip--abs .gs-cal-chip__time { display: none; } /* title wins over time in 80px columns */
+	.gs-cal-root .gs-cal-chip--abs .gs-cal-chip__title { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+	.gs-cal-root .gs-cal-allday-slot .gs-cal-chip { min-height: 24px; font-size: 11px; }
+	/* Week: overlap clusters show their first event + a "+N more" pill (member-calendar.js) that opens Day view. */
+	.gs-cal-root .gs-cal-more { position: absolute; left: 2px; right: 2px; z-index: 4; min-height: 22px; padding: 2px 7px; border-radius: 999px; cursor: pointer;
+		font: 800 10px/1 system-ui, sans-serif; color: #0b0e14; background: #e6edf7; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+	.gs-cal-root .gs-cal-more::after { content: ''; position: absolute; inset: -8px -4px; } /* 38px tap area */
+
+	/* ── Event detail popover -> bottom sheet (JS sets top/left inline, hence !important) ── */
+	.gs-cal-root .gs-cal-popover {
+		position: fixed !important; left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important;
+		width: auto; max-width: none; max-height: min(70vh, 560px); overflow-y: auto; box-sizing: border-box;
+		padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); z-index: 100200;
+		border-radius: 20px 20px 0 0; border-width: 1px 0 0; box-shadow: 0 -20px 60px rgba(0, 0, 0, .6);
+	}
+	.gs-cal-root .gs-cal-popover::before { display: none; }
+	.gs-cal-root .gs-cal-popover__title { font-size: 17px; padding-right: 40px; overflow-wrap: anywhere; }
+	.gs-cal-root .gs-cal-popover__close { top: 10px; right: 10px; width: 40px; height: 40px; }
+	.gs-cal-root .gs-cal-popover__link { min-height: 40px; display: inline-flex; align-items: center; }
+
+	/* ── Schedule-meeting modal: full-width sheet ── */
+	.gs-schedule-modal { align-items: flex-end; }
+	.gs-schedule-modal .gs-schedule-card { width: 100%; max-width: 100%; max-height: min(94vh, 780px); border-radius: 20px 20px 0 0; padding: 18px 14px; }
+	.gs-schedule-modal .gs-schedule-scroll { max-height: calc(min(94vh, 780px) - 40px); }
+
+	/* ── Availability / Visibility modal: full-width sheet ── */
+	.gs-avail-modal { padding: 0; align-items: flex-end; }
+	.gs-avail-modal .gs-avail-modal-card { width: 100%; max-width: 100%; margin: 0; max-height: min(94vh, 780px); border-radius: 20px 20px 0 0; padding: 18px 14px 16px; }
+	.gs-avail-modal .gs-avail-modal-body { max-height: calc(min(94vh, 780px) - 90px); }
+
+	/* ── Event editor / share modals (calendar-pro): clear tap sizes ── */
+	.gs-pro-modal input, .gs-pro-modal select, .gs-pro-modal textarea { font-size: 16px; min-height: 44px; }
+	.gs-pro-modal .gs-pro-btn { min-height: 44px; }
+}
+
+/* Very narrow phones (<= 380px): tighter chrome. */
+@media (max-width: 380px) {
+	.gs-cal-actionbar .gs-cal-toolbtn, .gs-cal-actionbar .gs-cal-newbtn { font-size: 11px; padding: 8px 2px; }
+	.gs-cal-root .gs-cal-range { font-size: 15px; }
+	.gs-cal-root .gs-cal-cell { min-height: 52px; }
+}
+
+/* Schedule modal: base css sets flex-basis:100% on a COLUMN flex, so the date picker
+ * collapses and the clock card overlaps its last rows. Size to content instead. */
+@media (max-width: 480px) {
+	.gs-schedule-modal .gs-dtp-body > .gs-dtp-cal,
+	.gs-schedule-modal .gs-dtp-body > .gs-dtp-time { flex: 0 0 auto; width: 100%; }
+}

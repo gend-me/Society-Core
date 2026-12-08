@@ -395,9 +395,29 @@ function gend_society_inject_profile_page_embed() {
         <div class="gs-overview-tabs" role="tablist"<?php echo $is_own_profile ? '' : ' hidden'; ?>>
             <button type="button" class="gs-overview-tab is-active" data-gs-ov-tab="cover" role="tab" aria-selected="true"><span class="gs-ov-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></span><?php esc_html_e( 'Cover', 'gend-society' ); ?></button>
             <button type="button" class="gs-overview-tab" data-gs-ov-tab="resume" role="tab" aria-selected="false"><span class="gs-ov-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><?php esc_html_e( 'Resume', 'gend-society' ); ?></button>
-            <button type="button" class="gs-overview-tab" data-gs-ov-tab="social" role="tab" aria-selected="false"><span class="gs-ov-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6"/></svg></span><?php esc_html_e( 'Social', 'gend-society' ); ?></button>
             <?php // Media → Portfolio (2026-10-16); Posts and Playlists are now Portfolio filters (inc/profile-portfolio-mosaic.php). ?>
             <button type="button" class="gs-overview-tab" data-gs-ov-tab="media" role="tab" aria-selected="false"><span class="gs-ov-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.2"/></svg></span><?php esc_html_e( 'Portfolio', 'gend-society' ); ?></button>
+            <?php
+            // My Connections (owner 2026-11-14; was an Apps sub-tab): the friends screen framed chrome-stripped, left of
+            // Applications, own profile only. Old /friends/ links redirect here (profile-board-tabs.php).
+            $gs_ov_conn = ( $is_own_profile && function_exists( 'bp_is_active' ) && bp_is_active( 'friends' ) )
+                ? add_query_arg( array( 'gdc_tab_only' => '1', 'gs_embed' => 'connections' ), trailingslashit( bp_displayed_user_domain() ) . bp_get_friends_slug() . '/' )
+                : '';
+            if ( $gs_ov_conn ) : ?>
+            <button type="button" class="gs-overview-tab" data-gs-ov-tab="connections" data-gs-conn-tab role="tab" aria-selected="false"><span class="gs-ov-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><?php esc_html_e( 'Connections', 'gend-society' ); ?><span class="gs-board-counts" data-gs-board-count></span></button>
+            <?php endif; ?>
+            <?php
+            // Social sub-tab: only admin@gend.me / jordan@gend.me on their own profile, while the networks approve the app
+            // integrations (owner 2026-11-14; gend_social_sharing_allowed() in inc/profile-invite.php). Hidden for everyone else.
+            // Owner 2026-11-26: between Connections and Applications.
+            $gs_ov_social = $is_own_profile && function_exists( 'gend_social_sharing_allowed' ) && gend_social_sharing_allowed();
+            if ( $gs_ov_social ) : ?>
+            <button type="button" class="gs-overview-tab" data-gs-ov-tab="social" role="tab" aria-selected="false"><span class="gs-ov-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6"/></svg></span><?php esc_html_e( 'Social', 'gend-society' ); ?></button>
+            <?php endif; ?>
+            <?php // Applications (email-manager inc/member-applications.php): the member's own applications, last, own profile only. ?>
+            <?php if ( $is_own_profile && function_exists( 'em_member_apps_content' ) ) : ?>
+            <button type="button" class="gs-overview-tab" data-gs-ov-tab="applications" role="tab" aria-selected="false"><span class="gs-ov-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M9 3.5V5h6V3.5"/><path d="m8.5 12 2 2 4-4"/><path d="M8.5 17.5h7"/></svg></span><?php esc_html_e( 'Applications', 'gend-society' ); ?></button>
+            <?php endif; ?>
         </div>
 
         <div class="gs-overview-panel is-active" data-gs-ov-panel="cover" role="tabpanel">
@@ -408,9 +428,11 @@ function gend_society_inject_profile_page_embed() {
             <?php if ( function_exists( 'gend_society_render_resume_panel' ) ) gend_society_render_resume_panel( $viewed_user_id, $is_own_profile ); ?>
         </div>
 
+        <?php if ( $gs_ov_social ) : ?>
         <div class="gs-overview-panel" data-gs-ov-panel="social" role="tabpanel">
             <?php if ( function_exists( 'gend_society_portfolio_render_schedule' ) ) gend_society_portfolio_render_schedule( $is_own_profile ); ?>
         </div>
+        <?php endif; ?>
 
         <div class="gs-overview-panel" data-gs-ov-panel="media" role="tabpanel">
             <?php
@@ -422,9 +444,414 @@ function gend_society_inject_profile_page_embed() {
             ?>
         </div>
 
+        <?php if ( $gs_ov_conn ) :
+            // Owner 2026-11-26: Connections opens on Activity (the Apps › Activity feed, Personal first), then the
+            // Friendships / Requests screens of the frame below (its own sub-nav is hidden; this strip drives it).
+            $gs_conn_act = add_query_arg( array( 'gdc_tab_only' => '1', 'gs_act_native' => '1' ), trailingslashit( bp_displayed_user_domain() ) . 'activity/' ); // Personal (activity/just-me/ redirects here)
+            ?>
+        <div class="gs-overview-panel" data-gs-ov-panel="connections" role="tabpanel">
+            <div class="gs-conn-sub" role="tablist" aria-label="<?php esc_attr_e( 'Connections', 'gend-society' ); ?>">
+                <button type="button" class="gs-conn-subtab is-active" data-gs-conn-sub="activity" role="tab" aria-selected="true"><?php esc_html_e( 'Activity', 'gend-society' ); ?></button>
+                <button type="button" class="gs-conn-subtab" data-gs-conn-sub="friends" role="tab" aria-selected="false"><?php esc_html_e( 'Friendships', 'gend-society' ); ?></button>
+                <button type="button" class="gs-conn-subtab" data-gs-conn-sub="requests" role="tab" aria-selected="false"><?php esc_html_e( 'Requests', 'gend-society' ); ?></button>
+            </div>
+            <div class="gs-conn-pane is-active" data-gs-conn-pane="activity">
+                <?php gend_society_render_act_native( $gs_conn_act, function_exists( 'gend_society_invite_cta_html' ) ); ?>
+            </div>
+            <div class="gs-conn-pane" data-gs-conn-pane="frame">
+            <div class="gs-board-frame-wrap" data-gs-top-connections>
+                <div class="gs-board-loading"><span></span><?php esc_html_e( 'Loading…', 'gend-society' ); ?></div>
+                <iframe class="gs-board-frame" title="<?php esc_attr_e( 'Connections', 'gend-society' ); ?>" data-src="<?php echo esc_url( $gs_ov_conn ); ?>" data-src-requests="<?php echo esc_url( add_query_arg( array( 'gdc_tab_only' => '1', 'gs_embed' => 'connections' ), trailingslashit( bp_displayed_user_domain() ) . bp_get_friends_slug() . '/requests/' ) ); ?>"></iframe>
+            </div>
+            </div>
+        </div>
+        <?php endif; ?>
+
+        <?php if ( $is_own_profile && function_exists( 'em_member_apps_content' ) ) : ?>
+        <div class="gs-overview-panel" data-gs-ov-panel="applications" role="tabpanel">
+            <?php em_member_apps_content(); ?>
+        </div>
+        <?php endif; ?>
+
     </div>
     <?php
     echo $gs_ov_assets;
+}
+
+/**
+ * The member's activity feed mounted in a tab (owner 2026-11-20; shared 2026-11-26 by Apps › Activity and
+ * Overview › Connections › Activity). Markup + CSS: gend_society_render_act_native(); script: window.gsActNativeMount
+ * ( act, { tab, panel, strip, prefetch, onTop } ), printed once by gend_society_act_native_js().
+ */
+function gend_society_render_act_native( $gs_act_url, $gs_act_side ) {
+    static $gs_act_css = false;
+    if ( ! $gs_act_css ) {
+        $gs_act_css = true;
+        $gs_bps = gend_society_act_bps_subnav_css();
+        if ( '' !== $gs_bps ) echo '<style id="gs-act-native-bps">' . $gs_bps . 'html body .gs-act-native[data-gs-activity] #subnav a{text-decoration:none !important}</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS from a plugin file
+        ?>
+            <style id="gs-act-native-css">
+            <?php echo gend_society_act_feed_css_native(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static CSS ?>
+            .gs-act-native { position: relative; padding: 18px; border-radius: 22px; border: 1px solid rgba(255,255,255,.09);
+                background: radial-gradient(600px 300px at 0% 0%, rgba(182,8,201,.10), transparent 70%), radial-gradient(520px 280px at 100% 100%, rgba(0,210,255,.07), transparent 70%), rgba(7,9,14,.72);
+                box-shadow: 0 30px 80px -40px rgba(0,0,0,.8); color: #cbd5e1; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+            .gs-act-native .gs-act-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 24px; align-items: start; }
+            .gs-act-native .gs-act-layout.no-side, .gs-act-native .gs-act-layout.is-stacked { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+            .gs-act-native .gs-act-layout.is-stacked .gs-act-side { position: static; order: -1; }
+            .gs-act-native .gs-act-main { min-width: 0; }
+            .gs-act-native .gs-act-side { position: sticky; top: calc(var(--gs-header-h, 64px) + 16px); }
+            /* The Apps page hides BuddyPress's own groups sub-nav (body.groups.my-groups #subnav); the feed's filter bar must show. */
+            html body .gs-act-native[data-gs-activity] #subnav.item-list-tabs { display: block !important; max-width: none !important; margin: 0 0 16px !important; }
+            .gs-act-native .gs-act-top, .gs-act-native div.activity { transition: opacity .2s ease; }
+            .gs-act-native.is-busy .gs-act-top, .gs-act-native.is-busy div.activity { opacity: .45; pointer-events: none; }
+            .gs-act-native .gs-act-loading { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 240px; color: #94a3b8; font-size: .9rem; }
+            .gs-act-native .gs-act-loading[hidden] { display: none; }
+            .gs-act-native .gs-act-error { margin: 0 0 14px; padding: 14px 18px; border-radius: 16px; text-align: center; color: #fca5a5; background: rgba(248,81,73,.08); border: 1px solid rgba(248,81,73,.35); }
+            html body .gs-act-native[data-gs-activity] li.gs-load-more { list-style: none; margin: 6px 0 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; text-align: center; }
+            html body .gs-act-native[data-gs-activity] li.gs-load-more a { display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 26px !important; border-radius: 999px !important;
+                background: rgba(255,255,255,.05) !important; border: 1px solid rgba(255,255,255,.14) !important; color: #e2e8f0 !important; font-size: 12px !important; font-weight: 800 !important; letter-spacing: .1em; text-transform: uppercase; text-decoration: none !important; }
+            html body .gs-act-native[data-gs-activity] li.gs-load-more a:hover { border-color: rgba(182,8,201,.5) !important; background: rgba(182,8,201,.12) !important; }
+            html body .gs-act-native[data-gs-activity] li.gs-load-more.is-loading a { opacity: .6; pointer-events: none; }
+            @media (max-width: 600px) { .gs-act-native { padding: 10px; border-radius: 16px; } }
+            </style>
+        <?php
+    }
+    ?>
+            <div class="gs-profile-activity gs-act-native" data-gs-activity data-src="<?php echo esc_url( $gs_act_url ); ?>"
+                 data-error="<?php esc_attr_e( 'The feed could not be loaded. Please try again.', 'gend-society' ); ?>">
+                <div class="gs-act-layout<?php echo $gs_act_side ? '' : ' no-side'; ?>">
+                    <div class="gs-act-main">
+                        <div class="gs-act-loading" data-gs-act-loading>
+                            <span class="gs-act-frame-spinner" aria-hidden="true"></span>
+                            <?php esc_html_e( 'Loading activity…', 'gend-society' ); ?>
+                        </div>
+                        <div class="gs-act-top" data-gs-act-top></div>
+                        <div class="activity" data-gs-act-stream aria-live="polite" aria-atomic="true" aria-relevant="all"></div>
+                    </div>
+                    <?php if ( $gs_act_side ) : ?>
+                    <aside class="gs-act-side">
+                        <?php
+                        gend_society_invite_cta_assets();
+                        echo gend_society_invite_cta_html( get_current_user_id() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside
+                        ?>
+                    </aside>
+                    <?php endif; ?>
+                </div>
+            </div>
+    <?php
+}
+
+/**
+ * The feed (filter bar, posts, links, buttons) is styled by social-network assets/bp-screens.css under body.gend-bps
+ * (BuddyPress screens only). The Overview is not one, and that body class would also restyle its forms, so those
+ * main-content rules are copied here scoped to the feed container (owner 2026-11-26, Connections › Activity: the
+ * Friends feed showed unstyled). Cached per file version.
+ */
+function gend_society_act_bps_subnav_css() {
+    $file = WP_PLUGIN_DIR . '/social-network/assets/bp-screens.css';
+    if ( ! is_readable( $file ) ) return '';
+    $key = 'gs_act_bps2_' . md5( $file . '|' . filemtime( $file ) );
+    $hit = get_transient( $key );
+    if ( is_string( $hit ) ) return $hit;
+    $css = preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( $file ) );
+    $from = 'body.gend-bps :is(.youzify-page-main-content, #item-body, .youzify-directory, .youzify-create-new-group-page)';
+    $to   = 'html body .gs-act-native[data-gs-activity]:not(#gs-act-x)';
+    $walk = function ( $css ) use ( &$walk, $from, $to ) {
+        $out = '';
+        $len = strlen( $css );
+        $i   = 0;
+        while ( $i < $len ) {
+            $open = strpos( $css, '{', $i );
+            if ( false === $open ) break;
+            $sel = trim( substr( $css, $i, $open - $i ) );
+            // Statements like @charset / @import end with ';' and have no block: drop them from the selector text.
+            while ( 0 === strpos( $sel, '@' ) && false !== ( $semi = strpos( $sel, ';' ) ) ) $sel = trim( substr( $sel, $semi + 1 ) );
+            if ( 0 === strpos( $sel, '@' ) ) {
+                $depth = 1;
+                $j     = $open + 1;
+                while ( $j < $len && $depth > 0 ) { if ( '{' === $css[ $j ] ) $depth++; elseif ( '}' === $css[ $j ] ) $depth--; $j++; }
+                if ( 0 === strpos( $sel, '@media' ) ) {
+                    $inner = $walk( substr( $css, $open + 1, $j - $open - 2 ) );
+                    if ( '' !== $inner ) $out .= $sel . '{' . $inner . '}';
+                }
+                $i = $j;
+                continue;
+            }
+            $close = strpos( $css, '}', $open );
+            if ( false === $close ) break;
+            $body = substr( $css, $open + 1, $close - $open - 1 );
+            $i    = $close + 1;
+            if ( false === strpos( $sel, $from ) ) continue;
+            $keep = array();
+            // Split the selector list on top-level commas only (:is(a, b) lists stay whole).
+            $parts = array();
+            $depth = 0;
+            $cur   = '';
+            foreach ( str_split( str_replace( $from, $to, $sel ) ) as $ch ) {
+                if ( '(' === $ch ) $depth++;
+                if ( ')' === $ch ) $depth--;
+                if ( ',' === $ch && 0 === $depth ) { $parts[] = $cur; $cur = ''; continue; }
+                $cur .= $ch;
+            }
+            $parts[] = $cur;
+            foreach ( $parts as $one ) {
+                $one = trim( $one );
+                if ( '' !== $one && false === strpos( $one, 'gend-bps' ) && false !== strpos( $one, '.gs-act-native' ) ) $keep[] = $one;
+            }
+            if ( $keep ) $out .= implode( ',', $keep ) . '{' . $body . '}';
+        }
+        return $out;
+    };
+    $res = $walk( $css );
+    set_transient( $key, $res, DAY_IN_SECONDS );
+    return $res;
+}
+
+function gend_society_act_native_js() {
+    static $done = false;
+    if ( $done ) return;
+    $done = true;
+    ?>
+    <script id="gs-act-native-js">
+    window.gsActNativeMount = function ( act, opts ) {
+        opts = opts || {};
+        if ( ! act || act.__gsAct ) return;
+        act.__gsAct = 1;
+            var $ = window.jQuery;
+            var actTop = act.querySelector('[data-gs-act-top]');
+            var actStream = act.querySelector('[data-gs-act-stream]');
+            var actLoading = act.querySelector('[data-gs-act-loading]');
+            var actLayout = act.querySelector('.gs-act-layout');
+            var actCur = act.getAttribute('data-src');
+            var actReq = 0, actBooted = false, actMounted = false;
+            // Never copy the framed page's own helpers into the profile.
+            var ACT_SKIP = { 'gdc-tab-only-strip': 1, 'gdc-tab-only-links': 1, 'gs-act-side-js': 1, 'gs-invite-cta-tpl': 1 };
+            function actUrl( href, extra ) {
+                var u = new URL( href, location.href );
+                u.searchParams.set( 'gdc_tab_only', '1' );
+                u.searchParams.set( 'gs_act_native', '1' );
+                Object.keys( extra || {} ).forEach( function ( k ) { if ( extra[k] === null ) u.searchParams.delete( k ); else u.searchParams.set( k, extra[k] ); } );
+                return u.toString();
+            }
+            function actFilter() { try { return new URL( actCur, location.href ).searchParams.get( 'gs_afilter' ); } catch ( e ) { return null; } }
+            function srcBase( u ) { return String( u || '' ).split( '?' )[0].split( '#' )[0]; }
+            function haveScript( src ) {
+                var b = srcBase( src );
+                return Array.prototype.some.call( document.scripts, function ( x ) { return x.src && srcBase( x.src ) === b; } );
+            }
+            // WordPress scripts are classic; this page also has an AMD loader, which makes UMD vendor files (at-who,
+            // caret) register as modules instead of jQuery plugins. Hide define.amd while each one loads.
+            function loadScript( src, id ) {
+                return new Promise( function ( done ) {
+                    var d = typeof window.define === 'function' ? window.define : null, amd = d ? d.amd : null, n = document.createElement( 'script' );
+                    if ( id ) n.id = id;
+                    n.src = src; n.async = false;
+                    if ( d ) { try { d.amd = undefined; } catch ( e ) {} }
+                    n.onload = n.onerror = function () { if ( d ) { try { d.amd = amd; } catch ( e ) {} } done(); };
+                    document.head.appendChild( n );
+                } );
+            }
+            // Styles + scripts the feed page has and this page lacks (by id / src), in document order.
+            function actAssets( doc, regions ) {
+                function inRegion( n ) { return regions.some( function ( r ) { return r && r.contains( n ); } ); }
+                doc.querySelectorAll( 'link[rel="stylesheet"][id], style[id]' ).forEach( function ( n ) {
+                    if ( ACT_SKIP[ n.id ] || inRegion( n ) || document.getElementById( n.id ) ) return;
+                    document.head.appendChild( document.importNode( n, true ) );
+                } );
+                var list = [];
+                doc.querySelectorAll( 'script' ).forEach( function ( n ) {
+                    var type = ( n.getAttribute( 'type' ) || '' ).toLowerCase();
+                    if ( type && type !== 'text/javascript' && type !== 'application/javascript' ) return;
+                    if ( ( n.id && ( ACT_SKIP[ n.id ] || document.getElementById( n.id ) ) ) || inRegion( n ) ) return;
+                    if ( n.src ) { if ( ! haveScript( n.src ) ) list.push( { src: n.src, id: n.id } ); }
+                    else if ( n.id ) list.push( { text: n.textContent, id: n.id } );
+                } );
+                if ( ! list.length ) return Promise.resolve();
+                // On the feed page jQuery ready callbacks ran after every footer script had loaded (the wall needs
+                // viewportChecker, which comes later). Loading one by one would run each at once: queue them until all are in.
+                var held = [], ready = $ && $.fn.ready;
+                if ( ready ) $.fn.ready = function ( fn ) { if ( typeof fn === 'function' ) held.push( fn ); return this; };
+                return list.reduce( function ( p, it ) {
+                    return p.then( function () {
+                        if ( it.src ) return loadScript( it.src, it.id );
+                        var n = document.createElement( 'script' );
+                        n.id = it.id; n.textContent = it.text;
+                        try { document.head.appendChild( n ); } catch ( e ) {}
+                    } );
+                }, Promise.resolve() ).then( function () {
+                    if ( ! ready ) return;
+                    $.fn.ready = ready;
+                    held.forEach( function ( fn ) { try { fn.call( document, $ ); } catch ( e ) { if ( window.console ) console.error( e ); } } );
+                } );
+            }
+            // Scripts inside mounted content never run on their own (parsed elsewhere): recreate them in place.
+            function runInline( root ) {
+                root.querySelectorAll( 'script' ).forEach( function ( o ) {
+                    var n = document.createElement( 'script' );
+                    if ( o.src ) n.src = o.src; else n.textContent = o.textContent;
+                    try { o.parentNode.replaceChild( n, o ); } catch ( e ) {}
+                } );
+            }
+            // Load more is ours (BuddyPress / Youzify would page from this profile page's context).
+            function markMore( root ) {
+                root.querySelectorAll( 'li.load-more' ).forEach( function ( li ) { li.classList.remove( 'load-more' ); li.classList.add( 'gs-load-more' ); } );
+                if ( window.Youzify && 'on' === window.Youzify.activity_autoloader && 'IntersectionObserver' in window ) {
+                    root.querySelectorAll( 'li.gs-load-more' ).forEach( function ( li ) {
+                        if ( li.__gsObs ) return;
+                        li.__gsObs = 1;
+                        var io = new IntersectionObserver( function ( en ) {
+                            if ( en[0].isIntersecting ) { io.disconnect(); var a = li.querySelector( 'a[href]' ); if ( a ) actMore( li, a.href ); }
+                        }, { rootMargin: '1200px 0px' } );
+                        io.observe( li );
+                    } );
+                }
+            }
+            function initFeed( root, full ) {
+                if ( ! $ ) return;
+                var f = actFilter(), sel = root.querySelector( '#activity-filter-by' );
+                if ( sel && f !== null ) sel.value = f;
+                try { $( root ).find( 'form.ac-form' ).hide(); } catch ( e ) {}
+                try { if ( $.fn.niceSelect ) $( root ).find( 'select:not([multiple])' ).each( function () { var nx = this.nextElementSibling; if ( ! ( nx && nx.classList && nx.classList.contains( 'nice-select' ) ) ) $( this ).niceSelect(); } ); } catch ( e ) {}
+                try { if ( typeof window.youzify_autosize === 'function' ) window.youzify_autosize( $( root ).find( 'textarea' ) ); } catch ( e ) {}
+                try { if ( $.fn.bp_mentions && window.bp && window.bp.mentions && window.bp.mentions.users ) $( root ).find( '.bp-suggestions' ).bp_mentions( window.bp.mentions.users ); } catch ( e ) {}
+                try { if ( typeof $.youzify_init_wall_posts_effect === 'function' ) $.youzify_init_wall_posts_effect(); } catch ( e ) {}
+                try { if ( typeof $.youzify_sliders_init === 'function' ) $.youzify_sliders_init(); } catch ( e ) {}
+                try { if ( full && typeof window.bp_legacy_theme_hide_comments === 'function' ) window.bp_legacy_theme_hide_comments(); } catch ( e ) {}
+            }
+            function actError() {
+                var p = act.querySelector( '.gs-act-error' );
+                if ( ! p ) { p = document.createElement( 'p' ); p.className = 'gs-act-error'; p.setAttribute( 'role', 'alert' ); actTop.parentNode.insertBefore( p, actTop ); }
+                p.textContent = act.getAttribute( 'data-error' ) || 'Error';
+            }
+            function actFetch( url ) {
+                return fetch( url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'gs-act' } } )
+                    .then( function ( r ) { if ( ! r.ok ) throw new Error( r.status ); return r.text(); } )
+                    .then( function ( html ) { return new DOMParser().parseFromString( html, 'text/html' ); } );
+            }
+            // BuddyPress binds div.activity on page load; after a menu PJAX arrival it never saw this one: bind it once.
+            function actEnsureBp() {
+                if ( ! $ || ! $._data ) return Promise.resolve();
+                var ev = $._data( actStream, 'events' );
+                if ( ev && ev.click ) return Promise.resolve();
+                var bp = document.querySelector( 'script[src*="/community/assets/js/buddypress"]' );
+                if ( ! bp ) return Promise.resolve();
+                return loadScript( bp.src + ( bp.src.indexOf( '?' ) < 0 ? '?' : '&' ) + 'gs_rebind=1' );
+            }
+            function actGo( url ) {
+                var my = ++actReq;
+                act.classList.add( 'is-busy' );
+                var pre = actMounted ? Promise.resolve() : actEnsureBp();
+                return pre.then( function () { return actFetch( url ); } ).then( function ( doc ) {
+                    if ( my !== actReq ) return;
+                    var sub = doc.querySelector( '#subnav' );
+                    var col = doc.querySelector( '.youzify-main-column' ) || doc.querySelector( '.youzify-page-main-content' );
+                    if ( ! col ) throw new Error( 'no feed' );
+                    var feed = col.querySelector( 'div.activity' );
+                    var assets = actAssets( doc, [ sub, col ] );
+                    // Filter bar + hub chips + composer.
+                    var frag = document.createDocumentFragment();
+                    if ( sub ) frag.appendChild( document.importNode( sub, true ) );
+                    Array.prototype.forEach.call( col.childNodes, function ( n ) { if ( n !== feed ) frag.appendChild( document.importNode( n, true ) ); } );
+                    actTop.innerHTML = '';
+                    actTop.appendChild( frag );
+                    if ( opts.onTop ) { try { opts.onTop( actTop ); } catch ( e ) {} }
+                    // Stream: keep this page's div.activity (+ the ul when both have one) so handlers bound to them survive.
+                    var oldUl = actStream.querySelector( '#activity-stream' ), newUl = feed && feed.querySelector( '#activity-stream' );
+                    if ( oldUl && newUl ) {
+                        oldUl.className = newUl.className;
+                        oldUl.innerHTML = '';
+                        Array.prototype.forEach.call( newUl.childNodes, function ( n ) { oldUl.appendChild( document.importNode( n, true ) ); } );
+                        Array.prototype.slice.call( actStream.childNodes ).forEach( function ( n ) { if ( n !== oldUl ) actStream.removeChild( n ); } );
+                        Array.prototype.forEach.call( feed.childNodes, function ( n ) { if ( n !== newUl ) actStream.appendChild( document.importNode( n, true ) ); } );
+                    } else {
+                        actStream.innerHTML = '';
+                        if ( feed ) Array.prototype.forEach.call( feed.childNodes, function ( n ) { actStream.appendChild( document.importNode( n, true ) ); } );
+                    }
+                    actCur = url;
+                    markMore( actStream );
+                    if ( actLoading ) actLoading.hidden = true;
+                    var err = act.querySelector( '.gs-act-error' ); if ( err ) err.remove();
+                    actMounted = true;
+                    return assets.then( function () {
+                        if ( my !== actReq ) return;
+                        actBooted = true;
+                        runInline( actTop ); runInline( actStream );
+                        initFeed( actTop, false ); initFeed( actStream, true );
+                    } );
+                } ).catch( function () { if ( my === actReq ) { if ( actLoading ) actLoading.hidden = true; actError(); } } )
+                  .then( function () { if ( my === actReq ) act.classList.remove( 'is-busy' ); } );
+            }
+            function actMore( li, href ) {
+                if ( li.classList.contains( 'is-loading' ) ) return;
+                li.classList.add( 'is-loading' );
+                actFetch( actUrl( href ) ).then( function ( doc ) {
+                    var ul = actStream.querySelector( '#activity-stream' ), nu = doc.querySelector( '#activity-stream' );
+                    if ( ! ul || ! nu ) throw new Error( 'no feed' );
+                    var box = document.createElement( 'ul' );
+                    Array.prototype.forEach.call( nu.children, function ( n ) { box.appendChild( document.importNode( n, true ) ); } );
+                    markMore( box );
+                    var added = Array.prototype.slice.call( box.children );
+                    added.forEach( function ( n ) { ul.appendChild( n ); runInline( n ); } );
+                    li.remove();
+                    if ( $ ) { try { $( added ).find( 'form.ac-form' ).hide(); if ( typeof $.youzify_init_wall_posts_effect === 'function' ) $.youzify_init_wall_posts_effect(); } catch ( e ) {} }
+                } ).catch( function () { li.classList.remove( 'is-loading' ); } );
+            }
+            // On window, capturing: runs before the profile menu's PJAX link handler (document, capturing), which would
+            // otherwise load these same-profile links as a whole new page.
+            window.addEventListener( 'click', function ( e ) {
+                if ( ! document.documentElement.contains( act ) ) return;
+                var a = e.target && e.target.closest ? e.target.closest( 'a[href]' ) : null;
+                if ( ! a || ! act.contains( a ) || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank' ) return;
+                var more = a.closest( 'li.gs-load-more' );
+                if ( more ) { e.preventDefault(); e.stopPropagation(); actMore( more, a.href ); return; }
+                var nav = ( a.closest( '#subnav' ) && ! a.closest( '#activity-filter-select' ) ) || a.classList.contains( 'gs-hubchip' );
+                if ( ! nav ) return;
+                e.preventDefault(); e.stopPropagation();
+                var f = actFilter();
+                actGo( actUrl( a.href, f !== null ? { gs_afilter: f } : {} ) );
+            }, true );
+            function onShow( v ) { actGo( actUrl( actCur, { gs_afilter: v, acpage: null, offset_lower: null } ) ); }
+            if ( $ ) $( act ).on( 'change', '#activity-filter-by', function () { onShow( this.value ); } );
+            else act.addEventListener( 'change', function ( e ) { if ( e.target && e.target.id === 'activity-filter-by' ) onShow( e.target.value ); } );
+            // Sidebar beside the feed when there is room, a compact card above it otherwise.
+            function actFit() {
+                if ( ! actLayout || actLayout.classList.contains( 'no-side' ) || ! act.clientWidth ) return;
+                var st = act.clientWidth < 900, cta = act.querySelector( '.gs-invite-cta' );
+                actLayout.classList.toggle( 'is-stacked', st );
+                if ( cta ) cta.classList.toggle( 'is-compact', st );
+            }
+            if ( 'ResizeObserver' in window ) new ResizeObserver( actFit ).observe( act ); else window.addEventListener( 'resize', actFit );
+            // Only once the whole page has loaded: the loader skips scripts this page already has, so it must see them
+            // all (an idle callback can fire mid-parse), and BuddyPress's ready handlers must have bound div.activity.
+            var actPageLoaded = document.readyState === 'complete';
+            if ( ! actPageLoaded ) window.addEventListener( 'load', function () { actPageLoaded = true; if ( actWanted ) gsActBoot(); } );
+            var actWanted = false;
+            function gsActBoot() {
+                actWanted = true;
+                if ( ! actPageLoaded ) return;
+                if ( ! actMounted && ! actReq ) actGo( actCur );
+                actFit();
+            }
+            // Opening the tab lines the tab strip up under the site header.
+            function gsActAlign() {
+                var strip = opts.strip || act;
+                var hh = parseInt( getComputedStyle( document.documentElement ).getPropertyValue( '--gs-header-h' ), 10 ) || 64;
+                var y = strip.getBoundingClientRect().top + window.pageYOffset - hh - 8;
+                if ( Math.abs( window.pageYOffset - y ) > 4 ) window.scrollTo( { top: Math.max( 0, y ), behavior: 'smooth' } );
+            }
+            if ( opts.tab ) opts.tab.addEventListener('click', function () { gsActBoot(); setTimeout( gsActAlign, 30 ); });
+            if ( opts.panel && opts.panel.classList.contains('is-active') ) gsActBoot();
+            act.gsActBoot = gsActBoot;
+            if ( ! opts.prefetch ) return;
+            // Prefetch during idle time after the page has loaded, so the feed is ready when the tab is opened.
+            function actIdle() {
+                if ( 'requestIdleCallback' in window ) window.requestIdleCallback( gsActBoot, { timeout: 6000 } );
+                else window.setTimeout( gsActBoot, 3000 );
+            }
+            if ( actPageLoaded ) actIdle(); else window.addEventListener( 'load', actIdle );
+        };
+    </script>
+    <?php
 }
 
 /**
@@ -432,6 +859,7 @@ function gend_society_inject_profile_page_embed() {
  * tab styling/toggler and force-full-width approach used by the groups page.
  */
 function gend_society_overview_tabs_assets() {
+    gend_society_act_native_js();
     ?>
     <style>
     .gs-overview-wrap { width:100%; max-width:none; padding-top:18px; }
@@ -469,6 +897,19 @@ function gend_society_overview_tabs_assets() {
     .gs-overview-tabs[hidden] { display:none !important; }
     .gs-overview-panel { display:none; }
     .gs-overview-panel.is-active { display:block; }
+    .gs-overview-tab .gs-board-counts { display:inline-flex; gap:4px; margin-left:6px; vertical-align:middle; }
+    .gs-overview-tab .gs-board-counts:empty { display:none; }
+    .gs-overview-panel[data-gs-ov-panel="connections"] .gs-board-frame-wrap { position:relative; min-height:420px; }
+    .gs-overview-panel[data-gs-ov-panel="connections"] .gs-board-frame { display:block; width:100%; height:80vh; border:0; background:transparent; }
+    /* Connections › Activity · Friendships · Requests (owner 2026-11-26). */
+    .gs-conn-sub { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:0 0 18px; }
+    .gs-conn-subtab { display:inline-flex; align-items:center; gap:8px; padding:9px 18px; border-radius:999px; cursor:pointer;
+        border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.03); color:#94a3b8;
+        font:800 .7rem/1 "Inter", sans-serif; letter-spacing:1.3px; text-transform:uppercase; transition:color .2s, border-color .2s, background .2s; }
+    .gs-conn-subtab:hover { color:#fff; }
+    .gs-conn-subtab.is-active { color:#fff; border-color:rgba(182,8,201,.55); background:rgba(182,8,201,.14); box-shadow:0 10px 24px -14px rgba(182,8,201,.7); }
+    .gs-conn-pane { display:none; }
+    .gs-conn-pane.is-active { display:block; }
     .gs-overview-media-frame { display:block; width:100%; min-height:80vh; height:80vh; border:0; background:transparent; border-radius:12px; overflow:hidden; }
     /* Full-width on the overview tab so the strip + media iframe span the column. */
     body.overview .youzify-right-sidebar-layout,
@@ -499,8 +940,59 @@ function gend_society_overview_tabs_assets() {
                 navLinks.forEach(function (a) { a.classList.toggle('gdc-nav-item--active', a.getAttribute('data-gs-ov') === target); });
             });
         });
+        // Connections › Activity (first) · Friendships · Requests (owner 2026-11-26). Friendships / Requests are the
+        // screens of the framed friends page: its own sub-nav is hidden and this strip clicks its links (same origin).
+        var connPanel = wrap.querySelector('[data-gs-ov-panel="connections"]');
+        var connFrame = connPanel ? connPanel.querySelector('[data-gs-top-connections] iframe') : null;
+        var connWant = '';
+        function connFrameGo(which) {
+            if (!connFrame) return;
+            if (!connFrame.getAttribute('src')) { connFrame.setAttribute('src', which === 'requests' && connFrame.dataset.srcRequests ? connFrame.dataset.srcRequests : connFrame.dataset.src); return; }
+            var d = null; try { d = connFrame.contentDocument; } catch (err) { d = null; }
+            var links = d ? Array.prototype.slice.call(d.querySelectorAll('#subnav li a[href]')) : [];
+            if (!links.length) { connWant = which; return; }
+            var a = links.filter(function (x) { return which === 'requests' ? /\/requests\/?$/.test(x.getAttribute('href').split('?')[0]) : !/\/(requests|visitors)\/?$/.test(x.getAttribute('href').split('?')[0]); })[0];
+            var li = a && a.closest('li');
+            if (a && !(li && li.classList.contains('current'))) a.click();
+        }
+        if (connFrame) connFrame.addEventListener('load', function () { if (connWant) { var w = connWant; connWant = ''; connFrameGo(w); } });
+        function connSub(which) {
+            if (!connPanel) return;
+            which = which === 'requests' || which === 'friends' ? which : 'activity';
+            connPanel.querySelectorAll('[data-gs-conn-sub]').forEach(function (b) { var on = b.getAttribute('data-gs-conn-sub') === which; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+            connPanel.querySelectorAll('[data-gs-conn-pane]').forEach(function (p) { p.classList.toggle('is-active', p.getAttribute('data-gs-conn-pane') === (which === 'activity' ? 'activity' : 'frame')); });
+            if (which === 'activity') { var act = connPanel.querySelector('[data-gs-activity]'); if (act && act.gsActBoot) act.gsActBoot(); }
+            else connFrameGo(which);
+        }
+        if (connPanel) {
+            connPanel.querySelectorAll('[data-gs-conn-sub]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var w = b.getAttribute('data-gs-conn-sub');
+                    connSub(w);
+                    try { history.replaceState(null, '', '#connections' + (w === 'activity' ? '' : '-' + w)); } catch (err) {}
+                });
+            });
+            if (window.gsActNativeMount) {
+                var connTab = wrap.querySelector('.gs-overview-tab[data-gs-ov-tab="connections"]');
+                window.gsActNativeMount(connPanel.querySelector('[data-gs-activity]'), {
+                    panel: connPanel.classList.contains('is-active') ? connPanel : null,
+                    strip: connPanel.querySelector('.gs-conn-sub'),
+                    prefetch: false,
+                    // Personal first: the feed opens on it, and it leads the filter bar.
+                    onTop: function (top) {
+                        var li = top.querySelector('#activity-just-me-personal-li');
+                        if (li && li.parentNode && li.parentNode.firstElementChild !== li) li.parentNode.insertBefore(li, li.parentNode.firstElementChild);
+                    }
+                });
+                if (connTab) connTab.addEventListener('click', function () {
+                    var on = connPanel.querySelector('.gs-conn-subtab.is-active');
+                    if (!on || on.getAttribute('data-gs-conn-sub') === 'activity') { var act = connPanel.querySelector('[data-gs-activity]'); if (act && act.gsActBoot) act.gsActBoot(); }
+                });
+            }
+        }
         function openSub(key) {
             if (key === 'portfolio') key = 'media';
+            if (key === 'connections-requests' || key === 'connections-friends' || key === 'connections-activity') { connSub(key.slice(12)); key = 'connections'; }
             var t = key && wrap.querySelector('.gs-overview-tab[data-gs-ov-tab="' + key + '"]');
             if (t) t.click();
             return !!t;
@@ -572,6 +1064,10 @@ function gend_society_render_cover_panel() {
     } else {
         $rendered = '';
     }
+    // GenD Builder pages: the cached HTML skips render_block, so load the builder runtime (animations, effects) here.
+    if ( $rendered && false !== strpos( $rendered, 'data-gsb' ) && function_exists( 'gend_builder_maybe_enqueue_runtime' ) ) {
+        gend_builder_maybe_enqueue_runtime( $rendered, array() );
+    }
 
     // gdc_embed=1 tells our admin_head hook to strip the WP admin bar + back button
     $edit_url = admin_url( 'post.php?post=' . $post_id . '&action=edit&gdc_embed=1' );
@@ -586,7 +1082,7 @@ function gend_society_render_cover_panel() {
                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                 </svg>
-                Edit Profile Node
+                Edit your cover page
             </button>
             <?php endif; ?>
 
@@ -606,11 +1102,11 @@ function gend_society_render_cover_panel() {
                     </svg>
                 </div>
                 <div class="init-text">
-                    <h2>Your profile node is a blank canvas.</h2>
+                    <h2>Your cover page is empty. It is the first thing visitors see on your profile.</h2>
                 </div>
                 <button type="button" class="init-button gdc-ppe-edit-btn"
                         data-edit-url="<?php echo esc_url( $edit_url ); ?>">
-                    Initialize Profile
+                    Build your cover page
                 </button>
 
             <?php else : ?>
@@ -623,7 +1119,7 @@ function gend_society_render_cover_panel() {
                     </svg>
                 </div>
                 <div class="init-text init-text--uninitialized">
-                    <h2>Profile Node Uninitialized</h2>
+                    <h2>This member has not built a cover page yet.</h2>
                 </div>
 
             <?php endif; ?>
@@ -835,14 +1331,19 @@ function gend_society_profile_page_css() {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    color: rgba(255,255,255,0.4);
-    background: none;
+    /* Owner 11-25 #3: a solid dark pill, so it stays readable on light or white member cover pages too
+       (the old faint white text + hairline border vanished on light backgrounds). */
+    color: #fff;
+    background: rgba(11,14,20,0.78);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.28);
     cursor: pointer;
     font-size: 0.7rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 1px;
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.22);
     padding: 8px 15px;
     border-radius: 10px;
     z-index: 10;
@@ -857,7 +1358,7 @@ function gend_society_profile_page_css() {
 .edit-profile-node:hover {
     color: #fff;
     border-color: var(--terminal-magenta);
-    background: rgba(182,8,201,0.1);
+    background: rgba(60,8,70,0.9);
 }
 .edit-profile-node svg { flex-shrink: 0; }
 
@@ -988,7 +1489,7 @@ function gend_society_profile_page_css() {
 .gdc-ppe-modal {
     position: fixed;
     inset: 0;
-    z-index: 2147483647; /* max 32-bit int — beats all themes/plugins */
+    z-index: 2147483640; /* just under the gend.me chat (2147483647), so the chat bar stays usable while editing */
     display: flex;
     flex-direction: column;
     background: #0d0d1a;
@@ -2695,6 +3196,11 @@ function gend_society_member_groups_tabs_open() {
 
     }
 
+    /* Board tabs promoted into the top row (owner 2026-12-01): the board's own row is hidden. */
+    .gs-member-groups-wrap.gs-pm-promoted .gs-member-groups-panel[data-gs-panel="projects"] nav.psoo-pm-tabs,
+    .gs-member-groups-wrap.gs-pm-promoted .gs-member-groups-panel[data-gs-panel="projects"] .gs-pm-menu-toggle { display: none !important; }
+    .gs-member-groups-tab.gs-pm-top-tab .gs-tab-icon .dashicons { width: 18px; height: 18px; font-size: 18px; line-height: 1; }
+
     /* ── My Projects: collapsible PM dashboard menu on phones ─────────────
        The PM dashboard nav (nav.psoo-pm-tabs — Consult / Developers /
        Proposals / Projects / My Tasks / …) stacks ~350px of buttons on a
@@ -2912,16 +3418,29 @@ function gend_society_member_groups_tabs_open() {
     /* Activity panel — native glass-card feed (the old iframe embed was
        slow and leaked the backend header chrome). */
     .gs-profile-activity__list { display: flex; flex-direction: column; gap: 12px; }
-    .gs-act-frame-shell { position: relative; }
+    .gs-act-frame-shell {
+        position: relative; overflow: hidden;
+        border-radius: 22px; border: 1px solid rgba(255,255,255,.09);
+        background: radial-gradient(600px 300px at 0% 0%, rgba(182,8,201,.10), transparent 70%), radial-gradient(520px 280px at 100% 100%, rgba(0,210,255,.07), transparent 70%), rgba(7,9,14,.72);
+        box-shadow: 0 30px 80px -40px rgba(0,0,0,.8);
+    }
     .gs-act-frame {
-        width: 100%; border: 0; display: block; min-height: 680px;
-        border-radius: 14px; background: transparent;
-        opacity: 0; transition: opacity .4s ease;
+        width: 100%; border: 0; display: block;
+        height: calc(100vh - var(--gs-header-h, 64px) - 96px);
+        height: calc(100dvh - var(--gs-header-h, 64px) - 96px);
+        min-height: 520px; max-height: 1400px;
+        background: transparent;
+        opacity: 0; transition: opacity .35s ease;
     }
     .gs-act-frame.is-ready { opacity: 1; }
     .gs-act-frame-loading {
+        position: absolute; inset: 0; z-index: 1;
         display: flex; align-items: center; gap: 10px; justify-content: center;
-        padding: 46px 0; color: #94a3b8; font-size: 0.9rem;
+        color: #94a3b8; font-size: 0.9rem;
+    }
+    @media (max-width: 720px) {
+        .gs-act-frame-shell { border-radius: 16px; }
+        .gs-act-frame { height: calc(100dvh - var(--gs-header-h, 56px) - 70px); min-height: 440px; }
     }
     .gs-act-frame-loading[hidden] { display: none; }
     .gs-act-frame-spinner {
@@ -3192,22 +3711,21 @@ function gend_society_member_groups_tabs_open() {
         // The Hubs tab was removed (2026-10-16): My Projects is the default for everyone. The Hubs panel below stays
         // in the markup (hidden) because the page's BuddyPress groups loop renders into it.
         $gs_default_panel = 'projects';
+        // Memberships opens first on your own Apps page (owner 2026-11-14). Links into the project board (?tab=<board
+        // tab>, ?pm_group=) still open My Projects; ?tab=invites / sequences are switched by the script further down.
+        $gs_req_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        if ( $gs_show_memberships && empty( $_GET['pm_group'] ) && ( '' === $gs_req_tab || in_array( $gs_req_tab, array( 'invites', 'sequences', 'gs-connections' ), true ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            $gs_default_panel = 'memberships';
+        }
         ?>
         <div class="gs-member-groups-tabs" role="tablist">
-            <button type="button"
-                    class="gs-member-groups-tab<?php echo 'projects' === $gs_default_panel ? ' is-active' : ''; ?>"
-                    data-gs-panel="projects"
-                    role="tab"
-                    aria-selected="<?php echo 'projects' === $gs_default_panel ? 'true' : 'false'; ?>">
-                <span class="gs-tab-icon" aria-hidden="true"><?php echo function_exists('gend_society_get_profile_nav_icon') ? gend_society_get_profile_nav_icon('projects') : ''; ?></span>
-                <span class="gs-tab-label"><?php esc_html_e( 'My Projects', 'gend-society' ); ?></span>
-            </button>
+            <?php // Order (owner 2026-11-14): Memberships · Activity · My Projects (last). Memberships is the default panel on your own profile. ?>
             <?php if ( $gs_show_memberships ) : ?>
             <button type="button"
-                    class="gs-member-groups-tab"
+                    class="gs-member-groups-tab<?php echo 'memberships' === $gs_default_panel ? ' is-active' : ''; ?>"
                     data-gs-panel="memberships"
                     role="tab"
-                    aria-selected="false">
+                    aria-selected="<?php echo 'memberships' === $gs_default_panel ? 'true' : 'false'; ?>">
                 <span class="gs-tab-icon" aria-hidden="true"><?php echo function_exists('gend_society_get_profile_nav_icon') ? gend_society_get_profile_nav_icon('memberships') : ''; ?></span>
                 <span class="gs-tab-label"><?php esc_html_e( 'Memberships', 'gend-society' ); ?></span>
             </button>
@@ -3220,10 +3738,26 @@ function gend_society_member_groups_tabs_open() {
                 <span class="gs-tab-icon" aria-hidden="true"><?php echo function_exists('gend_society_get_profile_nav_icon') ? gend_society_get_profile_nav_icon('overview') : ''; ?></span>
                 <span class="gs-tab-label"><?php esc_html_e( 'Activity', 'gend-society' ); ?></span>
             </button>
+            <?php
+            // AI Assist tab removed (owner 2026-11-14). My Connections moved to Overview (owner 2026-11-14).
+            $gs_top_extra = function_exists( 'bp_is_my_profile' ) && bp_is_my_profile();
+            // My Projects, last; its badge = the count the top Apps tab used to carry: owned app memberships + app groups
+            // joined (gend_society_apps_count(), refreshed every minute by assets/profile-board-tabs.js).
+            $gs_apps_n = ( $gs_top_extra && function_exists( 'gend_society_apps_count' ) ) ? gend_society_apps_count( bp_displayed_user_id() ) : 0;
+            ?>
+            <button type="button"
+                    class="gs-member-groups-tab<?php echo 'projects' === $gs_default_panel ? ' is-active' : ''; ?>"
+                    data-gs-panel="projects"
+                    role="tab"
+                    aria-selected="<?php echo 'projects' === $gs_default_panel ? 'true' : 'false'; ?>">
+                <span class="gs-tab-icon" aria-hidden="true"><?php echo function_exists('gend_society_get_profile_nav_icon') ? gend_society_get_profile_nav_icon('projects') : ''; ?></span>
+                <span class="gs-tab-label"><?php esc_html_e( 'My Projects', 'gend-society' ); ?></span>
+                <?php if ( $gs_top_extra ) : ?><span class="gs-apps-count" data-gs-apps-count title="<?php esc_attr_e( 'Apps you own + app groups you are in', 'gend-society' ); ?>"<?php echo $gs_apps_n ? '' : ' hidden'; ?>><?php echo $gs_apps_n > 99 ? '99+' : (int) $gs_apps_n; ?></span><?php endif; ?>
+            </button>
         </div>
 
         <?php if ( $gs_show_memberships ) : ?>
-        <div class="gs-member-groups-panel" data-gs-panel="memberships" role="tabpanel">
+        <div class="gs-member-groups-panel<?php echo 'memberships' === $gs_default_panel ? ' is-active' : ''; ?>" data-gs-panel="memberships" role="tabpanel">
             <?php
             // The shared customer-surface CSS (membership cards, subgroup tags,
             // domain-stage tags) only auto-enqueues on is_account_page(). On
@@ -3251,7 +3785,7 @@ function gend_society_member_groups_tabs_open() {
                 } else {
                     echo '<div class="gs-ms-empty"><span class="gs-ms-empty__ico" aria-hidden="true">' . $gs_ms_ico( 'notifications' ) . '</span>' // phpcs:ignore
                         . '<strong>' . esc_html__( 'No pending invitations', 'gend-society' ) . '</strong>'
-                        . '<span>' . esc_html__( 'When a hub invites you to join, it will appear here to accept or decline.', 'gend-society' ) . '</span></div>';
+                        . '<span>' . esc_html__( 'When a web app invites you to join, it will appear here to accept or decline.', 'gend-society' ) . '</span></div>';
                 }
                 ?>
             </div>
@@ -3288,7 +3822,7 @@ function gend_society_member_hub_invites_html() {
                 </div>
                 <div class="gs-hub-invite-card__meta">
                     <strong><a href="<?php bp_group_permalink(); ?>"><?php bp_group_name(); ?></a></strong>
-                    <span><?php esc_html_e( 'invited you to join this hub', 'gend-society' ); ?></span>
+                    <span><?php esc_html_e( 'invited you to join this web app', 'gend-society' ); ?></span>
                 </div>
                 <div class="gs-hub-invite-card__actions">
                     <a class="gs-hub-invite-accept" href="<?php bp_group_accept_invite_link(); ?>"><?php esc_html_e( 'Accept', 'gend-society' ); ?></a>
@@ -3300,6 +3834,62 @@ function gend_society_member_hub_invites_html() {
         <?php endif; ?>
         <?php
     return ob_get_clean();
+}
+
+/**
+ * The member's private workspace group (hidden BuddyPress group, member is its only admin), created on first need.
+ * Created quietly: the postings "created a group" action and the content-campaign group-join unlock are not credited
+ * for it, since it is not a real group launch. Group meta _gend_personal_workspace = owner id; user meta
+ * _gend_personal_workspace_group = group id. Returns 0 when groups are unavailable.
+ */
+function gend_society_personal_workspace_group( $user_id ) {
+    $user_id = (int) $user_id;
+    if ( $user_id < 1 || ! function_exists( 'groups_create_group' ) ) return 0;
+    $gid = (int) get_user_meta( $user_id, '_gend_personal_workspace_group', true );
+    if ( $gid && function_exists( 'groups_get_group' ) ) {
+        $g = groups_get_group( $gid );
+        if ( ! empty( $g->id ) && groups_is_user_member( $user_id, $gid ) ) return $gid;
+    }
+    if ( ! wp_cache_add( 'gs_ws_lock_' . $user_id, 1, 'gend_society', 30 ) ) return 0; // another request is creating it
+    $user = get_userdata( $user_id );
+    if ( ! $user ) return 0;
+    $quiet = array(
+        array( 'groups_created_group', 'EM_Postings', 'hook_group' ),
+        array( 'bp_groups_member_after_save', 'Gend_CC_Adapter_Gated', 'on_bp_group_member_added' ),
+    );
+    $removed = array();
+    global $wp_filter;
+    foreach ( $quiet as $q ) {
+        if ( empty( $wp_filter[ $q[0] ] ) ) continue;
+        foreach ( $wp_filter[ $q[0] ]->callbacks as $prio => $cbs ) {
+            foreach ( $cbs as $cb ) {
+                $f = $cb['function'];
+                if ( is_array( $f ) && $f[1] === $q[2] && ( is_object( $f[0] ) ? $f[0] instanceof $q[1] : $f[0] === $q[1] ) ) {
+                    remove_action( $q[0], $f, $prio );
+                    $removed[] = array( $q[0], $f, $prio, $cb['accepted_args'] );
+                }
+            }
+        }
+    }
+    /* translators: %s: member display name */
+    $name = sprintf( __( "%s's Workspace", 'gend-society' ), $user->display_name );
+    $gid  = (int) groups_create_group( array(
+        'creator_id'   => $user_id,
+        'name'         => $name,
+        'description'  => __( 'Your private workspace for personal projects.', 'gend-society' ),
+        'slug'         => groups_check_slug( sanitize_title( $user->user_nicename . '-workspace' ) ),
+        'status'       => 'hidden',
+        'enable_forum' => 0,
+    ) );
+    foreach ( $removed as $r ) {
+        add_action( $r[0], $r[1], $r[2], $r[3] );
+    }
+    wp_cache_delete( 'gs_ws_lock_' . $user_id, 'gend_society' );
+    if ( ! $gid ) return 0;
+    groups_update_groupmeta( $gid, '_gend_personal_workspace', $user_id );
+    groups_update_groupmeta( $gid, 'invite_status', 'admins' );
+    update_user_meta( $user_id, '_gend_personal_workspace_group', $gid );
+    return $gid;
 }
 
 function gend_society_member_groups_tabs_close() {
@@ -3325,6 +3915,11 @@ function gend_society_member_groups_tabs_close() {
         if ( ! empty( $result['groups'] ) ) {
             $group_id = (int) $result['groups'][0]->id;
         }
+    }
+    // Every member has a Projects dashboard (owner, 2026-11-12): on their own profile, a member in no group yet gets a
+    // private workspace group of their own to hold personal projects.
+    if ( ! $group_id && function_exists( 'bp_is_my_profile' ) && bp_is_my_profile() ) {
+        $group_id = gend_society_personal_workspace_group( get_current_user_id() );
     }
     ?>
         </div><!-- /panel:groups -->
@@ -3407,7 +4002,7 @@ function gend_society_member_groups_tabs_close() {
         })();
         </script>
 
-        <div class="gs-member-groups-panel is-active" data-gs-panel="projects" role="tabpanel">
+        <div class="gs-member-groups-panel<?php echo 'projects' === $gs_default_panel ? ' is-active' : ''; ?>" data-gs-panel="projects" role="tabpanel">
             <?php
             if ( $group_id && shortcode_exists( 'psoo_pm_group_projects' ) ) {
                 // The native PM board in profile scope: the viewer's workspaces across their groups with a group
@@ -3423,15 +4018,11 @@ function gend_society_member_groups_tabs_close() {
 
         <div class="gs-member-groups-panel" data-gs-panel="activity" role="tabpanel">
             <?php
-            // Full Youzify activity feed — iframes the member's own
-            // /activity/ page with ?gdc_tab_only=1. The chrome stripper
-            // removes header/nav/sidebar and the same hook injects a glass
-            // restyle for the feed, so every Youzify feature stays live
-            // (wall post form, reactions, comments, edit-activity, GIFs,
-            // filters) with its own JS stack. src is assigned on first tab
-            // activation so the profile page doesn't pay the load until the
-            // member opens the tab; the frame then auto-sizes to its
-            // content (same origin) so the profile scrolls as one surface.
+            // The member's activity feed IN the tab (owner 2026-11-20: no iframe, one scrollbar). The feed page
+            // (/activity/<filter>/?gdc_tab_only=1&gs_act_native=1) is fetched and its content mounted here; every filter,
+            // hub chip, "Show" choice and Load more is fetched the same way and only the feed is swapped, so the page
+            // never reloads. div.activity is in the page from the start because BuddyPress binds its comment /
+            // favourite handlers to it on load.
             $gs_act_url = '';
             if ( $displayed_user_id > 0 ) {
                 if ( function_exists( 'bp_members_get_user_url' ) ) {
@@ -3440,29 +4031,82 @@ function gend_society_member_groups_tabs_close() {
                     $gs_act_url = bp_core_get_user_domain( $displayed_user_id );
                 }
                 if ( $gs_act_url ) {
-                    // Opens on the Integration Hubs (groups) filter — the first one.
-                    $gs_act_url = add_query_arg( 'gdc_tab_only', '1', trailingslashit( $gs_act_url ) . 'activity/groups/' );
+                    // Opens on the Web apps (groups) filter — the first one.
+                    $gs_act_url = add_query_arg( array( 'gdc_tab_only' => '1', 'gs_act_native' => '1' ), trailingslashit( $gs_act_url ) . 'activity/groups/' );
                 }
             }
-            if ( $gs_act_url ) :
+            $gs_act_side = $gs_act_url && is_user_logged_in() && function_exists( 'bp_is_my_profile' ) && bp_is_my_profile() && function_exists( 'gend_society_invite_cta_html' );
+            if ( $gs_act_url ) gend_society_render_act_native( $gs_act_url, $gs_act_side );
             ?>
-            <div class="gs-profile-activity gs-profile-activity--youzify" data-gs-activity>
-                <div class="gs-act-frame-shell" data-gs-act-shell>
-                    <div class="gs-act-frame-loading" data-gs-act-loading>
-                        <span class="gs-act-frame-spinner" aria-hidden="true"></span>
-                        <?php esc_html_e( 'Loading activity…', 'gend-society' ); ?>
-                    </div>
-                    <iframe class="gs-act-frame" data-gs-act-frame
-                            data-src="<?php echo esc_url( $gs_act_url ); ?>"
-                            title="<?php esc_attr_e( 'Activity feed', 'gend-society' ); ?>"
-                            referrerpolicy="same-origin"></iframe>
-                </div>
-            </div>
-            <?php endif; ?>
         </div><!-- /panel:activity -->
+
+        <script>
+        // AI Assist (the board's Sequences panel) is removed from the Apps page (owner 2026-11-14): drop the board's
+        // Sequences tab + panel so it doesn't reappear under My Projects.
+        (function () {
+            function moveSeq() {
+                var app = document.getElementById('psoo-pm-app');
+                if (!app) return false;
+                var p = app.querySelector('.psoo-pm-panels > .psoo-pm-panel[data-panel="sequences"]');
+                var t = app.querySelector('.psoo-pm-tabs > .psoo-pm-tab[data-tab="sequences"]');
+                if (!p && !t) return false;
+                var wasActive = p && p.classList.contains('psoo-pm-panel--active');
+                if (p) p.remove();
+                if (t) t.remove();
+                if (wasActive) {
+                    var first = app.querySelector('.psoo-pm-tabs > .psoo-pm-tab');
+                    if (first) first.click();
+                }
+                return true;
+            }
+            function openFromUrl() {
+                var tab = new URLSearchParams(location.search).get('tab');
+                if (tab === 'invites') { // group invitation links: Projects › Memberships › Invitations
+                    var mb = document.querySelector('.gs-member-groups-tab[data-gs-panel="memberships"]');
+                    if (mb) setTimeout(function () {
+                        mb.click();
+                        var it = document.querySelector('.gs-ms-tab[data-gs-ms="invites"]');
+                        if (it) it.click();
+                    }, 0);
+                    return;
+                }
+                if (tab === 'gs-connections') { // My Connections is an Overview sub-tab now (owner 2026-11-14)
+                    location.replace(<?php echo wp_json_encode( trailingslashit( bp_displayed_user_domain() ) ); ?> + '#connections');
+                    return;
+                }
+                // 2026-12-01 (owner: contract notifications landed with every tab closed): a board tab such as
+                // ?tab=dash-developers (Contracts) or dash-consult (Sales) opens through its top-row button once the
+                // board tabs are promoted (gsPromotePmTabs), else through My Projects and the board's own tab.
+                if (tab && /^[a-z0-9_-]+$/i.test(tab)) {
+                    var n = 0;
+                    (function openBoardTab() {
+                        var top = document.querySelector('.gs-member-groups-tab[data-gs-pm-tab="' + tab + '"]');
+                        if (top) { if (!top.classList.contains('is-active')) top.click(); return; }
+                        var sub = document.querySelector('.gs-member-groups-panel[data-gs-panel="projects"] nav.psoo-pm-tabs .psoo-pm-tab[data-tab="' + tab + '"]');
+                        var mp = document.querySelector('.gs-member-groups-tab[data-gs-panel="projects"]:not([data-gs-pm-tab])');
+                        if (sub && mp && n > 8) { mp.click(); setTimeout(function () { sub.click(); }, 60); return; }
+                        if (++n < 40) setTimeout(openBoardTab, 250);
+                    })();
+                }
+            }
+            function boot() { moveSeq(); openFromUrl(); }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+            new MutationObserver(function () { var a = document.getElementById('psoo-pm-app'); if (a && a.querySelector('.psoo-pm-panel[data-panel="sequences"]')) moveSeq(); })
+                .observe(document.documentElement, { childList: true, subtree: true });
+        })();
+        </script>
+        <style>
+        .gs-member-groups-tab .gs-board-counts { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
+        .gs-member-groups-tab .gs-board-counts:empty { display: none; }
+        /* My Projects count (was on the top Apps tab): magenta outline pill like the top nav's count badge */
+        .gs-member-groups-tab .gs-apps-count { min-width: 22px; height: 22px; padding: 0 7px; margin-left: 4px; box-sizing: border-box; border-radius: 999px; display: inline-grid; place-items: center;
+            font: 800 .7rem/1 Inter, system-ui, sans-serif; letter-spacing: 0; color: #e879f9; background: rgba(182,8,201,.14); border: 1px solid rgba(182,8,201,.6); box-shadow: 0 0 10px rgba(182,8,201,.35); }
+        .gs-member-groups-tab .gs-apps-count[hidden] { display: none; }
+        </style>
 
     </div><!-- /.gs-member-groups-wrap -->
 
+    <?php gend_society_act_native_js(); ?>
     <script>
     (function () {
         var wrap = document.currentScript ? document.currentScript.closest('.gs-member-groups-wrap') : null;
@@ -3573,52 +4217,89 @@ function gend_society_member_groups_tabs_close() {
         setTimeout( gsPmMenuCollapse, 600 );
         setTimeout( gsPmMenuCollapse, 2000 );
 
-        // ── Activity feed: lazy-boot the full Youzify /activity/ iframe on
-        // first tab activation, then keep it sized to its content (same
-        // origin) so the profile page scrolls as one surface. If the
-        // document ever becomes unreadable, the CSS min-height + internal
-        // scroll keep the feed usable.
-        var act = wrap.querySelector('[data-gs-activity]');
-        if ( act ) {
-            var actFrame   = act.querySelector('[data-gs-act-frame]');
-            var actLoading = act.querySelector('[data-gs-act-loading]');
-            var actSizer   = null;
-            function gsActSize() {
-                if ( ! actFrame ) return;
-                try {
-                    var doc = actFrame.contentDocument;
-                    if ( ! doc || ! doc.body ) return;
-                    var h = Math.max(
-                        doc.body.scrollHeight,
-                        doc.documentElement ? doc.documentElement.scrollHeight : 0
-                    );
-                    if ( h > 200 ) actFrame.style.height = ( h + 40 ) + 'px';
-                } catch ( e ) { /* keep CSS fallback height */ }
-            }
-            function gsActBoot() {
-                if ( ! actFrame || actFrame.getAttribute('src') ) return;
-                actFrame.addEventListener('load', function () {
-                    if ( actLoading ) actLoading.hidden = true;
-                    actFrame.classList.add('is-ready');
-                    gsActSize();
-                    // Comments, Load More and lightboxes change the document
-                    // height at any time — keep polling while the tab lives.
-                    if ( ! actSizer ) actSizer = window.setInterval( gsActSize, 900 );
+        // ── Board tabs in the top row (owner 2026-12-01): My Tasks, Workspace, Sales, Contracts, Calendar… replace the
+        // My Projects tab. Each top button opens the projects panel (through the hidden My Projects button, so the
+        // panel logic stays the same) and then the board's own tab (pm-admin.js switches it, as before). Tabs added
+        // to the board later (Calendar, profile-board-tabs.js) appear too; the board's own tab row is hidden.
+        function gsPromotePmTabs() {
+            var panel = wrap.querySelector('.gs-member-groups-panel[data-gs-panel="projects"]');
+            var mp    = wrap.querySelector('.gs-member-groups-tab[data-gs-panel="projects"]:not([data-gs-pm-tab])');
+            var nav   = panel ? panel.querySelector('nav.psoo-pm-tabs') : null;
+            if ( ! panel || ! mp || ! nav ) return;
+            var row = mp.parentNode;
+            wrap.classList.add('gs-pm-promoted');
+            mp.style.setProperty('display', 'none', 'important'); // [hidden] loses to the tab's own display rule
+            var badge = mp.querySelector('[data-gs-apps-count]');
+
+            function top( slug ) { return row.querySelector('.gs-member-groups-tab[data-gs-pm-tab="' + slug + '"]'); }
+            function paint() {
+                var onProjects = panel.classList.contains('is-active');
+                var cur = nav.querySelector('.psoo-pm-tab--active');
+                var slug = cur ? cur.getAttribute('data-tab') : '';
+                row.querySelectorAll('.gs-member-groups-tab[data-gs-pm-tab]').forEach(function ( b ) {
+                    var on = onProjects && b.getAttribute('data-gs-pm-tab') === slug;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-selected', on ? 'true' : 'false');
                 });
-                actFrame.src = actFrame.getAttribute('data-src');
             }
-            var actTab = wrap.querySelector('.gs-member-groups-tab[data-gs-panel="activity"]');
-            if ( actTab ) actTab.addEventListener('click', gsActBoot);
-            var actPanel = wrap.querySelector('.gs-member-groups-panel[data-gs-panel="activity"]');
-            if ( actPanel && actPanel.classList.contains('is-active') ) gsActBoot();
-            // Prefetch during idle time after the profile settles, so the
-            // feed is already loaded (or loading) when the tab is clicked.
-            if ( 'requestIdleCallback' in window ) {
-                window.requestIdleCallback( gsActBoot, { timeout: 6000 } );
-            } else {
-                window.setTimeout( gsActBoot, 3000 );
+            function sync() {
+                nav.querySelectorAll('.psoo-pm-tab[data-tab]').forEach(function ( sub ) {
+                    var slug = sub.getAttribute('data-tab');
+                    if ( slug === 'gs-calendar' ) return; // a header icon now (between notifications and settings)
+                    if ( top( slug ) ) return;
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'gs-member-groups-tab gs-pm-top-tab';
+                    b.setAttribute('role', 'tab');
+                    b.setAttribute('aria-selected', 'false');
+                    b.setAttribute('data-gs-pm-tab', slug);
+                    var ico = sub.querySelector('.dashicons');
+                    b.innerHTML = '<span class="gs-tab-icon" aria-hidden="true">' + ( ico ? ico.outerHTML : '' ) + '</span><span class="gs-tab-label"></span>';
+                    b.querySelector('.gs-tab-label').textContent = sub.textContent.replace(/\s+/g, ' ').trim();
+                    b.addEventListener('click', function () {
+                        if ( ! panel.classList.contains('is-active') ) mp.click();
+                        var s = nav.querySelector('.psoo-pm-tab[data-tab="' + slug + '"]');
+                        if ( s && ! s.classList.contains('psoo-pm-tab--active') ) s.click();
+                        setTimeout( paint, 30 );
+                    });
+                    row.insertBefore( b, mp );
+                });
+                // The apps count that My Projects carried goes on Workspace.
+                var ws = top('projects');
+                if ( badge && ws && badge.parentNode !== ws ) ws.appendChild( badge );
+                // Order (owner 2026-12-01): Sales · Contracts (when the member has them) · Memberships · Workspace ·
+                // Activity · My Tasks · the rest.
+                var byLabel = function ( l ) {
+                    var hit = null;
+                    row.querySelectorAll('.gs-pm-top-tab').forEach(function ( b ) {
+                        var t = b.querySelector('.gs-tab-label');
+                        if ( ! hit && t && t.textContent.trim().toLowerCase() === l ) hit = b;
+                    });
+                    return hit;
+                };
+                [ byLabel('sales'), byLabel('contracts'), row.querySelector('.gs-member-groups-tab[data-gs-panel="memberships"]'), ws,
+                  row.querySelector('.gs-member-groups-tab[data-gs-panel="activity"]'), top('my-tasks') ]
+                    .filter(Boolean).reverse().forEach(function ( el ) { row.insertBefore( el, row.firstChild ); });
+                paint();
             }
+            if ( row.__gsPmPromoted ) { sync(); return; }
+            row.__gsPmPromoted = true;
+            sync();
+            new MutationObserver( sync ).observe( nav, { childList: true } );
+            new MutationObserver( paint ).observe( nav, { subtree: true, attributes: true, attributeFilter: [ 'class' ] } );
+            new MutationObserver( paint ).observe( panel, { attributes: true, attributeFilter: [ 'class' ] } );
         }
+        gsPromotePmTabs();
+        setTimeout( gsPromotePmTabs, 600 );
+        setTimeout( gsPromotePmTabs, 2000 );
+
+        // ── Activity feed, in the tab (2026-11-20): window.gsActNativeMount, printed by gend_society_act_native_js().
+        if ( window.gsActNativeMount ) window.gsActNativeMount( wrap.querySelector('[data-gs-activity]'), {
+            tab: wrap.querySelector('.gs-member-groups-tab[data-gs-panel="activity"]'),
+            panel: wrap.querySelector('.gs-member-groups-panel[data-gs-panel="activity"]'),
+            strip: ( tabs[0] && tabs[0].parentElement ) || null,
+            prefetch: true
+        } );
 
         // ── Brute-force full-width — walk up from our wrap to <body> and
         // force every ancestor to width:100% / max-width:none via inline
@@ -3707,7 +4388,7 @@ function gend_society_tab_only_body_class( $classes ) {
 
 add_action( 'wp_head', 'gend_society_tab_only_strip_chrome', 999 );
 function gend_society_tab_only_strip_chrome() {
-    if ( empty( $_GET['gdc_tab_only'] ) ) return;
+    if ( empty( $_GET['gdc_tab_only'] ) || gend_society_act_native_req() ) return;
     ?>
     <style id="gdc-tab-only-strip">
         body.gdc-tab-only #wpadminbar,
@@ -3753,138 +4434,437 @@ function gend_society_tab_only_strip_chrome() {
         body.gdc-tab-only html { padding-top: 0 !important; margin-top: 0 !important; }
         body.gdc-tab-only #buddypress { padding: 12px 14px !important; }
 
-        /* ── Activity feed glass restyle (App Projects → Activity iframe) ──
-           Only activity-page markup matches these selectors, so other
-           gdc_tab_only surfaces (settings popup) are unaffected. The
-           `html body` prefix out-specifies Youzify_Styling's `body .x`
-           emissions without needing load-order luck. */
-        html body.gdc-tab-only ::-webkit-scrollbar { width: 8px; height: 8px; }
-        html body.gdc-tab-only ::-webkit-scrollbar-thumb { background: rgba(110,193,228,.35); border-radius: 999px; }
-        html body.gdc-tab-only ::-webkit-scrollbar-track { background: transparent; }
+<?php echo gend_society_act_feed_css(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static CSS ?>
+        /* ── Activity: invite sidebar layout + Integration Hubs chips / Post to (2026-11-12) ── */
+        html body.gdc-tab-only.activity.gs-act-side-on #youzify,
+        html body.gdc-tab-only.activity.gs-act-side-on #youzify-bp,
+        html body.gdc-tab-only.activity.gs-act-side-on .youzify-content,
+        html body.gdc-tab-only.activity.gs-act-side-on .youzify-page-main-content,
+        html body.gdc-tab-only.activity.gs-act-side-on .youzify-right-sidebar-layout { overflow: visible !important; }
+        html body.gdc-tab-only.activity.gs-act-side-on .youzify-page-main-content {
+            max-width: 1180px !important; margin: 0 auto !important; padding: 18px 18px 40px !important; box-sizing: border-box !important; display: block !important;
+        }
+        html body.gdc-tab-only.activity.gs-act-side-on .gs-act-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 24px; align-items: start; }
+        html body.gdc-tab-only.activity.gs-act-side-on .gs-act-main { min-width: 0; }
+        html body.gdc-tab-only.activity.gs-act-side-on .gs-act-side { position: sticky; top: 16px; }
+        html body.gdc-tab-only.activity.gs-act-side-on .gs-act-main .youzify-main-column,
+        html body.gdc-tab-only.activity.gs-act-side-on .gs-act-main #buddypress { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+        html body.gdc-tab-only.activity.gs-act-side-on .gs-act-main .youzify-right-sidebar-layout { display: block !important; width: auto !important; margin: 0 !important; padding: 0 !important; }
+        html body.gdc-tab-only.activity.gs-act-side-on #subnav.item-list-tabs { max-width: none !important; margin: 0 0 16px !important; }
+        @media (max-width: 1000px) {
+            html body.gdc-tab-only.activity.gs-act-side-on .gs-act-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+            html body.gdc-tab-only.activity.gs-act-side-on .gs-act-side { position: static; order: -1; }
+        }
+        @media (max-width: 600px) {
+            html body.gdc-tab-only.activity.gs-act-side-on .youzify-page-main-content { padding: 10px 10px 30px !important; }
+        }
 
-        /* Wall post form */
-        html body.gdc-tab-only .youzify-wall-form {
-            background: rgba(12,16,44,.62) !important;
-            border: 1px solid rgba(110,193,228,.2) !important;
-            border-radius: 16px !important;
-            box-shadow: 0 14px 40px rgba(0,0,0,.35) !important;
-            overflow: hidden;
+    </style>
+    <?php
+}
+
+/**
+ * Activity feed styles (glass cards, filter bar, composer, hub chips). Written for the framed page
+ * (html body.gdc-tab-only.activity); gend_society_act_feed_css_native() scopes the same rules to the Apps › Activity tab.
+ */
+function gend_society_act_feed_css() {
+    return <<<'EOCSS'
+        /* ── Activity feed (Projects → Activity frame), restyled 2026-11-12 ──
+           A centred feed column of glass cards. Only activity-page markup matches (body.activity), so other
+           gdc_tab_only surfaces (settings popup) are unaffected. `html body` out-specifies Youzify_Styling's
+           `body .x` rules without depending on load order. */
+        html:has(body.gdc-tab-only.activity) { scrollbar-gutter: stable; background: transparent !important; }
+        html body.gdc-tab-only ::-webkit-scrollbar { width: 8px; height: 8px; }
+        html body.gdc-tab-only ::-webkit-scrollbar-thumb { background: rgba(148,163,184,.28); border-radius: 999px; }
+        html body.gdc-tab-only ::-webkit-scrollbar-track { background: transparent; }
+        html body.gdc-tab-only.activity { font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif !important; color: #cbd5e1; }
+        html body.gdc-tab-only.activity #youzify,
+        html body.gdc-tab-only.activity #youzify-bp,
+        html body.gdc-tab-only.activity .youzify-main-column { background: transparent !important; }
+        html body.gdc-tab-only.activity #buddypress,
+        html body.gdc-tab-only.activity .youzify-main-column {
+            max-width: 800px !important; margin: 0 auto !important; padding: 18px 18px 40px !important; float: none !important; box-sizing: border-box !important;
         }
-        html body.gdc-tab-only .youzify-wall-content,
-        html body.gdc-tab-only .youzify-wall-options,
-        html body.gdc-tab-only .youzify-wall-footer,
-        html body.gdc-tab-only .youzify-form-attachments,
-        html body.gdc-tab-only .youzify-form-tools {
-            background: transparent !important;
-            border-color: rgba(110,193,228,.14) !important;
+        html body.gdc-tab-only.activity .youzify-main-column #buddypress { padding: 0 !important; }
+
+        /* Filter bar: segmented pills + "Show" select */
+        html body.gdc-tab-only.activity #subnav.item-list-tabs {
+            background: rgba(11,14,20,.6) !important; border: 1px solid rgba(255,255,255,.08) !important;
+            border-radius: 18px !important; padding: 8px !important; margin: 18px auto 16px !important; max-width: 764px; box-shadow: none !important;
         }
-        html body.gdc-tab-only .youzify-wall-options a,
-        html body.gdc-tab-only .youzify-wall-options li,
-        html body.gdc-tab-only .youzify-form-tool { color: #94a3b8 !important; }
-        html body.gdc-tab-only .youzify-wall-textarea,
-        html body.gdc-tab-only .youzify-wall-form textarea {
-            background: rgba(8,12,32,.55) !important;
-            color: #e8f0ff !important;
-            border: 1px solid rgba(110,193,228,.18) !important;
-            border-radius: 12px !important;
+        html body.gdc-tab-only.activity #subnav.item-list-tabs > ul {
+            display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 !important; padding: 0 !important; float: none !important; width: 100%;
         }
-        html body.gdc-tab-only .youzify-wall-form ::placeholder { color: #64748b !important; }
-        html body.gdc-tab-only .youzify-wall-form input[type="submit"],
-        html body.gdc-tab-only .youzify-wall-form button[type="submit"] {
-            background: linear-gradient(135deg, #6ec1e4, #b608c9) !important;
-            color: #fff !important; border: 0 !important; border-radius: 999px !important;
+        html body.gdc-tab-only.activity #subnav.item-list-tabs > ul > li { float: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+        html body.gdc-tab-only.activity #subnav.item-list-tabs > ul > li > a {
+            display: inline-flex !important; align-items: center; height: 34px; padding: 0 14px !important; border-radius: 999px !important;
+            font-size: 12px !important; font-weight: 700 !important; letter-spacing: .02em; text-transform: none !important;
+            color: #94a3b8 !important; background: transparent !important; border: 1px solid transparent !important; transition: color .2s, background .2s, border-color .2s;
         }
+        html body.gdc-tab-only.activity #subnav.item-list-tabs > ul > li > a:hover { color: #fff !important; background: rgba(255,255,255,.05) !important; }
+        html body.gdc-tab-only.activity #subnav.item-list-tabs > ul > li.selected > a,
+        html body.gdc-tab-only.activity #subnav.item-list-tabs > ul > li.current > a {
+            color: #fff !important; background: linear-gradient(135deg, rgba(182,8,201,.55), rgba(59,130,246,.45)) !important; border-color: rgba(255,255,255,.14) !important;
+            box-shadow: 0 8px 22px -10px rgba(182,8,201,.8);
+        }
+        html body.gdc-tab-only.activity #subnav #activity-filter-select { margin-left: auto !important; display: flex !important; align-items: center; gap: 8px; }
+        html body.gdc-tab-only.activity #subnav #activity-filter-select label { color: #64748b !important; font-size: 12px !important; font-weight: 600; margin: 0 !important; }
+        html body.gdc-tab-only.activity #subnav #activity-filter-select .nice-select,
+        html body.gdc-tab-only.activity #subnav #activity-filter-select select {
+            height: 34px !important; line-height: 32px !important; border-radius: 999px !important; padding: 0 30px 0 14px !important;
+            background: rgba(255,255,255,.04) !important; border: 1px solid rgba(255,255,255,.1) !important; color: #e2e8f0 !important; font-size: 12px !important; float: none !important;
+        }
+        html body.gdc-tab-only.activity #subnav .nice-select .list {
+            background: #0d1220 !important; border: 1px solid rgba(255,255,255,.1) !important; border-radius: 14px !important;
+            box-shadow: 0 24px 60px rgba(0,0,0,.6) !important; right: 0; left: auto !important; max-height: 320px; overflow-y: auto; z-index: 50;
+        }
+        html body.gdc-tab-only.activity #subnav .nice-select .option { color: #cbd5e1 !important; font-size: 13px !important; line-height: 36px !important; min-height: 36px !important; }
+        html body.gdc-tab-only.activity #subnav .nice-select .option:hover,
+        html body.gdc-tab-only.activity #subnav .nice-select .option.focus,
+        html body.gdc-tab-only.activity #subnav .nice-select .option.selected { background: rgba(182,8,201,.18) !important; color: #fff !important; }
+
+        /* Composer */
+        html body.gdc-tab-only.activity #youzify-wall-form.youzify-wall-form {
+            background: rgba(11,14,20,.72) !important; border: 1px solid rgba(255,255,255,.09) !important; border-radius: 22px !important;
+            box-shadow: 0 20px 50px -30px rgba(0,0,0,.8) !important; overflow: visible !important; margin: 0 0 18px !important;
+        }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-options {
+            display: flex !important; flex-wrap: wrap; gap: 6px; padding: 12px 14px !important; margin: 0 !important;
+            background: transparent !important; border: 0 !important; border-bottom: 1px solid rgba(255,255,255,.07) !important;
+        }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-opts-item { width: auto !important; min-width: 0 !important; max-width: none !important; flex: 0 0 auto !important; margin: 0 !important; padding: 0 !important; float: none !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-opts-item label.youzify-btn {
+            display: inline-flex !important; align-items: center; gap: 6px; width: auto !important; min-width: 0 !important; height: 32px; margin: 0 !important; padding: 0 12px !important;
+            border-radius: 999px !important; font-size: 12px !important; font-weight: 600 !important; text-transform: none !important;
+            color: #94a3b8 !important; background: rgba(255,255,255,.04) !important; border: 1px solid rgba(255,255,255,.08) !important; box-shadow: none !important; cursor: pointer;
+        }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-opts-item label.youzify-btn i { color: inherit !important; margin: 0 !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-opts-item label.youzify-btn:hover { color: #fff !important; border-color: rgba(255,255,255,.18) !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-opts-item input:checked + label.youzify-btn {
+            color: #fff !important; background: linear-gradient(135deg, rgba(182,8,201,.5), rgba(59,130,246,.4)) !important; border-color: rgba(255,255,255,.16) !important;
+        }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-content { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px !important; background: transparent !important; border: 0 !important; flex-wrap: wrap; }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-author { flex: 0 0 auto; margin: 0 !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-author { position: static !important; width: 42px !important; height: 42px !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-author img { position: static !important; width: 42px !important; height: 42px !important; border-radius: 50% !important; margin: 0 !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form #whats-new { padding: 12px 14px !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-textarea,
+        html body.gdc-tab-only.activity #youzify-wall-form.youzify-wall-form textarea {
+            flex: 1 1 260px; min-height: 64px !important; padding: 12px 14px !important; margin: 0 !important;
+            background: rgba(255,255,255,.035) !important; color: #f1f5f9 !important; font-size: 15px !important; line-height: 1.5 !important;
+            border: 1px solid rgba(255,255,255,.08) !important; border-radius: 16px !important; box-shadow: none !important; resize: vertical;
+        }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-textarea:focus { border-color: rgba(182,8,201,.5) !important; outline: none !important; box-shadow: 0 0 0 3px rgba(182,8,201,.15) !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form.youzify-wall-form ::placeholder { color: #64748b !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-custom-form input,
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-custom-form textarea {
+            background: rgba(255,255,255,.035) !important; color: #f1f5f9 !important; border: 1px solid rgba(255,255,255,.08) !important; border-radius: 12px !important;
+        }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-actions {
+            display: flex !important; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+            padding: 10px 16px 14px !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,.06) !important;
+        }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-form-tools { display: flex !important; align-items: center; gap: 4px; background: transparent !important; float: none !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-privacy-tool .nice-select,
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-privacy-tool select {
+            height: 36px !important; line-height: 34px !important; border-radius: 999px !important; padding: 0 30px 0 14px !important;
+            background: rgba(255,255,255,.04) !important; border: 1px solid rgba(255,255,255,.1) !important; color: #e2e8f0 !important; font-size: 12.5px !important;
+        }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-privacy-tool .nice-select .list { background: #0d1220 !important; border: 1px solid rgba(255,255,255,.1) !important; border-radius: 14px !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-privacy-tool .nice-select .option { color: #cbd5e1 !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-form-tool,
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-form-tools > * { color: #94a3b8 !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-posting-form-actions { display: flex !important; align-items: center; gap: 8px; margin-left: auto; float: none !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-posting-form-actions .nice-select,
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-posting-form-actions select {
+            height: 36px !important; line-height: 34px !important; border-radius: 999px !important; background: rgba(255,255,255,.04) !important;
+            border: 1px solid rgba(255,255,255,.1) !important; color: #e2e8f0 !important; font-size: 12px !important;
+        }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-posting-form-actions .nice-select .list { background: #0d1220 !important; border: 1px solid rgba(255,255,255,.1) !important; border-radius: 14px !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-posting-form-actions .nice-select .option { color: #cbd5e1 !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form.youzify-wall-form input[type="submit"],
+        html body.gdc-tab-only.activity #youzify-wall-form.youzify-wall-form button[type="submit"] {
+            height: 38px !important; padding: 0 22px !important; border-radius: 999px !important; border: 0 !important;
+            background: linear-gradient(135deg, #b608c9, #3b82f6) !important; color: #fff !important;
+            font-size: 12px !important; font-weight: 800 !important; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 10px 26px -10px rgba(182,8,201,.8) !important; cursor: pointer;
+        }
+        html body.gdc-tab-only.activity #youzify-wall-form.youzify-wall-form input[type="submit"]:disabled { opacity: .55 !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form .youzify-form-attachments { background: transparent !important; border-color: rgba(255,255,255,.08) !important; }
 
         /* Stream cards */
-        html body.gdc-tab-only #buddypress .activity-list > li {
-            background: rgba(12,16,44,.55) !important;
-            border: 1px solid rgba(110,193,228,.16) !important;
-            border-radius: 16px !important;
-            box-shadow: 0 10px 30px rgba(0,0,0,.3) !important;
+        html body.gdc-tab-only.activity #activity-stream { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+        html body.gdc-tab-only.activity #activity-stream > li.activity-item {
+            list-style: none; margin: 0 0 14px !important; padding: 18px 20px 14px !important; overflow: visible !important;
+            background: linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,.012)), rgba(11,14,20,.7) !important;
+            border: 1px solid rgba(255,255,255,.08) !important; border-radius: 22px !important; box-shadow: 0 18px 44px -30px rgba(0,0,0,.9) !important;
+            transition: border-color .2s ease;
         }
-        html body.gdc-tab-only .activity-content,
-        html body.gdc-tab-only .activity-inner,
-        html body.gdc-tab-only .activity-inner p,
-        html body.gdc-tab-only .activity-header { color: #cbd5e1 !important; }
-        html body.gdc-tab-only .activity-header a,
-        html body.gdc-tab-only .acomment-meta a,
-        html body.gdc-tab-only .comment-author a { color: #6ec1e4 !important; font-weight: 700; }
-        html body.gdc-tab-only .activity-time-since,
-        html body.gdc-tab-only .time-since { color: #64748b !important; }
+        html body.gdc-tab-only.activity #activity-stream > li.activity-item:hover { border-color: rgba(255,255,255,.14) !important; }
+        html body.gdc-tab-only.activity #activity-stream > li .activity-content { margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; width: auto !important; }
+        html body.gdc-tab-only.activity .activity-header { position: relative; display: flex !important; align-items: center; gap: 12px; margin: 0 0 12px !important; padding: 0 34px 0 0 !important; }
+        html body.gdc-tab-only.activity .activity-header .activity-avatar { flex: 0 0 auto; width: 44px !important; height: 44px !important; margin: 0 !important; float: none !important; }
+        html body.gdc-tab-only.activity .activity-header .activity-avatar img { width: 44px !important; height: 44px !important; border-radius: 50% !important; object-fit: cover; box-shadow: 0 0 0 2px rgba(255,255,255,.08); }
+        html body.gdc-tab-only.activity .activity-head { flex: 1 1 auto; min-width: 0; margin: 0 !important; }
+        html body.gdc-tab-only.activity .activity-head p { word-break: normal !important; overflow-wrap: anywhere; margin: 0 0 3px !important; color: #94a3b8 !important; font-size: 14px !important; line-height: 1.4 !important; }
+        html body.gdc-tab-only.activity .activity-head p a { color: #f8fafc !important; font-weight: 700 !important; }
+        html body.gdc-tab-only.activity .activity-head p a img.avatar { display: none !important; }
+        html body.gdc-tab-only.activity .youzify-timestamp-area,
+        html body.gdc-tab-only.activity .youzify-timestamp-area a,
+        html body.gdc-tab-only.activity .activity-time-since,
+        html body.gdc-tab-only.activity .time-since { color: #64748b !important; font-size: 11.5px !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: 0 !important; }
+        html body.gdc-tab-only.activity .youzify-show-item-tools {
+            position: absolute !important; top: 0; right: 0; width: 30px; height: 30px; display: grid !important; place-items: center;
+            border-radius: 50%; color: #64748b !important; cursor: pointer;
+        }
+        html body.gdc-tab-only.activity .youzify-show-item-tools:hover { background: rgba(255,255,255,.06); color: #fff !important; }
+        html body.gdc-tab-only.activity .activity-inner,
+        html body.gdc-tab-only.activity .activity-inner p { color: #e2e8f0 !important; font-size: 15px !important; line-height: 1.6 !important; background: transparent !important; }
+        html body.gdc-tab-only.activity .activity-inner { margin: 0 0 12px !important; padding: 0 !important; }
+        html body.gdc-tab-only.activity .activity-inner a { color: #67e8f9 !important; }
+        html body.gdc-tab-only.activity .youzify-post-attachments { margin: 0 0 12px !important; }
+        html body.gdc-tab-only.activity .youzify-post-attachments img,
+        html body.gdc-tab-only.activity .activity-inner img { border-radius: 16px !important; max-width: 100%; height: auto; }
+        html body.gdc-tab-only.activity .youzify-img-with-padding { padding: 0 !important; background: transparent !important; display: inline-block; max-width: 100%; }
 
-        /* Action bar — like/reactions/comment/share */
-        html body.gdc-tab-only .activity-meta,
-        html body.gdc-tab-only .youzify-activity-statistics {
-            background: transparent !important;
-            border-color: rgba(110,193,228,.12) !important;
-            color: #94a3b8 !important;
+        /* Embeds (group joined/created, blog posts, shared items) */
+        html body.gdc-tab-only.activity .youzify-activity-embed { margin: 0 0 12px !important; }
+        html body.gdc-tab-only.activity .youzify-wall-embed,
+        html body.gdc-tab-only.activity .youzify-wall-embed-post,
+        html body.gdc-tab-only.activity .youzify-activity-embed > div {
+            position: relative; overflow: hidden !important; width: 100% !important; margin: 0 !important;
+            background: rgba(5,7,12,.6) !important; border: 1px solid rgba(255,255,255,.08) !important; border-radius: 18px !important; box-shadow: none !important;
         }
-        html body.gdc-tab-only .activity-meta a,
-        html body.gdc-tab-only .activity-meta .button,
-        html body.gdc-tab-only .activity-meta button {
-            background: rgba(110,193,228,.08) !important;
-            color: #94a3b8 !important;
-            border: 1px solid rgba(110,193,228,.18) !important;
-            border-radius: 999px !important;
-            box-shadow: none !important;
+        html body.gdc-tab-only.activity .youzify-wall-embed .youzify-cover { width: 100% !important; height: 140px !important; margin: 0 !important; overflow: hidden; background: linear-gradient(135deg, rgba(182,8,201,.35), rgba(59,130,246,.25)); }
+        html body.gdc-tab-only.activity .youzify-wall-embed .youzify-cover picture,
+        html body.gdc-tab-only.activity .youzify-wall-embed .youzify-cover img { display: block; width: 100% !important; height: 100% !important; max-width: none !important; object-fit: cover; }
+        html body.gdc-tab-only.activity .youzify-wall-embed-group .youzify-embed-avatar,
+        html body.gdc-tab-only.activity .youzify-wall-embed-user .youzify-embed-avatar {
+            position: relative !important; display: block; width: 84px !important; height: 84px !important; margin: -42px 0 0 18px !important; padding: 0 !important;
+            border-radius: 22px !important; overflow: hidden; border: 3px solid #0b0e14 !important; background: #0b0e14 !important; box-shadow: 0 10px 30px rgba(0,0,0,.5); top: auto !important; left: auto !important; transform: none !important;
         }
-        html body.gdc-tab-only .activity-meta a:hover,
-        html body.gdc-tab-only .activity-meta button:hover {
-            color: #fff !important;
-            border-color: rgba(182,8,201,.5) !important;
+        html body.gdc-tab-only.activity .youzify-wall-embed .youzify-embed-avatar picture,
+        html body.gdc-tab-only.activity .youzify-wall-embed .youzify-embed-avatar img { display: block; width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 0 !important; }
+        html body.gdc-tab-only.activity .youzify-wall-embed .youzify-embed-data {
+            display: flex !important; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            width: auto !important; margin: 0 !important; padding: 10px 18px 16px !important; background: transparent !important; text-align: left !important;
         }
+        html body.gdc-tab-only.activity .youzify-embed-head { width: auto !important; margin: 0 !important; text-align: left !important; }
+        html body.gdc-tab-only.activity .youzify-embed-name { color: #fff !important; font-size: 16px !important; font-weight: 800 !important; }
+        html body.gdc-tab-only.activity .youzify-embed-meta,
+        html body.gdc-tab-only.activity .youzify-embed-meta * { color: #94a3b8 !important; font-size: 12.5px !important; }
+        html body.gdc-tab-only.activity .youzify-embed-action a,
+        html body.gdc-tab-only.activity .youzify-embed-action button {
+            border-radius: 999px !important; background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.12) !important; color: #fff !important; font-size: 12px !important;
+        }
+        html body.gdc-tab-only.activity .youzify-wall-embed-post .youzify-post-title a,
+        html body.gdc-tab-only.activity .youzify-activity-embed a.youzify-post-title,
+        html body.gdc-tab-only.activity .youzify-activity-embed h3 a { color: #fff !important; font-weight: 800 !important; }
+        html body.gdc-tab-only.activity .youzify-activity-embed .youzify-post-meta,
+        html body.gdc-tab-only.activity .youzify-activity-embed .youzify-post-meta * { color: #94a3b8 !important; }
+        html body.gdc-tab-only.activity .youzify-activity-embed .youzify-read-more,
+        html body.gdc-tab-only.activity .youzify-activity-embed .youzify-read-more * { color: #e2e8f0 !important; background: transparent !important; }
 
-        /* Comments + reply forms */
-        html body.gdc-tab-only .activity-comments,
-        html body.gdc-tab-only .activity-comments ul,
-        html body.gdc-tab-only .activity-comments li {
-            background: transparent !important;
-            border-color: rgba(110,193,228,.1) !important;
+        /* Statistics + action bar */
+        html body.gdc-tab-only.activity .youzify-activity-statistics {
+            display: flex; align-items: center; gap: 14px; margin: 0 !important; padding: 0 0 10px !important;
+            background: transparent !important; border: 0 !important; color: #64748b !important; font-size: 12px !important;
         }
-        html body.gdc-tab-only .activity-comments .acomment-content,
-        html body.gdc-tab-only .activity-comments .ac-reply-content { color: #cbd5e1 !important; }
-        html body.gdc-tab-only .ac-form,
-        html body.gdc-tab-only .ac-form .ac-input,
-        html body.gdc-tab-only .ac-form textarea {
-            background: rgba(8,12,32,.55) !important;
-            color: #e8f0ff !important;
-            border-color: rgba(110,193,228,.18) !important;
-            border-radius: 12px !important;
+        html body.gdc-tab-only.activity .youzify-activity-statistics:empty { display: none; }
+        html body.gdc-tab-only.activity .youzify-activity-statistics a { color: #94a3b8 !important; }
+        html body.gdc-tab-only.activity .activity-meta {
+            display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 !important; padding: 10px 0 0 !important;
+            background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,.07) !important;
         }
+        html body.gdc-tab-only.activity .activity-meta a.button,
+        html body.gdc-tab-only.activity .activity-meta .button,
+        html body.gdc-tab-only.activity .activity-meta button {
+            display: inline-flex !important; align-items: center; gap: 7px; height: 34px; margin: 0 !important; padding: 0 14px !important;
+            border-radius: 999px !important; font-size: 12.5px !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: 0 !important;
+            color: #94a3b8 !important; background: transparent !important; border: 1px solid transparent !important; box-shadow: none !important; float: none !important;
+            transition: color .15s, background .15s, border-color .15s;
+        }
+        html body.gdc-tab-only.activity .activity-meta a.button:hover,
+        html body.gdc-tab-only.activity .activity-meta button:hover { color: #fff !important; background: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.1) !important; }
+        html body.gdc-tab-only.activity .activity-meta a.button i,
+        html body.gdc-tab-only.activity .activity-meta a.button::before { color: inherit !important; }
+        html body.gdc-tab-only.activity .activity-meta a.unfav,
+        html body.gdc-tab-only.activity .activity-meta a.button.unfav { color: #f472b6 !important; }
 
-        /* Filter bar + load more */
-        html body.gdc-tab-only #buddypress .item-list-tabs,
-        html body.gdc-tab-only .youzify-activity-filter-bar,
-        html body.gdc-tab-only #activity-filter-select,
-        html body.gdc-tab-only #activity-filter-select select {
-            background: rgba(12,16,44,.55) !important;
-            color: #cbd5e1 !important;
-            border-color: rgba(110,193,228,.18) !important;
-            border-radius: 12px !important;
+        /* Comments */
+        html body.gdc-tab-only.activity .activity-comments { margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; }
+        html body.gdc-tab-only.activity .activity-comments > ul { margin: 10px 0 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+        html body.gdc-tab-only.activity .activity-comments li {
+            list-style: none; margin: 0 0 8px !important; padding: 10px 12px !important; border: 0 !important; border-radius: 16px !important; background: rgba(255,255,255,.035) !important;
         }
-        html body.gdc-tab-only #buddypress .item-list-tabs a { color: #94a3b8 !important; background: transparent !important; }
-        html body.gdc-tab-only #buddypress .item-list-tabs .selected a,
-        html body.gdc-tab-only #buddypress .item-list-tabs a:hover { color: #fff !important; }
-        html body.gdc-tab-only .load-more,
-        html body.gdc-tab-only .load-more a {
-            background: rgba(110,193,228,.08) !important;
-            border-color: rgba(110,193,228,.3) !important;
-            border-radius: 999px !important;
-            color: #6ec1e4 !important;
+        html body.gdc-tab-only.activity .activity-comments li li { background: rgba(255,255,255,.025) !important; }
+        html body.gdc-tab-only.activity .acomment-avatar img { width: 32px !important; height: 32px !important; border-radius: 50% !important; }
+        html body.gdc-tab-only.activity .acomment-meta,
+        html body.gdc-tab-only.activity .acomment-meta * { color: #64748b !important; font-size: 12px !important; }
+        html body.gdc-tab-only.activity .acomment-meta a:first-child { color: #f8fafc !important; font-weight: 700 !important; font-size: 13px !important; }
+        html body.gdc-tab-only.activity .acomment-content,
+        html body.gdc-tab-only.activity .acomment-content p { color: #e2e8f0 !important; font-size: 14px !important; line-height: 1.55 !important; }
+        html body.gdc-tab-only.activity .acomment-options a { color: #94a3b8 !important; font-size: 12px !important; }
+        html body.gdc-tab-only.activity .ac-form { margin: 10px 0 0 !important; padding: 10px !important; border-radius: 16px !important; background: rgba(255,255,255,.03) !important; border: 1px solid rgba(255,255,255,.07) !important; }
+        html body.gdc-tab-only.activity .ac-form .ac-reply-content { margin: 0 !important; padding: 0 !important; display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+        html body.gdc-tab-only.activity .ac-form .ac-textarea { flex: 1 1 220px; margin: 0 !important; background: transparent !important; border: 0 !important; }
+        html body.gdc-tab-only.activity .ac-form textarea,
+        html body.gdc-tab-only.activity .ac-form .ac-input {
+            width: 100% !important; min-height: 40px !important; padding: 10px 12px !important; background: rgba(5,7,12,.6) !important; color: #f1f5f9 !important;
+            border: 1px solid rgba(255,255,255,.1) !important; border-radius: 12px !important; font-size: 14px !important;
         }
+        html body.gdc-tab-only.activity .ac-form input[type="submit"] {
+            height: 36px !important; padding: 0 16px !important; border: 0 !important; border-radius: 999px !important;
+            background: linear-gradient(135deg, #b608c9, #3b82f6) !important; color: #fff !important; font-size: 12px !important; font-weight: 800 !important;
+        }
+        html body.gdc-tab-only.activity .ac-form .ac-reply-cancel,
+        html body.gdc-tab-only.activity .ac-form a { color: #94a3b8 !important; font-size: 12px !important; }
 
-        /* Reactions hover bar (youzify-activity-reactions) */
+        /* Load more + empty feed */
+        html body.gdc-tab-only.activity li.load-more,
+        html body.gdc-tab-only.activity li.load-newest {
+            list-style: none; margin: 6px 0 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; text-align: center;
+        }
+        html body.gdc-tab-only.activity li.load-more a,
+        html body.gdc-tab-only.activity li.load-newest a {
+            display: inline-flex !important; align-items: center; justify-content: center; height: 42px; padding: 0 26px !important; border-radius: 999px !important;
+            background: rgba(255,255,255,.05) !important; border: 1px solid rgba(255,255,255,.14) !important; color: #e2e8f0 !important;
+            font-size: 12px !important; font-weight: 800 !important; letter-spacing: .1em; text-transform: uppercase; text-decoration: none !important;
+        }
+        html body.gdc-tab-only.activity li.load-more a:hover { border-color: rgba(182,8,201,.5) !important; background: rgba(182,8,201,.12) !important; }
+        html body.gdc-tab-only.activity #message.info,
+        html body.gdc-tab-only.activity .youzify-info-msg,
+        html body.gdc-tab-only.activity div#message {
+            margin: 6px 0 !important; padding: 28px 22px !important; border-radius: 22px !important; text-align: center;
+            background: rgba(11,14,20,.6) !important; border: 1px dashed rgba(255,255,255,.14) !important; color: #94a3b8 !important; box-shadow: none !important;
+        }
+        html body.gdc-tab-only.activity div#message p { color: #94a3b8 !important; margin: 0 !important; }
+
+        /* Item tools menu, reactions bar, dialogs */
+        html body.gdc-tab-only.activity .youzify-item-tools,
+        html body.gdc-tab-only.activity .youzify-item-tools-menu {
+            background: #0d1220 !important; border: 1px solid rgba(255,255,255,.1) !important; border-radius: 14px !important; box-shadow: 0 24px 60px rgba(0,0,0,.6) !important;
+        }
+        html body.gdc-tab-only.activity .youzify-item-tools.youzify-activity-tools {
+            display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px !important; padding: 8px !important; background: rgba(255,255,255,.035) !important; box-shadow: none !important;
+        }
+        html body.gdc-tab-only.activity .youzify-item-tools .youzify-item-tool {
+            display: inline-flex !important; align-items: center; gap: 8px; margin: 0 !important; padding: 4px 12px 4px 4px !important; border-radius: 999px !important;
+            color: #cbd5e1 !important; background: rgba(255,255,255,.04) !important; border: 1px solid rgba(255,255,255,.08) !important; cursor: pointer; float: none !important;
+        }
+        html body.gdc-tab-only.activity .youzify-item-tools .youzify-item-tool:hover { background: rgba(255,255,255,.08) !important; color: #fff !important; }
+        html body.gdc-tab-only.activity .youzify-item-tools .youzify-tool-icon {
+            display: grid !important; place-items: center; width: 26px !important; height: 26px !important; border-radius: 50% !important;
+            background: rgba(255,255,255,.08) !important; color: #e2e8f0 !important; font-size: 12px !important; margin: 0 !important;
+        }
+        html body.gdc-tab-only.activity .youzify-item-tools .youzify-tool-icon i { color: inherit !important; font-size: 12px !important; }
+        html body.gdc-tab-only.activity .youzify-item-tools .youzify-delete-tool .youzify-tool-icon,
+        html body.gdc-tab-only.activity .youzify-item-tools [class*="delete"] .youzify-tool-icon { background: rgba(239,68,68,.18) !important; color: #fca5a5 !important; }
+        html body.gdc-tab-only.activity .youzify-item-tools .youzify-tool-name { color: inherit !important; font-size: 12.5px !important; font-weight: 600 !important; margin: 0 !important; }
         html body.gdc-tab-only .yzpr-bar {
-            background: rgba(12,16,44,.92) !important;
-            border: 1px solid rgba(110,193,228,.25) !important;
-            border-radius: 999px !important;
+            background: rgba(13,18,32,.96) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 999px !important;
             box-shadow: 0 14px 40px rgba(0,0,0,.5), 0 0 16px rgba(182,8,201,.15) !important;
         }
         html body.gdc-tab-only .yzpr-bar-item { background: transparent !important; }
         html body.gdc-tab-only .yzpr-bar-item img { filter: none !important; }
-    </style>
-    <?php
+        html body.gdc-tab-only.activity .youzify-dialog .youzify-dialog-box,
+        html body.gdc-tab-only.activity .youzify-modal {
+            background: #0d1220 !important; color: #e2e8f0 !important; border: 1px solid rgba(255,255,255,.1) !important; border-radius: 20px !important;
+        }
+
+        @media (max-width: 600px) {
+            html body.gdc-tab-only.activity #buddypress,
+            html body.gdc-tab-only.activity .youzify-main-column { padding: 10px 10px 30px !important; }
+            html body.gdc-tab-only.activity .youzify-main-column #buddypress { padding: 0 !important; }
+            html body.gdc-tab-only.activity #subnav.item-list-tabs { border-radius: 16px !important; padding: 6px !important; }
+            html body.gdc-tab-only.activity #subnav.item-list-tabs > ul > li > a { height: 32px; padding: 0 11px !important; font-size: 11.5px !important; }
+            html body.gdc-tab-only.activity #subnav #activity-filter-select { margin-left: 0 !important; width: 100%; }
+            html body.gdc-tab-only.activity #subnav #activity-filter-select .nice-select { flex: 1; }
+            html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-options { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+            html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-options::-webkit-scrollbar { display: none; }
+            html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-opts-item { flex: 0 0 auto; }
+            html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-textarea { font-size: 16px !important; }
+            html body.gdc-tab-only.activity #youzify-wall-form .youzify-wall-actions { flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; padding: 10px 12px 12px !important; }
+            html body.gdc-tab-only.activity #youzify-wall-form .youzify-form-tools { flex: 1 1 auto; margin: 0 !important; padding: 0 !important; }
+            html body.gdc-tab-only.activity #youzify-wall-form .youzify-posting-form-actions { width: 100%; margin: 0 !important; padding: 0 !important; }
+            html body.gdc-tab-only.activity #youzify-wall-form .youzify-posting-form-actions input[type="submit"] { flex: 1; }
+            html body.gdc-tab-only.activity #activity-stream > li.activity-item { padding: 14px 14px 10px !important; border-radius: 18px !important; }
+            html body.gdc-tab-only.activity .activity-meta a.button { padding: 0 10px !important; height: 32px; }
+            html body.gdc-tab-only.activity .youzify-wall-embed .youzify-cover { height: 110px !important; }
+            html body.gdc-tab-only.activity .youzify-wall-embed-group .youzify-embed-avatar { width: 68px !important; height: 68px !important; margin-top: -34px !important; }
+            html body.gdc-tab-only.activity .ac-form textarea { font-size: 16px !important; }
+        }
+
+        html body.gdc-tab-only.activity .gs-hubbar {
+            display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 8px 10px; border-radius: 18px;
+            background: rgba(11,14,20,.6); border: 1px solid rgba(255,255,255,.08);
+        }
+        html body.gdc-tab-only.activity .gs-hubbar__label { flex: 0 0 auto; padding-left: 6px; color: #64748b; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+        html body.gdc-tab-only.activity .gs-hubbar__chips { display: flex; gap: 6px; min-width: 0; overflow-x: auto; padding: 2px; scrollbar-width: thin; }
+        html body.gdc-tab-only.activity .gs-hubchip {
+            flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; max-width: 230px; height: 36px; padding: 0 14px 0 4px; border-radius: 999px;
+            color: #cbd5e1 !important; text-decoration: none !important; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+            font-size: 12.5px; font-weight: 700; transition: color .15s, border-color .15s, background .15s;
+        }
+        html body.gdc-tab-only.activity .gs-hubchip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+        html body.gdc-tab-only.activity .gs-hubchip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        html body.gdc-tab-only.activity .gs-hubchip__all { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.08); flex: 0 0 auto; }
+        html body.gdc-tab-only.activity .gs-hubchip__all svg { width: 15px; height: 15px; }
+        html body.gdc-tab-only.activity .gs-hubchip em { font-style: normal; font-size: 11px; padding: 2px 7px; border-radius: 99px; background: rgba(255,255,255,.1); }
+        html body.gdc-tab-only.activity .gs-hubchip:hover { color: #fff !important; border-color: rgba(255,255,255,.2); }
+        html body.gdc-tab-only.activity .gs-hubchip.is-active { color: #fff !important; background: linear-gradient(135deg, rgba(182,8,201,.55), rgba(59,130,246,.45)); border-color: rgba(255,255,255,.16); box-shadow: 0 8px 22px -10px rgba(182,8,201,.8); }
+        html body.gdc-tab-only.activity .gs-hubbar__empty {
+            display: flex; flex-direction: column; gap: 4px; margin: 0 0 16px; padding: 22px; border-radius: 20px; text-align: center;
+            background: rgba(11,14,20,.6); border: 1px dashed rgba(255,255,255,.14); color: #94a3b8; font-size: 13.5px;
+        }
+        html body.gdc-tab-only.activity .gs-hubbar__empty b { color: #fff; font-size: 15px; }
+        html body.gdc-tab-only.activity #youzify-wall-form .gs-postto { display: flex !important; align-items: center; gap: 8px; margin: 0 !important; float: none !important; }
+        html body.gdc-tab-only.activity #youzify-wall-form .gs-postto label { margin: 0 !important; color: #94a3b8 !important; font-size: 12px !important; font-weight: 700 !important; white-space: nowrap; }
+        html body.gdc-tab-only.activity #youzify-wall-form .gs-postto select,
+        html body.gdc-tab-only.activity #youzify-wall-form .gs-postto .nice-select {
+            height: 36px !important; line-height: 34px !important; max-width: 220px; border-radius: 999px !important; padding: 0 30px 0 14px !important; float: none !important;
+            background: rgba(182,8,201,.12) !important; border: 1px solid rgba(182,8,201,.4) !important; color: #fff !important; font-size: 12.5px !important; font-weight: 700 !important;
+        }
+        html body.gdc-tab-only.activity #youzify-wall-form .gs-postto .nice-select .current { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        html body.gdc-tab-only.activity #youzify-wall-form .gs-postto .nice-select .list { background: #0d1220 !important; border: 1px solid rgba(255,255,255,.1) !important; border-radius: 14px !important; max-height: 280px; overflow-y: auto; }
+        html body.gdc-tab-only.activity #youzify-wall-form .gs-postto .nice-select .option { color: #cbd5e1 !important; }
+        @media (max-width: 600px) {
+            html body.gdc-tab-only.activity .gs-hubbar__label { display: none; }
+            html body.gdc-tab-only.activity #youzify-wall-form .gs-postto { width: 100%; }
+            html body.gdc-tab-only.activity #youzify-wall-form .gs-postto select,
+            html body.gdc-tab-only.activity #youzify-wall-form .gs-postto .nice-select { flex: 1; max-width: none; }
+        }
+EOCSS;
 }
+
+/** The feed styles scoped to the native Activity tab (.gs-act-native on the profile's Apps page). */
+function gend_society_act_feed_css_native() {
+    $css = gend_society_act_feed_css();
+    $css = preg_replace( '/^\s*html:has\(body\.gdc-tab-only\.activity\)[^\n]*\n/m', '', $css );
+    return str_replace( array( 'html body.gdc-tab-only.activity ', 'html body.gdc-tab-only ' ), 'html body .gs-act-native[data-gs-activity] ', $css );
+}
+
+/** A request for the feed from the native Activity tab (?gdc_tab_only=1&gs_act_native=1): content only, no frame helpers. */
+function gend_society_act_native_req() {
+    return ! empty( $_GET['gdc_tab_only'] ) && ! empty( $_GET['gs_act_native'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+}
+
+// "Show" filter from the native tab (?gs_afilter=), instead of BuddyPress's site-wide bp-activity-filter cookie.
+add_filter( 'bp_after_has_activities_parse_args', function ( $r ) {
+    if ( ! is_array( $r ) || empty( $_GET['gdc_tab_only'] ) || ! isset( $_GET['gs_afilter'] ) ) return $r; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+    $f = sanitize_text_field( wp_unslash( $_GET['gs_afilter'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+    if ( '' === $f || '-1' === $f ) {
+        $r['action'] = false;
+        $r['type']   = false;
+        return $r;
+    }
+    if ( ! function_exists( 'bp_activity_get_actions_for_context' ) ) return $r;
+    $want  = array_filter( array_map( 'trim', explode( ',', $f ) ) );
+    $known = wp_list_pluck( bp_activity_get_actions_for_context(), 'key' );
+    if ( ! $want || array_diff( $want, $known ) ) return $r;
+    $r['action'] = implode( ',', $want );
+    $r['type']   = $r['action'];
+    return $r;
+}, 5 );
 
 // ─── Activity filters: "Groups" → "Integration Hubs", listed first ───────────────
 add_action( 'bp_setup_nav', 'gend_society_activity_hubs_subnav', 1000 );
@@ -3893,14 +4873,14 @@ function gend_society_activity_hubs_subnav() {
     $nav = buddypress()->members->nav ?? null;
     if ( ! $nav || ! method_exists( $nav, 'edit_nav' ) ) return;
     $slug = function_exists( 'bp_get_groups_slug' ) ? bp_get_groups_slug() : 'groups';
-    $nav->edit_nav( array( 'name' => __( 'Integration Hubs', 'gend-society' ), 'position' => 5 ), $slug, bp_get_activity_slug() );
+    $nav->edit_nav( array( 'name' => __( 'Web apps', 'gend-society' ), 'position' => 5 ), $slug, bp_get_activity_slug() );
 }
 
 // Inside the iframed feed / settings popup, links that stay in that section keep ?gdc_tab_only=1 (so the filters don't load
 // the whole profile again inside the frame); every other link opens in the main window.
 add_action( 'wp_footer', 'gend_society_tab_only_keep_links', 99 );
 function gend_society_tab_only_keep_links() {
-    if ( empty( $_GET['gdc_tab_only'] ) || ! function_exists( 'bp_is_user' ) || ! bp_is_user() ) return;
+    if ( empty( $_GET['gdc_tab_only'] ) || gend_society_act_native_req() || ! function_exists( 'bp_is_user' ) || ! bp_is_user() ) return;
     $base = function_exists( 'bp_displayed_user_url' ) ? bp_displayed_user_url() : ( function_exists( 'bp_displayed_user_domain' ) ? bp_displayed_user_domain() : '' );
     if ( ! $base ) return;
     // Stay inside the frame for links within the section it shows (the activity feed, or the settings popup's tabs).
@@ -4604,4 +5584,174 @@ function gend_society_enqueue_wallet_profile_assets() {
             ],
         ] );
     }
+}
+
+// ─── Activity → Integration Hubs (owner 2026-11-12) ─────────────────────────────────────────────────────────────────
+// On the member's own Integration Hubs feed: a hub chip row that narrows the feed to one group (?gs_hub=<id>, "All my
+// hubs" = every group they belong to), and the same composer as Personal with a "Post to" picker. The Youzify wall
+// handler (social-network community/wall/class-youzify-form.php) already posts object=groups + item_id and refuses
+// groups the poster is not a member of; the filter below only ever narrows to a group the viewer belongs to.
+
+/** The member's hub groups, id => name (alphabetical, the private personal workspace left out). */
+function gend_society_hub_feed_groups( $uid ) {
+    static $memo = array();
+    $uid = (int) $uid;
+    if ( isset( $memo[ $uid ] ) ) return $memo[ $uid ];
+    $out = array();
+    if ( $uid > 0 && function_exists( 'groups_get_groups' ) ) {
+        $ws = (int) get_user_meta( $uid, '_gend_personal_workspace_group', true );
+        $r  = groups_get_groups( array( 'user_id' => $uid, 'per_page' => 200, 'page' => 1, 'type' => 'alphabetical', 'show_hidden' => true, 'update_meta_cache' => false ) );
+        foreach ( (array) ( isset( $r['groups'] ) ? $r['groups'] : array() ) as $g ) {
+            if ( $ws && (int) $g->id === $ws ) continue;
+            $out[ (int) $g->id ] = html_entity_decode( (string) $g->name, ENT_QUOTES, 'UTF-8' );
+        }
+    }
+    return $memo[ $uid ] = $out;
+}
+
+/** The hub the viewer picked (?gs_hub=, or the referring page's on Load more AJAX), only if they belong to it. */
+function gend_society_hub_feed_selected() {
+    if ( ! is_user_logged_in() ) return 0;
+    $raw = isset( $_GET['gs_hub'] ) ? (string) wp_unslash( $_GET['gs_hub'] ) : '';
+    if ( '' === $raw && wp_doing_ajax() ) {
+        $ref = wp_get_referer();
+        if ( $ref ) {
+            parse_str( (string) wp_parse_url( $ref, PHP_URL_QUERY ), $q );
+            $raw = isset( $q['gs_hub'] ) ? (string) $q['gs_hub'] : '';
+        }
+    }
+    $gid = absint( $raw );
+    if ( ! $gid ) return 0;
+    $mine = gend_society_hub_feed_groups( get_current_user_id() );
+    return isset( $mine[ $gid ] ) ? $gid : 0;
+}
+
+function gend_society_hub_feed_is_hubs_screen() {
+    return is_user_logged_in()
+        && function_exists( 'bp_is_my_profile' ) && bp_is_my_profile()
+        && function_exists( 'bp_is_activity_component' ) && bp_is_activity_component()
+        && function_exists( 'bp_is_current_action' ) && function_exists( 'bp_get_groups_slug' ) && bp_is_current_action( bp_get_groups_slug() );
+}
+
+// One hub picked: that group's feed (its hidden items too: the viewer is a member) instead of every hub's.
+add_filter( 'bp_after_has_activities_parse_args', function ( $r ) {
+    if ( ! is_array( $r ) || empty( $r['scope'] ) || 'groups' !== $r['scope'] || ! empty( $r['include'] ) ) return $r;
+    $gid = gend_society_hub_feed_selected();
+    if ( ! $gid || ! function_exists( 'buddypress' ) ) return $r;
+    $r['scope']       = false;
+    $r['user_id']     = false;
+    $r['object']      = buddypress()->groups->id;
+    $r['primary_id']  = $gid;
+    $r['show_hidden'] = true;
+    return $r;
+}, 20 );
+
+// Hub chips + composer above the Integration Hubs feed (the member template only prints the composer on Personal).
+add_action( 'bp_before_member_activity_post_form', function () {
+    if ( ! gend_society_hub_feed_is_hubs_screen() ) return;
+    $uid    = get_current_user_id();
+    $groups = gend_society_hub_feed_groups( $uid );
+    $sel    = gend_society_hub_feed_selected();
+    $base   = remove_query_arg( array( 'gs_hub', 'acpage' ) );
+    ?>
+    <nav class="gs-hubbar" aria-label="<?php esc_attr_e( 'Choose a web app feed', 'gend-society' ); ?>">
+        <span class="gs-hubbar__label"><?php esc_html_e( 'Feed', 'gend-society' ); ?></span>
+        <div class="gs-hubbar__chips" data-gs-hubbar>
+            <a class="gs-hubchip<?php echo $sel ? '' : ' is-active'; ?>" href="<?php echo esc_url( $base ); ?>" target="_self">
+                <span class="gs-hubchip__all" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span>
+                <?php esc_html_e( 'All my web apps', 'gend-society' ); ?><em><?php echo (int) count( $groups ); ?></em>
+            </a>
+            <?php foreach ( $groups as $gid => $name ) :
+                $av = function_exists( 'bp_core_fetch_avatar' ) ? (string) bp_core_fetch_avatar( array( 'item_id' => $gid, 'object' => 'group', 'type' => 'thumb', 'html' => false ) ) : ''; ?>
+            <a class="gs-hubchip<?php echo $sel === $gid ? ' is-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'gs_hub', $gid, $base ) ); ?>" target="_self" title="<?php echo esc_attr( $name ); ?>">
+                <?php if ( $av ) : ?><img src="<?php echo esc_url( $av ); ?>" alt="" loading="lazy"><?php endif; ?>
+                <span><?php echo esc_html( $name ); ?></span>
+            </a>
+            <?php endforeach; ?>
+        </div>
+    </nav>
+    <script>(function(){var c=document.querySelector('[data-gs-hubbar] .is-active');if(c&&c.scrollIntoView){c.parentNode.scrollLeft=Math.max(0,c.offsetLeft-60);}})();</script>
+    <?php
+    if ( ! $groups ) {
+        echo '<div class="gs-hubbar__empty"><b>' . esc_html__( 'You are not in any web apps yet', 'gend-society' ) . '</b><span>' . esc_html__( 'Join a web app group from Memberships › Joined to post into its feed and follow its activity here.', 'gend-society' ) . '</span></div>';
+        return;
+    }
+    $GLOBALS['gend_society_hub_postin'] = $sel ? $sel : (int) array_key_first( $groups );
+    bp_get_template_part( 'activity/post-form' );
+}, 5 );
+
+// "Post to" picker in that composer (the wall JS posts #whats-new-post-in + #whats-new-post-object).
+add_action( 'youzify_wall_before_submit_form_action', function () {
+    if ( empty( $GLOBALS['gend_society_hub_postin'] ) || ! gend_society_hub_feed_is_hubs_screen() ) return;
+    $pick   = (int) $GLOBALS['gend_society_hub_postin'];
+    $groups = gend_society_hub_feed_groups( get_current_user_id() );
+    ?>
+    <div id="whats-new-post-in-box" class="gs-postto">
+        <label for="whats-new-post-in"><?php esc_html_e( 'Post to', 'gend-society' ); ?></label>
+        <select id="whats-new-post-in" name="whats-new-post-in">
+            <?php foreach ( $groups as $gid => $name ) : ?>
+            <option value="<?php echo (int) $gid; ?>"<?php selected( $pick, $gid ); ?>><?php echo esc_html( $name ); ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <input type="hidden" id="whats-new-post-object" name="whats-new-post-object" value="groups">
+    <?php
+} );
+
+// ─── Activity feeds: "Invite your network" sidebar (owner 2026-11-12) ───────────────────────────────────────────────
+// Every filter of the member's own Activity frame gets the shared invite card (profile-board-tabs.php) in a sticky
+// sidebar. The frame scrolls itself, so CSS sticky works; stacked widths show it as a compact card above the feed.
+function gend_society_act_side_on() {
+    return ! empty( $_GET['gdc_tab_only'] ) && ! gend_society_act_native_req() && is_user_logged_in()
+        && function_exists( 'bp_is_user' ) && bp_is_user() && bp_is_my_profile()
+        && function_exists( 'bp_is_activity_component' ) && bp_is_activity_component()
+        && function_exists( 'gend_society_invite_cta_html' );
+}
+
+add_filter( 'body_class', function ( $classes ) {
+    if ( gend_society_act_side_on() ) $classes[] = 'gs-act-side-on';
+    return $classes;
+} );
+
+add_action( 'wp_footer', function () {
+    if ( ! gend_society_act_side_on() ) return;
+    gend_society_invite_cta_assets();
+    echo '<template id="gs-invite-cta-tpl">' . gend_society_invite_cta_html( get_current_user_id() ) . '</template>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    ?>
+    <script id="gs-act-side-js">
+    (function () {
+        function build() {
+            var host = document.querySelector('.youzify-page-main-content'), tpl = document.getElementById('gs-invite-cta-tpl');
+            if (!host || !tpl || host.querySelector('.gs-act-layout')) return;
+            var layout = document.createElement('div'); layout.className = 'gs-act-layout';
+            var main = document.createElement('div'); main.className = 'gs-act-main';
+            var side = document.createElement('aside'); side.className = 'gs-act-side';
+            while (host.firstChild) main.appendChild(host.firstChild);
+            layout.appendChild(main); layout.appendChild(side); host.appendChild(layout);
+            side.appendChild(tpl.content.cloneNode(true));
+            var cta = side.querySelector('.gs-invite-cta'), mq = window.matchMedia ? window.matchMedia('(max-width: 1000px)') : null;
+            function fit() { if (cta && mq) cta.classList.toggle('is-compact', mq.matches); }
+            fit();
+            if (mq) { if (mq.addEventListener) mq.addEventListener('change', fit); else if (mq.addListener) mq.addListener(fit); }
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+    })();
+    </script>
+    <?php
+}, 20 );
+
+// Group invitation links (e-mails, notifications: /members/<me>/groups/invites/?n=1) open the profile's
+// Projects › Memberships › Invitations tab instead of BuddyPress's bare invites screen (owner 2026-11-12). The invite
+// notifications are marked read first, as that screen does. Accept / reject links (/invites/accept/…) are untouched.
+add_action( 'bp_screens', 'gend_society_invites_to_memberships_tab', 1 );
+function gend_society_invites_to_memberships_tab() {
+    if ( wp_doing_ajax() || 'GET' !== ( isset( $_SERVER['REQUEST_METHOD'] ) ? $_SERVER['REQUEST_METHOD'] : 'GET' ) || ! empty( $_GET['gdc_tab_only'] ) ) return;
+    if ( ! function_exists( 'bp_is_my_profile' ) || ! bp_is_my_profile() || ! bp_is_groups_component() || ! bp_is_current_action( 'invites' ) ) return;
+    if ( bp_action_variables() ) return;
+    if ( ! function_exists( 'gdc_render_account_memberships_endpoint' ) ) return; // no Memberships tab here: keep BuddyPress's screen
+    if ( function_exists( 'gend_society_hb_community' ) && gend_society_hb_community() ) return; // a web app's community has no member board
+    if ( function_exists( 'bp_notifications_mark_notifications_by_type' ) ) {
+        bp_notifications_mark_notifications_by_type( bp_loggedin_user_id(), buddypress()->groups->id, 'group_invite' );
+    }
+    bp_core_redirect( add_query_arg( 'tab', 'invites', trailingslashit( bp_displayed_user_domain() . bp_get_groups_slug() ) ) );
 }

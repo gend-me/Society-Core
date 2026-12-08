@@ -347,7 +347,7 @@ if ( ! function_exists( 'gend_society_web_shell_render' ) ) {
         </button>
         <button class="ws-nav-item<?php if ( $tab === 'davinci' ) echo ' is-active'; ?>" data-ws-tab="davinci">
             <svg class="ws-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v3M12 20v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M1 12h3M20 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/><circle cx="12" cy="12" r="4"/></svg>
-            Davinci
+            Leo Voice
         </button>
         <div class="ws-nav-spacer"></div>
         <div class="ws-nav-foot">
@@ -376,7 +376,7 @@ if ( ! function_exists( 'gend_society_web_shell_render' ) ) {
             <div class="ws-terminal-wrap">
                 <div class="ws-terminal-head">
                     <span class="ws-terminal-status" id="ws-term-status">connecting…</span>
-                    <span style="color:var(--text-muted);font-size:11px;">Voice: <code style="background:rgba(167,139,250,0.10);color:var(--accent);padding:1px 5px;border-radius:4px;">Davinci, run npm test</code></span>
+                    <span style="color:var(--text-muted);font-size:11px;">Voice: <code style="background:rgba(167,139,250,0.10);color:var(--accent);padding:1px 5px;border-radius:4px;">Leo, run npm test</code></span>
                     <div class="ws-terminal-spacer"></div>
                     <span class="ws-gcloud-pill" id="ws-gcloud-pill" data-state="unknown" title="gcloud SDK auth status">
                         <span class="ws-gcloud-pill-dot"></span>
@@ -436,7 +436,7 @@ if ( ! function_exists( 'gend_society_web_shell_render' ) ) {
                 </div>
                 <div class="ws-chat-messages" id="ws-chat-messages"></div>
                 <form class="ws-chat-composer" id="ws-chat-composer">
-                    <textarea id="ws-chat-input" rows="3" placeholder="Ask Claude anything… (Davinci voice: say &ldquo;Davinci, ask &lt;your question&gt;&rdquo;)"></textarea>
+                    <textarea id="ws-chat-input" rows="3" placeholder="Ask Claude anything… (Voice: say &ldquo;Leo, ask &lt;your question&gt;&rdquo;)"></textarea>
                     <div class="ws-chat-composer-row">
                         <span class="ws-chat-hint">Enter sends · Shift+Enter newline</span>
                         <button type="submit" class="ws-btn ws-btn--primary" id="ws-chat-send">Send</button>
@@ -449,20 +449,20 @@ if ( ! function_exists( 'gend_society_web_shell_render' ) ) {
         <!-- ─── Davinci ─── -->
         <section class="ws-panel<?php if ( $tab === 'davinci' ) echo ' is-active'; ?>" data-ws-panel="davinci">
             <header class="ws-panel-head">
-                <h1>Davinci</h1>
+                <h1>Leo Voice</h1>
                 <p>Voice control for the Web Shell — same wake-word + shortcuts as the desktop app.</p>
             </header>
             <div class="ws-davinci">
                 <button class="ws-btn ws-btn--primary" id="ws-davinci-toggle">🎙 Start Listening</button>
                 <span class="ws-davinci-status" id="ws-davinci-status" style="margin-left:10px;"><span class="dot"></span> idle</span>
-                <div class="ws-davinci-transcript" id="ws-davinci-transcript"><em>Press Start Listening, then say "Davinci, …" — anything after the wake word becomes the command.</em></div>
+                <div class="ws-davinci-transcript" id="ws-davinci-transcript"><em>Press Start Listening, then say "Leo, …" — anything after the wake word becomes the command.</em></div>
                 <div class="ws-davinci-help">
                     Shortcuts:
-                    <code>Davinci, send</code> ·
-                    <code>Davinci, stop</code> ·
-                    <code>Davinci, clear</code> ·
-                    <code>Davinci, terminal</code> (switches to the Terminal tab) ·
-                    <code>Davinci, sites</code> (switches to Sites)
+                    <code>Leo, send</code> ·
+                    <code>Leo, stop</code> ·
+                    <code>Leo, clear</code> ·
+                    <code>Leo, terminal</code> (switches to the Terminal tab) ·
+                    <code>Leo, sites</code> (switches to Sites)
                 </div>
             </div>
         </section>

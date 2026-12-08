@@ -248,10 +248,21 @@
 			S.templatesLoaded = true;
 		} );
 	}
+	// WordPress stores the site name and tagline HTML-escaped (don&#039;t): show and edit the real text.
+	function readableSettings( s ) {
+		[ 'title', 'description' ].forEach( function ( key ) {
+			if ( typeof s[ key ] === 'string' ) {
+				var box = document.createElement( 'textarea' );
+				box.innerHTML = s[ key ];
+				s[ key ] = box.value;
+			}
+		} );
+		return s;
+	}
 	function loadSettings() {
 		return api( { path: '/wp/v2/settings' } ).then( function ( s ) {
-			S.settings = s;
-			var ids = [ s.site_logo, s.site_icon ].filter( Boolean );
+			S.settings = readableSettings( s );
+			var ids = [ s.site_logo, s.site_logo_dark, s.site_logo_brand, s.site_icon, s.site_icon_light, s.site_icon_mono, s.gend_society_guide_pattern_image ].filter( Boolean );
 			return Promise.all( ids.map( loadMedia ) );
 		} );
 	}
@@ -585,7 +596,6 @@
 
 	function renderNav() {
 		nav.textContent = '';
-		nav.appendChild( h( 'a', { class: 'gs-st-nav-home' + ( ! current.section ? ' is-active' : '' ), href: '#/', title: __( 'Overview', 'gend-society' ) }, h( 'span', { class: 'gs-st-nav-ico' }, icon( 'dashboard' ) ), h( 'span', { class: 'gs-st-nav-home-label' }, __( 'Overview', 'gend-society' ) ) ) );
 		activeSections.forEach( function ( section ) {
 			var items = allItems( section );
 			var counted = items.filter( function ( it ) {
@@ -615,6 +625,9 @@
 					list.appendChild( h( 'div', { class: 'gs-st-nav-group' }, g.label ) );
 				}
 				g.items.forEach( function ( it ) {
+					if ( it.hidden && ! ( current.section === section.id && current.item === it.id ) ) {
+						return; // Reachable by link, not listed (e.g. Group Banners, now inside Group Pages).
+					}
 					var st = ( it.kind === 'template' || it.kind === 'part' ) && S.templatesLoaded ? statusOf( templateFor( it ) ) : null;
 					list.appendChild( h(
 						'a',
@@ -705,6 +718,7 @@
 		main.textContent = '';
 		previewFrame = null;
 		var hit = current.section ? findItem( current.section, current.item ) : null;
+		publishChatContext( hit );
 		if ( ! hit ) {
 			lastView = 'overview';
 			main.appendChild( viewOverview() );
@@ -726,6 +740,8 @@
 			view = viewProductTemplates( hit );
 		} else if ( it.kind === 'taxtemplates' ) {
 			view = viewTaxTemplates( hit );
+		} else if ( it.kind === 'group' ) {
+			view = viewGroup( hit );
 		} else if ( it.kind === 'menus' ) {
 			view = viewMenus( hit );
 		} else {
@@ -733,6 +749,68 @@
 		}
 		main.appendChild( view );
 	}
+
+	/* ── The chat bar knows what is open here, and the studio shows what the chat changed ── */
+	// Read by the chat widget (leo widget-unified-chat.js) and sent with each message as page_context.
+	var chatSeen = null; // the open template's modified date when it was opened
+	function publishChatContext( hit ) {
+		var studio = { section: '', label: __( 'Overview', 'gend-society' ) };
+		if ( hit ) {
+			var it = hit.item;
+			var t = templateFor( it );
+			studio = {
+				section: hit.section.id,
+				sectionLabel: hit.section.label,
+				item: it.id,
+				label: it.label,
+				kind: it.kind,
+				panel: it.panel || '',
+				slug: it.slug || '',
+				// A feature with a GenD block goes by that block's name (the item id), as the chat tools name it.
+				tag: it.tag ? ( it.id.indexOf( 'sc-' ) === 0 ? it.tag : it.id ) : '',
+				templateId: t ? t.id : '',
+				customised: !! ( t && t.source === 'custom' ),
+			};
+			chatSeen = t ? t.modified : null;
+		} else {
+			chatSeen = null;
+		}
+		window.gsChatPageContext = {
+			url: location.href,
+			title: __( 'Design Studio', 'gend-society' ) + ( hit ? ' › ' + hit.section.label + ' › ' + hit.item.label : '' ),
+			studio: studio,
+		};
+	}
+	// A chat turn finished: a settings panel or the overview is redrawn with fresh data; an open
+	// editor is never reloaded under the user (it may hold unsaved work) - a bar offers the reload.
+	window.addEventListener( 'gend-uc-turn-done', function () {
+		var hit = current.section ? findItem( current.section, current.item ) : null;
+		if ( lastView !== 'editor' ) {
+			Promise.all( [ loadTemplates().catch( function () {} ), loadSettings().catch( function () {} ), isDirty() ? null : loadStyles( true ).catch( function () {} ) ] ).then( function () {
+				renderNav();
+				render();
+			} );
+			return;
+		}
+		var before = chatSeen;
+		loadTemplates().then( function () {
+			renderNav();
+			var t = hit ? templateFor( hit.item ) : null;
+			if ( ! hit || ( t ? t.modified : null ) === before || main.querySelector( '.gs-st-chat-bar' ) ) {
+				return;
+			}
+			var bar = h( 'div', { class: 'gs-st-chat-bar', role: 'status' },
+				h( 'span', null, sprintf( __( 'The chat changed “%s”.', 'gend-society' ), hit.item.label ) ),
+				h( 'button', { type: 'button', class: 'gs-st-btn is-primary is-sm', onclick: function () {
+					render();
+				} }, __( 'Reload to see it', 'gend-society' ) ),
+				h( 'button', { type: 'button', class: 'gs-st-btn is-ghost is-sm', onclick: function () {
+					bar.remove();
+				} }, __( 'Keep my edits', 'gend-society' ) )
+			);
+			main.insertBefore( bar, main.firstChild );
+		}, function () {} );
+	} );
 
 	function crumbs( hit, extra ) {
 		return h( 'div', { class: 'gs-st-crumbs' }, h( 'a', { href: '#/' }, __( 'Studio', 'gend-society' ) ), h( 'span', { 'aria-hidden': 'true' }, '›' ), h( 'span', null, hit.section.label ), h( 'span', { 'aria-hidden': 'true' }, '›' ), h( 'strong', null, hit.item.label ), extra || null );
@@ -842,7 +920,9 @@
 		var p = hit.item.panel;
 		// Panels from their own scripts (e.g. assets/social-pages.js).
 		if ( window.gsStudioPanels && window.gsStudioPanels[ p ] ) {
-			return window.gsStudioPanels[ p ]( hit, { h: h, icon: icon, api: api, toast: toast, confirmBox: confirmBox, promptBox: promptBox, crumbs: crumbs, errMsg: errMsg, loadingView: loadingView, debounce: debounce, panelLayout: panelLayout, reloadPreview: reloadPreview, pickImage: pickImage } );
+			return window.gsStudioPanels[ p ]( hit, { h: h, icon: icon, api: api, toast: toast, confirmBox: confirmBox, promptBox: promptBox, crumbs: crumbs, errMsg: errMsg, loadingView: loadingView, debounce: debounce, panelLayout: panelLayout, reloadPreview: reloadPreview, pickImage: pickImage, presetGrid: presetGrid, scxCard: function ( tag ) {
+				return scxCard( tag, previewFrame || { contentDocument: null, addEventListener: function () {} } );
+			} } );
 		}
 		var needsStyles = p === 'palettes' || p === 'fonts';
 		if ( needsStyles && ! cfg.globalStylesId ) {
@@ -880,6 +960,12 @@
 		if ( p === 'shortcode' ) {
 			return panelShortcode( hit );
 		}
+		if ( p === 'account-dashboard' ) {
+			return panelAccountDashboard( hit );
+		}
+		if ( p === 'dashboard-presets' ) {
+			return panelDashboardPresets( hit );
+		}
 		if ( p === 'sidebars' ) {
 			return panelSidebars( hit );
 		}
@@ -901,7 +987,7 @@
 	}
 	function saveSetting( data, msg ) {
 		return api( { path: '/wp/v2/settings', method: 'POST', data: data } ).then( function ( s ) {
-			S.settings = s;
+			S.settings = readableSettings( s );
 			toast( msg, 'ok' );
 			render();
 			renderNav();
@@ -909,29 +995,68 @@
 			toast( errMsg( e ), 'error' );
 		} );
 	}
-	function panelLogo( hit ) {
-		var id = S.settings.site_logo;
+	/** One media setting with a preview stage, Upload/Replace and Remove. */
+	function mediaSlot( key, cls, title, hint, opts ) {
+		opts = opts || {};
+		var id = S.settings[ key ];
 		var m = id && S.media[ id ];
-		var stage = function ( cls ) {
-			return h( 'div', { class: 'gs-st-logo-stage ' + cls }, m ? h( 'img', { src: m.source_url, alt: m.alt_text || '' } ) : h( 'span', { class: 'gs-st-logo-empty' }, icon( 'format-image' ), __( 'No logo yet', 'gend-society' ) ) );
-		};
-		var controls = h(
+		var fb = ! m && opts.fallback ? opts.fallback() : null;
+		var shown = m || fb;
+		return h(
 			'div',
 			{ class: 'gs-st-stack' },
-			h( 'div', { class: 'gs-st-logo-stages' }, stage( 'is-light' ), stage( 'is-dark' ) ),
-			h( 'p', { class: 'gs-st-hint' }, __( 'Check that your logo reads well on light and dark backgrounds. A transparent PNG or SVG at least 400px wide works best.', 'gend-society' ) ),
+			h( 'strong', null, title ),
+			h( 'div', { class: 'gs-st-logo-stage ' + cls, style: opts.stageStyle || null }, shown ? h( 'img', { src: shown.source_url, alt: '', style: fb ? { opacity: '0.4' } : ( opts.imgStyle || null ) } ) : h( 'span', { class: 'gs-st-logo-empty' }, icon( 'format-image' ), __( 'Not set', 'gend-society' ) ) ),
+			h( 'p', { class: 'gs-st-hint' }, fb ? ( opts.fallbackHint || hint ) : hint ),
 			h( 'div', { class: 'gs-st-row' },
 				h( 'button', { type: 'button', class: 'gs-st-btn is-primary', onclick: function () {
-					pickImage( __( 'Choose your logo', 'gend-society' ), function ( a ) {
-						saveSetting( { site_logo: a.id }, __( 'Logo updated.', 'gend-society' ) ).then( reloadPreview );
+					pickImage( title, function ( a ) {
+						var data = {};
+						data[ key ] = a.id;
+						S.media[ a.id ] = S.media[ a.id ] || { id: a.id, source_url: a.url, alt_text: a.alt || '', media_details: { width: a.width, height: a.height } };
+						saveSetting( data, __( 'Saved.', 'gend-society' ) ).then( reloadPreview );
 					} );
-				} }, icon( 'upload' ), m ? __( 'Replace logo', 'gend-society' ) : __( 'Upload logo', 'gend-society' ) ),
+				} }, icon( 'upload' ), m ? __( 'Replace', 'gend-society' ) : __( 'Upload', 'gend-society' ) ),
 				m ? h( 'button', { type: 'button', class: 'gs-st-btn is-ghost', onclick: function () {
-					saveSetting( { site_logo: 0 }, __( 'Logo removed.', 'gend-society' ) ).then( reloadPreview );
+					var data = {};
+					data[ key ] = 0;
+					saveSetting( data, __( 'Removed.', 'gend-society' ) ).then( reloadPreview );
 				} }, __( 'Remove', 'gend-society' ) ) : null
 			)
 		);
-		return panelLayout( hit, __( 'Your logo appears in the header, emails and anywhere the Site Logo block is used.', 'gend-society' ), controls, { note: __( 'Shown in your header', 'gend-society' ) } );
+	}
+	function choiceRow( key, title, choices, hint ) {
+		var cur = S.settings[ key ] || choices[ 0 ][ 0 ];
+		return h( 'div', { class: 'gs-st-stack' },
+			h( 'strong', null, title ),
+			h( 'div', { class: 'gs-st-row', style: { 'flex-wrap': 'wrap' } }, choices.map( function ( c ) {
+				return h( 'button', { type: 'button', class: 'gs-st-btn ' + ( String( cur ) === String( c[ 0 ] ) ? 'is-primary' : 'is-ghost' ), onclick: function () {
+					var data = {};
+					data[ key ] = c[ 0 ];
+					saveSetting( data, __( 'Saved.', 'gend-society' ) ).then( reloadPreview );
+				} }, c[ 1 ] );
+			} ) ),
+			hint ? h( 'p', { class: 'gs-st-hint' }, hint ) : null
+		);
+	}
+	function panelLogo( hit ) {
+		var main = function () { return S.settings.site_logo && S.media[ S.settings.site_logo ]; };
+		var darkOrMain = function () { return ( S.settings.site_logo_dark && S.media[ S.settings.site_logo_dark ] ) || main(); };
+		var brandBg = 'var(--wp--preset--color--brand-primary, #b608c9)';
+		var controls = h(
+			'div',
+			{ class: 'gs-st-stack' },
+			h( 'div', { class: 'gs-st-logo-stages', style: { 'grid-template-columns': 'repeat(3, minmax(0, 1fr))' } },
+				mediaSlot( 'site_logo', 'is-light', __( 'On light', 'gend-society' ), __( 'Your main logo: light pages, emails, and wherever no other version is set.', 'gend-society' ) ),
+				mediaSlot( 'site_logo_dark', 'is-dark', __( 'On dark', 'gend-society' ), __( 'Used where the background is dark (your header on a dark site).', 'gend-society' ), { fallback: main, fallbackHint: __( 'Showing your main logo. Upload a light version for dark backgrounds.', 'gend-society' ) } ),
+				mediaSlot( 'site_logo_brand', 'is-brand', __( 'On brand colour', 'gend-society' ), __( 'Used on your Primary brand colour.', 'gend-society' ), { fallback: darkOrMain, stageStyle: { background: brandBg }, fallbackHint: __( 'Showing your dark-background logo. Upload one made for your brand colour.', 'gend-society' ) } )
+			),
+			h( 'p', { class: 'gs-st-hint' }, __( 'A transparent PNG or SVG at least 400px wide works best.', 'gend-society' ) ),
+			choiceRow( 'gend_society_guide_cover_logo', __( 'Logo on the brand guide cover', 'gend-society' ), [ [ 'auto', __( 'Auto (matches the cover)', 'gend-society' ) ], [ 'light', __( 'On light', 'gend-society' ) ], [ 'dark', __( 'On dark', 'gend-society' ) ], [ 'brand', __( 'On brand colour', 'gend-society' ) ] ] ),
+			choiceRow( 'gend_society_guide_pattern', __( 'Brand guide cover pattern', 'gend-society' ), [ [ '', __( 'None', 'gend-society' ) ], [ 'grid', __( 'Grid', 'gend-society' ) ], [ 'dots', __( 'Dots', 'gend-society' ) ], [ 'lines', __( 'Lines', 'gend-society' ) ], [ 'triangles', __( 'Triangles', 'gend-society' ) ], [ 'circles', __( 'Circles', 'gend-society' ) ], [ 'image', __( 'Image', 'gend-society' ) ] ] ),
+			'image' === S.settings.gend_society_guide_pattern ? mediaSlot( 'gend_society_guide_pattern_image', 'is-dark', __( 'Cover image', 'gend-society' ), __( 'Shown behind the cover, darkened so the text stays readable.', 'gend-society' ), { imgStyle: { width: '100%', height: '100%', 'object-fit': 'cover', 'max-height': 'none' } } ) : null
+		);
+		return panelLayout( hit, __( 'Your logo for light, dark and brand-colour backgrounds. The site and the brand guide pick the right one for each background.', 'gend-society' ), controls, { note: __( 'Shown in your header', 'gend-society' ) } );
 	}
 	function panelFavicon( hit ) {
 		var id = S.settings.site_icon;
@@ -948,6 +1073,10 @@
 			'div',
 			{ class: 'gs-st-stack' },
 			h( 'div', { class: 'gs-st-card is-flat' }, h( 'h3', null, __( 'Browser tab', 'gend-society' ) ), tab, h( 'h3', null, __( 'Home screen', 'gend-society' ) ), app ),
+			h( 'div', { class: 'gs-st-logo-stages', style: { 'grid-template-columns': 'repeat(2, minmax(0, 1fr))' } },
+				mediaSlot( 'site_icon_light', 'is-light', __( 'For light surfaces', 'gend-society' ), __( 'A version that reads on white (often a dark tile).', 'gend-society' ), { imgStyle: { 'max-height': '72px', 'border-radius': '22%' } } ),
+				mediaSlot( 'site_icon_mono', 'is-dark', __( 'One colour', 'gend-society' ), __( 'For single-colour uses such as embossing or overlays.', 'gend-society' ), { imgStyle: { 'max-height': '72px', 'border-radius': '22%' } } )
+			),
 			warn ? h( 'p', { class: 'gs-st-hint is-warn' }, icon( 'warning' ), warn ) : null,
 			h( 'div', { class: 'gs-st-row' },
 				h( 'button', { type: 'button', class: 'gs-st-btn is-primary', onclick: function () {
@@ -960,7 +1089,7 @@
 				} }, __( 'Remove', 'gend-society' ) ) : null
 			)
 		);
-		return panelLayout( hit, __( 'The small icon in browser tabs, bookmarks and on phone home screens.', 'gend-society' ), controls );
+		return panelLayout( hit, __( 'Your app icon: browser tabs, bookmarks, home screens and social avatars. The main icon below is the default (it reads on dark); add a light-surface and a one-colour version for the brand guide.', 'gend-society' ), controls );
 	}
 	function panelSiteName( hit ) {
 		var title = h( 'input', { type: 'text', class: 'gs-st-input', value: S.settings.title || '', maxlength: '120' } );
@@ -1096,29 +1225,697 @@
 				on ? icon( 'yes' ) : null
 			);
 		} ) );
-		var editor = h( 'div', { class: 'gs-st-palette' }, pal.map( function ( c, i ) {
-			var isHex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test( c.color );
+		// The four main brand colours, then every other palette colour (add, rename, recolour, delete).
+		var MAIN = [ [ 'base', __( 'Background', 'gend-society' ) ], [ 'contrast', __( 'Text', 'gend-society' ) ], [ 'brand-primary', __( 'Primary', 'gend-society' ) ], [ 'brand-secondary', __( 'Secondary', 'gend-society' ) ] ];
+		var mainSlugs = MAIN.map( function ( mm ) {
+			return mm[ 0 ];
+		} );
+		var hasMain = MAIN.every( function ( mm ) {
+			return pal.some( function ( p ) {
+				return p.slug === mm[ 0 ];
+			} );
+		} );
+		if ( ! hasMain ) {
+			mainSlugs = pal.slice( 0, 4 ).map( function ( p ) {
+				return p.slug;
+			} );
+		}
+		var themeSlugs = {};
+		basePalette().forEach( function ( p ) {
+			themeSlugs[ p.slug ] = 1;
+		} );
+		var savePal = function ( next ) {
+			set( S.gs, 'settings.color.palette.theme', next );
+			changed();
+		};
+		var colourRow = function ( slug, label, extra ) {
+			var idx = function () {
+				var cur = palette();
+				for ( var k = 0; k < cur.length; k++ ) {
+					if ( cur[ k ].slug === slug ) {
+						return k;
+					}
+				}
+				return -1;
+			};
+			var c = palette()[ idx() ];
 			var update = function ( value ) {
 				var next = clone( palette() );
+				var i = idx();
+				if ( i < 0 ) {
+					return;
+				}
 				next[ i ] = Object.assign( {}, next[ i ], { color: value } );
-				set( S.gs, 'settings.color.palette.theme', next );
 				sw.style.background = value;
-				changed();
+				savePal( next );
 			};
 			var sw = h( 'span', { class: 'gs-st-swatch', style: { background: c.color } } );
-			var text = h( 'input', { type: 'text', class: 'gs-st-input is-mono', value: c.color, 'aria-label': sprintf( __( '%s colour value', 'gend-society' ), c.name ), onchange: function () {
-				update( text.value.trim() );
+			var text = h( 'input', { type: 'text', class: 'gs-st-input is-mono', value: c.color, 'aria-label': sprintf( __( '%s colour value', 'gend-society' ), label || c.name ), onchange: function () {
+				var v = text.value.trim();
+				update( v );
+				if ( picker && /^#[0-9a-f]{6}$/i.test( v ) ) {
+					picker.value = v;
+				}
 			} } );
-			var picker = isHex ? h( 'input', { type: 'color', class: 'gs-st-color', value: c.color.length === 4 ? '#' + c.color.slice( 1 ).split( '' ).map( function ( x ) {
-				return x + x;
-			} ).join( '' ) : c.color, 'aria-label': sprintf( __( 'Pick %s', 'gend-society' ), c.name ), oninput: function () {
+			var hex6 = toHex6( c.color );
+			var picker = hex6 ? h( 'input', { type: 'color', class: 'gs-st-color', value: hex6, 'aria-label': sprintf( __( 'Pick %s', 'gend-society' ), label || c.name ), oninput: function () {
 				text.value = picker.value;
 				update( picker.value );
 			} } ) : null;
-			return h( 'div', { class: 'gs-st-palette-row' }, h( 'label', { class: 'gs-st-swatch-wrap' }, sw, picker ), h( 'div', { class: 'gs-st-palette-meta' }, h( 'strong', null, c.name ), h( 'small', null, c.slug ) ), text );
+			var meta;
+			if ( extra ) {
+				var nameIn = h( 'input', { type: 'text', class: 'gs-st-input gs-st-pal-name', value: c.name || slug, 'aria-label': __( 'Colour name', 'gend-society' ), onchange: function () {
+					var next = clone( palette() );
+					var i = idx();
+					if ( i < 0 || ! nameIn.value.trim() ) {
+						return;
+					}
+					next[ i ] = Object.assign( {}, next[ i ], { name: nameIn.value.trim() } );
+					savePal( next );
+				} } );
+				meta = h( 'div', { class: 'gs-st-palette-meta' }, nameIn, h( 'small', null, slug ) );
+			} else {
+				meta = h( 'div', { class: 'gs-st-palette-meta' }, h( 'strong', null, label ), h( 'small', null, slug ) );
+			}
+			var del = extra ? h( 'button', { type: 'button', class: 'gs-st-pal-del', title: __( 'Delete colour', 'gend-society' ), 'aria-label': sprintf( __( 'Delete %s', 'gend-society' ), c.name || slug ), onclick: function () {
+				var go = function () {
+					var next = palette().filter( function ( p ) {
+						return p.slug !== slug;
+					} );
+					savePal( next );
+					render();
+				};
+				if ( themeSlugs[ slug ] ) {
+					confirmBox( __( 'Delete this colour?', 'gend-society' ), sprintf( __( '"%s" comes with the theme. Pages or parts that use it will lose that colour. Discard brings it back if you have not saved yet.', 'gend-society' ), c.name || slug ), [ { label: __( 'Cancel', 'gend-society' ), value: false }, { label: __( 'Delete', 'gend-society' ), value: true, primary: true } ] ).then( function ( ok ) {
+						if ( ok ) {
+							go();
+						}
+					} );
+				} else {
+					go();
+				}
+			} }, icon( 'trash' ) ) : null;
+			return h( 'div', { class: 'gs-st-palette-row' + ( extra ? ' is-extra' : '' ) }, h( 'label', { class: 'gs-st-swatch-wrap' }, sw, picker ), meta, text, del );
+		};
+		var mainRows = mainSlugs.map( function ( slug, k ) {
+			var lbl = hasMain ? MAIN[ k ][ 1 ] : ( palette().filter( function ( p ) {
+				return p.slug === slug;
+			} )[ 0 ] || {} ).name;
+			return colourRow( slug, lbl, false );
+		} );
+		var assistBtn = h( 'button', { type: 'button', class: 'gs-st-btn is-sm gs-st-assist-btn', onclick: function () {
+			colourAssist( mainSlugs );
+		} }, icon( 'art' ), __( 'Colour assist', 'gend-society' ) );
+		var mainBox = h( 'div', { class: 'gs-st-pal-group' }, h( 'div', { class: 'gs-st-pal-head' }, h( 'h3', null, __( 'Main colours', 'gend-society' ) ), assistBtn ), h( 'div', { class: 'gs-st-palette' }, mainRows ) );
+		var extras = palette().filter( function ( p ) {
+			return mainSlugs.indexOf( p.slug ) === -1;
+		} );
+		var addBtn = h( 'button', { type: 'button', class: 'gs-st-btn is-sm', onclick: function () {
+			addPaletteColour( '#7c8798' );
+			render();
+		} }, icon( 'plus-alt2' ), __( 'Add colour', 'gend-society' ) );
+		var extraBox = h(
+			'div',
+			{ class: 'gs-st-pal-group' },
+			h( 'div', { class: 'gs-st-pal-head' }, h( 'h3', null, __( 'Additional colours', 'gend-society' ) ), addBtn ),
+			h( 'p', { class: 'gs-st-hint' }, __( 'Accents, surfaces and highlights your pages can use. They show in the style guide and in every colour picker.', 'gend-society' ) ),
+			extras.length ? h( 'div', { class: 'gs-st-palette' }, extras.map( function ( p ) {
+				return colourRow( p.slug, p.name, true );
+			} ) ) : h( 'p', { class: 'gs-st-hint' }, __( 'No additional colours yet.', 'gend-society' ) )
+		);
+		void grid;
+		var controls = h( 'div', { class: 'gs-st-stack' }, mainBox, extraBox );
+		return panelLayout( hit, __( 'Your brand colours. Change one and every page follows. Nothing goes live until you save.', 'gend-society' ), controls );
+	}
+
+	/* ── Colours: helpers + Colour assist (colour wheel with harmonies) ───── */
+	function toHex6( c ) {
+		c = String( c || '' ).trim();
+		if ( /^#[0-9a-f]{6}$/i.test( c ) ) {
+			return c.toLowerCase();
+		}
+		if ( /^#[0-9a-f]{3}$/i.test( c ) ) {
+			return ( '#' + c.slice( 1 ).split( '' ).map( function ( x ) {
+				return x + x;
+			} ).join( '' ) ).toLowerCase();
+		}
+		return '';
+	}
+	function hexToHsl( hex ) {
+		hex = toHex6( hex ) || '#b608c9';
+		var r = parseInt( hex.slice( 1, 3 ), 16 ) / 255, g = parseInt( hex.slice( 3, 5 ), 16 ) / 255, b = parseInt( hex.slice( 5, 7 ), 16 ) / 255;
+		var mx = Math.max( r, g, b ), mn = Math.min( r, g, b ), l = ( mx + mn ) / 2, s = 0, hh = 0, d = mx - mn;
+		if ( d ) {
+			s = l > 0.5 ? d / ( 2 - mx - mn ) : d / ( mx + mn );
+			hh = mx === r ? ( g - b ) / d + ( g < b ? 6 : 0 ) : mx === g ? ( b - r ) / d + 2 : ( r - g ) / d + 4;
+			hh *= 60;
+		}
+		return { h: hh, s: s, l: l };
+	}
+	function hslToHex( hh, s, l ) {
+		hh = ( ( hh % 360 ) + 360 ) % 360;
+		s = Math.max( 0, Math.min( 1, s ) );
+		l = Math.max( 0, Math.min( 1, l ) );
+		var c = ( 1 - Math.abs( 2 * l - 1 ) ) * s, x = c * ( 1 - Math.abs( ( hh / 60 ) % 2 - 1 ) ), m = l - c / 2, rgb;
+		if ( hh < 60 ) {
+			rgb = [ c, x, 0 ];
+		} else if ( hh < 120 ) {
+			rgb = [ x, c, 0 ];
+		} else if ( hh < 180 ) {
+			rgb = [ 0, c, x ];
+		} else if ( hh < 240 ) {
+			rgb = [ 0, x, c ];
+		} else if ( hh < 300 ) {
+			rgb = [ x, 0, c ];
+		} else {
+			rgb = [ c, 0, x ];
+		}
+		return '#' + rgb.map( function ( v ) {
+			return ( '0' + Math.round( ( v + m ) * 255 ).toString( 16 ) ).slice( -2 );
+		} ).join( '' );
+	}
+	/** Adds a colour to the palette with a unique slug; returns the slug. */
+	function addPaletteColour( color, name ) {
+		var next = clone( palette() );
+		var n = 1;
+		var slugs = {};
+		next.forEach( function ( p ) {
+			slugs[ p.slug ] = 1;
+		} );
+		while ( slugs[ 'custom-' + n ] ) {
+			n++;
+		}
+		var slug = 'custom-' + n;
+		next.push( { slug: slug, name: name || sprintf( __( 'Colour %d', 'gend-society' ), n ), color: color } );
+		set( S.gs, 'settings.color.palette.theme', next );
+		changed();
+		return slug;
+	}
+	var HARMONIES = [
+		[ 'complementary', __( 'Complementary', 'gend-society' ), [ 0, 180 ] ],
+		[ 'monochromatic', __( 'Monochromatic', 'gend-society' ), null ],
+		[ 'analogous', __( 'Analogous', 'gend-society' ), [ 0, -30, 30 ] ],
+		[ 'split', __( 'Split complementary', 'gend-society' ), [ 0, 150, 210 ] ],
+		[ 'triadic', __( 'Triadic', 'gend-society' ), [ 0, 120, 240 ] ],
+		[ 'tetradic', __( 'Tetradic', 'gend-society' ), [ 0, 90, 180, 270 ] ],
+	];
+	function harmonyColours( mode, base ) {
+		var def = HARMONIES.filter( function ( x ) {
+			return x[ 0 ] === mode;
+		} )[ 0 ] || HARMONIES[ 0 ];
+		if ( ! def[ 2 ] ) {
+			// monochromatic: the same hue at four lightness steps around the base
+			return [ base.l, base.l > 0.5 ? base.l - 0.22 : base.l + 0.22, base.l > 0.5 ? base.l - 0.4 : base.l + 0.38, base.l > 0.5 ? base.l - 0.12 : base.l + 0.12 ].map( function ( l ) {
+				return { h: base.h, s: base.s, l: Math.max( 0.06, Math.min( 0.94, l ) ) };
+			} );
+		}
+		return def[ 2 ].map( function ( d ) {
+			return { h: ( base.h + d + 360 ) % 360, s: base.s, l: base.l };
+		} );
+	}
+	function colourAssist( mainSlugs ) {
+		var findColour = function ( slug ) {
+			return ( palette().filter( function ( p ) {
+				return p.slug === slug;
+			} )[ 0 ] || {} ).color;
+		};
+		var base = hexToHsl( findColour( mainSlugs[ 2 ] ) || '#b608c9' );
+		var mode = 'complementary';
+		var SIZE = 260;
+		var overlay = h( 'div', { class: 'gs-st-modal-wrap', role: 'dialog', 'aria-modal': 'true', 'aria-label': __( 'Colour assist', 'gend-society' ) } );
+		var close = function () {
+			overlay.remove();
+			document.removeEventListener( 'keydown', onKey );
+		};
+		var onKey = function ( e ) {
+			if ( e.key === 'Escape' ) {
+				close();
+			}
+		};
+		document.addEventListener( 'keydown', onKey );
+		var canvas = h( 'canvas', { width: SIZE, height: SIZE, class: 'gs-ca-wheel' } );
+		var dots = h( 'div', { class: 'gs-ca-dots' } );
+		var wheel = h( 'div', { class: 'gs-ca-wheelbox', style: { width: SIZE + 'px', height: SIZE + 'px' } }, canvas, dots );
+		var light = h( 'input', { type: 'range', min: '8', max: '92', value: String( Math.round( base.l * 100 ) ), class: 'gs-ca-light', 'aria-label': __( 'Lightness', 'gend-society' ) } );
+		var sel = h( 'select', { class: 'gs-st-input gs-ca-mode', 'aria-label': __( 'Colour combination', 'gend-society' ) }, HARMONIES.map( function ( x ) {
+			return h( 'option', { value: x[ 0 ] }, x[ 1 ] );
 		} ) );
-		var controls = h( 'div', { class: 'gs-st-stack' }, h( 'h3', { class: 'gs-st-h3' }, __( 'Schemes', 'gend-society' ) ), grid, h( 'h3', { class: 'gs-st-h3' }, __( 'Fine-tune your palette', 'gend-society' ) ), editor );
-		return panelLayout( hit, __( 'Pick a scheme to restyle the whole site at once, then fine-tune any colour. Nothing goes live until you save.', 'gend-society' ), controls );
+		var hexIn = h( 'input', { type: 'text', class: 'gs-st-input is-mono gs-ca-hex', 'aria-label': __( 'Base colour', 'gend-society' ) } );
+		var swatches = h( 'div', { class: 'gs-ca-swatches' } );
+		var drawWheel = function () {
+			var ctx = canvas.getContext( '2d' );
+			var img = ctx.createImageData( SIZE, SIZE );
+			var r0 = SIZE / 2;
+			for ( var y = 0; y < SIZE; y++ ) {
+				for ( var x = 0; x < SIZE; x++ ) {
+					var dx = x - r0 + 0.5, dy = y - r0 + 0.5, dist = Math.sqrt( dx * dx + dy * dy );
+					var o = ( y * SIZE + x ) * 4;
+					if ( dist > r0 ) {
+						img.data[ o + 3 ] = 0;
+						continue;
+					}
+					var hue = ( Math.atan2( dy, dx ) * 180 / Math.PI + 450 ) % 360;
+					var hex = hslToHex( hue, dist / r0, base.l );
+					img.data[ o ] = parseInt( hex.slice( 1, 3 ), 16 );
+					img.data[ o + 1 ] = parseInt( hex.slice( 3, 5 ), 16 );
+					img.data[ o + 2 ] = parseInt( hex.slice( 5, 7 ), 16 );
+					img.data[ o + 3 ] = 255;
+				}
+			}
+			ctx.putImageData( img, 0, 0 );
+		};
+		var pos = function ( c ) {
+			var a = ( c.h - 90 ) * Math.PI / 180, r = c.s * SIZE / 2;
+			return { x: SIZE / 2 + Math.cos( a ) * r, y: SIZE / 2 + Math.sin( a ) * r };
+		};
+		var setRole = function ( slug, hex ) {
+			var next = clone( palette() );
+			next.forEach( function ( p, i ) {
+				if ( p.slug === slug ) {
+					next[ i ] = Object.assign( {}, p, { color: hex } );
+				}
+			} );
+			set( S.gs, 'settings.color.palette.theme', next );
+			changed();
+		};
+		var paint = function () {
+			var list = harmonyColours( mode, base );
+			hexIn.value = hslToHex( base.h, base.s, base.l );
+			dots.textContent = '';
+			list.forEach( function ( c, i ) {
+				var p = pos( c );
+				dots.appendChild( h( 'span', { class: 'gs-ca-dot' + ( i === 0 ? ' is-base' : '' ), style: { left: p.x + 'px', top: p.y + 'px', background: hslToHex( c.h, c.s, c.l ) } } ) );
+			} );
+			swatches.textContent = '';
+			list.forEach( function ( c, i ) {
+				var hex = hslToHex( c.h, c.s, c.l );
+				swatches.appendChild( h(
+					'div',
+					{ class: 'gs-ca-sw' },
+					h( 'span', { class: 'gs-ca-chip', style: { background: hex } } ),
+					h( 'code', null, hex.toUpperCase() ),
+					h( 'div', { class: 'gs-ca-acts' },
+						h( 'button', { type: 'button', class: 'gs-st-btn is-sm', onclick: function () {
+							setRole( mainSlugs[ 2 ], hex );
+							toast( sprintf( __( 'Primary set to %s.', 'gend-society' ), hex.toUpperCase() ), 'ok' );
+						} }, __( 'Primary', 'gend-society' ) ),
+						h( 'button', { type: 'button', class: 'gs-st-btn is-sm', onclick: function () {
+							setRole( mainSlugs[ 3 ], hex );
+							toast( sprintf( __( 'Secondary set to %s.', 'gend-society' ), hex.toUpperCase() ), 'ok' );
+						} }, __( 'Secondary', 'gend-society' ) ),
+						h( 'button', { type: 'button', class: 'gs-st-btn is-sm', title: __( 'Add to additional colours', 'gend-society' ), onclick: function () {
+							addPaletteColour( hex );
+							toast( sprintf( __( '%s added to your colours.', 'gend-society' ), hex.toUpperCase() ), 'ok' );
+						} }, '+' )
+					)
+				) );
+				void i;
+			} );
+		};
+		var pick = function ( e ) {
+			var r = canvas.getBoundingClientRect();
+			var dx = e.clientX - r.left - SIZE / 2, dy = e.clientY - r.top - SIZE / 2;
+			base.h = ( Math.atan2( dy, dx ) * 180 / Math.PI + 450 ) % 360;
+			base.s = Math.min( 1, Math.sqrt( dx * dx + dy * dy ) / ( SIZE / 2 ) );
+			paint();
+		};
+		wheel.addEventListener( 'pointerdown', function ( e ) {
+			e.preventDefault();
+			wheel.setPointerCapture( e.pointerId );
+			pick( e );
+			var mv = function ( ev ) {
+				pick( ev );
+			};
+			var up = function () {
+				wheel.removeEventListener( 'pointermove', mv );
+				wheel.removeEventListener( 'pointerup', up );
+				wheel.removeEventListener( 'pointercancel', up );
+			};
+			wheel.addEventListener( 'pointermove', mv );
+			wheel.addEventListener( 'pointerup', up );
+			wheel.addEventListener( 'pointercancel', up );
+		} );
+		light.addEventListener( 'input', function () {
+			base.l = +light.value / 100;
+			drawWheel();
+			paint();
+		} );
+		sel.addEventListener( 'change', function () {
+			mode = sel.value;
+			paint();
+		} );
+		hexIn.addEventListener( 'change', function () {
+			if ( toHex6( hexIn.value ) ) {
+				base = hexToHsl( hexIn.value );
+				light.value = String( Math.round( base.l * 100 ) );
+				drawWheel();
+				paint();
+			}
+		} );
+		var applyAll = h( 'button', { type: 'button', class: 'gs-st-btn is-primary', onclick: function () {
+			var list = harmonyColours( mode, base ).map( function ( c ) {
+				return hslToHex( c.h, c.s, c.l );
+			} );
+			setRole( mainSlugs[ 2 ], list[ 0 ] );
+			setRole( mainSlugs[ 3 ], list[ 1 ] || list[ 0 ] );
+			list.slice( 2 ).forEach( function ( hx ) {
+				addPaletteColour( hx );
+			} );
+			close();
+			render();
+			toast( __( 'Colours applied. Save to make them live.', 'gend-society' ), 'ok' );
+		} }, __( 'Use this combination', 'gend-society' ) );
+		overlay.appendChild( h(
+			'div',
+			{ class: 'gs-st-modal is-wide gs-ca' },
+			h( 'div', { class: 'gs-ca-top' }, h( 'h2', null, __( 'Colour assist', 'gend-society' ) ), h( 'button', { type: 'button', class: 'gs-st-btn is-sm', 'aria-label': __( 'Close', 'gend-society' ), onclick: function () {
+				close();
+				render();
+			} }, icon( 'no-alt' ) ) ),
+			h( 'p', null, __( 'Drag on the wheel to choose a base colour, pick a combination, then set any colour as Primary or Secondary or add it to your colours.', 'gend-society' ) ),
+			h( 'div', { class: 'gs-ca-body' },
+				h( 'div', { class: 'gs-ca-left' }, wheel, h( 'label', { class: 'gs-ca-field' }, h( 'span', null, __( 'Lightness', 'gend-society' ) ), light ) ),
+				h( 'div', { class: 'gs-ca-right' },
+					h( 'label', { class: 'gs-ca-field' }, h( 'span', null, __( 'Combination', 'gend-society' ) ), sel ),
+					h( 'label', { class: 'gs-ca-field' }, h( 'span', null, __( 'Base colour', 'gend-society' ) ), hexIn ),
+					swatches
+				)
+			),
+			h( 'div', { class: 'gs-st-modal-actions' }, h( 'button', { type: 'button', class: 'gs-st-btn', onclick: function () {
+				close();
+				render();
+			} }, __( 'Done', 'gend-society' ) ), applyAll )
+		) );
+		overlay.addEventListener( 'click', function ( e ) {
+			if ( e.target === overlay ) {
+				close();
+				render();
+			}
+		} );
+		root.appendChild( overlay );
+		drawWheel();
+		paint();
+	}
+
+	/* ── Dashboard Presets, Onboarding Tour & Chat Widget Integration ────── */
+	var DASHBOARD_PRESETS = {
+		'store-account': {
+			title: __( 'Store My Account Presets', 'gend-society' ),
+			intro: __( 'Apply a ready-to-go visual theme across your WooCommerce My Account dashboard, orders, subscriptions and store cards for this site.', 'gend-society' ),
+			tags: [ 'woocommerce_my_account', 'store_purchase_options', 'gend_shop_plans', 'gend_shop_spend', 'gend_variation_cards' ],
+			presets: [
+				{
+					id: 'obsidian-pro',
+					name: __( 'Obsidian Pro', 'gend-society' ),
+					desc: __( 'Sleek dark glass cards with cyan highlights and crisp borders.', 'gend-society' ),
+					colors: { accent: '#22d3ee', text: '#e8edf5', muted: '#94a3b8', surface: '#111622', border: '#1e293b' },
+					css: '.woocommerce-MyAccount-navigation ul{gap:6px}.woocommerce-MyAccount-navigation-link a{border-radius:10px;padding:10px 14px}'
+				},
+				{
+					id: 'clean-light',
+					name: __( 'Minimal Light', 'gend-society' ),
+					desc: __( 'Bright editorial store layout with indigo accents and soft surfaces.', 'gend-society' ),
+					colors: { accent: '#4f46e5', text: '#0f172a', muted: '#64748b', surface: '#ffffff', border: '#e2e8f0' },
+					css: '.woocommerce-MyAccount-content{border-radius:14px;padding:24px}'
+				},
+				{
+					id: 'royal-gold',
+					name: __( 'VIP Concierge', 'gend-society' ),
+					desc: __( 'Deep charcoal surfaces paired with warm amber gold accents.', 'gend-society' ),
+					colors: { accent: '#f59e0b', text: '#f8fafc', muted: '#a1a1aa', surface: '#18181b', border: '#27272a' },
+					css: '.woocommerce-MyAccount-navigation-link.is-active a{font-weight:700}'
+				}
+			]
+		},
+		'sales': {
+			title: __( 'Affiliate Dashboard Presets', 'gend-society' ),
+			intro: __( 'Style your entire Affiliate Dashboard, referral portals, calculators and commission widgets in one click.', 'gend-society' ),
+			tags: [ 'affiliate_sales_dashboard', 'affiliate_link', 'affiliate_earnings', 'referral_team', 'referred_sales_commissions', 'team_sales_commissions', 'withdraw_overview', 'member_order_commissions', 'member_product_commissions', 'gend_cc_affiliate_portal', 'gend_cc_affiliate_portal_full', 'member_smart_contracts', 'referral_earnings_calculator' ],
+			presets: [
+				{
+					id: 'neon-cyber',
+					name: __( 'Neon Pulse', 'gend-society' ),
+					desc: __( 'High-contrast magenta & cyan affiliate command center.', 'gend-society' ),
+					colors: { accent: '#d946ef', highlight: '#22d3ee', text: '#f1f5f9', muted: '#94a3b8', surface: '#0f172a', border: '#1e293b' },
+					css: ''
+				},
+				{
+					id: 'emerald-growth',
+					name: __( 'Emerald Growth', 'gend-society' ),
+					desc: __( 'Revenue-focused green & slate theme built for partner teams.', 'gend-society' ),
+					colors: { accent: '#10b981', highlight: '#34d399', text: '#f8fafc', muted: '#9ca3af', surface: '#111827', border: '#1f2937' },
+					css: ''
+				},
+				{
+					id: 'corporate-slate',
+					name: __( 'Executive Light', 'gend-society' ),
+					desc: __( 'Clean white & cobalt blue styling for B2B partner portals.', 'gend-society' ),
+					colors: { accent: '#2563eb', highlight: '#0ea5e9', text: '#0f172a', muted: '#64748b', surface: '#ffffff', border: '#cbd5e1' },
+					css: ''
+				}
+			]
+		},
+		'projects': {
+			title: __( 'Project Dashboard Presets', 'gend-society' ),
+			intro: __( 'Customize team dashboards, vendor workspaces, analytics graphs, proposals and booking widgets.', 'gend-society' ),
+			tags: [ 'psoo_vendor_dashboard', 'psoo_dashboard', 'psoo_pm_group_projects', 'psoo_project_manager_groups', 'psoo_proposal_showcase', 'psoo_member_task_checkout', 'psoo_group_directory', 'task_balance_checkout', 'project_consultant_calculator', 'em_careers', 'em_application_status', 'gend_bookings', 'gend_my_tickets', 'gend_retainer_page', 'gend_retainer_plans', 'gend_task_credit_rate' ],
+			presets: [
+				{
+					id: 'studio-dark',
+					name: __( 'Studio Slate', 'gend-society' ),
+					desc: __( 'Focused dark workspace with electric sky-blue graph accents.', 'gend-society' ),
+					colors: { accent: '#38bdf8', highlight: '#818cf8', text: '#e2e8f0', muted: '#94a3b8', surface: '#0f172a', border: '#1e293b' },
+					css: ''
+				},
+				{
+					id: 'violet-ops',
+					name: __( 'Violet Ops', 'gend-society' ),
+					desc: __( 'Modern violet & teal styling for agency and vendor dashboards.', 'gend-society' ),
+					colors: { accent: '#a855f7', highlight: '#2dd4bf', text: '#f8fafc', muted: '#a1a1aa', surface: '#14141f', border: '#27273a' },
+					css: ''
+				},
+				{
+					id: 'daylight-pm',
+					name: __( 'Daylight PM', 'gend-society' ),
+					desc: __( 'Crisp light workspace for client-facing project portals.', 'gend-society' ),
+					colors: { accent: '#0284c7', highlight: '#6366f1', text: '#1e293b', muted: '#64748b', surface: '#ffffff', border: '#e2e8f0' },
+					css: ''
+				}
+			]
+		},
+		'wallet': {
+			title: __( 'Wallets & Rewards Presets', 'gend-society' ),
+			intro: __( 'Apply cohesive styling across your drag-and-drop wallet dashboard, individual point cards, leaderboards and charts.', 'gend-society' ),
+			tags: [ 'gend_wallet', 'psoo_wallet_dashboard', 'mycred_my_balance', 'mycred_my_balance_converted', 'mycred_total_balance', 'mycred_history', 'mycred_transfer', 'mycred_send', 'point_exchange_list', 'transferable_points_list', 'withdrawable_point_types', 'mycred_give', 'mycred_load_coupon', 'mycred_leaderboard', 'mycred_leaderboard_position', 'mycred_my_rank', 'mycred_my_ranks', 'mycred_list_ranks', 'mycred_rank_plus', 'mycred_my_badges', 'mycred_badges', 'mycred_badges_list', 'mycred_chart_circulation', 'mycred_chart_gain_loss', 'mycred_chart_top_balances', 'mycred_chart_balance_history', 'mycred_referral_stats', 'view_member_point_types' ],
+			presets: [
+				{
+					id: 'vault-gold',
+					name: __( 'Vault Gold', 'gend-society' ),
+					desc: __( 'Premium dark vault cards with warm gold & emerald indicators.', 'gend-society' ),
+					colors: { accent: '#fbbf24', highlight: '#34d399', text: '#f8fafc', muted: '#94a3b8', surface: '#111827', border: '#1f2937' },
+					css: ''
+				},
+				{
+					id: 'aurora-mint',
+					name: __( 'Aurora Mint', 'gend-society' ),
+					desc: __( 'Fresh mint & cyan fintech styling for point cards and swaps.', 'gend-society' ),
+					colors: { accent: '#2dd4bf', highlight: '#38bdf8', text: '#ecfeff', muted: '#94a3b8', surface: '#0b1320', border: '#164e63' },
+					css: ''
+				},
+				{
+					id: 'pearl-card',
+					name: __( 'Pearl Card', 'gend-society' ),
+					desc: __( 'Minimal light fintech look with deep violet accents.', 'gend-society' ),
+					colors: { accent: '#7c3aed', highlight: '#06b6d4', text: '#0f172a', muted: '#64748b', surface: '#ffffff', border: '#e2e8f0' },
+					css: ''
+				}
+			]
+		}
+	};
+
+	function openStudioChatWidget( contextPrompt ) {
+		var root = document.getElementById( 'em-chat-widget-root' );
+		if ( ! root ) {
+			toast( __( 'Chat widget is not active on this page.', 'gend-society' ), 'warn' );
+			return;
+		}
+		var toggleBtn = root.querySelector( '.em-chat-toggle, [data-action="toggle"], button' );
+		if ( toggleBtn ) {
+			toggleBtn.click();
+		}
+		if ( contextPrompt ) {
+			setTimeout( function () {
+				var input = root.querySelector( 'textarea, input[type="text"]' );
+				if ( input && ! input.value ) {
+					input.value = contextPrompt;
+					input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+					input.focus();
+				}
+			}, 250 );
+		}
+	}
+
+	function applyDashboardPreset( area, preset, btn ) {
+		var def = DASHBOARD_PRESETS[ area ];
+		if ( ! def ) {
+			return;
+		}
+		btn.disabled = true;
+		var origText = btn.textContent;
+		btn.textContent = __( 'Applying…', 'gend-society' );
+		var calls = def.tags.map( function ( tag ) {
+			return api( {
+				path: '/gend-society/v1/studio/shortcode-custom?tag=' + encodeURIComponent( tag ),
+				method: 'POST',
+				data: { colors: preset.colors, hide: [], texts: {}, css: preset.css || '' }
+			} ).catch( function () { return null; } );
+		} );
+		Promise.all( calls ).then( function () {
+			btn.disabled = false;
+			btn.textContent = origText;
+			toast( sprintf( __( 'Applied "%s" preset to this site.', 'gend-society' ), preset.name ), 'ok' );
+		} );
+	}
+
+	// The preset cards of an area, also shown at the top of its dashboard panel (assets/dashboard-pages.js).
+	function presetGrid( area ) {
+		var def = DASHBOARD_PRESETS[ area ];
+		if ( ! def ) {
+			return null;
+		}
+		return h( 'div', { class: 'gs-st-preset-grid' }, def.presets.map( function ( preset ) {
+			var swatches = Object.keys( preset.colors ).map( function ( k ) {
+				return h( 'span', { class: 'gs-st-preset-swatch', title: k + ': ' + preset.colors[ k ], style: { background: preset.colors[ k ] } } );
+			} );
+			var applyBtn = h( 'button', { type: 'button', class: 'gs-st-btn is-primary is-sm', onclick: function () {
+				applyDashboardPreset( area, preset, applyBtn );
+			} }, icon( 'yes' ), __( 'Apply Preset', 'gend-society' ) );
+			return h( 'div', { class: 'gs-st-card is-flat gs-st-preset-card' },
+				h( 'div', { class: 'gs-st-preset-swatches' }, swatches ),
+				h( 'h3', null, preset.name ),
+				h( 'p', { class: 'gs-st-muted' }, preset.desc ),
+				h( 'div', { class: 'gs-st-preset-actions' }, applyBtn )
+			);
+		} ) );
+	}
+
+	function panelDashboardPresets( hit ) {
+		var area = hit.item.area || hit.section.id;
+		var def = DASHBOARD_PRESETS[ area ];
+		if ( ! def ) {
+			return emptyState( 'admin-appearance', hit.item.label, __( 'No presets configured for this section yet.', 'gend-society' ) );
+		}
+		var cards = def.presets.map( function ( preset ) {
+			var swatches = Object.keys( preset.colors ).map( function ( k ) {
+				return h( 'span', { class: 'gs-st-preset-swatch', title: k + ': ' + preset.colors[ k ], style: { background: preset.colors[ k ] } } );
+			} );
+			var applyBtn = h( 'button', { type: 'button', class: 'gs-st-btn is-primary is-sm', onclick: function () {
+				applyDashboardPreset( area, preset, applyBtn );
+			} }, icon( 'yes' ), __( 'Apply Preset', 'gend-society' ) );
+			return h( 'div', { class: 'gs-st-card is-flat gs-st-preset-card' },
+				h( 'div', { class: 'gs-st-preset-swatches' }, swatches ),
+				h( 'h3', null, preset.name ),
+				h( 'p', { class: 'gs-st-muted' }, preset.desc ),
+				h( 'div', { class: 'gs-st-preset-actions' }, applyBtn )
+			);
+		} );
+
+		var tourBtn = h( 'button', { type: 'button', class: 'gs-st-btn', onclick: function () {
+			startTour( area, true );
+		} }, icon( 'welcome-learn-more' ), __( 'Start Walkthrough', 'gend-society' ) );
+
+		var chatBtn = h( 'button', { type: 'button', class: 'gs-st-btn gs-st-assist-btn', onclick: function () {
+			openStudioChatWidget( sprintf( __( 'Help me customize the %s section for this site.', 'gend-society' ), hit.section.label ) );
+		} }, icon( 'format-chat' ), __( 'Ask AI Assistant', 'gend-society' ) );
+
+		return h( 'div', { class: 'gs-st-pad gs-st-stack' },
+			h( 'div', null, crumbs( hit ), h( 'h1', { class: 'gs-st-title' }, def.title ), h( 'p', { class: 'gs-st-intro' }, def.intro ) ),
+			h( 'div', { class: 'gs-st-row' }, tourBtn, chatBtn ),
+			h( 'div', { class: 'gs-st-preset-grid' }, cards ),
+			h( 'div', { class: 'gs-st-card is-flat' },
+				h( 'h3', null, __( 'Per-Widget Customization', 'gend-society' ) ),
+				h( 'p', { class: 'gs-st-muted' }, __( 'Select any widget or template in the left sidebar to preview it live, toggle individual sections/hooks, rename headings, or open the drag-and-drop block editor.', 'gend-society' ) )
+			)
+		);
+	}
+
+	var TOUR_SECTIONS = { 'store': true, 'store-account': true, 'sales': true, 'projects': true, 'wallet': true };
+	var activeTourEl = null;
+
+	function closeTour() {
+		if ( activeTourEl && activeTourEl.parentNode ) {
+			activeTourEl.parentNode.removeChild( activeTourEl );
+		}
+		activeTourEl = null;
+		Array.prototype.forEach.call( document.querySelectorAll( '.gs-st-tour-highlight' ), function ( el ) {
+			el.classList.remove( 'gs-st-tour-highlight' );
+		} );
+	}
+
+	function startTour( sectionId, force ) {
+		if ( ! TOUR_SECTIONS[ sectionId ] || ! force ) {
+			return;
+		}
+		closeTour();
+		var steps = [
+			{
+				title: __( 'Welcome to the Dashboard Builder', 'gend-society' ),
+				body: __( 'Use the sidebar to switch between ready-to-go Presets, full Page Templates, and every individual widget/shortcode for this site.', 'gend-society' ),
+				sel: '.gs-st-nav'
+			},
+			{
+				title: __( 'One-Click Presets & Per-Site Styling', 'gend-society' ),
+				body: __( 'Start with a Preset to theme all widgets at once, or click any widget to customize its colors, visibility hooks, labels and custom CSS.', 'gend-society' ),
+				sel: '.gs-st-main'
+			},
+			{
+				title: __( 'Drag & Drop Page Layouts', 'gend-society' ),
+				body: __( 'Open any Page Template to arrange dashboard sections, point cards, or analytics graphs using the visual block editor.', 'gend-society' ),
+				sel: '.gs-st-main'
+			},
+			{
+				title: __( 'Need Help? Use the AI Chat Widget', 'gend-society' ),
+				body: __( 'Your bottom chat assistant can help you style components, configure hooks, or answer questions anytime. Click Finish to open it!', 'gend-society' ),
+				sel: '#em-chat-widget-root',
+				onFinish: function () {
+					openStudioChatWidget();
+				}
+			}
+		];
+		var idx = 0;
+		var pop = h( 'div', { class: 'gs-st-tour-popover', role: 'dialog', 'aria-label': __( 'Design Studio Walkthrough', 'gend-society' ) } );
+		document.body.appendChild( pop );
+		activeTourEl = pop;
+
+		var finish = function ( runCb ) {
+			var cb = runCb && steps[ idx ] && steps[ idx ].onFinish;
+			closeTour();
+			if ( cb ) { cb(); }
+		};
+
+		var draw = function () {
+			Array.prototype.forEach.call( document.querySelectorAll( '.gs-st-tour-highlight' ), function ( el ) {
+				el.classList.remove( 'gs-st-tour-highlight' );
+			} );
+			var st = steps[ idx ];
+			var target = st.sel ? document.querySelector( st.sel ) : null;
+			if ( target ) {
+				target.classList.add( 'gs-st-tour-highlight' );
+			}
+			pop.textContent = '';
+			pop.appendChild( h( 'div', { class: 'gs-st-tour-step' }, sprintf( __( 'Step %1$d of %2$d', 'gend-society' ), idx + 1, steps.length ) ) );
+			pop.appendChild( h( 'h3', null, st.title ) );
+			pop.appendChild( h( 'p', null, st.body ) );
+			var acts = h( 'div', { class: 'gs-st-tour-actions' },
+				h( 'button', { type: 'button', class: 'gs-st-btn is-ghost is-sm', onclick: function () { finish( false ); } }, __( 'Close', 'gend-society' ) ),
+				idx > 0 ? h( 'button', { type: 'button', class: 'gs-st-btn is-sm', onclick: function () { idx--; draw(); } }, __( 'Back', 'gend-society' ) ) : null,
+				idx < steps.length - 1
+					? h( 'button', { type: 'button', class: 'gs-st-btn is-primary is-sm', onclick: function () { idx++; draw(); } }, __( 'Next', 'gend-society' ) )
+					: h( 'button', { type: 'button', class: 'gs-st-btn is-primary is-sm', onclick: function () { finish( true ); } }, __( 'Finish & Open Chat', 'gend-society' ) )
+			);
+			pop.appendChild( acts );
+		};
+		draw();
 	}
 
 	/* ── Shortcodes (Sales): live preview + details ─────────────────────── */
@@ -1129,10 +1926,11 @@
 		var frame = previewFrame;
 		api( { path: '/gend-society/v1/studio/shortcode?tag=' + encodeURIComponent( tag ) } ).then( function ( d ) {
 			ctl.textContent = '';
-			var code = '[' + d.tag + ']';
+			// With a live block, the block is what you place (it pastes into any editor as the block itself).
+			var code = d.block ? '<!-- wp:' + d.block + ' /-->' : '[' + d.tag + ']';
 			var copyBtn = h( 'button', { type: 'button', class: 'gs-st-btn is-sm', onclick: function () {
 				var done = function () {
-					toast( sprintf( __( '%s copied.', 'gend-society' ), code ), 'ok' );
+					toast( d.block ? sprintf( __( '“%s” block copied: paste it into any page or template.', 'gend-society' ), d.label ) : sprintf( __( '%s copied.', 'gend-society' ), code ), 'ok' );
 				};
 				if ( navigator.clipboard ) {
 					navigator.clipboard.writeText( code ).then( done, done );
@@ -1172,16 +1970,119 @@
 			}
 			ctl.appendChild( h( 'div', { class: 'gs-st-stack' },
 				h( 'div', null, crumbs( hit ), h( 'h1', { class: 'gs-st-title' }, d.label ), h( 'p', { class: 'gs-st-intro' }, d.description ) ),
-				h( 'div', { class: 'gs-st-sc-code' }, h( 'code', null, code ), copyBtn ),
+				d.block
+					? h( 'div', { class: 'gs-st-sc-code' }, h( 'span', null, h( 'strong', null, sprintf( __( 'Block: %s', 'gend-society' ), d.label ) ), h( 'br' ), h( 'small', { class: 'gs-st-muted' }, __( 'Add it from the block inserter in any page or template. Its sidebar has Content, Layout, Sections, Colours, Style, Visibility, Empty state and Advanced settings.', 'gend-society' ) ) ), copyBtn )
+					: h( 'div', { class: 'gs-st-sc-code' }, h( 'code', null, code ), copyBtn ),
 				scxCard( tag, frame ),
 				d.shows.length ? section( __( 'What it shows', 'gend-society' ), h( 'ul', { class: 'gs-st-sc-list' }, d.shows.map( function ( x ) {
 					return h( 'li', null, x );
 				} ) ) ) : null,
 				d.audience ? section( __( 'Who sees it', 'gend-society' ), h( 'p', null, d.audience ) ) : null,
-				section( __( 'Attributes', 'gend-society' ), attrs ),
+				d.block ? null : section( __( 'Attributes', 'gend-society' ), attrs ),
 				section( sprintf( __( 'Used on (%d)', 'gend-society' ), d.pages.length ), pages ),
 				layoutBtn ? h( 'div', { class: 'gs-st-row' }, layoutBtn, h( 'span', { class: 'gs-st-muted' }, __( 'The block layout every page with this shortcode uses.', 'gend-society' ) ) ) : null,
-				d.source ? h( 'p', { class: 'gs-st-muted gs-st-sc-source' }, __( 'Source:', 'gend-society' ) + ' ' + d.source ) : null
+				d.source && ! d.block ? h( 'p', { class: 'gs-st-muted gs-st-sc-source' }, __( 'Source:', 'gend-society' ) + ' ' + d.source ) : null
+			) );
+		}, function ( e ) {
+			ctl.textContent = errMsg( e );
+		} );
+		return split;
+	}
+
+	/* ── Unified Account Dashboard: style, toggle menu pages & edit each in visual editor ── */
+	function panelAccountDashboard( hit ) {
+		var tag = hit.item.tag || 'woocommerce_my_account';
+		var ctl = h( 'div', { class: 'gs-st-controls' }, crumbs( hit ), h( 'h1', { class: 'gs-st-title' }, hit.item.label ), loadingView() );
+		var split = h( 'div', { class: 'gs-st-split' }, ctl, previewPane( { url: cfg.homeUrl + ( cfg.homeUrl.indexOf( '?' ) === -1 ? '?' : '&' ) + 'gs_studio_shortcode=' + encodeURIComponent( tag ) + '&gs_scx_off=1', title: __( 'Live preview (as you)', 'gend-society' ) } ) );
+		var frame = previewFrame;
+		Promise.all( [
+			api( { path: '/gend-society/v1/studio/shortcode?tag=' + encodeURIComponent( tag ) } ),
+			api( { path: '/gend-society/v1/studio/wc-account-endpoints' } ),
+			ensureTemplates(),
+		] ).then( function ( res ) {
+			var d = res[ 0 ];
+			var epResp = res[ 1 ] || {};
+			var epMap = {};
+			( epResp.endpoints || [] ).forEach( function ( ep ) {
+				epMap[ 'wc-' + ep.endpoint ] = ep;
+			} );
+			ctl.textContent = '';
+			var code = '[' + d.tag + ']';
+			var copyBtn = h( 'button', { type: 'button', class: 'gs-st-btn is-sm', onclick: function () {
+				var done = function () { toast( sprintf( __( '%s copied.', 'gend-society' ), code ), 'ok' ); };
+				if ( navigator.clipboard ) { navigator.clipboard.writeText( code ).then( done, done ); } else { done(); }
+			} }, icon( 'admin-page' ), __( 'Copy', 'gend-society' ) );
+
+			var tpl = d.template && S.templates[ d.template ];
+			var layoutBtns = [];
+			if ( tpl ) {
+				layoutBtns.push( h( 'button', { type: 'button', class: 'gs-st-btn is-primary', onclick: function () {
+					main.textContent = '';
+					previewFrame = null;
+					main.appendChild( frameView( titleOf( tpl ), canvasUrl( tpl ) ) );
+				} }, icon( 'layout' ), __( 'Design Dashboard Layout', 'gend-society' ) ) );
+			}
+			if ( epResp.wcPageEditUrl ) {
+				layoutBtns.push( h( 'button', { type: 'button', class: 'gs-st-btn', onclick: function () {
+					main.textContent = '';
+					previewFrame = null;
+					main.appendChild( frameView( __( 'My Account Page', 'gend-society' ), epResp.wcPageEditUrl ) );
+				} }, icon( 'edit' ), __( 'Edit My Account Page', 'gend-society' ) ) );
+			}
+
+			var pages = d.pages.length
+				? h( 'ul', { class: 'gs-st-sc-pages' }, d.pages.map( function ( pg ) {
+					var editUrl = pg.editUrl + ( pg.editUrl.indexOf( '?' ) === -1 ? '?' : '&' ) + 'gs_studio_embed=1';
+					return h( 'li', null,
+						h( 'span', null, h( 'strong', null, pg.title || __( '(no title)', 'gend-society' ) ), h( 'small', null, pg.type ) ),
+						h( 'a', { class: 'gs-st-btn is-ghost is-sm', href: pg.url, target: '_blank', rel: 'noopener' }, icon( 'external' ), __( 'View', 'gend-society' ) ),
+						h( 'button', { type: 'button', class: 'gs-st-btn is-ghost is-sm', onclick: function () {
+							main.textContent = '';
+							previewFrame = null;
+							main.appendChild( frameView( pg.title, editUrl ) );
+						} }, icon( 'edit' ), __( 'Edit', 'gend-society' ) )
+					);
+				} ) )
+				: h( 'p', { class: 'gs-st-muted' }, __( 'Not used on any page yet.', 'gend-society' ) );
+
+			var epOpts = {
+				sectionsTitle: __( 'Menu Pages & Visual Editor', 'gend-society' ),
+				epMap: epMap,
+				onEditEndpoint: function ( ep, btn ) {
+					btn.disabled = true;
+					var openUrl = ep.customized && ep.editUrl
+						? Promise.resolve( { editUrl: ep.editUrl } )
+						: api( { path: '/gend-society/v1/studio/wc-account-endpoints', method: 'POST', data: { action: 'create', endpoint: ep.endpoint, label: ep.label } } );
+					openUrl.then( function ( r ) {
+						main.textContent = '';
+						previewFrame = null;
+						main.appendChild( frameView( sprintf( __( 'My Account — %s', 'gend-society' ), ep.label ), r.editUrl ) );
+					}, function ( e ) {
+						btn.disabled = false;
+						toast( errMsg( e ), 'error' );
+					} );
+				},
+				onResetEndpoint: function ( ep, btn ) {
+					if ( ! window.confirm( sprintf( __( 'Reset "%s" back to the default WooCommerce view?', 'gend-society' ), ep.label ) ) ) {
+						return;
+					}
+					btn.disabled = true;
+					api( { path: '/gend-society/v1/studio/wc-account-endpoints', method: 'POST', data: { action: 'reset', endpoint: ep.endpoint } } ).then( function () {
+						toast( __( 'Endpoint reset to default.', 'gend-society' ), 'ok' );
+						render();
+					}, function ( e ) {
+						btn.disabled = false;
+						toast( errMsg( e ), 'error' );
+					} );
+				}
+			};
+
+			ctl.appendChild( h( 'div', { class: 'gs-st-stack' },
+				h( 'div', null, crumbs( hit ), h( 'h1', { class: 'gs-st-title' }, __( 'Account Dashboard', 'gend-society' ) ), h( 'p', { class: 'gs-st-intro' }, __( 'Style your Store My Account dashboard, choose which menu pages appear on the shortcode, and build or customise each menu page with the visual editor.', 'gend-society' ) ) ),
+				h( 'div', { class: 'gs-st-sc-code' }, h( 'code', null, code ), copyBtn ),
+				layoutBtns.length ? h( 'div', { class: 'gs-st-row' }, layoutBtns ) : null,
+				scxCard( tag, frame, epOpts ),
+				h( 'div', { class: 'gs-st-card is-flat gs-st-sc-block' }, h( 'h3', null, sprintf( __( 'Used on (%d)', 'gend-society' ), d.pages.length ) ), pages )
 			) );
 		}, function ( e ) {
 			ctl.textContent = errMsg( e );
@@ -1252,7 +2153,8 @@
 			}
 		} );
 	}
-	function scxCard( tag, frame ) {
+	function scxCard( tag, frame, opts ) {
+		opts = opts || {};
 		var card = h( 'div', { class: 'gs-st-card is-flat gs-st-scx' }, h( 'h3', null, __( 'Customise', 'gend-society' ) ), loadingView() );
 		api( { path: '/gend-society/v1/studio/shortcode-custom?tag=' + encodeURIComponent( tag ) } ).then( function ( data ) {
 			var saved = JSON.stringify( data.settings );
@@ -1341,6 +2243,23 @@
 					}
 					update();
 				} );
+				var ep = opts.epMap && opts.epMap[ sec.key ];
+				if ( ep && ep.canEdit && opts.onEditEndpoint ) {
+					var editBtn = h( 'button', { type: 'button', class: 'gs-st-btn is-sm' + ( ep.customized ? ' is-primary' : '' ), onclick: function ( e ) {
+						e.preventDefault();
+						opts.onEditEndpoint( ep, editBtn );
+					} }, icon( 'edit' ), ep.customized ? __( 'Edit in Visual Editor', 'gend-society' ) : __( 'Build in Visual Editor', 'gend-society' ) );
+					var resetEpBtn = ep.customized && opts.onResetEndpoint
+						? h( 'button', { type: 'button', class: 'gs-st-btn is-ghost is-sm', onclick: function ( e ) {
+							e.preventDefault();
+							opts.onResetEndpoint( ep, resetEpBtn );
+						} }, __( 'Reset', 'gend-society' ) )
+						: null;
+					return h( 'div', { class: 'gs-st-pt-opt', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', width: '100%' } },
+						h( 'label', { style: { display: 'flex', alignItems: 'center', gap: '8px', flex: '1', cursor: 'pointer', margin: '0' } }, cb, h( 'span', null, sec.label ), ep.customized ? h( 'span', { class: 'gs-st-badge is-custom' }, __( 'Customized', 'gend-society' ) ) : null ),
+						h( 'span', { style: { display: 'flex', alignItems: 'center', gap: '6px' } }, editBtn, resetEpBtn )
+					);
+				}
 				return h( 'label', { class: 'gs-st-pt-opt' }, cb, h( 'span', null, sec.label ) );
 			} ) ) : null;
 			var texts = data.texts.length ? h( 'div', { class: 'gs-st-scx-texts' }, data.texts.map( function ( t ) {
@@ -1392,7 +2311,7 @@
 				h( 'p', { class: 'gs-st-muted' }, __( 'Make it yours: colours, which parts show, and the wording. The preview updates as you go; Save applies it everywhere this component is used.', 'gend-society' ) ),
 				colors ? h( 'h4', { class: 'gs-st-scx-h' }, __( 'Colours', 'gend-society' ) ) : null,
 				colors,
-				sections ? h( 'h4', { class: 'gs-st-scx-h' }, __( 'Sections shown', 'gend-society' ) ) : null,
+				sections ? h( 'h4', { class: 'gs-st-scx-h' }, opts.sectionsTitle || __( 'Sections shown', 'gend-society' ) ) : null,
 				sections,
 				h( 'h4', { class: 'gs-st-scx-h' }, __( 'Wording', 'gend-society' ) ),
 				texts,
@@ -2359,6 +3278,73 @@
 	function ttEffective( g, it ) {
 		return ( it.template && S.templates[ it.template ] ) || ttAuto( g, it );
 	}
+	/* ── Combined pages (2026-11-30): several templates / parts / category layouts on one page ── */
+	function viewGroup( hit ) {
+		if ( ! S.templatesLoaded ) {
+			var wait = loadingView();
+			ensureTemplates().then( render, function ( e ) {
+				wait.textContent = errMsg( e );
+			} );
+			return wait;
+		}
+		var it = hit.item;
+		var page = h( 'div', { class: 'gs-st-pad gs-st-tt gs-st-group' }, crumbs( hit ), h( 'h1', { class: 'gs-st-title' }, it.label ), it.intro ? h( 'p', { class: 'gs-st-intro' }, it.intro ) : null );
+		var d = drawerSet();
+		var rows = h( 'div', { class: 'gs-st-tt-list' } );
+		( it.parts || [] ).forEach( function ( part ) {
+			if ( part.kind === 'template' || part.kind === 'part' ) {
+				var t = templateFor( part );
+				var fb = part.fallback ? S.templates[ part.fallback ] : null;
+				var key = 'g:' + part.id;
+				var wrap;
+				var btn;
+				if ( t ) {
+					btn = d.editBtn( function () {
+						return wrap;
+					}, t );
+				} else {
+					btn = h( 'button', { type: 'button', class: 'gs-st-btn is-sm is-primary', onclick: function () {
+						btn.disabled = true;
+						createTemplate( part, fb ).then( loadTemplates ).then( function () {
+							toast( sprintf( __( '%s created.', 'gend-society' ), part.label ), 'ok' );
+							d.reopen( key );
+						}, function ( e ) {
+							btn.disabled = false;
+							toast( errMsg( e ), 'error' );
+						} );
+					} }, icon( 'plus-alt2' ), __( 'Create', 'gend-society' ) );
+				}
+				var st = statusOf( t );
+				var note = part.note || ( t ? titleOf( t ) : fb ? sprintf( __( 'Uses "%s" until you create it', 'gend-society' ), titleOf( fb ) ) : '' );
+				wrap = d.wrap( key, h( 'div', { class: 'gs-st-tt-row is-all' }, h( 'span', { class: 'gs-st-tpl-thumb' }, h( 'i' ), h( 'i' ), h( 'i' ) ), h( 'div', { class: 'gs-st-tt-name' }, h( 'strong', null, part.label ), h( 'small', null, note ) ), h( 'span', { class: 'gs-st-badge is-' + st.key }, st.label ), btn ) );
+				rows.appendChild( wrap );
+			}
+		} );
+		if ( rows.childNodes.length ) {
+			page.appendChild( rows );
+		}
+		// Category / attribute layouts: the same view as before, inside this page.
+		( it.parts || [] ).forEach( function ( part ) {
+			if ( part.kind !== 'taxtemplates' ) {
+				return;
+			}
+			var tax = viewTaxTemplates( { section: hit.section, item: part } );
+			var c = tax.querySelector && tax.querySelector( '.gs-st-crumbs' );
+			if ( c ) {
+				c.remove();
+			}
+			var t1 = tax.querySelector && tax.querySelector( 'h1.gs-st-title' );
+			if ( t1 ) {
+				t1.replaceWith( h( 'h2', { class: 'gs-st-group-h' }, part.label ) );
+			}
+			if ( tax.classList ) {
+				tax.classList.remove( 'gs-st-pad' );
+			}
+			page.appendChild( tax );
+		} );
+		return page;
+	}
+
 	function viewTaxTemplates( hit ) {
 		var set = hit.item.set;
 		if ( ! S.templatesLoaded || ! S.tax[ set ] ) {
@@ -2628,4 +3614,20 @@
 		onRoute();
 	} );
 	window.addEventListener( 'hashchange', onRoute );
+}() );
+
+/* The studio is a fixed, full-window app: its panels scroll, the page never does. A focus or
+   scrollIntoView elsewhere used to scroll the page ~100px up under the top bar. */
+( function () {
+	if ( ! document.body || ! document.body.classList.contains( 'gs-studio-page' ) ) {
+		return;
+	}
+	var pin = function () {
+		if ( window.scrollY || window.scrollX ) {
+			window.scrollTo( 0, 0 );
+		}
+	};
+	window.addEventListener( 'scroll', pin, { passive: true } );
+	window.addEventListener( 'load', pin );
+	pin();
 }() );

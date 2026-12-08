@@ -457,8 +457,8 @@ function gend_society_suppress_plugin_menus()
         // Feature Access Control
         // Get current user and their allowed features. Super admins bypass this.
         $current_user_id = get_current_user_id();
-        if (!is_super_admin($current_user_id) && !current_user_can('manage_network')) { // site-admin check, not a hub signal (104 audit)
-            $allowed_features = get_user_meta($current_user_id, 'gend_society_feature_access', true);
+        if (!is_super_admin($current_user_id) && !current_user_can('manage_network') && !gend_society_hb_is_site_admin()) { // site-admin check, not a hub signal (104 audit)
+            $allowed_features = get_user_meta($current_user_id, gend_society_hb_access_key(), true);
             if (!is_array($allowed_features)) {
                 $allowed_features = []; // Default: No access if never set
             }
@@ -477,7 +477,7 @@ function gend_society_suppress_plugin_menus()
         }
 
         // Process submenu filtering if the top-level menu survived
-        if (isset($submenu[$slug]) && !is_super_admin($current_user_id) && !current_user_can('manage_network')) { // site-admin check, not a hub signal (104 audit)
+        if (isset($submenu[$slug]) && !is_super_admin($current_user_id) && !current_user_can('manage_network') && !gend_society_hb_is_site_admin()) { // site-admin check, not a hub signal (104 audit)
             foreach ($submenu[$slug] as $sub_pos => $sub_item) {
                 $sub_slug = isset($sub_item[2]) ? $sub_item[2] : '';
                 if ($sub_slug && !in_array($sub_slug, $allowed_features, true) && $sub_slug !== 'profile.php') {
@@ -606,7 +606,7 @@ add_action('switch_theme',       function () { delete_transient('gs_admin_menu_s
 
 if (!function_exists('gend_society_render_menu_access_checkboxes')) {
     function gend_society_render_menu_access_checkboxes($target_user_id) {
-        $saved_access = get_user_meta($target_user_id, 'gend_society_feature_access', true);
+        $saved_access = get_user_meta($target_user_id, gend_society_hb_access_key(), true);
         if (!is_array($saved_access)) {
             $saved_access = [];
         }
@@ -693,7 +693,7 @@ function gend_society_ajax_feature_access_save() {
     $allowed_slugs = isset($_POST['gs_allowed_menus']) && is_array($_POST['gs_allowed_menus'])
         ? array_map('sanitize_text_field', wp_unslash($_POST['gs_allowed_menus']))
         : [];
-    update_user_meta($user_id, 'gend_society_feature_access', $allowed_slugs);
+    update_user_meta($user_id, gend_society_hb_access_key(), $allowed_slugs);
 
     wp_send_json_success(array(
         'user_id' => $user_id,

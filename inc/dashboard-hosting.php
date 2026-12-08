@@ -359,11 +359,11 @@ if ( ! function_exists( 'gend_society_migrate_cta_markup' ) ) {
         foreach ( $roles as $r ) {
             $chips .= '<span class="gdc-migrate-cta__role"><i style="background:' . esc_attr( $r[1] ) . ';"></i>' . esc_html( $r[0] ) . '</span>';
         }
-        $out .= '<div class="gdc-migrate-cta" role="region" aria-label="' . esc_attr__( 'Migrate to Independent Storage Containers', 'gend-society' ) . '">'
+        $out .= '<div class="gdc-migrate-cta" role="region" aria-label="' . esc_attr__( 'Go Live', 'gend-society' ) . '">'
             . '<div class="gdc-migrate-cta__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 18 9 5 9-5"/></svg></div>'
             . '<div class="gdc-migrate-cta__body">'
-            .   '<div class="gdc-migrate-cta__eyebrow">' . esc_html__( 'Scale beyond shared hosting', 'gend-society' ) . '</div>'
-            .   '<div class="gdc-migrate-cta__title">' . esc_html__( 'Migrate to Independent Storage Containers', 'gend-society' ) . '</div>'
+            .   '<div class="gdc-migrate-cta__eyebrow">' . esc_html__( 'Ready to go live?', 'gend-society' ) . '</div>'
+            .   '<div class="gdc-migrate-cta__title">' . esc_html__( 'Go Live on your own hosting', 'gend-society' ) . '</div>'
             .   '<p class="gdc-migrate-cta__text">' . esc_html__( 'After checkout, you start the copy when you\'re ready.', 'gend-society' ) . '</p>'
             .   '<div class="gdc-migrate-cta__roles">' . $chips . '</div>'
             . '</div>'
@@ -456,6 +456,10 @@ if ( ! function_exists( 'gend_society_hosting_render_upgrade_modal' ) ) {
             <div class="gs-upgrade-modal__backdrop" data-gs-upgrade-close></div>
             <div class="gs-upgrade-modal__card">
                 <button type="button" class="gs-upgrade-modal__close" data-gs-upgrade-close aria-label="<?php esc_attr_e( 'Close', 'gend-society' ); ?>">&times;</button>
+                <header class="gs-upgrade-modal__head" data-gs-upg-head hidden>
+                    <span class="gs-upgrade-modal__ico dashicons" data-gs-upg-ico aria-hidden="true"></span>
+                    <div><h3 class="gs-upgrade-modal__title" data-gs-upg-title></h3><p class="gs-upgrade-modal__sub" data-gs-upg-sub></p></div>
+                </header>
 <?php if ( $gs_sa ) : ?>
                 <div class="gs-upgrade-modal__frame" data-gs-upg-iframe hidden></div>
 <?php else : ?>
@@ -632,7 +636,32 @@ if ( ! function_exists( 'gend_society_hosting_render_upgrade_modal' ) ) {
                     .catch(function () { showPickerStatus('Network error.', true); });
             }
 
+            // Brand redesign 2026-11-24: a header naming what is being added ("Add codebase storage").
+            var heads = <?php echo wp_json_encode( array(
+                'codebase' => array( 'dashicons-editor-code', __( 'Add codebase', 'gend-society' ), __( 'storage', 'gend-society' ), __( 'The disk that holds your web app\'s plugins and themes.', 'gend-society' ) ),
+                'database' => array( 'dashicons-database', __( 'Add database', 'gend-society' ), __( 'storage', 'gend-society' ), __( 'The SSD disk your web app\'s database lives on.', 'gend-society' ) ),
+                'media'    => array( 'dashicons-format-image', __( 'Add media', 'gend-society' ), __( 'storage', 'gend-society' ), __( 'Space for images, video and downloads.', 'gend-society' ) ),
+                'server'   => array( 'dashicons-database-view', __( 'Add a dedicated', 'gend-society' ), __( 'server', 'gend-society' ), __( 'A dedicated machine. Your own web apps run on it with no gas, and it earns gas on open-source AI jobs.', 'gend-society' ) ),
+            ) ); ?>;
+            function setHead(btn) {
+                var head = modal.querySelector('[data-gs-upg-head]');
+                if (!head) { return; }
+                var h = heads[btn.getAttribute('data-resource') || ''];
+                if (!h) { head.hidden = true; modal.classList.remove('has-head'); return; }
+                var ico = head.querySelector('[data-gs-upg-ico]');
+                var title = head.querySelector('[data-gs-upg-title]');
+                ico.className = 'gs-upgrade-modal__ico dashicons ' + h[0];
+                ico.setAttribute('data-resource', btn.getAttribute('data-resource') || '');
+                title.textContent = h[1] + ' ';
+                var em = document.createElement('em');
+                em.textContent = h[2];
+                title.appendChild(em);
+                head.querySelector('[data-gs-upg-sub]').textContent = h[3];
+                head.hidden = false;
+                modal.classList.add('has-head');
+            }
             function openFor(btn) {
+                setHead(btn);
                 var url = btn.getAttribute('data-embed-url') || '';
                 if (url) { showIframe(url); return; }
                 var planId = btn.getAttribute('data-plan-id');
@@ -668,46 +697,77 @@ if ( ! function_exists( 'gend_society_hosting_render_upgrade_modal' ) ) {
     }
 }
 
-if ( ! function_exists( 'gend_society_hosting_render_storage_resource_cards' ) ) {
+if ( ! function_exists( 'gend_society_hosting_rescan_script' ) ) {
     /**
-     * Storage usage cards (Media / Database / Codebase) + the account-wide
-     * Upgrade popup they open, plus the "Rescan storage" button's own
-     * standalone click handling (document-scoped, like the upgrade modal
-     * below it - this needs to work correctly whether it's rendered inside
-     * dashboard-hosting.php's own #gs-hosting-root* (section_group=all) or,
-     * for the membership dashboard, directly at the top of the page above
-     * the tab strip where there is no shared #gs-hosting-root at all - see
-     * dashboard-remote-membership.php).
+     * The Storage "Rescan" button's handler ([data-gs-hosting="media-rescan"], feedback in
+     * [data-gs-hosting-feedback="media"]). Binds once per page. Shared by the Storage cards and the membership
+     * dashboard's Storage tab (owner 2026-11-30).
      */
-    function gend_society_hosting_render_storage_resource_cards( $media_data, $tables_data, $billing, $hosting_jump_map = array() ) {
-        // Phase 109-29: a standalone install has no gend.me container, so no container caps / "Included in your
-        // plan" and no checkout iframe (column-0 control lines keep hub/container output byte-identical).
+    function gend_society_hosting_rescan_script() {
+        ?>
+        <script>
+        (function () {
+            if (window.gsStorageRescanInited) { return; }
+            window.gsStorageRescanInited = true;
+            var ajax  = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
+            var nonce = <?php echo wp_json_encode( wp_create_nonce( 'gs_membership_action' ) ); ?>;
+            document.addEventListener('click', function (e) {
+                var rescan = e.target.closest && e.target.closest('[data-gs-hosting="media-rescan"]');
+                if (!rescan) { return; }
+                var fb = document.querySelector('[data-gs-hosting-feedback="media"]');
+                function feedback(msg, type) {
+                    if (!fb) { return; }
+                    fb.className = 'gs-hosting__feedback' + (type ? (type === 'error' ? ' is-error' : ' is-success') : '');
+                    fb.textContent = msg || '';
+                }
+                rescan.disabled = true;
+                var prev = rescan.textContent;
+                rescan.textContent = 'Scanning…';
+                feedback('', null);
+                var fd = new FormData();
+                fd.append('action', 'gend_society_hosting_media_rescan');
+                fd.append('nonce', nonce);
+                fetch(ajax, { method: 'POST', body: fd, credentials: 'same-origin' })
+                    .then(function (r) { return r.json(); })
+                    .then(function (resp) {
+                        if (resp && resp.success) {
+                            feedback('Rescan complete. Reloading…', 'success');
+                            setTimeout(function () { location.reload(); }, 700);
+                        } else {
+                            rescan.disabled = false;
+                            rescan.textContent = prev;
+                            feedback((resp && resp.data && resp.data.message) || 'Rescan failed.', 'error');
+                        }
+                    })
+                    .catch(function () {
+                        rescan.disabled = false;
+                        rescan.textContent = prev;
+                        feedback('Network error.', 'error');
+                    });
+            });
+        })();
+        </script>
+        <?php
+    }
+}
+
+if ( ! function_exists( 'gend_society_hosting_migrate_cta' ) ) {
+    /**
+     * The container migration call to action ("Start Migration") for this site, moved out of the Storage cards
+     * (owner 2026-11-30) so the membership dashboard can show it above its tabs. Same rules as before: a networked
+     * site with no Media/Codebase/Database container plans gets the hub popup's container wizard; a connected
+     * standalone install gets its own wizard / inline start. Computed once per request.
+     *
+     * @return array{url:string,html:string} url = the hub wizard URL ('' when none), html = the CTA card ('' when none).
+     */
+    function gend_society_hosting_migrate_cta() {
+        static $memo = null;
+        if ( null !== $memo ) {
+            return $memo;
+        }
         $gs_sa = function_exists( 'gend_society_dashboard_is_standalone' ) && gend_society_dashboard_is_standalone();
         $gs_hosting_membership = function_exists( 'gend_society_dashboard_get_membership' ) ? gend_society_dashboard_get_membership() : null;
-        $resources = gend_society_hosting_collect_container_resources( $media_data, $tables_data, $gs_hosting_membership );
-
-        // Container Plan total is the literal sum of whichever of the three
-        // resources above have a real container product attached - NOT
-        // $billing's whole-membership amount (that's the Dashboard plan's
-        // price, unrelated to storage, and used to show here misleadingly
-        // whenever no container product existed to total).
-        $gs_container_sum  = 0.0;
-        $gs_container_unit = '';
-        $gs_container_any  = false;
-        foreach ( $resources as $r ) {
-            if ( ! empty( $r['price']['amount'] ) ) {
-                $gs_container_sum += (float) $r['price']['amount'];
-                $gs_container_unit = (string) ( $r['price']['unit'] ?? '' );
-                $gs_container_any  = true;
-            }
-        }
-        $gs_container_currency = ( $gs_hosting_membership && method_exists( $gs_hosting_membership, 'get_currency' ) ) ? $gs_hosting_membership->get_currency() : '';
-        $gs_container_label    = function_exists( 'wu_format_currency' ) ? wu_format_currency( $gs_container_sum, $gs_container_currency ) : number_format( $gs_container_sum, 2 );
-
-        // v12.1 — Upgrade buttons are group-admin gated so regular
-        // members don't see them. Site admins + super admins always
-        // see them.
-        $gs_can_upgrade = current_user_can( 'manage_options' )
+        $gs_can_upgrade = ( function_exists( 'gend_society_membership_viewer_can_manage' ) ? gend_society_membership_viewer_can_manage() : current_user_can( 'manage_options' ) )
             || is_super_admin() // site-admin check, not a hub signal (104 audit)
             || ( function_exists( 'gend_society_group_tabs_user_has_access' ) && gend_society_group_tabs_user_has_access() );
 
@@ -761,6 +821,72 @@ if ( ! function_exists( 'gend_society_hosting_render_storage_resource_cards' ) )
                 );
             }
         }
+        $gs_mig_html = '';
+        // Same shared CTA card the My Account membership popup renders
+        // (gdc_render_migrate_containers_cta(), vendor-app-manager); here the
+        // trigger opens the hub popup in the shared upgrade-modal iframe.
+        if ( $gs_migrate_url !== '' && function_exists( 'gdc_render_migrate_containers_cta' ) ) {
+            $gs_mig_html .= gdc_render_migrate_containers_cta( // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts.
+                '<button type="button" class="gdc-migrate-cta__btn"' . ( function_exists( 'gend_golive_button_attrs' ) ? gend_golive_button_attrs( (int) $gs_hosting_membership->get_id(), 'dashboard' ) : '' ) . ' data-gs-upgrade-open data-resource="containers"'
+                . ' data-resource-label="' . esc_attr__( 'Go Live', 'gend-society' ) . '"'
+                . ' data-embed-url="' . esc_url( $gs_migrate_url ) . '">'
+                . '<span>' . esc_html__( 'Go Live', 'gend-society' ) . '</span><span class="gdc-migrate-cta__arrow" aria-hidden="true">&rarr;</span></button>'
+            );
+        }
+        if ( $gs_sa_cta_html !== '' ) {
+            $gs_mig_html .= $gs_sa_cta_html; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts.
+        }
+        $memo = array( 'url' => (string) $gs_migrate_url, 'html' => (string) $gs_mig_html );
+        return $memo;
+    }
+}
+
+if ( ! function_exists( 'gend_society_hosting_render_storage_resource_cards' ) ) {
+    /**
+     * Storage usage cards (Media / Database / Codebase) + the account-wide
+     * Upgrade popup they open, plus the "Rescan storage" button's own
+     * standalone click handling (document-scoped, like the upgrade modal
+     * below it - this needs to work correctly whether it's rendered inside
+     * dashboard-hosting.php's own #gs-hosting-root* (section_group=all) or,
+     * for the membership dashboard, directly at the top of the page above
+     * the tab strip where there is no shared #gs-hosting-root at all - see
+     * dashboard-remote-membership.php).
+     */
+    function gend_society_hosting_render_storage_resource_cards( $media_data, $tables_data, $billing, $hosting_jump_map = array() ) {
+        // Phase 109-29: a standalone install has no gend.me container, so no container caps / "Included in your
+        // plan" and no checkout iframe (column-0 control lines keep hub/container output byte-identical).
+        $gs_sa = function_exists( 'gend_society_dashboard_is_standalone' ) && gend_society_dashboard_is_standalone();
+        $gs_hosting_membership = function_exists( 'gend_society_dashboard_get_membership' ) ? gend_society_dashboard_get_membership() : null;
+        $resources = gend_society_hosting_collect_container_resources( $media_data, $tables_data, $gs_hosting_membership );
+
+        // Container Plan total is the literal sum of whichever of the three
+        // resources above have a real container product attached - NOT
+        // $billing's whole-membership amount (that's the Dashboard plan's
+        // price, unrelated to storage, and used to show here misleadingly
+        // whenever no container product existed to total).
+        $gs_container_sum  = 0.0;
+        $gs_container_unit = '';
+        $gs_container_any  = false;
+        foreach ( $resources as $r ) {
+            if ( ! empty( $r['price']['amount'] ) ) {
+                $gs_container_sum += (float) $r['price']['amount'];
+                $gs_container_unit = (string) ( $r['price']['unit'] ?? '' );
+                $gs_container_any  = true;
+            }
+        }
+        $gs_container_currency = ( $gs_hosting_membership && method_exists( $gs_hosting_membership, 'get_currency' ) ) ? $gs_hosting_membership->get_currency() : '';
+        $gs_container_label    = function_exists( 'wu_format_currency' ) ? wu_format_currency( $gs_container_sum, $gs_container_currency ) : number_format( $gs_container_sum, 2 );
+
+        // v12.1 — Upgrade buttons are group-admin gated so regular
+        // members don't see them. Site admins + super admins always
+        // see them.
+        $gs_can_upgrade = ( function_exists( 'gend_society_membership_viewer_can_manage' ) ? gend_society_membership_viewer_can_manage() : current_user_can( 'manage_options' ) )
+            || is_super_admin() // site-admin check, not a hub signal (104 audit)
+            || ( function_exists( 'gend_society_group_tabs_user_has_access' ) && gend_society_group_tabs_user_has_access() );
+
+        // Container migration CTA ("Start Migration"): see gend_society_hosting_migrate_cta().
+        $gs_mig_cta     = gend_society_hosting_migrate_cta();
+        $gs_migrate_url = $gs_mig_cta['url'];
         ?>
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
             <div>
@@ -768,11 +894,11 @@ if ( ! function_exists( 'gend_society_hosting_render_storage_resource_cards' ) )
 <?php if ( $gs_sa ) : ?>
                 <p class="gs-hosting__section-sub" style="margin: 0;"><?php esc_html_e( 'Storage this site uses on its own server, with live usage. Separate storage containers come with gend.me hosting.', 'gend-society' ); ?></p>
 <?php else : ?>
-                <p class="gs-hosting__section-sub" style="margin: 0;"><?php esc_html_e( 'Resources your container plan provisions on this install, with live usage.', 'gend-society' ); ?></p>
+                <p class="gs-hosting__section-sub" style="margin: 0;"><?php esc_html_e( 'What your container plan includes for this web app, with live usage.', 'gend-society' ); ?></p>
 <?php endif; ?>
             </div>
             <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-                <button type="button" class="gs-hosting__btn" data-gs-hosting="media-rescan" style="background: rgba(255,255,255,0.08);"><?php esc_html_e( 'Rescan storage', 'gend-society' ); ?></button>
+                <button type="button" class="gs-hosting__btn gs-mx-btn" data-gs-hosting="media-rescan"><span class="dashicons dashicons-update" aria-hidden="true"></span><?php esc_html_e( 'Rescan', 'gend-society' ); ?></button>
                 <div style="text-align: right;">
                     <div class="gs-hosting__stat-label"><?php esc_html_e( 'Container Plan', 'gend-society' ); ?></div>
                     <div style="color:#fff; font-size:1rem; font-weight:600; margin-top:4px;">
@@ -794,7 +920,7 @@ if ( ! function_exists( 'gend_society_hosting_render_storage_resource_cards' ) )
                                 <span style="color: var(--gs-muted, #94a3b8); font-size: 0.8rem; font-weight: 400;">/ <?php echo esc_html( $gs_container_unit ); ?></span>
                             <?php endif; ?>
                         <?php else : ?>
-                            <span style="color: var(--gs-muted, #94a3b8); font-weight: 400; font-style: italic; font-size: 0.85rem;"><?php esc_html_e( 'Included in your plan', 'gend-society' ); ?></span>
+                            <span class="gs-mx-included"><?php esc_html_e( 'included', 'gend-society' ); ?></span>
                         <?php endif; ?>
 <?php endif; ?>
                     </div>
@@ -803,20 +929,7 @@ if ( ! function_exists( 'gend_society_hosting_render_storage_resource_cards' ) )
         </div>
 
         <?php
-        // Same shared CTA card the My Account membership popup renders
-        // (gdc_render_migrate_containers_cta(), vendor-app-manager); here the
-        // trigger opens the hub popup in the shared upgrade-modal iframe.
-        if ( $gs_migrate_url !== '' && function_exists( 'gdc_render_migrate_containers_cta' ) ) {
-            echo gdc_render_migrate_containers_cta( // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts.
-                '<button type="button" class="gdc-migrate-cta__btn" data-gs-upgrade-open data-resource="containers"'
-                . ' data-resource-label="' . esc_attr__( 'Independent Storage Containers', 'gend-society' ) . '"'
-                . ' data-embed-url="' . esc_url( $gs_migrate_url ) . '">'
-                . '<span>' . esc_html__( 'Start Migration', 'gend-society' ) . '</span><span class="gdc-migrate-cta__arrow" aria-hidden="true">&rarr;</span></button>'
-            );
-        }
-        if ( $gs_sa_cta_html !== '' ) {
-            echo $gs_sa_cta_html; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts.
-        }
+        echo $gs_mig_cta['html']; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts in gend_society_hosting_migrate_cta().
         ?>
 
         <div class="gs-hosting__resources-grid">
@@ -846,54 +959,52 @@ if ( ! function_exists( 'gend_society_hosting_render_storage_resource_cards' ) )
 <?php else : ?>
                     <div class="gs-hosting__resource-card-usage">
                         <?php echo esc_html( $r['used_label'] ); ?>
-                        <span class="gs-hosting__resource-card-cap">/ <?php echo esc_html( $r['cap_label'] ); ?></span>
+                        <span class="gs-hosting__resource-card-cap"><?php esc_html_e( 'of', 'gend-society' ); ?> <?php echo esc_html( $r['cap_label'] ); ?></span>
                     </div>
                     <div class="gs-hosting__progress">
                         <div class="gs-hosting__progress-bar<?php echo $warn ? ' is-warn' : ''; ?>" style="width: <?php echo (int) $pct; ?>%;"></div>
                     </div>
                     <div class="gs-hosting__resource-card-pct" style="<?php echo $warn ? 'color:#fcd34d;' : ''; ?>">
-                        <?php echo (int) $pct; ?>% <?php esc_html_e( 'used', 'gend-society' ); ?>
+                        <?php echo (int) $pct; ?>% <?php esc_html_e( 'used', 'gend-society' ); ?><?php if ( ! empty( $r['meta'] ) ) : ?> &middot; <?php echo esc_html( preg_replace( '/\s*·\s*(last )?scanned.*$/iu', '', (string) $r['meta'] ) ); ?><?php endif; ?>
                     </div>
 <?php endif; ?>
-<?php if ( ! $gs_sa ) : ?>
-                    <?php if ( ! empty( $r['price']['label'] ) ) : ?>
-                        <div class="gs-hosting__resource-card-usage" style="margin-top: 6px; font-size: 0.85rem;">
-                            <?php echo esc_html( $r['price']['label'] ); ?>
-                            <?php if ( ! empty( $r['price']['unit'] ) ) : ?>
-                                <span class="gs-hosting__resource-card-cap">/ <?php echo esc_html( $r['price']['unit'] ); ?></span>
-                            <?php endif; ?>
-                        </div>
-                    <?php elseif ( ! empty( $r['starting_price']['label'] ) ) : ?>
-                        <div class="gs-hosting__resource-card-usage" style="margin-top: 6px; font-size: 0.85rem; color: var(--gs-muted, #94a3b8);">
-                            <?php echo esc_html( sprintf( /* translators: %s: Starting price. */ __( 'From %s', 'gend-society' ), $r['starting_price']['label'] ) ); ?>
-                        </div>
-                    <?php else : ?>
-                        <div class="gs-hosting__resource-card-meta" style="margin-top: 6px; font-style: italic;"><?php esc_html_e( 'Included in your plan', 'gend-society' ); ?></div>
-                    <?php endif; ?>
-<?php endif; ?>
+<?php if ( $gs_sa ) : ?>
                     <?php if ( ! empty( $r['meta'] ) ) : ?>
                         <p class="gs-hosting__resource-card-meta"><?php echo esc_html( $r['meta'] ); ?></p>
                     <?php endif; ?>
+<?php endif; ?>
                     <?php
                     $gs_res_upgrade_attrs = $gs_can_upgrade && $gs_migrate_url === '' && function_exists( 'gend_society_hosting_resource_upgrade_data_attrs' )
                         ? gend_society_hosting_resource_upgrade_data_attrs( $r['slug'] )
                         : '';
-                    $gs_res_info_url      = function_exists( 'gend_society_hosting_info_urls' ) ? (string) ( gend_society_hosting_info_urls()[ $r['slug'] ] ?? '' ) : '';
+                    $gs_res_unit = static function ( $u ) {
+                        $u = (string) $u;
+                        return '' !== $u ? ' ' . sprintf( /* translators: %s: billing period, e.g. month. */ __( 'a %s', 'gend-society' ), $u ) : '';
+                    };
                     ?>
+                    <div class="gs-mx-cardfoot">
+<?php if ( ! $gs_sa ) : ?>
+                        <span class="gs-mx-cardfoot__price">
+                        <?php if ( ! empty( $r['price']['label'] ) ) : ?>
+                            <b><?php echo esc_html( trim( preg_replace( '/\s+every\s+\S+$/i', '', (string) $r['price']['label'] ) ) ); ?></b><?php echo esc_html( $gs_res_unit( $r['price']['unit'] ?? 'month' ) ); ?>
+                        <?php elseif ( ! empty( $r['starting_price']['label'] ) ) : ?>
+                            <?php esc_html_e( 'More space from', 'gend-society' ); ?> <b><?php echo esc_html( trim( preg_replace( '/\s+every\s+\S+$/i', '', (string) $r['starting_price']['label'] ) ) ); ?></b><?php echo esc_html( $gs_res_unit( $r['starting_price']['unit'] ?? 'month' ) ); ?>
+                        <?php else : ?>
+                            <?php esc_html_e( 'Included in your plan', 'gend-society' ); ?>
+                        <?php endif; ?>
+                        </span>
+<?php endif; ?>
                     <?php if ( $gs_res_upgrade_attrs !== '' ) : ?>
                     <button type="button"
-                            class="gs-hosting__btn gs-upgrade-cta"
+                            class="gs-hosting__btn gs-upgrade-cta gs-mx-btn"
                             data-gs-upgrade-open
                             data-resource="<?php echo esc_attr( $r['slug'] ); ?>"
                             data-resource-label="<?php echo esc_attr( $r['label'] ); ?>"
-                            <?php echo $gs_res_upgrade_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Attribute string built by gs_hosting_resource_upgrade_data_attrs(); every value esc_attr()'d there. ?>
-                            style="margin-top: auto; background: linear-gradient(135deg, #22d3ee, #7dd3fc); color: #0b0e14; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; border: none; border-radius: 8px; cursor: pointer; font-size: 0.75rem; padding: 8px 14px; box-shadow: 0 6px 18px rgba(34,211,238,.30);">
-                        <?php esc_html_e( 'Upgrade', 'gend-society' ); ?>
+                            <?php echo $gs_res_upgrade_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Attribute string built by gs_hosting_resource_upgrade_data_attrs(); every value esc_attr()'d there. ?>>
+                        <?php esc_html_e( 'Add space', 'gend-society' ); ?>
                     </button>
-                    <?php if ( '' !== $gs_res_info_url ) : ?>
-                    <a href="<?php echo esc_url( $gs_res_info_url ); ?>" target="_blank" rel="noopener" style="margin-top: 6px; text-align: center; color: var(--gs-muted, #94a3b8); font-size: 0.75rem; text-decoration: underline;"><?php echo esc_html( sprintf( /* translators: %s: Storage name, e.g. Media Storage. */ __( 'About %s', 'gend-society' ), $r['label'] ) ); ?></a>
                     <?php endif; ?>
-                    <?php endif; ?>
+                    </div>
                 </div>
             <?php endforeach; ?>
         </div>
@@ -907,48 +1018,7 @@ if ( ! function_exists( 'gend_society_hosting_render_storage_resource_cards' ) )
             // modal can show contextual pitch copy.
             gend_society_hosting_render_upgrade_modal( $gs_sa );
         endif; ?>
-        <script>
-        (function () {
-            if (window.gsStorageRescanInited) { return; }
-            window.gsStorageRescanInited = true;
-            var ajax  = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
-            var nonce = <?php echo wp_json_encode( wp_create_nonce( 'gs_membership_action' ) ); ?>;
-            document.addEventListener('click', function (e) {
-                var rescan = e.target.closest && e.target.closest('[data-gs-hosting="media-rescan"]');
-                if (!rescan) { return; }
-                var fb = document.querySelector('[data-gs-hosting-feedback="media"]');
-                function feedback(msg, type) {
-                    if (!fb) { return; }
-                    fb.className = 'gs-hosting__feedback' + (type ? (type === 'error' ? ' is-error' : ' is-success') : '');
-                    fb.textContent = msg || '';
-                }
-                rescan.disabled = true;
-                var prev = rescan.textContent;
-                rescan.textContent = 'Scanning…';
-                feedback('', null);
-                var fd = new FormData();
-                fd.append('action', 'gend_society_hosting_media_rescan');
-                fd.append('nonce', nonce);
-                fetch(ajax, { method: 'POST', body: fd, credentials: 'same-origin' })
-                    .then(function (r) { return r.json(); })
-                    .then(function (resp) {
-                        if (resp && resp.success) {
-                            feedback('Rescan complete. Reloading…', 'success');
-                            setTimeout(function () { location.reload(); }, 700);
-                        } else {
-                            rescan.disabled = false;
-                            rescan.textContent = prev;
-                            feedback((resp && resp.data && resp.data.message) || 'Rescan failed.', 'error');
-                        }
-                    })
-                    .catch(function () {
-                        rescan.disabled = false;
-                        rescan.textContent = prev;
-                        feedback('Network error.', 'error');
-                    });
-            });
-        })();
-        </script>
+        <?php gend_society_hosting_rescan_script(); ?>
         <?php
     }
 }
@@ -1357,7 +1427,7 @@ if ( ! function_exists( 'gend_society_hosting_render_backups_section' ) ) {
              beside them, rendered outside the hero call so the Upgrade
              button can sit beside them - the hero's stats array only
              accepts plain text, no buttons). ── -->
-        <div class="gs-hosting__analytics-stats" style="margin-top: -4px;">
+        <div class="gs-hosting__analytics-stats gs-bk-extra" style="margin-top: -4px;">
             <div class="gs-hosting__analytics-stat">
                 <span class="k"><?php esc_html_e( 'Latest Backup', 'gend-society' ); ?></span><span class="v"><?php echo esc_html( $gs_bk_latest !== '' ? $gs_bk_latest : __( 'None yet', 'gend-society' ) ); ?></span>
             </div>
@@ -1597,7 +1667,7 @@ if ( ! function_exists( 'gend_society_dialog_assets' ) ) {
 
 function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) {
     gend_society_dialog_assets();
-    if ( ! current_user_can( 'manage_options' ) ) {
+    if ( ! ( function_exists( 'gend_society_membership_viewer_can_manage' ) ? gend_society_membership_viewer_can_manage() : current_user_can( 'manage_options' ) ) ) {
         echo '<p style="color: var(--gs-muted);">' . esc_html__( 'You do not have permission to manage hosting.', 'gend-society' ) . '</p>';
         return;
     }
@@ -1776,9 +1846,57 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
             }
         </style>
 
+        <?php
+        // Owner 2026-11-20: App > Access in the web app's own wp-admin - the same settings as its group's Organization >
+        // Access tab (join requests, who can join, who sees/edits each page, web app dashboards), saved by the same
+        // handlers. Only on the gend.me site the group is linked to (group meta gdc_site_id = this blog) and only for
+        // people psoo_ga_can_configure() lets in (it renders nothing otherwise). Not on gend.me's membership popup.
+        $gs_access_html = '';
+        if ( $show_app_group && 'app' === $section_group && ! $gs_hub_page && is_multisite()
+            && function_exists( 'psoo_ga_render_panel' ) && defined( 'PSOO_FILE' ) && defined( 'PSOO_PATH' ) && defined( 'PSOO_VER' ) ) {
+            $gs_acc_gid = (int) $wpdb->get_var( $wpdb->prepare(
+                "SELECT group_id FROM {$wpdb->base_prefix}bp_groups_groupmeta WHERE meta_key = %s AND meta_value = %s ORDER BY group_id ASC LIMIT 1",
+                'gdc_site_id',
+                (string) get_current_blog_id()
+            ) );
+            // access_tab (owner 2026-11-30): the membership dashboard's Access tab shows only the Web app dashboards card
+            // (psoo_wa_card() checks psoo_ga_can_configure() itself); the group's join / page rules stay in Organization > Access.
+            $gs_acc_only_wa = ! empty( $opts['access_tab'] );
+            $gs_acc_panel   = $gs_acc_gid > 0
+                ? ( $gs_acc_only_wa ? ( function_exists( 'psoo_wa_card' ) ? (string) psoo_wa_card( $gs_acc_gid ) : '' ) : (string) psoo_ga_render_panel( $gs_acc_gid ) )
+                : '';
+            if ( '' !== $gs_acc_panel ) {
+                $gs_acc_base = plugin_dir_url( PSOO_FILE ) . 'assets/';
+                $gs_acc_ver  = function ( $f ) { return PSOO_VER . '-' . (int) @filemtime( PSOO_PATH . 'assets/' . $f ); };
+                foreach ( array( 'group-access.css', 'group-access-rules.css', 'group-webapp-access.css' ) as $gs_acc_f ) {
+                    if ( file_exists( PSOO_PATH . 'assets/' . $gs_acc_f ) ) {
+                        $gs_access_html .= '<link rel="stylesheet" href="' . esc_url( $gs_acc_base . $gs_acc_f . '?ver=' . $gs_acc_ver( $gs_acc_f ) ) . '">'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- projects plugin panel styles inside the hosting tab's HTML.
+                    }
+                }
+                $gs_access_html .= $gs_acc_panel;
+                if ( ! $gs_acc_only_wa && function_exists( 'psoo_wa_card' ) ) {
+                    $gs_access_html .= (string) psoo_wa_card( $gs_acc_gid );
+                }
+                foreach ( ( $gs_acc_only_wa ? array( 'group-webapp-access.js' ) : array( 'group-access-rules.js', 'group-webapp-access.js' ) ) as $gs_acc_f ) {
+                    if ( file_exists( PSOO_PATH . 'assets/' . $gs_acc_f ) ) {
+                        $gs_access_html .= '<script src="' . esc_url( $gs_acc_base . $gs_acc_f . '?ver=' . $gs_acc_ver( $gs_acc_f ) ) . '" defer></script>'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- projects plugin panel script inside the hosting tab's HTML.
+                    }
+                }
+            }
+        }
+        // access_tab (owner 2026-11-30): the membership dashboard shows Access as its own top tab beside Compute gas,
+        // so hand the HTML back to it and draw no Access sub-tab here.
+        if ( '' !== $gs_access_html && ! empty( $opts['access_tab'] ) ) {
+            $GLOBALS['gend_society_app_access_html'] = $gs_access_html;
+            $gs_access_html                          = '';
+        }
+        ?>
         <nav class="gs-hosting__sidebar" role="tablist">
             <?php if ( $show_app_group ) : ?>
             <button type="button" class="gs-hosting__nav<?php echo 'dashboard' === $active_section ? ' is-active' : ''; ?>" data-section="dashboard" role="tab"><span class="dashicons dashicons-dashboard"></span><?php esc_html_e( 'Dashboard', 'gend-society' ); ?></button>
+            <?php if ( '' !== $gs_access_html ) : ?>
+            <button type="button" class="gs-hosting__nav" data-section="access" role="tab"><span class="dashicons dashicons-lock"></span><?php esc_html_e( 'Access', 'gend-society' ); ?></button>
+            <?php endif; ?>
             <?php if ( $with_settings ) : ?>
             <button type="button" class="gs-hosting__nav" data-section="security" role="tab"><span class="dashicons dashicons-shield"></span><?php esc_html_e( 'Security', 'gend-society' ); ?></button>
             <button type="button" class="gs-hosting__nav" data-section="cache" role="tab"><span class="dashicons dashicons-performance"></span><?php esc_html_e( 'Cache', 'gend-society' ); ?></button>
@@ -2012,6 +2130,12 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                 }
                 ?>
             </section>
+            <?php if ( '' !== $gs_access_html ) : ?>
+            <!-- ── Access sub-panel (owner 2026-11-20): the group's Organization > Access settings ── -->
+            <section class="gs-hosting__panel" data-panel="access" role="tabpanel">
+                <?php echo $gs_access_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the projects plugin escapes its panel; asset URLs escaped above. ?>
+            </section>
+            <?php endif; ?>
             <?php endif; // show_app_group (dashboard + domains) ?>
 
             <?php if ( $with_compute_gas && $show_hosting_group ) : ?>
@@ -2076,49 +2200,17 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                     @media (max-width:700px) { .gs-compute-gas__bar-label { width:auto; max-width:140px; } }
                 </style>
                 <div class="gs-compute-gas">
-                    <div class="gs-compute-gas__hero">
-                        <span class="gs-compute-gas__badge"><span class="dashicons dashicons-superhero" style="font-size:14px; width:14px; height:14px;"></span><?php esc_html_e( 'No monthly server fees', 'gend-society' ); ?></span>
-                        <h3 class="gs-compute-gas__title"><?php esc_html_e( 'How Compute Gas Works', 'gend-society' ); ?></h3>
-                        <p class="gs-compute-gas__body">
-                            <?php
-                            printf(
-                                /* translators: 1: bold "Blockchain Compute network", 2: bold "Gas Station Nodes" */
-                                esc_html__( 'Networked businesses on GenD don\'t pay flat monthly server or compute fees. Your storage container integrates with our %1$s, which uses the unused compute power of the servers and devices running our %2$s across the network. That same network powers every payment, every workflow, and every smart contract on the platform — so what your app uses, the network earns. You only pay for the compute you actually consume.', 'gend-society' ),
-                                '<strong>' . esc_html__( 'Blockchain Compute network', 'gend-society' ) . '</strong>',
-                                '<strong>' . esc_html__( 'Gas Station Nodes', 'gend-society' ) . '</strong>'
-                            );
-                            ?>
-                        </p>
-                        <div class="gs-compute-gas__pillars">
-                            <div class="gs-compute-gas__pillar">
-                                <span class="dashicons dashicons-money-alt gs-compute-gas__pillar-icon"></span>
-                                <div class="gs-compute-gas__pillar-label"><?php esc_html_e( 'Payments', 'gend-society' ); ?></div>
-                                <div class="gs-compute-gas__pillar-desc"><?php esc_html_e( 'Every checkout settles on the network — no merchant processor fees.', 'gend-society' ); ?></div>
-                            </div>
-                            <div class="gs-compute-gas__pillar">
-                                <span class="dashicons dashicons-performance gs-compute-gas__pillar-icon"></span>
-                                <div class="gs-compute-gas__pillar-label"><?php esc_html_e( 'Compute', 'gend-society' ); ?></div>
-                                <div class="gs-compute-gas__pillar-desc"><?php esc_html_e( 'CPU + RAM for your container is provisioned from unused capacity across the network.', 'gend-society' ); ?></div>
-                            </div>
-                            <div class="gs-compute-gas__pillar">
-                                <span class="dashicons dashicons-shield gs-compute-gas__pillar-icon"></span>
-                                <div class="gs-compute-gas__pillar-label"><?php esc_html_e( 'Smart Contracts', 'gend-society' ); ?></div>
-                                <div class="gs-compute-gas__pillar-desc"><?php esc_html_e( 'Tasks, escrows, and payouts execute on-chain — settlement is the receipt.', 'gend-society' ); ?></div>
-                            </div>
-                        </div>
-                    </div>
-
                     <nav class="gs-compute-gas__subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Compute Gas sections', 'gend-society' ); ?>">
-                        <button type="button" class="gs-compute-gas__subtab is-active" data-gs-cg-admin-tab="consumed-gas" role="tab" aria-selected="true"><?php esc_html_e( 'Consumed Gas', 'gend-society' ); ?></button>
-                        <button type="button" class="gs-compute-gas__subtab" data-gs-cg-admin-tab="gas-stations" role="tab" aria-selected="false"><?php esc_html_e( 'Gas Stations', 'gend-society' ); ?></button>
-                        <button type="button" class="gs-compute-gas__subtab" data-gs-cg-admin-tab="servers" role="tab" aria-selected="false"><?php esc_html_e( 'Servers', 'gend-society' ); ?></button>
+                        <button type="button" class="gs-compute-gas__subtab is-active" data-gs-cg-admin-tab="consumed-gas" role="tab" aria-selected="true"><span class="dashicons dashicons-chart-bar" aria-hidden="true"></span><?php esc_html_e( 'Gas used', 'gend-society' ); ?></button>
+                        <button type="button" class="gs-compute-gas__subtab" data-gs-cg-admin-tab="gas-stations" role="tab" aria-selected="false"><span class="dashicons dashicons-superhero" aria-hidden="true"></span><?php esc_html_e( 'Gas Stations', 'gend-society' ); ?></button>
+                        <button type="button" class="gs-compute-gas__subtab" data-gs-cg-admin-tab="servers" role="tab" aria-selected="false"><span class="dashicons dashicons-database" aria-hidden="true"></span><?php esc_html_e( 'Servers', 'gend-society' ); ?></button>
                     </nav>
 
                     <div class="gs-compute-gas__subpanel is-active" data-gs-cg-admin-panel="consumed-gas">
                     <div class="gs-compute-gas__breakdown">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom: 16px;">
                             <div>
-                                <h4 style="color:#fff; font-size:1.05rem; margin:0;"><?php esc_html_e( 'Your Usage This Period', 'gend-society' ); ?></h4>
+                                <h4 class="gs-mx-h4"><?php esc_html_e( 'Usage this period', 'gend-society' ); ?></h4>
                                 <p style="color: var(--gs-muted, #94a3b8); font-size:0.85rem; margin:4px 0 0;"><?php esc_html_e( 'Live tally of compute gas + container fees for this install.', 'gend-society' ); ?></p>
                             </div>
                             <button type="button" class="gs-mship-action-btn is-secondary" data-gs-compute-gas="refresh"><?php esc_html_e( 'Refresh', 'gend-society' ); ?></button>
@@ -2176,7 +2268,7 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                         </div>
                         <div class="gs-compute-gas__devices">
                             <h4><?php esc_html_e( 'Earned GAS fees', 'gend-society' ); ?></h4>
-                            <p><?php esc_html_e( 'Gas Station Owner commissions earned by connected devices.', 'gend-society' ); ?></p>
+                            <p><?php esc_html_e( 'Your 70% share of the gas for jobs your connected devices ran.', 'gend-society' ); ?></p>
                             <div data-gs-cg-admin-earnings></div>
                         </div>
                     </div>
@@ -2188,7 +2280,8 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                          paid allocation). Same real checkout iframe + lazy-load
                          pattern as before, just relocated. ── -->
                     <div class="gs-compute-gas__subpanel" data-gs-cg-admin-panel="servers">
-                        <div style="margin-bottom: 14px;">
+                        <?php $gs_cg_server_info_url = function_exists( 'gend_society_hosting_info_urls' ) ? (string) ( gend_society_hosting_info_urls()['server'] ?? '' ) : ''; ?>
+                        <div class="gs-mx-srvhead" style="margin-bottom: 14px;">
                             <h4 style="color:#fff; font-size:1.05rem; margin:0;"><?php esc_html_e( 'Servers', 'gend-society' ); ?></h4>
                             <p style="color: var(--gs-muted, #94a3b8); font-size:0.85rem; margin:4px 0 0;"><?php esc_html_e( 'Dedicated server resources for your app — pick a plan and attach it to this membership.', 'gend-society' ); ?></p>
                             <?php $gs_cg_server_info_url = function_exists( 'gend_society_hosting_info_urls' ) ? (string) ( gend_society_hosting_info_urls()['server'] ?? '' ) : ''; ?>
@@ -2209,7 +2302,25 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                             <div class="gs-mship-empty"><?php esc_html_e( 'Connect to gend.me to add a server.', 'gend-society' ); ?></div>
 <?php endif; ?>
 <?php else : ?>
-                        <?php if ( $gs_cg_server_embed_url !== '' ) : ?>
+                        <?php
+                        $gs_cg_srv_attrs = function_exists( 'gend_society_hosting_resource_upgrade_data_attrs' ) ? gend_society_hosting_resource_upgrade_data_attrs( 'server' ) : '';
+                        $gs_cg_srv_price = function_exists( 'gend_society_hosting_server_price' ) ? gend_society_hosting_server_price( function_exists( 'gend_society_dashboard_get_membership' ) ? gend_society_dashboard_get_membership() : null ) : array();
+                        ?>
+                        <?php if ( '' !== $gs_cg_srv_attrs ) : ?>
+                            <div class="gs-mx-srv">
+                                <span class="gs-mx-srv__ico dashicons dashicons-database" aria-hidden="true"></span>
+                                <div class="gs-mx-srv__txt">
+                                    <h4 class="gs-mx-h4"><?php esc_html_e( 'Dedicated servers', 'gend-society' ); ?></h4>
+                                    <p><?php esc_html_e( 'Reserved server resources for this web app. Compute for your app on your own server isn\'t billed as gas.', 'gend-society' ); ?>
+                                    <?php echo esc_html( ! empty( $gs_cg_srv_price['current']['count'] ) ? sprintf( /* translators: %d: number of servers. */ _n( '%d server attached.', '%d servers attached.', (int) $gs_cg_srv_price['current']['count'], 'gend-society' ), (int) $gs_cg_srv_price['current']['count'] ) : __( 'No servers attached yet.', 'gend-society' ) ); ?></p>
+                                    <?php if ( '' !== $gs_cg_server_info_url ) : ?><a class="gs-mx-link" href="<?php echo esc_url( $gs_cg_server_info_url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'About managed server hosting', 'gend-society' ); ?></a><?php endif; ?>
+                                </div>
+                                <div class="gs-mx-srv__cta">
+                                    <?php if ( ! empty( $gs_cg_srv_price['starting']['label'] ) ) : ?><span><?php esc_html_e( 'From', 'gend-society' ); ?> <b><?php echo esc_html( trim( preg_replace( '/\s+every\s+\S+$/i', '', (string) $gs_cg_srv_price['starting']['label'] ) ) ); ?></b> <?php esc_html_e( 'a month', 'gend-society' ); ?></span><?php endif; ?>
+                                    <button type="button" class="gs-mx-btn gs-mx-btn--soft" data-gs-upgrade-open data-resource="server" data-resource-label="<?php esc_attr_e( 'Server', 'gend-society' ); ?>" <?php echo $gs_cg_srv_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value esc_attr()'d by the builder. ?>><?php esc_html_e( 'Choose a server plan', 'gend-society' ); ?></button>
+                                </div>
+                            </div>
+                        <?php elseif ( $gs_cg_server_embed_url !== '' ) : ?>
                             <div class="gs-hosting__card" style="padding: 0; overflow: hidden;">
                                 <iframe data-gs-hosting-servers-frame data-src="<?php echo esc_url( $gs_cg_server_embed_url ); ?>" src="about:blank" title="<?php esc_attr_e( 'Server plan checkout', 'gend-society' ); ?>" loading="lazy" style="width: 100%; height: 900px; border: 0; display: block; background: #0b0e14;"></iframe>
                             </div>
@@ -2217,6 +2328,14 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                             <div class="gs-hosting__feedback is-error"><?php esc_html_e( 'Server checkout is not available right now.', 'gend-society' ); ?></div>
                         <?php endif; ?>
 <?php endif; ?>
+                    </div>
+                    <div class="gs-mx-how">
+                        <div class="gs-mx-how__bar"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span><b><?php esc_html_e( 'How compute gas works', 'gend-society' ); ?></b><span><?php esc_html_e( 'You only pay for compute you use', 'gend-society' ); ?></span></div>
+                        <div class="gs-mx-how__grid">
+                            <div><b><?php esc_html_e( 'No server to rent', 'gend-society' ); ?></b><p><?php esc_html_e( 'Your app runs on the Blockchain Compute network, metered as you use it and invoiced once a month.', 'gend-society' ); ?></p></div>
+                            <div><b><?php esc_html_e( 'Earn with Gas Stations', 'gend-society' ); ?></b><p><?php esc_html_e( 'Connect a desktop or server running a Gas Station node and earn 70% of the gas for the jobs it runs.', 'gend-society' ); ?></p></div>
+                            <div><b><?php esc_html_e( 'Settled on-chain', 'gend-society' ); ?></b><p><?php esc_html_e( 'Checkouts settle on the network ledger with one 2% fee on gateway sales. Payouts run as smart contracts.', 'gend-society' ); ?></p></div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -3915,7 +4034,15 @@ function gend_society_hosting_collect_tables() {
         'largest_name' => '',
         'largest_bytes' => 0,
     );
-    $rows = $wpdb->get_results( 'SHOW TABLE STATUS', ARRAY_A );
+    // 2026-11-19: on gend.me's membership page only the member's own sub-site tables count (never gend.me's whole
+    // network database); a container or an app not launched yet has none here.
+    $gs_hub_blog = function_exists( 'gend_society_hub_member_blog_id' ) ? gend_society_hub_member_blog_id() : -1;
+    if ( 0 === $gs_hub_blog ) {
+        return $out;
+    }
+    $rows = $gs_hub_blog > 0
+        ? $wpdb->get_results( $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $wpdb->esc_like( $wpdb->base_prefix . $gs_hub_blog . '_' ) . '%' ), ARRAY_A )
+        : $wpdb->get_results( 'SHOW TABLE STATUS', ARRAY_A );
     if ( ! is_array( $rows ) ) {
         return $out;
     }
@@ -3954,13 +4081,31 @@ function gend_society_hosting_collect_tables() {
  */
 function gend_society_hosting_collect_media( $force_rescan = false ) {
     $key   = 'gend_society_hosting_media_usage';
+    // 2026-11-19: on gend.me's membership page measure the member's own sub-site uploads (uploads/sites/<blog>),
+    // never gend.me's uploads folder, which holds every site on the network (12.99 GB / 46k files shown to a new member).
+    $gs_hub_blog = function_exists( 'gend_society_hub_member_blog_id' ) ? gend_society_hub_member_blog_id() : -1;
+    if ( 0 === $gs_hub_blog ) {
+        return array( 'bytes_used' => 0, 'file_count' => 0, 'plan_bytes' => gend_society_hosting_media_plan_bytes(), 'scanned_at' => time() );
+    }
+    if ( $gs_hub_blog > 0 ) {
+        $key .= '_b' . $gs_hub_blog;
+    }
     $cache = $force_rescan ? false : get_transient( $key );
     if ( is_array( $cache ) ) {
         $cache['plan_bytes'] = gend_society_hosting_media_plan_bytes(); // the scan is kept for an hour, the plan is not
         return $cache;
     }
-    $uploads_dir = wp_upload_dir();
+    if ( $gs_hub_blog > 0 ) {
+        switch_to_blog( $gs_hub_blog );
+        $uploads_dir = wp_upload_dir( null, false );
+        restore_current_blog();
+    } else {
+        $uploads_dir = wp_upload_dir();
+    }
     $base = isset( $uploads_dir['basedir'] ) ? (string) $uploads_dir['basedir'] : '';
+    if ( $gs_hub_blog > 0 && '/sites/' . $gs_hub_blog !== substr( untrailingslashit( $base ), -strlen( '/sites/' . $gs_hub_blog ) ) ) {
+        $base = ''; // never fall back to scanning the whole network's uploads
+    }
     $bytes = 0;
     $files = 0;
     if ( $base !== '' && is_dir( $base ) ) {
@@ -3983,7 +4128,9 @@ function gend_society_hosting_collect_media( $force_rescan = false ) {
         'scanned_at' => time(),
     );
     set_transient( $key, $data, HOUR_IN_SECONDS );
-    delete_transient( 'gend_society_media_added_since_scan' ); // this scan counted them (media-storage-panel.php)
+    if ( $gs_hub_blog < 0 ) {
+        delete_transient( 'gend_society_media_added_since_scan' ); // this scan counted them (media-storage-panel.php)
+    }
     return $data;
 }
 
@@ -4107,7 +4254,10 @@ function gend_society_hosting_plan_size_bytes( string $res ): int {
     }
     $gb         = 0.0;
     $types      = array( 'media' => 'media', 'database' => 'database', 'codebase' => 'code' );
-    $membership = function_exists( 'gend_society_dashboard_get_membership' ) ? gend_society_dashboard_get_membership() : null;
+    // 2026-11-19: gend.me's membership page reads the membership it is drawn for (owner-checked).
+    $membership = ( function_exists( 'gend_society_hub_member_blog_id' ) && gend_society_hub_member_blog_id() >= 0 )
+        ? gend_society_hub_member_membership()
+        : ( function_exists( 'gend_society_dashboard_get_membership' ) ? gend_society_dashboard_get_membership() : null );
     if ( $membership && is_object( $membership ) && method_exists( $membership, 'get_all_products' ) ) {
         if ( 'backups' === $res ) {
             $policy = function_exists( 'gdc_backup_resolve_membership_policy' ) ? (array) gdc_backup_resolve_membership_policy( $membership ) : array();
@@ -4131,22 +4281,59 @@ function gend_society_hosting_plan_size_bytes( string $res ): int {
     return $memo[ $res ];
 }
 
+/**
+ * 2026-11-19: the disk allowance (bytes) of the membership this dashboard is drawn for, from its hosting plan's
+ * disk_space limit (WP Ultimo, MB): 5 GB on the free networked hosting a launch trial gets. 0 when none is set or
+ * no membership is known here. Caps every storage default, so a trial no longer shows "/ 20 GB".
+ */
+function gend_society_hosting_membership_disk_bytes(): int {
+    static $memo = null;
+    if ( null !== $memo ) {
+        return $memo;
+    }
+    $memo       = 0;
+    $membership = ( function_exists( 'gend_society_hub_member_blog_id' ) && gend_society_hub_member_blog_id() >= 0 )
+        ? gend_society_hub_member_membership()
+        : ( function_exists( 'gend_society_dashboard_get_membership' ) ? gend_society_dashboard_get_membership() : null );
+    if ( $membership && is_object( $membership ) && method_exists( $membership, 'get_limitations' ) ) {
+        try {
+            $lim  = $membership->get_limitations();
+            $disk = is_object( $lim ) ? $lim->disk_space : null; // magic __get: isset() is always false here
+            if ( is_object( $disk ) && method_exists( $disk, 'is_enabled' ) && $disk->is_enabled() && method_exists( $disk, 'get_limit' ) ) {
+                $mb = (float) $disk->get_limit();
+                if ( $mb > 0 ) {
+                    $memo = (int) round( $mb * 1024 * 1024 );
+                }
+            }
+        } catch ( \Throwable $e ) {
+            $memo = 0;
+        }
+    }
+    return $memo;
+}
+
+/** A storage default, capped by the membership's disk allowance when that is smaller. */
+function gend_society_hosting_default_cap( int $default ): int {
+    $disk = gend_society_hosting_membership_disk_bytes();
+    return $disk > 0 ? min( $default, $disk ) : $default;
+}
+
 function gend_society_hosting_db_plan_bytes() {
-    // The held Database plan's size; 5 GB where none is known.
+    // The held Database plan's size; 5 GB (or the membership's smaller disk allowance) where none is known.
     $plan = gend_society_hosting_plan_size_bytes( 'database' );
-    return (int) apply_filters( 'gend_society_hosting_db_plan_bytes', $plan > 0 ? $plan : 5 * 1024 * 1024 * 1024 );
+    return (int) apply_filters( 'gend_society_hosting_db_plan_bytes', $plan > 0 ? $plan : gend_society_hosting_default_cap( 5 * 1024 * 1024 * 1024 ) );
 }
 
 function gend_society_hosting_media_plan_bytes() {
-    // The held Media plan's size; 20 GB where none is known.
+    // The held Media plan's size; 20 GB (or the membership's smaller disk allowance) where none is known.
     $plan = gend_society_hosting_plan_size_bytes( 'media' );
-    return (int) apply_filters( 'gend_society_hosting_media_plan_bytes', $plan > 0 ? $plan : 20 * 1024 * 1024 * 1024 );
+    return (int) apply_filters( 'gend_society_hosting_media_plan_bytes', $plan > 0 ? $plan : gend_society_hosting_default_cap( 20 * 1024 * 1024 * 1024 ) );
 }
 
 function gend_society_hosting_codebase_plan_bytes() {
     // The held Codebase plan's size; 2 GB where none is known.
     $plan = gend_society_hosting_plan_size_bytes( 'codebase' );
-    return (int) apply_filters( 'gend_society_hosting_codebase_plan_bytes', $plan > 0 ? $plan : 2 * 1024 * 1024 * 1024 );
+    return (int) apply_filters( 'gend_society_hosting_codebase_plan_bytes', $plan > 0 ? $plan : gend_society_hosting_default_cap( 2 * 1024 * 1024 * 1024 ) );
 }
 
 function gend_society_hosting_backups_plan_bytes() {
@@ -4162,6 +4349,19 @@ function gend_society_hosting_backups_plan_bytes() {
  * @return array{bytes_used:int, plugin_count:int, theme_count:int, scanned_at:int}
  */
 function gend_society_hosting_collect_codebase() {
+    // 2026-11-19: on gend.me's membership page the member's app has no code of its own on disk (a gend.me sub-site
+    // shares the network's plugins and themes; a container's code lives in the container): report the plugins it
+    // runs, never gend.me's own code folders.
+    $gs_hub_blog = function_exists( 'gend_society_hub_member_blog_id' ) ? gend_society_hub_member_blog_id() : -1;
+    if ( $gs_hub_blog >= 0 ) {
+        $gs_active = $gs_hub_blog > 0 ? (array) get_blog_option( $gs_hub_blog, 'active_plugins', array() ) : array();
+        return array(
+            'bytes_used'   => 0,
+            'plugin_count' => count( $gs_active ),
+            'theme_count'  => $gs_hub_blog > 0 ? 1 : 0,
+            'scanned_at'   => (int) time(),
+        );
+    }
     $cache_key = 'gend_society_hosting_codebase_v1';
     $cached = get_transient( $cache_key );
     if ( is_array( $cached ) && isset( $cached['bytes_used'] ) ) {
@@ -4218,6 +4418,9 @@ if ( ! function_exists( 'gend_society_hosting_collect_codebase_breakdown' ) ) {
      * @return array<int,array{name:string,type:string,bytes:int}> sorted by bytes desc.
      */
     function gend_society_hosting_collect_codebase_breakdown() {
+        if ( function_exists( 'gend_society_hub_member_blog_id' ) && gend_society_hub_member_blog_id() >= 0 ) {
+            return array(); // gend.me's membership page: never list gend.me's own plugins and themes (see collect_codebase)
+        }
         $cache_key = 'gend_society_hosting_codebase_breakdown_v1';
         $cached = get_transient( $cache_key );
         if ( is_array( $cached ) ) {

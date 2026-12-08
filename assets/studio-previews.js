@@ -34,8 +34,13 @@
 					}
 				} catch ( e ) {}
 			};
+			var stopEdit = null;
 			var onLoad = function () {
 				measure();
+				if ( stopEdit ) {
+					stopEdit();
+				}
+				stopEdit = props.editRef ? editWords( frame, props.editRef ) : null;
 				var n = 0;
 				clearInterval( timer );
 				timer = setInterval( function () {
@@ -49,6 +54,9 @@
 			return function () {
 				frame.removeEventListener( 'load', onLoad );
 				clearInterval( timer );
+				if ( stopEdit ) {
+					stopEdit();
+				}
 			};
 		}, [ props.src ] );
 		var blockProps = wp.blockEditor.useBlockProps();
@@ -56,13 +64,18 @@
 			return el( 'div', blockProps, el( 'div', { className: 'gs-pv-label' }, props.label, el( 'span', null, props.empty || __( 'Nothing to preview yet.', 'gend-society' ) ) ) );
 		}
 		return el( 'div', blockProps,
-			el( 'div', { className: 'gs-pv-label' }, props.label, el( 'span', null, __( 'Live preview', 'gend-society' ) ) ),
+			el( 'div', { className: 'gs-pv-label' }, props.label,
+				props.onConvert
+					? el( 'button', { type: 'button', className: 'gs-pv-convert', onClick: props.onConvert }, props.convertLabel || __( 'Make it editable', 'gend-society' ) )
+					: el( 'span', null, props.editRef ? __( 'Live preview · click any text to edit it', 'gend-society' ) : __( 'Live preview', 'gend-society' ) ) ),
 			el( 'div', { className: 'gs-pv-wrap' },
 				el( 'iframe', { ref: ref, className: 'gs-pv-frame', src: props.src, title: props.label, style: { height: height + 'px' }, loading: 'lazy' } )
 			)
 		);
 	}
 
+	// The composed profile header (same as a new header in inc/profile-styling.php).
+	var PROFILE_STARTER = '<!-- wp:gend-society/profile-cover {"minHeight":340,"style":{"spacing":{"padding":{"top":"32px","right":"32px","bottom":"32px","left":"32px"}}}} --><!-- wp:gend-society/profile-avatar {"size":112} /--><!-- wp:gend-society/profile-member-type /--><!-- wp:gend-society/profile-name /--><!-- wp:gend-society/profile-handle /--><!-- wp:gend-society/profile-actions /--><!-- /wp:gend-society/profile-cover --><!-- wp:gend-society/profile-nav {"style":{"spacing":{"padding":{"top":"16px","bottom":"16px"}}}} /-->';
 	var tab = cfg.tabSlug;
 	var previews = {
 		'gend-society/profile-header-classic': function () {
@@ -79,9 +92,333 @@
 			return { label: __( 'Current group sidebar', 'gend-society' ) + ( cfg.groupName ? ': ' + cfg.groupName : '' ), src: withQuery( cfg.groupUrl, 'gs_studio_view=group-sidebar' ) };
 		},
 		'gdc-blocks/endpoint-panel': function ( attrs ) {
-			return { label: __( 'Group content', 'gend-society' ) + ': ' + ( attrs.slug || '' ) + ( cfg.groupName ? ' · ' + cfg.groupName : '' ), src: attrs.slug ? withQuery( cfg.groupUrl, 'gs_studio_view=group-endpoint&slug=' + encodeURIComponent( attrs.slug ) ) : '' };
+			var texts = attrs.gsTexts && Object.keys( attrs.gsTexts ).length ? '&gs_texts=' + encodeURIComponent( JSON.stringify( attrs.gsTexts ) ) : '';
+			return { label: __( 'Group content', 'gend-society' ) + ': ' + ( attrs.slug || '' ) + ( cfg.groupName ? ' · ' + cfg.groupName : '' ), src: attrs.slug ? withQuery( cfg.groupUrl, 'gs_studio_view=group-endpoint&slug=' + encodeURIComponent( attrs.slug ) + texts ) : '', wording: true };
 		},
 	};
+
+	// App sections can't become HTML (the app renders them): their words are renamed instead (inc/app-wording.php).
+	var WORDING_BLOCKS = [ 'gdc-blocks/endpoint-panel' ];
+	wp.hooks.addFilter( 'blocks.registerBlockType', 'gend-society/app-wording', function ( settings, name ) {
+		if ( WORDING_BLOCKS.indexOf( name ) !== -1 ) {
+			settings.attributes = Object.assign( {}, settings.attributes, { gsTexts: { type: 'object', default: {} } } );
+		}
+		return settings;
+	} );
+	var wordCache = {};
+	// The words the app shows: tabs, buttons, headings, labels, field hints (not its data).
+	function appWords( src ) {
+		if ( ! wordCache[ src ] ) {
+			wordCache[ src ] = window.fetch( src, { credentials: 'same-origin' } ).then( function ( r ) {
+				return r.text();
+			} ).then( function ( html ) {
+				var doc = new window.DOMParser().parseFromString( html, 'text/html' );
+				var root = doc.querySelector( '.gs-pv-pad' ) || doc.body;
+				var seen = {};
+				var out = [];
+				var add = function ( t ) {
+					t = ( t || '' ).replace( /\s+/g, ' ' ).trim();
+					if ( t.length > 1 && t.length <= 400 && /[a-z]/i.test( t ) && ! seen[ t ] && out.length < 200 ) {
+						seen[ t ] = 1;
+						out.push( t );
+					}
+				};
+				// Every text the section shows, top to bottom (headers first).
+				var walker = doc.createTreeWalker( root, window.NodeFilter.SHOW_TEXT );
+				var node;
+				while ( ( node = walker.nextNode() ) ) {
+					var p = node.parentElement;
+					if ( p && ! p.closest( 'script,style,textarea,noscript,svg,template' ) ) {
+						add( node.nodeValue );
+					}
+				}
+				Array.prototype.forEach.call( root.querySelectorAll( '[placeholder]' ), function ( f ) {
+					add( f.getAttribute( 'placeholder' ) );
+				} );
+				return out;
+			} );
+		}
+		return wordCache[ src ];
+	}
+	function Wording( props ) {
+		var st = wp.element.useState( null );
+		var src = props.src;
+		// Selecting the section shows its Wording panel (the sidebar may be on the page tab or closed).
+		wp.element.useEffect( function () {
+			var ep = wp.data.dispatch( 'core/edit-post' );
+			if ( ep && ep.openGeneralSidebar ) {
+				ep.openGeneralSidebar( 'edit-post/block' );
+			}
+		}, [] );
+		wp.element.useEffect( function () {
+			if ( src ) {
+				appWords( src ).then( st[ 1 ], function () {
+					st[ 1 ]( [] );
+				} );
+			}
+		}, [ src ] );
+		var C = wp.components;
+		var cur = props.attributes.gsTexts || {};
+		var body;
+		if ( ! src ) {
+			body = el( 'p', null, __( 'Choose the group content first.', 'gend-society' ) );
+		} else if ( ! st[ 0 ] ) {
+			body = el( C.Spinner );
+		} else if ( ! st[ 0 ].length ) {
+			body = el( 'p', null, __( 'No words to rename.', 'gend-society' ) );
+		} else {
+			body = st[ 0 ].map( function ( t ) {
+				var long = t.length > 60;
+				return el( long ? C.TextareaControl : C.TextControl, { key: t, label: long ? t.slice( 0, 60 ) + '…' : t, value: cur[ t ] ? plainText( cur[ t ] ) : '', placeholder: t, rows: long ? 3 : undefined, __nextHasNoMarginBottom: true, __next40pxDefaultSize: long ? undefined : true, onChange: function ( v ) {
+					var next = Object.assign( {}, cur );
+					if ( v.trim() ) {
+						next[ t ] = escText( v );
+					} else {
+						delete next[ t ];
+					}
+					props.setAttributes( { gsTexts: next } );
+				} } );
+			} );
+		}
+		return el( wp.blockEditor.InspectorControls, null,
+			el( C.PanelBody, { title: __( 'Wording', 'gend-society' ), initialOpen: true },
+				el( 'p', null, __( 'This section is a live app. Click any text in the preview to type over it and change its font, size or colour, or rename it here: headings, descriptions, tabs, buttons and field hints, top to bottom. Leave a box empty to keep the original. The app keeps working.', 'gend-society' ) ),
+				body
+			)
+		);
+	}
+
+	function plainText( html ) {
+		return new window.DOMParser().parseFromString( '<body>' + html, 'text/html' ).body.textContent;
+	}
+	function escText( t ) {
+		return String( t ).replace( /&/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' );
+	}
+	var AW_INLINE = /^(A|B|STRONG|I|EM|U|S|SMALL|SPAN|BR|MARK|SUB|SUP|FONT)$/;
+	var AW_SKIP = 'script,style,textarea,noscript,svg,template,select,option,input,[contenteditable="false"]';
+	// Click a text in the app preview to type over it; the text toolbar styles it.
+	// Each text the section shows is wrapped in <span data-gs-aw="shown text"> in
+	// the preview only (renamed ones come wrapped from the server), and a change
+	// is written to gsTexts as "shown text" => inline HTML.
+	function editWords( frame, ctxRef ) {
+		var doc = frame.contentDocument;
+		if ( ! doc || ! doc.body ) {
+			return null;
+		}
+		var win = doc.defaultView;
+		var host = frame.ownerDocument.defaultView;
+		var kit = window.gsHtmlVisualKit;
+		var root = doc.querySelector( '.gs-pv-pad' ) || doc.body;
+		var cleanup = [];
+		var on = function ( type, fn, opts ) {
+			doc.addEventListener( type, fn, opts );
+			cleanup.push( function () {
+				doc.removeEventListener( type, fn, opts );
+			} );
+		};
+		var css = doc.createElement( 'style' );
+		css.textContent = ( kit ? kit.css : '' ) + '[data-gs-aw]{cursor:text;border-radius:3px;outline:1px dashed transparent;outline-offset:2px}[data-gs-aw]:hover{outline-color:rgba(151,228,110,.7)}[data-gs-aw]:focus{outline:2px solid #97e46e;outline-offset:2px}';
+		doc.head.appendChild( css );
+		var walker = doc.createTreeWalker( root, win.NodeFilter.SHOW_TEXT );
+		var found = [];
+		var node;
+		while ( ( node = walker.nextNode() ) ) {
+			var key = node.nodeValue.replace( /\s+/g, ' ' ).trim();
+			var p = node.parentElement;
+			if ( key.length > 1 && /[a-z]/i.test( key ) && p && ! p.closest( AW_SKIP ) && ! p.closest( '[data-gs-aw]' ) ) {
+				found.push( [ node, key ] );
+			}
+		}
+		found.forEach( function ( f ) {
+			var span = doc.createElement( 'span' );
+			span.setAttribute( 'data-gs-aw', f[ 1 ] );
+			f[ 0 ].parentNode.insertBefore( span, f[ 0 ] );
+			span.appendChild( f[ 0 ] );
+		} );
+		Array.prototype.forEach.call( root.querySelectorAll( '[data-gs-aw]' ), function ( t ) {
+			t.setAttribute( 'data-gs-k', 'text' );
+			t.setAttribute( 'contenteditable', 'true' );
+			t.setAttribute( 'spellcheck', 'true' );
+			t.dataset.gsBefore = t.innerHTML;
+		} );
+		// Only the text's inline styling is kept (what the toolbar makes).
+		var commit = function ( t ) {
+			var after = t.innerHTML;
+			if ( after === t.dataset.gsBefore ) {
+				return;
+			}
+			var key = t.getAttribute( 'data-gs-aw' );
+			var box = doc.createElement( 'div' );
+			box.innerHTML = after;
+			Array.prototype.slice.call( box.querySelectorAll( '*' ) ).reverse().forEach( function ( c ) {
+				if ( ! AW_INLINE.test( c.tagName ) ) {
+					c.replaceWith.apply( c, Array.prototype.slice.call( c.childNodes ) );
+					return;
+				}
+				Array.prototype.slice.call( c.attributes ).forEach( function ( a ) {
+					if ( ! /^(style|href|face|color)$/.test( a.name ) ) {
+						c.removeAttribute( a.name );
+					}
+				} );
+				// The browser writes colours as rgb(), which WordPress's CSS filter drops: hex instead.
+				if ( c.getAttribute( 'style' ) ) {
+					c.setAttribute( 'style', c.getAttribute( 'style' ).replace( /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+%?))?\s*\)/gi, function ( m, r, g, b, a ) {
+						var alpha = a === undefined ? 1 : ( /%$/.test( a ) ? parseFloat( a ) / 100 : parseFloat( a ) );
+						return '#' + [ r, g, b ].concat( alpha < 1 ? [ Math.round( alpha * 255 ) ] : [] ).map( function ( n ) {
+							return ( '0' + Math.min( 255, +n ).toString( 16 ) ).slice( -2 );
+						} ).join( '' );
+					} ) );
+				}
+			} );
+			var plain = box.textContent.replace( /\s+/g, ' ' ).trim();
+			if ( ! plain ) {
+				// Emptied: back to the app's own text.
+				t.textContent = key;
+			}
+			t.dataset.gsBefore = t.innerHTML;
+			var same = ! plain || ( plain === key && ! box.querySelector( '*' ) );
+			ctxRef.current.change( key, same ? '' : box.innerHTML.trim() );
+		};
+		// Clicks in the preview select the block and edit text; the app's own links and buttons wait.
+		on( 'pointerdown', function ( e ) {
+			var t = e.target.closest && e.target.closest( '[data-gs-aw]' );
+			if ( ! ctxRef.current.onSelect() || ! t ) {
+				return;
+			}
+			// Selecting the block focuses its first text: put the caret back where the click was.
+			var x = e.clientX;
+			var y = e.clientY;
+			[ 120, 360 ].forEach( function ( ms ) {
+				setTimeout( function () {
+					if ( doc.activeElement === t ) {
+						return;
+					}
+					t.focus( { preventScroll: true } );
+					var r = doc.caretRangeFromPoint ? doc.caretRangeFromPoint( x, y ) : null;
+					if ( r && t.contains( r.startContainer ) ) {
+						var sel = doc.getSelection();
+						sel.removeAllRanges();
+						sel.addRange( r );
+					}
+				}, ms );
+			} );
+		}, true );
+		on( 'click', function ( e ) {
+			var a = e.target.closest && e.target.closest( 'a[href]' );
+			if ( ( e.target.closest && e.target.closest( '[data-gs-aw]' ) ) || ( a && ! /^#/.test( a.getAttribute( 'href' ) ) ) ) {
+				e.preventDefault();
+				e.stopPropagation();
+			}
+		}, true );
+		on( 'submit', function ( e ) {
+			e.preventDefault();
+		}, true );
+		on( 'focusout', function ( e ) {
+			if ( e.target.hasAttribute && e.target.hasAttribute( 'data-gs-aw' ) ) {
+				commit( e.target );
+			}
+		} );
+		on( 'keydown', function ( e ) {
+			var t = e.target;
+			if ( ! t.isContentEditable ) {
+				return;
+			}
+			var key = ( e.key || '' ).toLowerCase();
+			if ( e.key === 'Enter' && ! e.shiftKey ) {
+				e.preventDefault();
+				t.blur();
+			} else if ( e.key === 'Escape' ) {
+				t.innerHTML = t.dataset.gsBefore;
+				t.blur();
+			} else if ( e.key === ' ' && t.closest( 'button' ) ) {
+				// A space typed in a button label is text, not a click.
+				e.preventDefault();
+				doc.execCommand( 'insertText', false, ' ' );
+			} else if ( ( e.ctrlKey || e.metaKey ) && /^[zys]$/.test( key ) && ( key === 's' || t.innerHTML === t.dataset.gsBefore ) ) {
+				// Undo / redo / save belong to the editor once the text has no typing of its own to undo.
+				e.preventDefault();
+				t.blur();
+				var ed = wp.data.dispatch( 'core/editor' );
+				if ( key === 's' ) {
+					ed.savePost();
+				} else if ( key === 'y' || e.shiftKey ) {
+					ed.redo();
+				} else {
+					ed.undo();
+				}
+			}
+		} );
+		on( 'paste', function ( e ) {
+			if ( e.target.isContentEditable && e.clipboardData ) {
+				e.preventDefault();
+				doc.execCommand( 'insertText', false, e.clipboardData.getData( 'text/plain' ) );
+			}
+		} );
+		if ( kit ) {
+			// The part of the frame on screen in the editor, in the frame's own view.
+			var onScreen = function () {
+				var r = frame.getBoundingClientRect();
+				return { top: Math.max( 0, -r.top ), bottom: Math.min( r.height, host.innerHeight - r.top ) };
+			};
+			var tb = kit.textToolbar( doc, on, commit, onScreen, { whole: true } );
+			host.addEventListener( 'scroll', tb.place, { passive: true } );
+			cleanup.push( function () {
+				host.removeEventListener( 'scroll', tb.place );
+				tb.destroy();
+			} );
+		}
+		return function () {
+			cleanup.forEach( function ( fn ) {
+				fn();
+			} );
+		};
+	}
+	// An app section: the live preview, edited in place, plus its Wording panel.
+	function AppSection( props ) {
+		var make = props.make;
+		var attrs = props.attributes || {};
+		var p = make( attrs );
+		// Words come from the app as shipped (no gs_texts), so renamed ones can be found again.
+		var bare = make( Object.assign( {}, attrs, { gsTexts: {} } ) ).src;
+		// An edit typed in the preview is already on screen: the frame keeps its page (no reload).
+		var own = wp.element.useRef( null );
+		var shown = wp.element.useState( p.src );
+		wp.element.useEffect( function () {
+			if ( own.current !== p.src ) {
+				own.current = null;
+				shown[ 1 ]( p.src );
+			}
+		}, [ p.src ] );
+		var latest = wp.element.useRef( attrs.gsTexts || {} );
+		latest.current = attrs.gsTexts || {};
+		var editRef = wp.element.useRef( null );
+		editRef.current = {
+			// True when this click selected the block.
+			onSelect: function () {
+				if ( wp.data.select( 'core/block-editor' ).isBlockSelected( props.clientId ) ) {
+					return false;
+				}
+				wp.data.dispatch( 'core/block-editor' ).selectBlock( props.clientId );
+				return true;
+			},
+			change: function ( key, value ) {
+				var next = Object.assign( {}, latest.current );
+				if ( value ) {
+					next[ key ] = value;
+				} else if ( next[ key ] !== undefined ) {
+					delete next[ key ];
+				} else {
+					return;
+				}
+				latest.current = next;
+				own.current = make( Object.assign( {}, props.attributes, { gsTexts: next } ) ).src;
+				props.setAttributes( { gsTexts: next } );
+			},
+		};
+		return el( wp.element.Fragment, null,
+			el( LiveFrame, { src: shown[ 0 ], label: p.label, empty: p.empty, editRef: p.src ? editRef : null } ),
+			props.isSelected ? el( Wording, { src: bare, attributes: attrs, setAttributes: props.setAttributes } ) : null );
+	}
 
 	wp.hooks.addFilter( 'editor.BlockEdit', 'gend-society/studio-previews', wp.compose.createHigherOrderComponent( function ( BlockEdit ) {
 		return function ( props ) {
@@ -90,7 +427,28 @@
 				return el( BlockEdit, props );
 			}
 			var p = make( props.attributes || {} );
-			return el( LiveFrame, { src: p.src, label: p.label, empty: p.empty } );
+			if ( p.wording ) {
+				return el( AppSection, Object.assign( {}, props, { make: make } ) );
+			}
+			// 2026-11-30: a preview stands for content built on the server, which cannot be clicked into. "Make it
+			// editable" converts it (as Edit as HTML does) to HTML with {{tokens}}, and stays in the visual view, where
+			// every text and image can be edited in place (html-visual-edit).
+			var block = wp.data.select( 'core/block-editor' ).getBlock( props.clientId );
+			if ( props.name === 'gend-society/profile-header-classic' ) {
+				// The built-in header is drawn by code on each profile (no HTML to edit): rebuild it from the
+				// profile blocks instead, which are each editable (same starter as a new composed header).
+				return el( LiveFrame, { src: p.src, label: p.label, empty: p.empty, convertLabel: __( 'Rebuild as editable parts', 'gend-society' ), onConvert: function () {
+					var ok = window.confirm( __( 'Replace the built-in header with editable parts: cover, photo, member type, name, @username, buttons and the profile menu. Each part can then be edited, moved and styled, and you can add any block. The built-in balances and groups summary are not part of it. Nothing changes on profiles until you press Save.', 'gend-society' ) );
+					if ( ok ) {
+						wp.data.dispatch( 'core/block-editor' ).replaceBlocks( props.clientId, wp.blocks.parse( PROFILE_STARTER ) );
+						notify( __( 'The header is now made of editable parts. Click any part to change it; press Save to use it on profiles.', 'gend-society' ) );
+					}
+				} } );
+			}
+			var canConvert = block && convertible( block );
+			return el( LiveFrame, { src: p.src, label: p.label, empty: p.empty, onConvert: canConvert ? function () {
+				convertBlocks( [ wp.data.select( 'core/block-editor' ).getBlock( props.clientId ) ], 'visual' );
+			} : null } );
 		};
 	}, 'withGsLivePreview' ) );
 
@@ -198,7 +556,8 @@
 	// that run code stay live (data-gs-live-part / data-gs-live-block).
 	var LIVE_PREFIX = /^(gdc-blocks|gend-society)\//;
 	function convertible( block ) {
-		return LIVE_PREFIX.test( block.name ) && ! ( block.innerBlocks && block.innerBlocks.length );
+		// App sections would only become an empty live placeholder: they get the Wording panel instead.
+		return LIVE_PREFIX.test( block.name ) && WORDING_BLOCKS.indexOf( block.name ) === -1 && ! ( block.innerBlocks && block.innerBlocks.length );
 	}
 	function collect( blocks, out ) {
 		( blocks || [] ).forEach( function ( b ) {

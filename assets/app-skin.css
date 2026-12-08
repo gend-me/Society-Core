@@ -1,0 +1,421 @@
+/*
+ * App skin (2026-11-26): the hub's embedded apps in the web app's style guide. Loaded only on branded web apps
+ * (body.gs-app-skin). See inc/app-skin.php.
+ */
+body.gs-app-skin {
+	--sk-ink: var(--wp--preset--color--contrast, #14110f);
+	--sk-paper: var(--wp--preset--color--base, #faf9f7);
+	--sk-primary: var(--wp--preset--color--brand-primary, #9a4a2a);
+	--sk-secondary: var(--wp--preset--color--brand-secondary, #c88a6a);
+	--sk-highlight: var(--wp--preset--color--brand-highlight, #2f7d6b);
+	--sk-surface: color-mix(in srgb, var(--sk-ink) 88%, var(--sk-primary));
+	--sk-surface-2: color-mix(in srgb, var(--sk-ink) 78%, var(--sk-primary));
+	--sk-surface-3: color-mix(in srgb, var(--sk-ink) 68%, var(--sk-primary));
+	--sk-line: color-mix(in srgb, var(--sk-paper) 14%, transparent);
+	--sk-text: color-mix(in srgb, var(--sk-paper) 92%, var(--sk-secondary));
+	--sk-dim: color-mix(in srgb, var(--sk-paper) 64%, var(--sk-surface));
+	--sk-accent: color-mix(in srgb, var(--sk-primary) 70%, var(--sk-paper));
+	--sk-head-font: var(--gs-font-heading, Georgia, serif);
+	--sk-body-font: var(--gs-font-body, system-ui, sans-serif);
+	--sk-radius: 14px;
+	--psoo-font-family: var(--sk-body-font);
+}
+
+/* ---- The two app roots: one deep brand surface, the site's fonts. ---- */
+body.gs-app-skin .psoo-pm-wrap,
+body.gs-app-skin .aas-affiliate-dashboard {
+	background: var(--sk-surface) !important;
+	color: var(--sk-text) !important;
+	font-family: var(--sk-body-font) !important;
+	border-radius: var(--sk-radius);
+	border: 1px solid var(--sk-line) !important;
+	--gd-card: var(--sk-surface-2);
+	--gd-card-2: color-mix(in srgb, var(--sk-paper) 4%, transparent);
+	--gd-line: var(--sk-line);
+	--gd-line-2: color-mix(in srgb, var(--sk-paper) 20%, transparent);
+	--gd-text: var(--sk-text);
+	--gd-head: var(--sk-paper);
+	--gd-dim: var(--sk-dim);
+	--gd-mute: var(--sk-dim);
+	--gd-mag: var(--sk-primary);
+	--gd-mag-2: var(--sk-accent);
+	--gd-blue: var(--sk-secondary);
+	--cs-ink: var(--sk-surface);
+	--cs-line: var(--sk-line);
+	--cs-dim: var(--sk-dim);
+	--cs-txt: var(--sk-text);
+	--cs-team: var(--sk-highlight);
+}
+body.gs-app-skin .psoo-pm-wrap :where(*:not([class*="dashicons"]):not(svg):not(svg *):not(code)),
+body.gs-app-skin .aas-affiliate-dashboard :where(*:not([class*="dashicons"]):not(svg):not(svg *):not(code)) {
+	font-family: inherit;
+}
+body.gs-app-skin .psoo-pm-wrap :is(h1, h2, h3, h4, .psoo-pm-section-title, .psoo-pm-project-card__title, [class*="__title"]),
+body.gs-app-skin .aas-affiliate-dashboard :is(h1, h2, h3, h4, [class*="__title"], [class*="-title"]) {
+	font-family: var(--sk-head-font) !important;
+	letter-spacing: -0.01em;
+	color: var(--sk-paper);
+}
+
+/* ---- Cards and panels: solid brand surfaces with a fine line instead of neon glass. ---- */
+body.gs-app-skin :is(.psoo-pm-glass-card, .psoo-pm-project-card, .psoo-pm-pcard, .psoo-pm-modal__box, .psoo-pm-dropdown,
+	.aas-cc-card, .aas-grow__hero, .aas-ct, .aas-cs, .aas-cs-level, .aas-cs-rung, .aas-pf-hero, .aas-dw) {
+	background: var(--sk-surface-2) !important;
+	background-image: none !important;
+	border-color: var(--sk-line) !important;
+	box-shadow: 0 1px 0 color-mix(in srgb, var(--sk-paper) 6%, transparent) inset, 0 18px 40px -28px #000 !important;
+}
+body.gs-app-skin :is(.psoo-pm-project-card, .aas-cc-card, .aas-cs-level):hover {
+	border-color: color-mix(in srgb, var(--sk-primary) 60%, transparent) !important;
+}
+body.gs-app-skin :is(.aas-cc-glow, .aas-grow-cta__shine) { display: none !important; }
+
+/* ---- Primary actions: the brand's primary colour, solid. ---- */
+body.gs-app-skin :is(.psoo-pm-btn--primary, .psoo-pm-mytasks-new, .psoo-pm-mytasks-composer__add, .psoo-assign-pm-btn,
+	.psoo-pm-pcard__select, .page-btn, .aas-grow-cta, .aas-cc-chat-ico) {
+	background: var(--sk-primary) !important;
+	background-image: none !important;
+	color: var(--sk-paper) !important;
+	border-color: var(--sk-primary) !important;
+	box-shadow: none !important;
+	font-family: var(--sk-body-font) !important;
+}
+body.gs-app-skin :is(.psoo-pm-btn--primary, .psoo-pm-mytasks-new, .aas-grow-cta, .page-btn):hover {
+	background: color-mix(in srgb, var(--sk-primary) 82%, var(--sk-paper)) !important;
+}
+body.gs-app-skin :is(.psoo-pm-btn--primary, .psoo-pm-mytasks-new, .aas-grow-cta, .page-btn, .aas-dashboard-tab, .psoo-pm-tab):focus-visible {
+	outline: 2px solid var(--sk-highlight) !important;
+	outline-offset: 2px;
+}
+
+/* ---- Tabs and segment buttons: quiet at rest, the brand underline when active. ---- */
+body.gs-app-skin :is(.psoo-pm-tab, .psoo-pm-seg__btn, .psoo-mp-tab, .aas-dashboard-tab) {
+	background: transparent !important;
+	background-image: none !important;
+	border-color: var(--sk-line) !important;
+	color: var(--sk-dim) !important;
+	box-shadow: none !important;
+}
+body.gs-app-skin :is(.psoo-pm-tab, .psoo-pm-seg__btn, .psoo-mp-tab, .aas-dashboard-tab):is(.is-active, .active, [aria-selected="true"], [aria-pressed="true"]) {
+	background: color-mix(in srgb, var(--sk-primary) 22%, transparent) !important;
+	border-color: var(--sk-primary) !important;
+	color: var(--sk-paper) !important;
+}
+body.gs-app-skin :is(.psoo-pm-tab__ico, .aas-tab-ico, .aas-kpi__ico, .psoo-ppb-sp-num, .aas-cs-level__badge, .aas-cc-badge) {
+	background: color-mix(in srgb, var(--sk-primary) 24%, transparent) !important;
+	background-image: none !important;
+	border-color: color-mix(in srgb, var(--sk-primary) 50%, transparent) !important;
+	color: var(--sk-accent) !important;
+}
+body.gs-app-skin .aas-tab-label { color: inherit !important; }
+
+/* ---- Accents (magenta, cyan, neon green, sky): the brand's primary and highlight. ---- */
+body.gs-app-skin :is(.psoo-pm-pcard__eyebrow, .aas-cs__eyebrow, .aas-cs-level__kicker, .aas-grow__badge, .aas-pf-badge, .psoo-ppb-sp-label,
+	.psoo-ppb-s2-badge, .psoo-ppb-s2-title-accent, .psoo-ppb-s2-conductor-label, .psoo-mp-plan__price, .psoo-mp-plan__go, .aas-kpi__go, .aas-grow-cta__go) {
+	color: var(--sk-accent) !important;
+	border-color: color-mix(in srgb, var(--sk-primary) 45%, transparent) !important;
+}
+body.gs-app-skin :is(.aas-cc-email, .aas-cc-email-ico, .aas-cc-avatar, .psoo-ppb-sp-item) {
+	color: var(--sk-secondary) !important;
+	border-color: color-mix(in srgb, var(--sk-secondary) 45%, transparent) !important;
+}
+body.gs-app-skin :is(.aas-cs-rung__rate, .aas-cs-rung__state, .aas-pf-rail__n, .psoo-pm-chip) {
+	background: color-mix(in srgb, var(--sk-highlight) 22%, transparent) !important;
+	color: var(--sk-paper) !important;
+	border-color: color-mix(in srgb, var(--sk-highlight) 55%, transparent) !important;
+}
+body.gs-app-skin :is(.psoo-pm-progress__bar, .aas-cs-track__fill, .psoo-pm-project-card__color-bar) {
+	background: var(--sk-highlight) !important;
+	background-image: none !important;
+}
+body.gs-app-skin :is(.psoo-pm-wsp__av, .psoo-pm-wsp__gav) { background: var(--sk-primary) !important; }
+body.gs-app-skin .psoo-pm-mytasks-composer { border-color: color-mix(in srgb, var(--sk-primary) 55%, transparent) !important; }
+body.gs-app-skin :is(.psoo-pm-wrap, .aas-affiliate-dashboard) :is(input, select, textarea) {
+	background: color-mix(in srgb, var(--sk-paper) 6%, transparent) !important;
+	border-color: var(--sk-line) !important;
+	color: var(--sk-text) !important;
+	font-family: var(--sk-body-font) !important;
+}
+body.gs-app-skin :is(.psoo-pm-wrap, .aas-affiliate-dashboard) a:not([class]) { color: var(--sk-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+	body.gs-app-skin :is(.psoo-pm-wrap, .aas-affiliate-dashboard) * { animation: none !important; transition: none !important; }
+}
+
+/* ---- The Projects board writes its own colours at html body #psoo-pm-app with !important: the brand goes in at the
+ * same level, through its --pm-* variables first. ---- */
+html body.gs-app-skin #psoo-pm-app {
+	--pm-ink: var(--sk-surface);
+	--pm-paper: var(--sk-paper);
+	--pm-mute: var(--sk-dim);
+	--pm-line: var(--sk-line);
+	--pm-gold: var(--sk-primary);
+	--pm-gold-hi: var(--sk-accent);
+	--pm-serif: var(--sk-head-font);
+	--pm-sans: var(--sk-body-font);
+	--pm-font: var(--sk-body-font);
+	--pm-bg: var(--sk-surface);
+	--pm-bg-2: var(--sk-surface-2);
+	--pm-surface: color-mix(in srgb, var(--sk-paper) 5%, transparent);
+	--pm-surface-hov: color-mix(in srgb, var(--sk-paper) 9%, transparent);
+	--pm-border: var(--sk-line);
+	--pm-border-hov: color-mix(in srgb, var(--sk-primary) 55%, transparent);
+	--pm-accent: var(--sk-primary);
+	--pm-accent-2: var(--sk-highlight);
+	--pm-accent-glow: color-mix(in srgb, var(--sk-primary) 30%, transparent);
+	--pm-neon: var(--sk-accent);
+	--pm-text: var(--sk-text);
+	--pm-text-muted: var(--sk-dim);
+	--pm-success: var(--sk-highlight);
+	background: var(--sk-surface) !important;
+	font-family: var(--sk-body-font) !important;
+}
+html body.gs-app-skin #psoo-pm-app :is(.psoo-pm-project-card, .psoo-pm-pcard, .psoo-pm-glass-card) {
+	background: var(--sk-surface-2) !important;
+	background-image: none !important;
+	border-color: var(--sk-line) !important;
+}
+html body.gs-app-skin #psoo-pm-app :is(.psoo-pm-project-card, .psoo-pm-pcard):hover { border-color: color-mix(in srgb, var(--sk-primary) 60%, transparent) !important; }
+html body.gs-app-skin #psoo-pm-app :is(.psoo-pm-project-card__title, .psoo-pm-pcard__name, h2, h3, h4) { font-family: var(--sk-head-font) !important; color: var(--sk-paper) !important; }
+html body.gs-app-skin #psoo-pm-app .psoo-pm-tab {
+	background: transparent !important;
+	background-image: none !important;
+	border-color: var(--sk-line) !important;
+	color: var(--sk-dim) !important;
+	box-shadow: none !important;
+}
+html body.gs-app-skin #psoo-pm-app .psoo-pm-tab.psoo-pm-tab--active {
+	background: color-mix(in srgb, var(--sk-primary) 22%, transparent) !important;
+	border-color: var(--sk-primary) !important;
+	color: var(--sk-paper) !important;
+}
+html body.gs-app-skin #psoo-pm-app .psoo-pm-tab.psoo-pm-tab--active::after { background: var(--sk-primary) !important; box-shadow: none !important; }
+html body.gs-app-skin #psoo-pm-app .psoo-pm-tab__ico {
+	background: color-mix(in srgb, var(--sk-primary) 18%, transparent) !important;
+	background-image: none !important;
+	border-color: color-mix(in srgb, var(--sk-primary) 45%, transparent) !important;
+	color: var(--sk-accent) !important;
+	box-shadow: none !important;
+}
+html body.gs-app-skin #psoo-pm-app .psoo-pm-panels :is(.psoo-pm-cat-btn, .psoo-pm-seg__btn) { background: transparent !important; background-image: none !important; border-color: var(--sk-line) !important; color: var(--sk-dim) !important; }
+html body.gs-app-skin #psoo-pm-app .psoo-pm-panels :is(.psoo-pm-cat-btn, .psoo-pm-seg__btn):is(.is-active, .active, [aria-pressed="true"]) { background: color-mix(in srgb, var(--sk-primary) 22%, transparent) !important; border-color: var(--sk-primary) !important; color: var(--sk-paper) !important; }
+html body.gs-app-skin #psoo-pm-app :is(.psoo-pm-btn--primary, .psoo-pm-pcard__select, .psoo-pm-mytasks-new) { background: var(--sk-primary) !important; background-image: none !important; color: var(--sk-paper) !important; border-color: var(--sk-primary) !important; box-shadow: none !important; }
+html body.gs-app-skin #psoo-pm-app :is(.psoo-pm-pcard__eyebrow, .psoo-pm-pcard__face) { color: var(--sk-accent) !important; border-color: color-mix(in srgb, var(--sk-primary) 45%, transparent) !important; }
+html body.gs-app-skin #psoo-pm-app .psoo-pm-tabs--board .psoo-pm-tab {
+	background: color-mix(in srgb, var(--sk-paper) 4%, transparent) !important;
+	background-image: none !important;
+	border-color: var(--sk-line) !important;
+	color: var(--sk-dim) !important;
+	box-shadow: none !important;
+}
+html body.gs-app-skin #psoo-pm-app .psoo-pm-tabs--board .psoo-pm-tab::before { background: none !important; box-shadow: none !important; opacity: 0 !important; }
+html body.gs-app-skin #psoo-pm-app .psoo-pm-tabs--board .psoo-pm-tab.psoo-pm-tab--active {
+	background: color-mix(in srgb, var(--sk-primary) 24%, var(--sk-surface)) !important;
+	border-color: var(--sk-primary) !important;
+	color: var(--sk-paper) !important;
+}
+html body.gs-app-skin #psoo-pm-app .psoo-pm-tabs--board .psoo-pm-tab.psoo-pm-tab--active::after { background: var(--sk-primary) !important; box-shadow: none !important; }
+html body.gs-app-skin #psoo-pm-app .psoo-pm-tabs--board .psoo-pm-tab .psoo-pm-tab__ico {
+	background: color-mix(in srgb, var(--sk-primary) 16%, transparent) !important;
+	background-image: none !important;
+	border-color: color-mix(in srgb, var(--sk-primary) 40%, transparent) !important;
+	color: var(--sk-accent) !important;
+	box-shadow: none !important;
+}
+html body.gs-app-skin #psoo-pm-app .psoo-pm-tabs--board { background: var(--sk-surface-2) !important; background-image: none !important; border-color: var(--sk-line) !important; box-shadow: none !important; }
+html body.gs-app-skin #psoo-pm-app .psoo-pm-tabs--board .psoo-pm-tab.psoo-pm-tab--active,
+html body.gs-app-skin #psoo-pm-app .psoo-pm-tabs--board .psoo-pm-tab.psoo-pm-tab--active::after { filter: none !important; box-shadow: none !important; }
+
+/* ---- Member profiles on a web app (2026-11-26): an editorial header in the brand instead of a plain block. ---- */
+body.gs-app-skin.bp-user .gs-community-profile-header { position: relative; margin-bottom: clamp(18px, 3vw, 32px); }
+html body.gs-app-skin.bp-user .gs-community-profile-header .gdc-ps-cover.wp-block-gend-society-profile-cover:not([style*="url("]) {
+	height: clamp(200px, 26vw, 340px) !important;
+	border-radius: 22px !important;
+	overflow: hidden;
+	background-color: var(--sk-surface) !important;
+	background-image:
+		radial-gradient(90% 120% at 88% 0%, color-mix(in srgb, var(--sk-primary) 70%, transparent), transparent 62%),
+		radial-gradient(70% 90% at 8% 100%, color-mix(in srgb, var(--sk-highlight) 38%, transparent), transparent 60%),
+		repeating-linear-gradient(115deg, color-mix(in srgb, var(--sk-paper) 5%, transparent) 0 1px, transparent 1px 14px),
+		linear-gradient(160deg, var(--sk-surface-3), var(--sk-surface)) !important;
+	box-shadow: 0 30px 60px -40px color-mix(in srgb, var(--sk-ink) 80%, transparent);
+}
+body.gs-app-skin.bp-user .gs-cph__id {
+	position: relative;
+	display: grid !important;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: end;
+	gap: 8px clamp(16px, 2.4vw, 28px);
+	margin-top: calc(clamp(56px, 6vw, 72px) * -1) !important;
+	padding: 0 clamp(16px, 3vw, 36px);
+}
+body.gs-app-skin.bp-user .gdc-ps-avatar img {
+	width: clamp(104px, 11vw, 148px) !important;
+	height: clamp(104px, 11vw, 148px) !important;
+	border: 5px solid var(--sk-paper) !important;
+	box-shadow: 0 0 0 2px var(--sk-primary), 0 18px 40px -18px color-mix(in srgb, var(--sk-ink) 70%, transparent) !important;
+	background: var(--sk-paper);
+}
+body.gs-app-skin.bp-user .gs-cph__text { padding-bottom: 8px; min-width: 0; }
+body.gs-app-skin.bp-user .gdc-ps-name {
+	font-family: var(--sk-head-font) !important;
+	font-size: clamp(34px, 4.6vw, 58px) !important;
+	line-height: 1.02 !important;
+	letter-spacing: -0.02em;
+	color: var(--sk-ink) !important;
+	margin: 0 0 6px !important;
+	overflow-wrap: anywhere;
+}
+body.gs-app-skin.bp-user .gdc-ps-handle {
+	font-family: var(--sk-body-font) !important;
+	font-size: 13px !important;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	color: var(--sk-primary) !important;
+	margin: 0 !important;
+}
+body.gs-app-skin.bp-user .gdc-ps-actions { padding-bottom: 12px; }
+body.gs-app-skin.bp-user .gdc-ps-actions :is(a, .wp-block-button__link) {
+	background: var(--sk-ink) !important;
+	color: var(--sk-paper) !important;
+	border-radius: 999px !important;
+	padding: 10px 20px !important;
+	font-family: var(--sk-body-font) !important;
+	font-size: 14px !important;
+	border: 0 !important;
+}
+body.gs-app-skin.bp-user .gdc-ps-actions :is(a, .wp-block-button__link):hover { background: var(--sk-primary) !important; }
+body.gs-app-skin.bp-user .gdc-ps-nav {
+	display: flex !important;
+	gap: clamp(14px, 3vw, 34px) !important;
+	margin-top: clamp(18px, 2.5vw, 28px) !important;
+	padding: 0 clamp(16px, 3vw, 36px) !important;
+	border-bottom: 1px solid color-mix(in srgb, var(--sk-ink) 14%, transparent) !important;
+	background: none !important;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+html body.gs-app-skin.bp-user .gs-community-profile-header .gdc-ps-nav .gdc-ps-nav-item {
+	background: none !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	padding: 12px 0 14px !important;
+	color: color-mix(in srgb, var(--sk-ink) 60%, var(--sk-paper)) !important;
+	font-family: var(--sk-body-font) !important;
+	font-size: 15px !important;
+	white-space: nowrap;
+	box-shadow: inset 0 -2px 0 transparent !important;
+	transition: box-shadow .2s, color .2s;
+}
+html body.gs-app-skin.bp-user .gs-community-profile-header .gdc-ps-nav .gdc-ps-nav-item:hover { color: var(--sk-ink) !important; }
+html body.gs-app-skin.bp-user .gs-community-profile-header .gdc-ps-nav .gdc-ps-nav-item.is-active { color: var(--sk-ink) !important; box-shadow: inset 0 -2px 0 var(--sk-primary) !important; }
+body.gs-app-skin.bp-user .gs-community-about {
+	background: var(--sk-paper) !important;
+	border: 1px solid color-mix(in srgb, var(--sk-ink) 10%, transparent) !important;
+	border-radius: 20px !important;
+	padding: clamp(22px, 3vw, 40px) !important;
+	box-shadow: 0 24px 50px -40px color-mix(in srgb, var(--sk-ink) 60%, transparent) !important;
+}
+body.gs-app-skin.bp-user .gs-community-about h2 {
+	font-family: var(--sk-head-font) !important;
+	font-size: clamp(24px, 2.6vw, 32px) !important;
+	color: var(--sk-ink) !important;
+	margin: 0 0 18px !important;
+}
+body.gs-app-skin.bp-user .gs-community-about dl { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr); gap: 14px 24px; margin: 0; }
+body.gs-app-skin.bp-user .gs-community-about dt { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--sk-primary); padding-top: 4px; }
+body.gs-app-skin.bp-user .gs-community-about dd { margin: 0; padding-bottom: 14px; border-bottom: 1px solid color-mix(in srgb, var(--sk-ink) 8%, transparent); color: var(--sk-ink); }
+body.gs-app-skin.bp-user .gs-community-about dd p { margin: 0; }
+@media (max-width: 700px) {
+	body.gs-app-skin.bp-user .gs-cph__id { grid-template-columns: minmax(0, 1fr); justify-items: start; margin-top: -52px !important; }
+	body.gs-app-skin.bp-user .gs-community-about dl { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+html body.gs-app-skin.bp-user .gs-community-profile-header .gdc-ps-nav { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+html body.gs-app-skin.bp-user .gs-community-profile-header .gdc-ps-nav .gdc-ps-nav-item { flex: 0 0 auto !important; }
+html body.gs-app-skin.bp-user .gs-community-profile-header .gdc-ps-nav::-webkit-scrollbar { display: none; }
+@media (max-width: 700px) {
+	html body.gs-app-skin.bp-user .gs-community-profile-header .gdc-ps-cover.wp-block-gend-society-profile-cover { min-height: 0 !important; height: 190px !important; }
+	html body.gs-app-skin.bp-user .gs-community-profile-header .gdc-ps-nav { margin-inline: -4px !important; padding-inline: 4px !important; }
+}
+
+/* ---- Team-only screens for someone who can't open them (gend_society_skin_locked). ---- */
+body.gs-app-skin .gs-skin-locked {
+	max-width: 640px;
+	margin: clamp(24px, 4vw, 48px) auto;
+	padding: clamp(28px, 4vw, 48px);
+	border-radius: 22px;
+	background: var(--sk-surface);
+	background-image: radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--sk-primary) 45%, transparent), transparent 60%);
+	color: var(--sk-text);
+	text-align: left;
+}
+body.gs-app-skin .gs-skin-locked__mark { display: block; width: 44px; height: 44px; border-radius: 12px; margin-bottom: 18px; background: color-mix(in srgb, var(--sk-primary) 30%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sk-primary) 60%, transparent); }
+body.gs-app-skin .gs-skin-locked h2 { font-family: var(--sk-head-font); font-size: clamp(24px, 3vw, 34px); line-height: 1.1; color: var(--sk-paper); margin: 0 0 10px; }
+body.gs-app-skin .gs-skin-locked p { margin: 0 0 18px; color: var(--sk-dim); font-family: var(--sk-body-font); }
+body.gs-app-skin .gs-skin-locked__go { display: inline-block; padding: 11px 22px; border-radius: 999px; background: var(--sk-primary); color: var(--sk-paper) !important; text-decoration: none; font-family: var(--sk-body-font); }
+body.gs-app-skin .gs-skin-locked__go:hover { background: color-mix(in srgb, var(--sk-primary) 82%, var(--sk-paper)); }
+body.gs-app-skin .gs-skin-locked__go:focus-visible { outline: 2px solid var(--sk-highlight); outline-offset: 3px; }
+
+/* 2026-11-26 (owner: empty white circles and a pale button on a web app's Activity page):
+   Youzify's filter and search buttons use Font Awesome solid glyphs, which only exist at weight 900; the theme's weight
+   left them blank. The page builder's hero button took gend.me's blue on a white pill; it uses the site's brand colour. */
+/* bp-screens.css hides every #subnav icon (Youzify cleanup), which left these two round buttons empty: show their icons. */
+body.gend-bps :is(.youzify-page-main-content, #item-body, .youzify-directory) #subnav li .youzify-activity-show-filter i[class*="fa-"],
+body.gend-bps :is(.youzify-page-main-content, #item-body, .youzify-directory) #subnav li .youzify-activity-show-search-form i[class*="fa-"] { display: inline-block !important; width: auto !important; height: auto !important; line-height: 1 !important; }
+.gs-app-skin .youzify-activity-show-filter i,
+.gs-app-skin .youzify-activity-show-search-form i,
+.gs-app-skin .youzify-activity-show-filter i::before,
+.gs-app-skin .youzify-activity-show-search-form i::before { font-family: "Font Awesome 6 Free" !important; font-weight: 900 !important; color: var(--wp--preset--color--contrast, #333) !important; }
+.gs-app-skin .gs-sec-hero .gs-page-button { color: var(--wp--preset--color--brand-primary, var(--wp--preset--color--contrast, #111)) !important; border-color: transparent !important; }
+
+/* 2026-11-26 (owner: "the custom dashboard pages have looked identical every time"): four dashboard looks, chosen per
+   web app by gend.me (leo aipa_uc_dash_look), all drawn from the site's own brand colours. */
+.psoo-dashboard__section.gsd-look-ledger { background: transparent !important; box-shadow: none !important; border: 0 !important; border-top: 2px solid var(--wp--preset--color--contrast, #222) !important; border-radius: 0 !important; padding-top: 14px !important; }
+.psoo-dashboard__section.gsd-look-ledger .psoo-dashboard__section-title { font-size: 12px !important; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; opacity: .8; }
+.psoo-dashboard__section.gsd-look-band { padding: 0 !important; overflow: hidden; border-radius: 16px !important; border: 1px solid color-mix(in srgb, var(--wp--preset--color--brand-primary, #333) 18%, transparent) !important; box-shadow: 0 10px 30px -18px rgba(0,0,0,.35) !important; }
+.psoo-dashboard__section.gsd-look-band .psoo-dashboard__section-title { margin: 0 !important; padding: 12px 18px !important; background: var(--wp--preset--color--brand-primary, #333); color: #fff !important; font-weight: 700; }
+.psoo-dashboard__section.gsd-look-band > :not(.psoo-dashboard__section-title) { padding: 16px 18px; }
+.psoo-dashboard__section.gsd-look-tiles { border-radius: 18px !important; border: 0 !important; border-left: 4px solid var(--wp--preset--color--brand-highlight, var(--wp--preset--color--brand-primary, #333)) !important; box-shadow: 0 18px 40px -22px rgba(0,0,0,.45) !important; background: var(--wp--preset--color--base, #fff) !important; }
+.psoo-dashboard__section.gsd-look-tiles .psoo-dashboard__section-title { font-size: 1.05rem; font-weight: 800; }
+.psoo-dashboard__section.gsd-look-glass { border-radius: 22px !important; border: 1px solid color-mix(in srgb, var(--wp--preset--color--brand-primary, #333) 14%, transparent) !important; background: color-mix(in srgb, var(--wp--preset--color--brand-primary, #333) 6%, var(--wp--preset--color--base, #fff)) !important; box-shadow: none !important; }
+.psoo-dashboard__section.gsd-look-glass .psoo-dashboard__section-title { color: var(--wp--preset--color--brand-primary, inherit) !important; font-weight: 700; }
+.psoo-dashboard__section.gsd-kpi .psoo-dashboard__section-title { margin-bottom: 6px; }
+
+
+/* 2026-11-26 (owner: logo tiny in the header): the header's site logo block carried a fixed 44px width (made for a
+   square mark), so a wide wordmark showed at 44x17. Header logos size by height and keep their own proportions. */
+.gs-app-skin header .wp-block-site-logo img,
+.gs-app-skin .wp-block-template-part .wp-block-site-logo img { width: auto !important; height: 40px !important; max-width: 200px !important; object-fit: contain; }
+.gs-app-skin header .wp-block-site-logo a,
+.gs-app-skin header .wp-block-site-logo { width: auto !important; max-width: none !important; }
+@media (max-width: 600px) { .gs-app-skin header .wp-block-site-logo img { height: 32px !important; max-width: 150px !important; } }
+
+/* 2026-11-26 (owner: member profile pages on a web app "show broken styling everywhere"): the profile sidebar widgets
+   and the group cards kept gend.me's dark-theme colours (white widget titles, dark glass cards) on a light web app.
+   On web apps they follow the site's own colours. */
+.gs-brand-site.gs-app-skin .youzify-widget-title,
+.gs-brand-site.gs-app-skin .youzify-widget-title i { color: var(--wp--preset--color--contrast, #222) !important; }
+.gs-brand-site.gs-app-skin .youzify-widget-title { font-size: 12px !important; letter-spacing: .12em; text-transform: uppercase; font-weight: 700 !important; }
+.gs-brand-site.gs-app-skin .youzify-widget a { color: var(--wp--preset--color--brand-primary, var(--wp--preset--color--contrast, #222)) !important; text-decoration: none !important; font-weight: 600; }
+.gs-brand-site.gs-app-skin .youzify-widget a:hover { text-decoration: underline !important; }
+.gs-brand-site.gs-app-skin .youzify-widget img { border-radius: 12px; }
+.gs-brand-site.gs-app-skin li.bp-single-group { background: var(--wp--preset--color--base, #fff) !important; border: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #222) 12%, transparent) !important; box-shadow: 0 14px 34px -22px rgba(0,0,0,.35) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.gs-brand-site.gs-app-skin li.bp-single-group,
+.gs-brand-site.gs-app-skin li.bp-single-group a,
+.gs-brand-site.gs-app-skin li.bp-single-group .item-title,
+.gs-brand-site.gs-app-skin li.bp-single-group .item-title a { color: var(--wp--preset--color--contrast, #222) !important; }
+.gs-brand-site.gs-app-skin li.bp-single-group .item-meta,
+.gs-brand-site.gs-app-skin li.bp-single-group .activity { color: color-mix(in srgb, var(--wp--preset--color--contrast, #222) 65%, transparent) !important; }
+/* Youzify's inline dark card (.youzify #youzify-groups-list > li ... !important) needs an id-level match to be replaced. */
+.gs-brand-site.gs-app-skin .youzify #youzify-groups-list > li,
+.gs-brand-site.gs-app-skin .youzify #youzify-members-list > li,
+.gs-brand-site.gs-app-skin .youzify .item-list > li:not(.activity-item) { background: var(--wp--preset--color--base, #fff) !important; border: 1px solid color-mix(in srgb, var(--wp--preset--color--contrast, #222) 12%, transparent) !important; box-shadow: 0 14px 34px -22px rgba(0,0,0,.35) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.gs-brand-site.gs-app-skin .youzify #youzify-groups-list > li *,
+.gs-brand-site.gs-app-skin .youzify #youzify-members-list > li * { color: var(--wp--preset--color--contrast, #222) !important; }
+.gs-brand-site.gs-app-skin .youzify #youzify-groups-list > li a,
+.gs-brand-site.gs-app-skin .youzify #youzify-members-list > li a { color: var(--wp--preset--color--brand-primary, var(--wp--preset--color--contrast, #222)) !important; }
+/* 2026-11-26: the profile's Connections / Invite tabs used gend.me magenta; on a web app they take its brand colour. */
+.gs-brand-site.gs-app-skin .gs-member-friends-tab.is-active,
+.gs-brand-site.gs-app-skin .gs-member-friends-tab:hover { color: var(--wp--preset--color--brand-primary, var(--wp--preset--color--contrast, #222)) !important; border-color: var(--wp--preset--color--brand-primary, var(--wp--preset--color--contrast, #222)) !important; }
+.gs-brand-site.gs-app-skin .gs-member-friends-tab .gs-tab-icon { color: var(--wp--preset--color--brand-primary, #222) !important; background: color-mix(in srgb, var(--wp--preset--color--brand-primary, #222) 12%, transparent) !important; }
+.gs-brand-site.gs-app-skin .gs-member-friends-tabs { border-bottom-color: color-mix(in srgb, var(--wp--preset--color--contrast, #222) 12%, transparent) !important; }

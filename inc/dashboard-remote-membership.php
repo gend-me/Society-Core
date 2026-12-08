@@ -33,7 +33,10 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 add_action( 'wp_ajax_gend_society_compute_gas_devices', function () {
     check_ajax_referer( 'gs_membership_action' );
-    if ( ! current_user_can( 'manage_options' ) ) {
+    $gs_cg_hub_mid  = function_exists( 'gend_society_hub_member_context' ) ? gend_society_hub_member_context() : 0;
+    $gs_cg_hub_site = ( $gs_cg_hub_mid > 0 && function_exists( 'gdc_member_dashboard_site' ) ) ? gdc_member_dashboard_site( $gs_cg_hub_mid ) : null;
+    $gs_cg_hub_ok   = $gs_cg_hub_mid > 0 && function_exists( 'gend_society_hub_member_allowed' ) && gend_society_hub_member_allowed( $gs_cg_hub_mid );
+    if ( ! $gs_cg_hub_ok && ! current_user_can( 'manage_options' ) ) {
         wp_send_json_error( array( 'message' => __( 'You are not authorized to view connected devices.', 'gend-society' ) ), 403 );
     }
     // Phase 109-29: a standalone install lists its gend.me group's Gas Station devices from GET /install/{id}/gas
@@ -65,7 +68,7 @@ add_action( 'wp_ajax_gend_society_compute_gas_devices', function () {
         wp_send_json_error( array( 'message' => __( 'The connected-device service is unavailable.', 'gend-society' ) ), 503 );
     }
     $owner_ids = array( get_current_user_id() );
-    $site = function_exists( 'wu_get_site' ) ? wu_get_site( get_current_blog_id() ) : null;
+    $site = $gs_cg_hub_ok ? $gs_cg_hub_site : ( function_exists( 'wu_get_site' ) ? wu_get_site( get_current_blog_id() ) : null );
     $group_id = isset( $_POST['group_id'] ) ? absint( $_POST['group_id'] ) : 0;
     // Security 2026-11-06 (review finding 5): a group id from the request is only used when the caller runs that
     // group. A site admin could otherwise list the devices of any group, the network owners' included.
@@ -89,6 +92,17 @@ add_action( 'wp_ajax_gend_society_compute_gas_devices', function () {
                 $record['online'] = psoo_device_online( $record );
             }
             $record['owner'] = (int) $owner_id;
+            if ( $gs_cg_hub_ok && ! current_user_can( 'manage_options' ) ) {
+                $record = array(
+                    'device_id'       => sanitize_text_field( (string) ( $record['device_id'] ?? '' ) ),
+                    'label'           => sanitize_text_field( (string) ( $record['label'] ?? ( $record['name'] ?? '' ) ) ),
+                    'type'            => sanitize_key( (string) ( $record['type'] ?? '' ) ),
+                    'online'          => ! empty( $record['online'] ),
+                    'last_seen'       => (int) ( $record['last_seen'] ?? 0 ),
+                    'owner'           => (int) $owner_id,
+                    'ai_integrations' => array(),
+                );
+            }
             $devices[ (string) ( $record['device_id'] ?? wp_generate_uuid4() ) ] = $record;
         }
     }
@@ -121,6 +135,82 @@ if ( ! function_exists( 'gend_society_hub_member_context' ) ) {
             return absint( $_REQUEST['gs_member'] ); // phpcs:ignore WordPress.Security.NonceVerification
         }
         return 0;
+    }
+}
+
+if ( ! function_exists( 'gend_society_hub_member_allowed' ) ) {
+    /** gend.me's membership popup: may the signed-in user open this membership's dashboard (owner or network admin)? */
+    function gend_society_hub_member_allowed( int $membership_id ): bool {
+        if ( $membership_id <= 0 ) {
+            return false;
+        }
+        if ( function_exists( 'gdc_member_dashboard_allowed' ) ) {
+            return gdc_member_dashboard_allowed( $membership_id );
+        }
+        return function_exists( 'gdc_member_dashboard_site' ) && (bool) gdc_member_dashboard_site( $membership_id );
+    }
+}
+
+if ( ! function_exists( 'gend_society_hub_member_membership' ) ) {
+    /**
+     * 2026-11-19: on gend.me's membership page, the membership the dashboard is drawn for (owner or network admin
+     * only), else null. Usage meters and plan caps read this one, never gend.me's own "current" membership.
+     */
+    function gend_society_hub_member_membership() {
+        $mid = gend_society_hub_member_context();
+        if ( $mid <= 0 || ! gend_society_hub_member_allowed( $mid ) || ! function_exists( 'wu_get_membership' ) ) {
+            return null;
+        }
+        $m = wu_get_membership( $mid );
+        return $m ? $m : null;
+    }
+}
+
+if ( ! function_exists( 'gend_society_hub_member_blog_id' ) ) {
+    /**
+     * 2026-11-19: on gend.me's membership page, the gend.me sub-site that hosts the member's web app: its blog id.
+     * 0 when the app is not hosted on gend.me (a container or a connected install keeps its files and tables itself)
+     * or there is no app yet; -1 when the page is not gend.me's membership page. Usage is measured on this blog only.
+     */
+    function gend_society_hub_member_blog_id(): int {
+        if ( gend_society_hub_member_context() <= 0 ) {
+            return -1;
+        }
+        static $memo = array();
+        $mid = gend_society_hub_member_context();
+        if ( array_key_exists( $mid, $memo ) ) {
+            return $memo[ $mid ];
+        }
+        $blog = 0;
+        $m    = gend_society_hub_member_membership();
+        if ( $m && method_exists( $m, 'get_sites' ) ) {
+            foreach ( (array) $m->get_sites() as $s ) {
+                if ( ! is_object( $s ) || ! method_exists( $s, 'get_blog_id' ) || (int) $s->get_blog_id() <= 1 ) {
+                    continue;
+                }
+                if ( method_exists( $s, 'get_meta' ) && '' !== (string) $s->get_meta( 'gdc_install_id', '' ) ) {
+                    continue; // a container: its usage lives in the container
+                }
+                $blog = (int) $s->get_blog_id();
+                break;
+            }
+        }
+        $memo[ $mid ] = $blog;
+        return $blog;
+    }
+}
+
+if ( ! function_exists( 'gend_society_membership_viewer_can_manage' ) ) {
+    /**
+     * May the viewer manage the web app this dashboard is drawn for? A site admin on the web app itself; on gend.me's
+     * membership popup, the membership's owner (or a network admin), checked by the hub's gdc_member_dashboard_site().
+     */
+    function gend_society_membership_viewer_can_manage(): bool {
+        if ( current_user_can( 'manage_options' ) ) {
+            return true;
+        }
+        $mid = gend_society_hub_member_context();
+        return gend_society_hub_member_allowed( $mid );
     }
 }
 
@@ -170,6 +260,16 @@ if ( ! function_exists( 'gend_society_membership_projects_html' ) ) {
                 }
             }
             $gs_pm_group_id = isset( $group['id'] ) ? (int) $group['id'] : 0;
+            // 2026-11-19: the workspace now carries the Organization "Invite a new member" card (psoo-orgact / psoo-oac)
+            // and its People styles; those stylesheets load only on BuddyPress group pages (bp_is_group()), so the
+            // popup showed the card unstyled with giant share icons. Same handles as the group page, so never twice.
+            if ( $gs_pm_group_id > 0 && defined( 'PSOO_PATH' ) && defined( 'PSOO_FILE' ) && defined( 'PSOO_VER' ) ) {
+                foreach ( array( 'psoo-group-access' => 'group-access.css', 'psoo-group-org-people' => 'group-org-people.css' ) as $gs_ga_handle => $gs_ga_file ) {
+                    if ( ! wp_style_is( $gs_ga_handle, 'enqueued' ) && ! wp_style_is( $gs_ga_handle, 'done' ) && file_exists( PSOO_PATH . 'assets/' . $gs_ga_file ) ) {
+                        wp_enqueue_style( $gs_ga_handle, plugin_dir_url( PSOO_FILE ) . 'assets/' . $gs_ga_file, array(), PSOO_VER . '-' . (int) filemtime( PSOO_PATH . 'assets/' . $gs_ga_file ) );
+                    }
+                }
+            }
             if ( $gs_pm_group_id > 0 && class_exists( 'PSOO_Project_Manager_Group_Extension' ) ) {
                 // Same guard/assets as psoo_enqueue_applications_assets_on_workspace_tab()
                 // (group-project-manager-tab.php) - that function is hooked to bp_actions,
@@ -233,7 +333,7 @@ if ( ! function_exists( 'gend_society_hub_member_render' ) ) {
      * @return string HTML.
      */
     function gend_society_hub_member_render( int $membership_id ): string {
-        if ( ! function_exists( 'gdc_member_dashboard_site' ) || ! gdc_member_dashboard_site( $membership_id ) ) {
+        if ( ! gend_society_hub_member_allowed( $membership_id ) ) {
             return '';
         }
         $GLOBALS['gend_society_hub_member'] = $membership_id;
@@ -244,6 +344,15 @@ if ( ! function_exists( 'gend_society_hub_member_render' ) ) {
         add_filter( 'admin_url', $tag, 10, 2 );
         try {
             $payload = gend_society_remote_membership_get_cached();
+            // A membership with no web app yet: name it by its plan (never gend.me's own site name) and say so.
+            if ( is_array( $payload ) && ( ! isset( $payload['app_title'] ) || '' === (string) $payload['app_title'] ) ) {
+                $gs_noapp_plan = ( isset( $payload['dashboard_plan'] ) && is_array( $payload['dashboard_plan'] ) && ! empty( $payload['dashboard_plan']['name'] ) ) ? (string) $payload['dashboard_plan']['name'] : '';
+                $payload['app_title'] = '' !== $gs_noapp_plan ? sprintf( /* translators: %s: plan name */ __( '%s plan', 'gend-society' ), $gs_noapp_plan ) : __( 'Your membership', 'gend-society' );
+                if ( empty( $payload['app_url'] ) ) {
+                    $payload['app_url']   = '';
+                    $payload['gs_no_app'] = true;
+                }
+            }
             $html    = is_array( $payload ) ? gend_society_render_membership_panel( $payload ) : '';
             if ( '' !== $html ) {
                 // The panel was built for wp-admin: on gend.me's front end it needs the dashicons font and the admin
@@ -549,27 +658,6 @@ if ( ! function_exists( 'gend_society_dashboard_standalone_url' ) ) {
     }
 }
 
-if ( ! function_exists( 'gend_society_dashboard_hub_link' ) ) {
-    /**
-     * $url when it is a link on this site's gend.me hub, else ''. Works on a container too, where plan-access.php (and its
-     * strict validator) is not loaded: there a link must start with the OAuth hub URL.
-     *
-     * @param mixed $url Candidate.
-     */
-    function gend_society_dashboard_hub_link( $url ): string {
-        $url = is_string( $url ) ? trim( $url ) : '';
-        if ( '' === $url || preg_match( '/[\s[:cntrl:]\\\\]/', $url ) ) {
-            return '';
-        }
-        $strict = gend_society_dashboard_standalone_url( $url );
-        if ( '' !== $strict ) {
-            return $strict;
-        }
-        $hub = function_exists( 'gend_society_oauth_hub_url' ) ? untrailingslashit( (string) gend_society_oauth_hub_url() ) : '';
-        return ( '' !== $hub && 0 === strpos( $url, $hub . '/' ) ) ? $url : '';
-    }
-}
-
 if ( ! function_exists( 'gend_society_dashboard_standalone_action_url' ) ) {
     /**
      * gend.me page for a panel action, opened in a popup / new tab (D14), never in a frame. '' when unavailable.
@@ -720,8 +808,13 @@ if ( ! function_exists( 'gend_society_email_plan_env' ) ) {
         }
 
         // The membership this dashboard belongs to (WP Ultimo's current one), as the Backups card reads it.
-        $m = function_exists( 'gend_society_dashboard_get_membership' ) ? gend_society_dashboard_get_membership() : null;
-        if ( ! $m && function_exists( 'WP_Ultimo' ) ) {
+        // 2026-11-19: on gend.me's membership page it is the membership the page is drawn for (owner-checked), never
+        // gend.me's own: the card showed gend.me's plans and its 580 sends to a new member.
+        $gs_em_hub_blog = function_exists( 'gend_society_hub_member_blog_id' ) ? gend_society_hub_member_blog_id() : -1;
+        $m = $gs_em_hub_blog >= 0
+            ? gend_society_hub_member_membership()
+            : ( function_exists( 'gend_society_dashboard_get_membership' ) ? gend_society_dashboard_get_membership() : null );
+        if ( ! $m && $gs_em_hub_blog < 0 && function_exists( 'WP_Ultimo' ) ) {
             try {
                 $m = WP_Ultimo()->is_loaded() ? WP_Ultimo()->currents->get_membership() : null;
             } catch ( Throwable $e ) {
@@ -744,12 +837,33 @@ if ( ! function_exists( 'gend_society_email_plan_env' ) ) {
             }
         }
 
-        // Usage this month.
-        if ( function_exists( 'gend_mail_state' ) && function_exists( 'gend_mail_current_site_key' ) ) {
-            $st = gend_mail_state( gend_mail_current_site_key() );
+        // Usage this month. On gend.me's membership page: the member's app (its gend.me sub-site, or its container's
+        // WP Ultimo site), never the site the page runs on.
+        $gs_em_key = function_exists( 'gend_mail_current_site_key' ) ? gend_mail_current_site_key() : '';
+        if ( $gs_em_hub_blog > 0 ) {
+            $gs_em_key = 'blog:' . $gs_em_hub_blog;
+        } elseif ( 0 === $gs_em_hub_blog ) {
+            $gs_em_key = '';
+            if ( $m && is_object( $m ) && method_exists( $m, 'get_sites' ) ) {
+                foreach ( (array) $m->get_sites() as $gs_em_site ) {
+                    if ( is_object( $gs_em_site ) && method_exists( $gs_em_site, 'get_meta' ) && '' !== (string) $gs_em_site->get_meta( 'gdc_install_id', '' ) ) {
+                        $gs_em_key = 'wu:' . (int) $gs_em_site->get_id();
+                        break;
+                    }
+                }
+            }
+        }
+        if ( $gs_em_hub_blog >= 0 ) {
+            // "Manage email" opens the member's own app, never gend.me's Talk Flows.
+            $env['manage_url'] = ( $gs_em_hub_blog > 0 && defined( 'EMAIL_MANAGER_PATH' ) ) ? get_admin_url( $gs_em_hub_blog, 'admin.php?page=talk-flows' ) : '';
+        }
+        if ( $gs_em_hub_blog >= 0 && '' === $gs_em_key ) {
+            $env['mail_state'] = null; // no web app yet: nothing has been sent
+        } elseif ( function_exists( 'gend_mail_state' ) && '' !== $gs_em_key ) {
+            $st = gend_mail_state( $gs_em_key );
             // Exact bytes for the storage meter (gend_mail_state() rounds to 0.001 GB, so small mailboxes read 0.00).
             if ( is_array( $st ) && ! isset( $st['storage_bytes'] ) && function_exists( 'gend_mail_usage' ) ) {
-                $em_use              = gend_mail_usage( gend_mail_current_site_key() );
+                $em_use              = gend_mail_usage( $gs_em_key );
                 $st['storage_bytes'] = (int) ( $em_use['storage_bytes'] ?? 0 );
             }
             $env['mail_state'] = is_array( $st ) ? $st : null;
@@ -784,21 +898,6 @@ if ( ! function_exists( 'gend_society_email_plan_env' ) ) {
                 $url = '' !== $hub ? $hub . '/my-account/memberships/' : '';
             }
             $env['choose_url'] = $url;
-        }
-        if ( 'container' === $env['mode'] ) {
-            // A container has no WP Ultimo and (often) no relay state of its own: the Emails plans come from the paired
-            // membership's /membership answer (hosting_plans.emails), as on a standalone install.
-            $mc = function_exists( 'gend_society_remote_membership_get_cached' ) ? gend_society_remote_membership_get_cached() : null;
-            $hp = ( is_array( $mc ) && is_array( $mc['hosting_plans']['emails'] ?? null ) ) ? $mc['hosting_plans']['emails'] : array();
-            foreach ( array( 'storage', 'sending' ) as $kind ) {
-                if ( empty( $env['current'][ $kind ] ) && ! empty( $hp['current'][ $kind ]['name'] ) ) {
-                    $env['current'][ $kind ] = array( 'id' => (int) ( $hp['current'][ $kind ]['id'] ?? 0 ), 'name' => (string) $hp['current'][ $kind ]['name'] );
-                }
-            }
-            $cu = gend_society_dashboard_hub_link( $hp['choose_url'] ?? '' );
-            if ( '' !== $cu ) {
-                $env['choose_url'] = $cu;
-            }
         }
         return $env;
     }
@@ -865,7 +964,7 @@ if ( ! function_exists( 'gend_society_email_plan_view' ) ) {
         }
         $active = ! empty( $names ) || ( $st && isset( $st['free'] ) && ! $st['free'] );
 
-        if ( empty( $plans ) && ! $st && ! in_array( $mode, array( 'standalone', 'container' ), true ) ) {
+        if ( empty( $plans ) && ! $st && 'standalone' !== $mode ) {
             $v['state']       = 'no_plans';
             $v['badge']       = __( 'No Email Plans Configured', 'gend-society' );
             $v['badge_class'] = 'is-neutral';
@@ -936,7 +1035,7 @@ if ( ! function_exists( 'gend_society_email_plan_view' ) ) {
             $s_val = round( $s_val, $s_dec );
             $over_send = $limit > 0 && $used > $limit;
             if ( $over_send ) {
-                $send_note = ( 'hub' === $mode && is_main_site() )
+                $send_note = ( 'hub' === $mode && is_main_site() && ! ( function_exists( 'gend_society_hub_member_context' ) && gend_society_hub_member_context() > 0 ) )
                     /* translators: 1: emails sent this month, 2: monthly allowance. */
                     ? sprintf( __( 'Over the free allowance: %1$s of %2$s emails sent this month. The gend.me site itself is not held, so its mail keeps going out.', 'gend-society' ), number_format_i18n( $used ), number_format_i18n( $limit ) )
                     /* translators: 1: emails sent this month, 2: monthly allowance. */
@@ -1200,7 +1299,11 @@ if ( ! function_exists( 'gend_society_twoset_picker_assets' ) ) {
         if (!CFG.sets[type]) { return; }
         if (!modal) { build(); }
         state = { type: type }; var s = CFG.sets[type];
-        modal._h.textContent = s.title; modal._p.textContent = s.sub; modal._msg.textContent = '';
+        // Brand: the last word of the title in italic ("Backup <em>plans</em>").
+        var tWords = String(s.title || '').split(' '); var tLast = tWords.length > 1 ? tWords.pop() : '';
+        modal._h.textContent = tWords.join(' ') + (tLast ? ' ' : '');
+        if (tLast) { var tEm = document.createElement('em'); tEm.textContent = tLast; modal._h.appendChild(tEm); }
+        modal._p.textContent = s.sub; modal._msg.textContent = '';
         modal._go.disabled = true; modal._go.textContent = T.checkout; modal._sum.innerHTML = '';
         modal._body.innerHTML = ''; modal._body.appendChild(el('div', 'gs-ts-status', T.loading));
         modal.classList.add('is-open'); document.body.style.overflow = 'hidden';
@@ -1289,6 +1392,31 @@ button.gs-em-sel:hover > .dashicons, a.gs-em-sel:hover > .dashicons { transform:
 .gs-em-over__link:hover, .gs-em-over__link:focus-visible { color: #fff; }
 @media (max-width: 640px) { .gs-bk-hero.gs-em-hero { padding: 20px 18px; align-items: stretch; } .gs-em-hero > .gs-bk-main, .gs-em-hero > .gs-em-sels { flex: 0 0 auto; min-width: 0; } .gs-em-sels { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .gs-em-sel, .gs-em-sel > .dashicons, .gs-em-meter__bar > span { transition: none; } }
+/* gend.me brand (2026-11-24): the same card on the web app dashboard and Talk Flows > Email. */
+html body .gs-bk-hero.gs-em-hero { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 18px 24px !important; padding: 24px 26px !important; border-radius: 20px !important; border: 1px solid rgba(255, 255, 255, .085) !important; background: radial-gradient(600px 200px at 100% 0%, rgba(182, 8, 201, .14), transparent 70%), #17191e !important; box-shadow: 0 30px 70px -36px rgba(0, 0, 0, .85) !important; color: #f2f4f7; font-family: var(--gs-font-body, Inter), "Segoe UI", system-ui, sans-serif; }
+html body .gs-bk-hero.gs-em-hero::before, html body .gs-bk-hero.gs-em-hero::after { display: none !important; }
+html body .gs-em-hero > .gs-em-sels { grid-column: 1 / -1; }
+html body .gs-em-hero .gs-bk-main { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px 12px !important; min-width: 0; }
+html body .gs-em-hero .gs-bk-main > .gs-bk-sub { flex: 1 1 100% !important; width: 100%; max-width: none !important; }
+html body .gs-em-plan .gs-bk-hero.gs-em-hero h2.gs-bk-title, html body .gs-em-hero .gs-bk-title { order: 1; margin: 0 !important; padding: 0 !important; border: 0 !important; font-family: var(--gs-font-heading, "Playfair Display"), Georgia, serif !important; font-size: 1.55rem !important; font-weight: 700 !important; letter-spacing: -.01em !important; text-transform: none !important; color: #fff !important; background: none !important; -webkit-text-fill-color: #fff !important; }
+html body .gs-em-hero .gs-bk-title::before { display: none !important; }
+html body .gs-em-hero .gs-bk-badge { order: 2; margin: 0 !important; padding: 3px 10px !important; border-radius: 999px !important; font-family: var(--gs-font-mono, "JetBrains Mono"), ui-monospace, Menlo, monospace !important; font-size: .6rem !important; font-weight: 700 !important; letter-spacing: .18em !important; background: rgba(110, 193, 228, .08) !important; border: 1px solid rgba(110, 193, 228, .5) !important; color: #6ec1e4 !important; }
+html body .gs-em-hero .gs-bk-badge.is-warn { background: rgba(245, 208, 138, .07) !important; border-color: rgba(245, 208, 138, .55) !important; color: #f5d08a !important; }
+html body .gs-em-hero .gs-bk-badge .dashicons { display: none !important; }
+html body .gs-em-hero .gs-bk-sub { order: 3; margin: 0 !important; max-width: 680px !important; color: #c9ced6 !important; font-size: .9rem !important; line-height: 1.55; }
+html body .gs-em-hero .gs-bk-actions { display: flex !important; flex-direction: column; align-items: stretch; gap: 8px !important; min-width: 200px; }
+html body .gs-em-hero .gs-bk-btn { display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 20px !important; border-radius: 999px !important; border: 1px solid rgba(255, 255, 255, .16) !important; background: rgba(255, 255, 255, .02) !important; color: #fff !important; font-family: inherit !important; font-size: .88rem !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; text-decoration: none !important; box-shadow: none !important; }
+html body .gs-em-hero .gs-bk-btn .dashicons { display: none !important; }
+html body .gs-em-hero .gs-bk-btn--cta, html body .gs-em-hero .gs-upgrade-cta.gs-bk-btn { background: #b608c9 !important; border-color: #b608c9 !important; font-weight: 700 !important; box-shadow: 0 10px 28px -10px rgba(182, 8, 201, .85) !important; }
+html body .gs-em-hero .gs-bk-btn--cta:hover { background: #c91ddc !important; border-color: #c91ddc !important; }
+html body .gs-em-hero .gs-em-sel { border-radius: 14px !important; border: 1px solid rgba(255, 255, 255, .085) !important; background: rgba(255, 255, 255, .025) !important; box-shadow: none !important; }
+html body .gs-em-hero .gs-em-sel > .dashicons { color: #e06bff !important; }
+html body .gs-em-hero :is(.gs-em-sel__k, .gs-em-meter__k) { font-family: var(--gs-font-mono, "JetBrains Mono"), ui-monospace, Menlo, monospace !important; font-weight: 600 !important; letter-spacing: .16em !important; color: #8b929c !important; }
+html body .gs-em-hero .gs-em-sel__v, html body .gs-em-hero .gs-em-meter__v { color: #fff !important; }
+html body .gs-em-hero .gs-em-meter__bar { height: 5px !important; background: rgba(255, 255, 255, .08) !important; }
+html body .gs-em-hero .gs-em-meter__bar > span { background: linear-gradient(90deg, #6ec1e4, #e06bff) !important; }
+html body .gs-em-hero .gs-em-over__link, html body .gs-em-hero a:not(.gs-bk-btn) { color: #6ec1e4 !important; }
+@media (max-width: 760px) { html body .gs-bk-hero.gs-em-hero { grid-template-columns: 1fr; padding: 20px 16px !important; } }
 </style>
 <script>
 (function () {
@@ -1587,7 +1715,7 @@ function gend_society_membership_ajax_authorize() {
     // gend.me's membership page: the member manages their own web app, not this site (no manage_options); every
     // call is then checked against the membership's owner by the hub (gdc_member_dashboard_inprocess_request()).
     if ( gend_society_hub_member_context() > 0 ) {
-        if ( ! is_user_logged_in() || ! function_exists( 'gdc_member_dashboard_site' ) || ! gdc_member_dashboard_site( gend_society_hub_member_context() ) ) {
+        if ( ! is_user_logged_in() || ! gend_society_hub_member_allowed( gend_society_hub_member_context() ) ) {
             wp_send_json_error( array( 'message' => __( 'Forbidden.', 'gend-society' ) ), 403 );
         }
         check_ajax_referer( 'gs_membership_action', 'nonce' );
@@ -2157,10 +2285,8 @@ function gend_society_render_membership_panel( $payload = null ) {
     // The panel is drawn on the member's own site, so its own address and name are the truth: the hub's copy is the
     // Ultimo site record, which for an outside migration keeps the source site's domain and title, and lags a domain
     // switch. The hub's values remain the fallback (e.g. a site whose name is empty).
-    // On gend.me's membership page (hub member context) this site is gend.me: the app's own values come from the payload.
-    $on_hub_page    = function_exists( 'gend_society_hub_member_context' ) && gend_society_hub_member_context() > 0;
-    $local_title    = $on_hub_page ? (string) ( $payload['app_title'] ?? '' ) : (string) get_bloginfo( 'name' );
-    $app_url        = $on_hub_page && ! empty( $payload['app_url'] ) ? (string) $payload['app_url'] : home_url( '/' );
+    $local_title    = (string) get_bloginfo( 'name' );
+    $app_url        = home_url( '/' );
     $app_title      = '' !== $local_title ? $local_title : ( isset( $payload['app_title'] ) ? (string) $payload['app_title'] : '' );
     if ( '' === $app_title ) {
         $app_title = (string) wp_parse_url( $app_url, PHP_URL_HOST );
@@ -2627,11 +2753,24 @@ function gend_society_render_membership_panel( $payload = null ) {
         .gs-mship-toast.is-error { border-color: rgba(255,80,80,0.4); }
     </style>
 
-    <div class="gs-mship-card" id="gs-mship-root" data-app-title="<?php echo esc_attr( $app_title ); ?>">
+    <div class="gs-mship-card gs-mx" id="gs-mship-root" data-app-title="<?php echo esc_attr( $app_title ); ?>" data-tab="GS_MX_DEFTAB">
 
-        <!-- ── Header: title + status + Open App ───────────────────── -->
-        <div class="gs-mship-header">
+        <!-- ── Header: app icon + title + status + subtitle, Open App, then the App / Storage / Compute gas tabs
+             (brand redesign 2026-11-24: the tab bar is printed in the GS_MX_TABS slot below). ── -->
+        <?php
+        // The app's own site icon in its wp-admin; on gend.me's popup (hub context) the group's avatar. Never BuddyPress's placeholder.
+        $gs_mx_icon = ( function_exists( 'get_site_icon_url' ) && ! gend_society_hub_member_context() ) ? (string) get_site_icon_url( 96 ) : '';
+        if ( '' === $gs_mx_icon && $group && ! empty( $group['avatar'] ) && ! preg_match( '/mystery-group|bp-core\/images/', (string) $group['avatar'] ) ) {
+            $gs_mx_icon = (string) $group['avatar'];
+        }
+        $gs_mx_host = '' !== $app_url ? (string) wp_parse_url( $app_url, PHP_URL_HOST ) : '';
+        $gs_mx_pill = array( 'trialing' => __( 'Trial', 'gend-society' ), 'active' => __( 'Active', 'gend-society' ), 'pending' => __( 'Pending', 'gend-society' ), 'on-hold' => __( 'On hold', 'gend-society' ), 'expired' => __( 'Expired', 'gend-society' ), 'cancelled' => __( 'Cancelled', 'gend-society' ) )[ $status ] ?? $status_label;
+        ?>
+        <div class="gs-mship-header gs-mx-head">
             <div class="gs-mship-title">
+                <span class="gs-mx-icon" aria-hidden="true"><?php if ( '' !== $gs_mx_icon ) : ?><img src="<?php echo esc_url( $gs_mx_icon ); ?>" alt="" /><?php else : ?><b><?php echo esc_html( function_exists( 'mb_substr' ) ? mb_substr( $app_title, 0, 1 ) : substr( $app_title, 0, 1 ) ); ?></b><?php endif; ?></span>
+                <div class="gs-mx-titletext">
+                <div class="gs-mx-titlerow">
                 <h2><?php echo esc_html( $app_title ); ?></h2>
 <?php if ( $gs_sa_mig && 'failed' === $gs_sa_mig['state'] && '' !== $gs_sa_mig['error'] ) : ?>
                     <span class="gs-mship-status-badge" data-gs-mig-error="1" style="background:rgba(255,180,0,0.15); border-color:rgba(255,180,0,0.4); color:#ffd166;"><?php echo esc_html( $gs_sa_mig['error'] ); ?></span>
@@ -2640,17 +2779,40 @@ function gend_society_render_membership_panel( $payload = null ) {
                     <span class="gs-mship-status-badge">● <?php esc_html_e( 'Container Live', 'gend-society' ); ?></span>
                 <?php elseif ( ! empty( $migration['preview'] ) ) : /* Phase 111-10 (P1): Verify is Preview; Live only at cutover. */ ?>
                     <span class="gs-mship-status-badge gs-mship-status-badge--preview" style="background:rgba(78,170,255,0.15); border-color:rgba(78,170,255,0.4); color:#8cc8ff;">● <?php esc_html_e( 'Preview', 'gend-society' ); ?></span>
-                <?php elseif ( $status_label !== '' ) : ?>
-                    <span class="gs-mship-status-badge" style="background:rgba(255,180,0,0.15); border-color:rgba(255,180,0,0.4); color:#ffd166;"><?php echo esc_html( $status_label ); ?></span>
+                <?php elseif ( $gs_mx_pill !== '' ) : ?>
+                    <span class="gs-mship-status-badge gs-mx-pill" data-status="<?php echo esc_attr( $status ); ?>"><?php echo esc_html( $gs_mx_pill ); ?></span>
                 <?php endif; ?>
 <?php endif; ?>
+                </div>
+                <p class="gs-mx-sub"><?php esc_html_e( 'Web app on gend.me', 'gend-society' ); ?><?php if ( '' !== $gs_mx_host ) : ?> &middot; <a href="<?php echo esc_url( $app_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $gs_mx_host ); ?></a><?php endif; ?></p>
+                </div>
             </div>
             <?php if ( $app_url !== '' ) : ?>
                 <a class="gs-mship-open-app" href="<?php echo esc_url( $app_url ); ?>" target="_blank" rel="noopener">
-                    <?php esc_html_e( 'Open App', 'gend-society' ); ?> →
+                    <?php esc_html_e( 'Open app', 'gend-society' ); ?> <span aria-hidden="true">&rarr;</span>
                 </a>
             <?php endif; ?>
         </div>
+<?php
+        // Owner 2026-11-30: the container migration card ("Start Migration") sits above the tabs (it was on the Storage
+        // cards, which were removed). Its button opens the shared upgrade popup, printed with it.
+        $gs_mx_mig = function_exists( 'gend_society_hosting_migrate_cta' ) ? gend_society_hosting_migrate_cta() : array( 'html' => '' );
+        if ( '' !== $gs_mx_mig['html'] ) :
+            ?>
+        <div class="gs-mx-migrate"><?php echo $gs_mx_mig['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts. ?></div>
+            <?php
+            if ( function_exists( 'gend_society_hosting_render_upgrade_modal' ) ) {
+                gend_society_hosting_render_upgrade_modal( function_exists( 'gend_society_dashboard_is_standalone' ) && gend_society_dashboard_is_standalone() );
+            }
+        endif;
+        ?>
+        <!--GS_MX_TABS-->
+        <?php if ( ! empty( $payload['gs_no_app'] ) ) : ?>
+        <div class="gs-mship-noapp" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 4px;padding:16px 20px;border-radius:16px;background:rgba(122,167,255,.08);border:1px solid rgba(122,167,255,.3);color:#dbe4ee;">
+            <span><b style="color:#fff;"><?php esc_html_e( 'No web app is attached to this membership yet.', 'gend-society' ); ?></b> <?php esc_html_e( 'Launch one and its hosting, gas and projects appear here.', 'gend-society' ); ?></span>
+            <a href="https://gend.me/launch" target="_blank" rel="noopener" style="padding:10px 18px;border-radius:999px;background:linear-gradient(90deg,#6ec1e4,#b608c9);color:#05070a !important;font-weight:800;text-decoration:none !important;white-space:nowrap;"><?php esc_html_e( 'Launch a web app', 'gend-society' ); ?> &rarr;</a>
+        </div>
+        <?php endif; ?>
 
         <!-- ── 5-stage migration progress ────────────────────────────
              Only renders while a container migration is actively in
@@ -2690,6 +2852,51 @@ function gend_society_render_membership_panel( $payload = null ) {
                  (moved here from Hosting → Storage), Backup plan, Gas Used
                  / Server Costs. -->
             <div class="gs-mship-cell">
+<?php if ( ! $gs_sa ) : ?>
+                <?php
+                // Brand redesign 2026-11-24: one "Your plan" strip (plan, price, trial or renewal, Change plan).
+                $gs_mx_end_label = ! empty( $dates['expires'] ) ? (string) $dates['expires'] : (string) ( $dates['renews'] ?? '' );
+                $gs_mx_end_ts    = '' !== $gs_mx_end_label ? strtotime( $gs_mx_end_label ) : false;
+                $gs_mx_trial     = 'trialing' === $status;
+                $gs_mx_days      = ( $gs_mx_trial && $gs_mx_end_ts ) ? max( 0, (int) ceil( ( $gs_mx_end_ts - time() ) / DAY_IN_SECONDS ) ) : -1;
+                $gs_mx_total     = 7; // gend.me trials are 7 days, shared across plans.
+                $gs_mx_used      = $gs_mx_days >= 0 ? max( 0, min( 100, (int) round( ( ( $gs_mx_total - min( $gs_mx_total, $gs_mx_days ) ) / $gs_mx_total ) * 100 ) ) ) : 0;
+                $gs_mx_unit      = $dash_plan && ! empty( $dash_plan['duration_unit'] ) ? (string) $dash_plan['duration_unit'] : '';
+                ?>
+                <div class="gs-mx-plan">
+                    <span class="gs-mx-plan__ico" aria-hidden="true"><?php if ( $dash_plan && ! empty( $dash_plan['image'] ) ) : ?><img src="<?php echo esc_url( $dash_plan['image'] ); ?>" alt="" /><?php else : ?><span class="dashicons dashicons-share"></span><?php endif; ?></span>
+                    <div class="gs-mx-plan__txt">
+                        <div class="gs-mx-label"><?php esc_html_e( 'Your plan', 'gend-society' ); ?></div>
+                        <div class="gs-mx-plan__name">
+                            <b><?php echo esc_html( $dash_plan && ! empty( $dash_plan['name'] ) ? $dash_plan['name'] : __( 'No plan yet', 'gend-society' ) ); ?></b>
+                            <?php if ( $dash_plan && ! empty( $dash_plan['amount_label'] ) ) : ?>
+                                <span>&middot; <?php echo esc_html( $dash_plan['amount_label'] ); ?><?php echo '' !== $gs_mx_unit ? ' ' . esc_html( sprintf( /* translators: %s: billing period unit, e.g. month. */ __( 'a %s', 'gend-society' ), $gs_mx_unit ) ) : ''; ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <?php if ( $gs_mx_trial && '' !== $gs_mx_end_label ) : ?>
+                            <div class="gs-mx-plan__note is-trial"><?php echo esc_html( sprintf( /* translators: %s: date and time the trial ends. */ __( 'Trial ends %s. Billing starts then unless you change plan.', 'gend-society' ), $gs_mx_end_label ) ); ?></div>
+                        <?php elseif ( '' !== $gs_mx_end_label ) : ?>
+                            <div class="gs-mx-plan__note"><?php echo esc_html( sprintf( /* translators: %s: renewal date. */ __( 'Renews %s', 'gend-society' ), $gs_mx_end_label ) ); ?></div>
+                        <?php endif; ?>
+                    </div>
+                    <?php if ( $gs_mx_days >= 0 ) : ?>
+                        <div class="gs-mx-plan__days">
+                            <div><b><?php echo esc_html( number_format_i18n( $gs_mx_days ) ); ?></b> <?php echo esc_html( _n( 'day left', 'days left', $gs_mx_days, 'gend-society' ) ); ?></div>
+                            <div class="gs-mx-plan__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr( (string) $gs_mx_used ); ?>"><span style="width: <?php echo esc_attr( (string) $gs_mx_used ); ?>%"></span></div>
+                        </div>
+                    <?php endif; ?>
+<?php if ( $gs_launch ) : ?>
+<?php if ( '' !== $gs_sa_change ) : ?>
+                    <a class="gs-mship-action-btn gs-mx-plan__btn gs-dash-sa-upgrade" data-gs-popup href="<?php echo esc_url( $gs_sa_change ); ?>" target="_blank" rel="opener"><?php esc_html_e( 'Change plan', 'gend-society' ); ?></a>
+<?php endif; ?>
+<?php elseif ( $dash_plan && ! empty( $dash_plan['name'] ) ) : ?>
+                    <button type="button" class="gs-mship-action-btn gs-mx-plan__btn" data-gs-mship="upgrade-plan" data-group="dashboard" aria-expanded="false" aria-controls="gs-plan-picker-membership-top"><?php esc_html_e( 'Change plan', 'gend-society' ); ?></button>
+<?php endif; ?>
+                </div>
+<?php if ( ! $gs_launch && $dash_plan && ! empty( $dash_plan['name'] ) ) : ?>
+                <div class="gs-plan-picker" id="gs-plan-picker-membership-top" hidden></div>
+<?php endif; ?>
+<?php else : ?>
                 <div class="gs-mship-status-plan-row">
                     <div class="gs-mship-status-col">
                         <?php
@@ -2701,9 +2908,9 @@ function gend_society_render_membership_panel( $payload = null ) {
                         <!-- Integration Hub (was "Business Group") — moved here from its own row above. -->
                         <div class="gs-mship-cell gs-mship-cell--group"<?php echo ( $group && ! empty( $group['cover'] ) ) ? ' style="background-image:linear-gradient(180deg, rgba(11,14,20,.35), rgba(11,14,20,.92) 78%), url(' . esc_url( $group['cover'] ) . ');background-size:cover;background-position:center;"' : ''; ?>>
                             <div class="gs-mship-group-head">
-                                <h3><?php esc_html_e( 'Integration Hub', 'gend-society' ); ?></h3>
+                                <h3><?php esc_html_e( 'Your web app on gend.me', 'gend-society' ); ?></h3>
                                 <?php if ( $g_link !== '' ) : ?>
-                                    <a class="gs-mship-action-btn gs-mship-hub-visit-btn" href="<?php echo esc_url( $g_link ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Visit Hub', 'gend-society' ); ?></a>
+                                    <a class="gs-mship-action-btn gs-mship-hub-visit-btn" href="<?php echo esc_url( $g_link ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open it', 'gend-society' ); ?></a>
                                 <?php endif; ?>
                             </div>
                             <?php if ( $group && ! empty( $group['id'] ) ) : ?>
@@ -2719,7 +2926,7 @@ function gend_society_render_membership_panel( $payload = null ) {
                                 </a>
                             <?php else : ?>
 <?php if ( $gs_sa ) : ?>
-                                <div class="gs-mship-empty"><?php echo esc_html( $gs_sa_paired ? __( 'No group linked.', 'gend-society' ) : __( 'Not connected to gend.me yet.', 'gend-society' ) ); ?></div>
+                                <div class="gs-mship-empty"><?php echo esc_html( $gs_sa_paired ? __( 'No web app page linked yet.', 'gend-society' ) : __( 'Not connected to gend.me yet.', 'gend-society' ) ); ?></div>
 <?php else : ?>
                                 <div class="gs-mship-empty"><?php esc_html_e( 'No group linked.', 'gend-society' ); ?></div>
 <?php endif; ?>
@@ -2785,6 +2992,7 @@ function gend_society_render_membership_panel( $payload = null ) {
                 <?php if ( ! empty( $dates['activated'] ) ) : ?>
                     <div class="gs-mship-row"><span class="label"><?php esc_html_e( 'Activated', 'gend-society' ); ?></span><span class="value"><?php echo esc_html( $dates['activated'] ); ?></span></div>
                 <?php endif; ?>
+<?php endif; // ! $gs_sa : brand plan strip ?>
 
                 <!-- ── Gas Used / Server Costs / Backup Plan — 3-column row.
                      Moved above Storage. Gas Used now reads the real
@@ -2861,7 +3069,7 @@ function gend_society_render_membership_panel( $payload = null ) {
                     // document-scoped click handler on this page, so this
                     // button just needs the matching data-gs-upgrade-open
                     // attributes - no new modal/JS required).
-                    $gs_server_can_upgrade = current_user_can( 'manage_options' )
+                    $gs_server_can_upgrade = gend_society_membership_viewer_can_manage()
                         || is_super_admin() // site-admin check, not a hub signal (104 audit)
                         || ( function_exists( 'gend_society_group_tabs_user_has_access' ) && gend_society_group_tabs_user_has_access() );
                     $gs_server_upgrade_attrs = ( $gs_server_can_upgrade && function_exists( 'gend_society_hosting_resource_upgrade_data_attrs' ) )
@@ -2897,101 +3105,68 @@ function gend_society_render_membership_panel( $payload = null ) {
                             : ( ! empty( $gs_sa_billing['next_run'] ) ? (string) $gs_sa_billing['next_run'] : __( 'Not scheduled', 'gend-society' ) );
                     }
                     ?>
-                    <div class="gs-bcg-hero">
-                        <span class="gs-bcg-badge"><span class="dashicons dashicons-superhero-alt"></span><?php esc_html_e( 'Live Ledger', 'gend-society' ); ?></span>
-                        <div class="gs-bcg-head">
-                            <div>
-                                <h2 class="gs-bcg-title"><?php esc_html_e( 'Blockchain Compute Gas', 'gend-society' ); ?></h2>
+                    <?php
+                    // Brand redesign 2026-11-24: "Compute gas" heading, then You owe / You earn.
+                    $gs_mx_num = function ( $label ) {
+                        $n = (float) preg_replace( '/[^0-9.\-]/', '', (string) $label );
+                        $r = round( $n, 2 );
+                        return number_format_i18n( $r, floor( $r ) == $r ? 0 : 2 );
+                    };
+                    $gs_mx_owe     = $gs_mx_num( $gs_gas_data['unbilled_gas_label'] ?? '0' );
+                    $gs_mx_owe_cad = number_format_i18n( round( (float) preg_replace( '/[^0-9.\-]/', '', (string) ( $gs_gas_data['unbilled_gas_label'] ?? '0' ) ), 2 ), 2 );
+                    $gs_mx_earn    = (string) ( $gs_gas_earned['total_earned_dgen_label'] ?? '0.00 DGEN' );
+                    $gs_mx_earn_n  = trim( preg_replace( '/\s*DGEN\s*$/i', '', $gs_mx_earn ) );
+                    ?>
+                    <div class="gs-mx-sechead">
+                        <div>
+                            <h3 class="gs-mx-h"><?php echo wp_kses( __( 'Compute <em>gas</em>', 'gend-society' ), array( 'em' => array() ) ); ?></h3>
 <?php if ( $gs_sa ) : ?>
-                                <p class="gs-bcg-sub"><?php echo esc_html( $gs_sa_gas_ok ? __( 'Compute gas of your gend.me account.', 'gend-society' ) : $gs_sa_gas_note ); ?></p>
+                            <p class="gs-mx-p"><?php echo esc_html( $gs_sa_gas_ok ? __( 'Compute gas of your gend.me account. 1 GAS = $1 CAD.', 'gend-society' ) : $gs_sa_gas_note ); ?></p>
 <?php else : ?>
-                                <p class="gs-bcg-sub"><?php esc_html_e( 'Compute gas consumed by this install.', 'gend-society' ); ?></p>
+                            <p class="gs-mx-p"><?php esc_html_e( 'What this app uses on the Blockchain Compute network, and what your devices earn. 1 GAS = $1 CAD.', 'gend-society' ); ?></p>
 <?php endif; ?>
-                            </div>
+                        </div>
 <?php if ( $gs_sa && ! $gs_sa_gas_ok ) : ?>
-                            <div class="gs-bcg-actions" hidden>
+                        <div class="gs-bcg-actions" hidden>
 <?php else : ?>
-                            <div class="gs-bcg-actions">
+                        <div class="gs-bcg-actions">
 <?php endif; ?>
-                                <button type="button" class="gs-bcg-btn" data-gs-gas-open="history"><span class="dashicons dashicons-backup"></span><?php esc_html_e( 'History', 'gend-society' ); ?></button>
-                                <button type="button" class="gs-bcg-btn" data-gs-gas-open="devices"><span class="dashicons dashicons-database-view"></span><?php esc_html_e( 'Connected Devices', 'gend-society' ); ?></button>
-                                <?php if ( $gs_server_upgrade_attrs !== '' ) : ?>
-                                    <button type="button"
-                                            class="gs-bcg-btn gs-bcg-btn--cta"
-                                            data-gs-upgrade-open
-                                            data-resource="server"
-                                            data-resource-label="<?php esc_attr_e( 'Server', 'gend-society' ); ?>"
-                                            <?php echo $gs_server_upgrade_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Attribute string built by gs_hosting_resource_upgrade_data_attrs(); every value esc_attr()'d there. ?>>
-                                        <span class="dashicons dashicons-networking"></span>
-                                        <?php esc_html_e( 'Add Server', 'gend-society' ); ?>
-                                    </button>
-                                <?php endif; ?>
+                            <button type="button" class="gs-mx-btn" data-gs-gas-open="history"><span class="dashicons dashicons-backup"></span><?php esc_html_e( 'History', 'gend-society' ); ?></button>
 <?php if ( $gs_sa && '' !== $gs_sa_add_url ) : ?>
-                                <a class="gs-bcg-btn gs-bcg-btn--cta" data-gs-popup href="<?php echo esc_url( $gs_sa_add_url ); ?>" target="_blank" rel="opener"><span class="dashicons dashicons-networking"></span><?php esc_html_e( 'Add Server', 'gend-society' ); ?></a>
+                            <a class="gs-mx-btn" data-gs-popup href="<?php echo esc_url( $gs_sa_add_url ); ?>" target="_blank" rel="opener"><span class="dashicons dashicons-networking"></span><?php esc_html_e( 'Add server', 'gend-society' ); ?></a>
 <?php endif; ?>
-                            </div>
                         </div>
+                    </div>
 <?php if ( $gs_sa && ! $gs_sa_gas_ok ) : ?>
-                        <div class="gs-bcg-stats" hidden>
+                    <div class="gs-mx-money" hidden>
 <?php else : ?>
-                        <div class="gs-bcg-stats">
+                    <div class="gs-mx-money">
 <?php endif; ?>
-                            <div class="gs-bcg-stat" style="--gs-bcg-accent:#22c55e;">
-                                <span class="dashicons dashicons-awards icon"></span>
-                                <div class="k"><?php esc_html_e( 'Earned', 'gend-society' ); ?></div>
-                                <div class="v"><?php echo esc_html( $gs_gas_earned['total_earned_dgen_label'] ?? '0.00 DGEN' ); ?></div>
-                                <?php if ( isset( $gs_gas_earned['awaiting_label'], $gs_gas_earned['completed_label'] ) ) : ?>
-                                    <div style="color: rgba(226,232,240,.5); font-size: 0.7rem; margin-top: 4px;"><?php
-                                        /* translators: 1: amount waiting for customers to pay their gas invoice, 2: amount paid out */
-                                        echo esc_html( sprintf( __( 'Awaiting payment %1$s · Paid %2$s', 'gend-society' ), $gs_gas_earned['awaiting_label'], $gs_gas_earned['completed_label'] ) );
-                                    ?></div>
-                                <?php endif; ?>
-                            </div>
-                            <div class="gs-bcg-stat" style="--gs-bcg-accent:#a855f7;">
-                                <span class="dashicons dashicons-networking icon"></span>
-                                <div class="k"><?php esc_html_e( 'Server Costs', 'gend-society' ); ?></div>
-                                <div class="v" style="<?php echo strlen( $gs_server_price_label ) > 16 ? 'font-size:1.05rem;' : ''; ?>"><?php echo esc_html( $gs_server_price_label ); ?></div>
-                                <?php if ( $gs_server_count_label !== '' ) : ?>
-                                    <div style="color: rgba(226,232,240,.5); font-size: 0.7rem; margin-top: 4px;"><?php echo esc_html( $gs_server_count_label ); ?></div>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-<?php if ( $gs_sa && ! $gs_sa_gas_ok ) : ?>
-                        <div class="gs-bcg-stats" style="margin-top: 14px;" hidden>
-<?php else : ?>
-                        <div class="gs-bcg-stats" style="margin-top: 14px;">
-<?php endif; ?>
-                            <div class="gs-bcg-stat" style="--gs-bcg-accent:#f59e0b;">
-                                <span class="dashicons dashicons-money-alt icon"></span>
-                                <div class="k"><?php esc_html_e( 'Owed Balance', 'gend-society' ); ?></div>
-                                <div class="v"><?php echo esc_html( $gs_gas_data['unbilled_gas_label'] ?? '0.000000 GAS' ); ?></div>
-                                <?php if ( ! empty( $gs_gas_earned['saved_label'] ) ) : ?>
-                                    <div style="color: rgba(226,232,240,.5); font-size: 0.7rem; margin-top: 4px;"><?php
-                                        /* translators: %s: gas the owner's own machines, servers or devices did, never billed */
-                                        echo esc_html( sprintf( __( 'Saved by your own compute %s', 'gend-society' ), $gs_gas_earned['saved_label'] ) );
-                                    ?></div>
-                                <?php endif; ?>
-                                <?php if ( $gs_gas_pending_payment ) : ?>
+                        <div class="gs-mx-money__card is-owe">
+                            <div class="gs-mx-money__top"><span class="gs-mx-label"><?php esc_html_e( 'You owe', 'gend-society' ); ?></span><span><?php esc_html_e( 'Invoiced on the 1st for the month before', 'gend-society' ); ?></span></div>
+                            <div class="gs-mx-money__big"><b><?php echo esc_html( $gs_mx_owe ); ?></b> GAS <small><?php echo esc_html( sprintf( /* translators: %s: amount in Canadian dollars. */ __( '($%s CAD)', 'gend-society' ), $gs_mx_owe_cad ) ); ?></small></div>
+                            <?php if ( $gs_gas_pending_payment ) : ?>
 <?php if ( $gs_sa ) : ?>
-                                    <a href="<?php echo esc_url( $gs_gas_pending_payment['pay_url'] ); ?>" class="gs-bcg-btn gs-bcg-btn--cta" style="margin-top: 10px; padding: 6px 14px; font-size: 0.72rem;" data-gs-popup target="_blank" rel="opener">
+                                <a href="<?php echo esc_url( $gs_gas_pending_payment['pay_url'] ); ?>" class="gs-mx-btn gs-mx-btn--cta" data-gs-popup target="_blank" rel="opener">
 <?php else : ?>
-                                    <a href="<?php echo esc_url( $gs_gas_pending_payment['pay_url'] ); ?>" class="gs-bcg-btn gs-bcg-btn--cta" style="margin-top: 10px; padding: 6px 14px; font-size: 0.72rem;">
+                                <a href="<?php echo esc_url( $gs_gas_pending_payment['pay_url'] ); ?>" class="gs-mx-btn gs-mx-btn--cta">
 <?php endif; ?>
-                                        <span class="dashicons dashicons-money-alt"></span>
-                                        <?php echo esc_html( sprintf( /* translators: %s: Amount due. */ __( 'Pay %s', 'gend-society' ), $gs_gas_pending_payment['total_label'] ) ); ?>
-                                    </a>
-                                <?php endif; ?>
+                                    <?php echo esc_html( sprintf( /* translators: %s: Amount due. */ __( 'Pay %s', 'gend-society' ), $gs_gas_pending_payment['total_label'] ) ); ?>
+                                </a>
+                            <?php endif; ?>
+                            <div class="gs-mx-tiles">
+                                <div class="gs-mx-tile"><span class="gs-mx-label"><?php esc_html_e( 'Next bill', 'gend-society' ); ?></span><b><?php echo esc_html( $gs_bcg_next_bill ); ?></b></div>
+                                <div class="gs-mx-tile"><span class="gs-mx-label"><?php esc_html_e( 'vs last month', 'gend-society' ); ?></span><b><?php echo esc_html( $gs_bcg_mom['change_label'] ?? __( 'No usage yet', 'gend-society' ) ); ?></b></div>
+                                <div class="gs-mx-tile"><span class="gs-mx-label"><?php esc_html_e( 'Saved', 'gend-society' ); ?></span><b><?php echo esc_html( $gs_mx_num( $gs_gas_earned['saved_label'] ?? '0' ) . ' GAS' ); ?></b><small><?php esc_html_e( 'by your own compute', 'gend-society' ); ?></small></div>
                             </div>
-                            <div class="gs-bcg-stat" style="--gs-bcg-accent:#94a3b8;">
-                                <span class="dashicons dashicons-calendar-alt icon"></span>
-                                <div class="k"><?php esc_html_e( 'Next Bill', 'gend-society' ); ?></div>
-                                <div class="v" style="<?php echo strlen( $gs_bcg_next_bill ) > 14 ? 'font-size:1.05rem;' : ''; ?>"><?php echo esc_html( $gs_bcg_next_bill ); ?></div>
-                            </div>
-                            <div class="gs-bcg-stat" style="--gs-bcg-accent:<?php echo esc_attr( $gs_bcg_mom_accent ); ?>;">
-                                <span class="dashicons <?php echo esc_attr( $gs_bcg_mom_icon ); ?> icon"></span>
-                                <div class="k"><?php esc_html_e( 'Change', 'gend-society' ); ?></div>
-                                <div class="v"><?php echo esc_html( $gs_bcg_mom['change_label'] ?? __( 'No usage yet', 'gend-society' ) ); ?></div>
-                                <div style="color: rgba(226,232,240,.5); font-size: 0.7rem; margin-top: 4px;"><?php esc_html_e( 'vs last month', 'gend-society' ); ?></div>
+                        </div>
+                        <div class="gs-mx-money__card is-earn">
+                            <div class="gs-mx-money__top"><span class="gs-mx-label"><?php esc_html_e( 'You earn', 'gend-society' ); ?></span><span><?php esc_html_e( '70% of the gas for jobs your devices run', 'gend-society' ); ?></span></div>
+                            <div class="gs-mx-money__big"><b><?php echo esc_html( $gs_mx_earn_n ); ?></b> DGEN</div>
+                            <div class="gs-mx-tiles">
+                                <div class="gs-mx-tile"><span class="gs-mx-label"><?php esc_html_e( 'Awaiting payment', 'gend-society' ); ?></span><b><?php echo esc_html( $gs_gas_earned['awaiting_label'] ?? '0.00 DGEN' ); ?></b></div>
+                                <div class="gs-mx-tile"><span class="gs-mx-label"><?php esc_html_e( 'Paid out', 'gend-society' ); ?></span><b><?php echo esc_html( $gs_gas_earned['completed_label'] ?? '0.00 DGEN' ); ?></b></div>
+                                <button type="button" class="gs-mx-tile gs-mx-tile--btn" data-gs-gas-open="devices"><span class="gs-mx-label"><?php esc_html_e( 'Devices', 'gend-society' ); ?></span><b><?php esc_html_e( 'View devices', 'gend-society' ); ?> &rsaquo;</b></button>
                             </div>
                         </div>
                     </div>
@@ -3127,25 +3302,8 @@ function gend_society_render_membership_panel( $payload = null ) {
                 </div>
                 <?php $gs_blk_backups = ob_get_clean(); ?>
 
-                <!-- ── Storage — real usage cards, moved here from Hosting →
-                     Storage. Same function the Hosting tab itself calls for
-                     the section_group=all (BuddyPress group) case, so this
-                     stays in sync automatically. ── -->
-                <?php ob_start(); // the Storage cards are shown at the top of the Storage tab ?>
-                <?php if ( function_exists( 'gend_society_hosting_render_storage_resource_cards' ) ) : ?>
-                <div class="gs-blk gs-blk--storage">
-                    <?php
-                    $gs_top_media_data  = function_exists( 'gend_society_hosting_collect_media' )  ? gend_society_hosting_collect_media()  : array();
-                    $gs_top_tables_data = function_exists( 'gend_society_hosting_collect_tables' ) ? gend_society_hosting_collect_tables() : array();
-                    gend_society_hosting_render_storage_resource_cards( $gs_top_media_data, $gs_top_tables_data, $billing, array(
-                        'media'    => 'media-library',
-                        'database' => 'tables',
-                        'codebase' => 'codebase',
-                    ) );
-                    ?>
-                </div>
-                <?php endif; ?>
-                <?php $gs_blk_storage = ob_get_clean(); ?>
+                <?php // Owner 2026-11-30: the Storage tab's Media / Database / Codebase usage cards were removed (they repeated
+                      // the Media, Tables and Codebase sub-tabs below). ?>
             </div>
 
         </div>
@@ -3154,7 +3312,7 @@ function gend_society_render_membership_panel( $payload = null ) {
              Settings and User Access now live inside Hosting (Dashboard / User Access sub-tabs).
              Compute Gas also now lives inside Hosting (Hosting → Compute Gas sub-tab). -->
         <?php
-        $gs_can_manage     = current_user_can( 'manage_options' );
+        $gs_can_manage     = gend_society_membership_viewer_can_manage();
         $gs_can_list_users = current_user_can( 'list_users' );
         // Hosting is the first (default) tab, so saving App Settings / an application password
         // (redirect + flag) lands back on it; the User Access form (POST) returns to its
@@ -3167,15 +3325,18 @@ function gend_society_render_membership_panel( $payload = null ) {
         // User Access moved to Project Contracts -> User Access (its own
         // independent selector there, separate from pm-admin.js's own tabs).
         $gs_project_contracts_section = 'workspace';
-        $gs_default_tab     = $gs_can_manage ? 'app' : 'project-contracts';
+        // Owner 2026-11-19: the Projects tab is removed from every membership popup and the wp-admin dashboard (the
+        // group's own Projects page keeps the workspace). Its panel wrapper stays: it also holds the Gas popups.
+        $gs_show_projects   = false;
+        $gs_default_tab     = $gs_can_manage || ! $gs_show_projects ? 'app' : 'project-contracts';
         // ?gs_tab= deep link (e.g. a chatflow's "Open the sequence project" redirect lands on
         // ?gs_tab=project-contracts&pm_project=<id>, and pm-admin.js opens that project). App/Hosting stay
         // manager-only, exactly as their tab buttons are.
         $gs_tab_req = isset( $_GET['gs_tab'] ) ? sanitize_key( wp_unslash( $_GET['gs_tab'] ) ) : '';
-        if ( 'project-contracts' === $gs_tab_req || ( $gs_can_manage && in_array( $gs_tab_req, array( 'app', 'hosting', 'compute-gas' ), true ) ) ) {
+        if ( ( $gs_show_projects && 'project-contracts' === $gs_tab_req ) || ( $gs_can_manage && in_array( $gs_tab_req, array( 'app', 'hosting', 'compute-gas' ), true ) ) ) {
             $gs_default_tab = $gs_tab_req;
         }
-        if ( isset( $_POST['gs_feature_access_nonce'] ) ) {
+        if ( $gs_show_projects && isset( $_POST['gs_feature_access_nonce'] ) ) {
             // feature-access.php posts to itself (action=""); on reload, reopen
             // Project Contracts on its User Access panel instead of losing place.
             $gs_project_contracts_section = 'user-access';
@@ -3199,18 +3360,25 @@ function gend_society_render_membership_panel( $payload = null ) {
         ?>
         <?php // Free plan: a banner to unlock the dashboards (each plan has an info button that opens Storage > Codebase > Dashboards).
               if ( function_exists( 'gend_society_unlock_banner_html' ) ) { echo gend_society_unlock_banner_html(); } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while built. ?>
+        <?php // Owner 2026-11-30: the App tab's three "Manage this web app" cards (Hosting and storage, Compute gas,
+              // AI Web Builder tokens) were removed; Storage and Compute gas have their own top tabs. ?>
         <div class="gs-mship-tabs">
+            <?php ob_start(); // Brand redesign: the tab bar is printed under the header (GS_MX_TABS slot). ?>
             <div class="gs-mship-tabs-nav" role="tablist">
                 <?php if ( $gs_can_manage ) : ?>
                     <button type="button" class="gs-mship-tab-btn<?php echo 'app' === $gs_default_tab ? ' is-active' : ''; ?>" data-tab="app" role="tab"><span class="dashicons dashicons-admin-home gs-mship-tab-icon"></span><?php esc_html_e( 'App', 'gend-society' ); ?></button>
                     <button type="button" class="gs-mship-tab-btn<?php echo 'hosting' === $gs_default_tab ? ' is-active' : ''; ?>" data-tab="hosting" role="tab"><span class="dashicons dashicons-cloud gs-mship-tab-icon"></span><?php esc_html_e( 'Storage', 'gend-society' ); ?></button>
-                    <button type="button" class="gs-mship-tab-btn<?php echo 'compute-gas' === $gs_default_tab ? ' is-active' : ''; ?>" data-tab="compute-gas" role="tab"><span class="dashicons dashicons-superhero gs-mship-tab-icon"></span><?php esc_html_e( 'Compute Gas', 'gend-society' ); ?></button>
+                    <button type="button" class="gs-mship-tab-btn<?php echo 'compute-gas' === $gs_default_tab ? ' is-active' : ''; ?>" data-tab="compute-gas" role="tab"><span class="dashicons dashicons-superhero gs-mship-tab-icon"></span><?php esc_html_e( 'Compute gas', 'gend-society' ); ?></button>
+                    <!--GS_MX_ACCESS_TAB-->
                 <?php endif; ?>
+                <?php if ( $gs_show_projects ) : ?>
                 <button type="button" class="gs-mship-tab-btn<?php echo $gs_default_tab === 'project-contracts' ? ' is-active' : ''; ?>" data-tab="project-contracts" role="tab"><span class="dashicons dashicons-portfolio gs-mship-tab-icon"></span><?php esc_html_e( 'Projects', 'gend-society' ); ?></button>
+                <?php endif; ?>
                 <?php // Domain + Backups removed from the top tab strip — both
                       // now live inside Hosting (Hosting → Domains / Backups).
                 ?>
             </div>
+            <?php $gs_mx_tabs = (string) ob_get_clean(); ?>
 
             <?php // Feature Suite tab removed - Plans is already covered by the
                   // Membership card's own Dashboard Plan Membership card at the
@@ -3228,16 +3396,40 @@ function gend_society_render_membership_panel( $payload = null ) {
                         'with_permalinks'  => true,
                         'active_section'   => $gs_hosting_section,
                         'section_group'    => 'app',
+                        'access_tab'       => true, // Owner 2026-11-30: Access is a top tab beside Compute gas, not an App sub-tab.
                     ) );
                 }
                 ?>
             </div>
 
+            <?php
+            // Access top tab (owner 2026-11-30): the group's Organization > Access settings, handed back by the App
+            // console (access_tab) instead of drawn as its sub-tab. Only where that console found something to show.
+            $gs_mx_access = isset( $GLOBALS['gend_society_app_access_html'] ) ? (string) $GLOBALS['gend_society_app_access_html'] : '';
+            unset( $GLOBALS['gend_society_app_access_html'] );
+            $gs_mx_tabs   = str_replace(
+                '<!--GS_MX_ACCESS_TAB-->',
+                '' !== $gs_mx_access ? '<button type="button" class="gs-mship-tab-btn" data-tab="access" role="tab"><span class="dashicons dashicons-lock gs-mship-tab-icon"></span>' . esc_html__( 'Access', 'gend-society' ) . '</button>' : '',
+                $gs_mx_tabs
+            );
+            ?>
+            <?php if ( '' !== $gs_mx_access ) : ?>
+            <div class="gs-mship-tab-panel" data-panel="access" role="tabpanel">
+                <div class="gs-mx-access"><?php echo $gs_mx_access; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped by gend_society_render_hosting_tab() / the projects plugin. ?></div>
+            </div>
+            <?php endif; ?>
+
             <!-- Hosting tab (Compute Gas / Servers / Storage / Tables) -->
             <?php // One console serves two top-level tabs: Storage (Backups / Media / Codebase / Tables / Email) and Compute Gas.
                   // data-view says which; the tab buttons flip it (see the Tabs script) and CSS shows the matching top block + sub-tabs. ?>
             <div class="gs-mship-tab-panel<?php echo in_array( $gs_default_tab, array( 'hosting', 'compute-gas' ), true ) ? ' is-active' : ''; ?>" data-panel="hosting" data-view="<?php echo 'compute-gas' === $gs_default_tab ? 'gas' : 'storage'; ?>" role="tabpanel">
-                <div class="gs-view gs-view--storage"><?php echo isset( $gs_blk_storage ) ? $gs_blk_storage : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered above by the Storage cards helper. ?></div>
+                <?php // Owner 2026-11-30: the Storage tab keeps its Rescan button (it was on the removed usage cards). ?>
+                <style>.gs-mx-rescan{display:flex;flex-direction:row-reverse;align-items:center;justify-content:flex-start;gap:12px;flex-wrap:wrap;margin:0 0 14px}.gs-mx-rescan .gs-hosting__feedback:empty{display:none}.gs-mx-migrate{margin-top:14px;margin-bottom:14px}</style>
+                <div class="gs-view gs-view--storage gs-mx-rescan">
+                    <button type="button" class="gs-hosting__btn gs-mx-btn" data-gs-hosting="media-rescan"><span class="dashicons dashicons-update" aria-hidden="true"></span><?php esc_html_e( 'Rescan', 'gend-society' ); ?></button>
+                    <div class="gs-hosting__feedback" data-gs-hosting-feedback="media"></div>
+                    <?php if ( function_exists( 'gend_society_hosting_rescan_script' ) ) { gend_society_hosting_rescan_script(); } ?>
+                </div>
                 <div class="gs-view gs-view--gas"><?php echo isset( $gs_blk_gas ) ? $gs_blk_gas : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered above. ?></div>
                 <?php
                 if ( function_exists( 'gend_society_render_hosting_tab' ) ) {
@@ -3261,6 +3453,7 @@ function gend_society_render_membership_panel( $payload = null ) {
                  gdc_bp_group_id site meta — see gs_membership_payload_from_local()). Full render
                  (not the AJAX "light" mode), so every sub-tab matches the live group page exactly. -->
             <div class="gs-mship-tab-panel<?php echo $gs_default_tab === 'project-contracts' ? ' is-active' : ''; ?>" data-panel="project-contracts" role="tabpanel">
+                <?php if ( $gs_show_projects ) : // Owner 2026-11-19: Projects removed; the Gas popups below stay. ?>
                 <style>
                 /* A legacy stylesheet (projects/assets/psoo-front.css) still loaded on this page
                    redefines .psoo-pm-panel with opacity/visibility instead of display:none, and
@@ -3279,7 +3472,7 @@ function gend_society_render_membership_panel( $payload = null ) {
                    .gs-hosting__nav), instead of psoo-front.css's rounded-pill/gradient look
                    (which loads after pm-admin.css and wins the cascade otherwise). */
                 [data-panel="project-contracts"] .psoo-pm-wrap { display: flex !important; align-items: stretch !important; gap: 24px !important; min-height: 0 !important; background: transparent !important; }
-                [data-panel="project-contracts"] .psoo-pm-tabs { flex: 0 0 220px !important; display: flex !important; flex-direction: column !important; gap: 4px !important; padding: 0 16px 0 0 !important; margin: 0 !important; background: transparent !important; border-bottom: 0 !important; border-right: 1px solid rgba(255,255,255,0.08) !important; overflow: visible !important; position: sticky !important; top: 32px !important; }
+                [data-panel="project-contracts"] .psoo-pm-tabs { flex: 0 0 220px !important; display: flex !important; flex-direction: column !important; justify-content: flex-start !important; align-self: flex-start !important; gap: 4px !important; padding: 0 16px 0 0 !important; margin: 0 !important; background: transparent !important; border-bottom: 0 !important; border-right: 1px solid rgba(255,255,255,0.08) !important; overflow: visible !important; position: sticky !important; top: 32px !important; }
                 [data-panel="project-contracts"] .psoo-pm-tab { position: static !important; display: flex !important; align-items: center !important; gap: 10px !important; width: 100% !important; padding: 10px 14px !important; border-radius: 8px !important; background: transparent !important; border: 0 !important; color: var(--gs-muted, #94a3b8) !important; font-size: 0.9rem !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: normal !important; backdrop-filter: none !important; box-shadow: none !important; transform: none !important; }
                 [data-panel="project-contracts"] .psoo-pm-tab::after { content: none !important; }
                 [data-panel="project-contracts"] .psoo-pm-tab:hover { background: rgba(255,255,255,0.04) !important; color: #fff !important; transform: none !important; box-shadow: none !important; }
@@ -3410,6 +3603,7 @@ function gend_society_render_membership_panel( $payload = null ) {
             })();
             </script>
             <?php endif; ?>
+            <?php endif; // $gs_show_projects ?>
 
             <?php // Domain + Backups panels removed from the top tab strip.
                   // Equivalent UI lives at Hosting → Domains and Hosting → Backups.
@@ -3507,77 +3701,66 @@ function gend_society_render_membership_panel( $payload = null ) {
                  (gdc_plan_attach_resource_embed_url('server')) already wired
                  to the shared .gs-upgrade-modal elsewhere on this page,
                  rather than duplicating a second checkout flow. ── -->
-            <div class="gs-gas-modal" id="gs-gas-add-device-modal" hidden aria-hidden="true">
+            <div class="gs-gas-modal gs-mx-modal" id="gs-gas-add-device-modal" hidden aria-hidden="true">
                 <div class="gs-gas-modal__overlay" data-gs-gas-close></div>
                 <div class="gs-gas-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="gs-gas-add-device-title">
-                    <header class="gs-gas-modal__header">
-                        <h3 id="gs-gas-add-device-title"><span class="dashicons dashicons-plus-alt2" style="color:#4eaaff;"></span><?php esc_html_e( 'Add a Device', 'gend-society' ); ?></h3>
+                    <header class="gs-gas-modal__header gs-mx-modal__head">
+                        <div>
+                            <h3 id="gs-gas-add-device-title" class="gs-mx-h"><?php echo wp_kses( __( 'Connect a <em>device</em>', 'gend-society' ), array( 'em' => array() ) ); ?></h3>
+                            <p class="gs-mx-p"><?php esc_html_e( 'Run a Gas Station and earn 70% of the gas for the jobs it runs.', 'gend-society' ); ?></p>
+                        </div>
                         <button type="button" class="gs-gas-modal__close" data-gs-gas-close aria-label="<?php esc_attr_e( 'Close', 'gend-society' ); ?>">&times;</button>
                     </header>
                     <div class="gs-gas-modal__body">
-                        <div class="gs-gas-history-filters" role="tablist" style="margin-bottom: 18px;">
-                            <button type="button" class="gs-gas-filter is-active" data-gs-gas-device-tab="mobile" role="tab" aria-selected="true"><?php esc_html_e( 'Mobile', 'gend-society' ); ?></button>
-                            <button type="button" class="gs-gas-filter" data-gs-gas-device-tab="desktop" role="tab" aria-selected="false"><?php esc_html_e( 'Desktop', 'gend-society' ); ?></button>
-                            <button type="button" class="gs-gas-filter" data-gs-gas-device-tab="server" role="tab" aria-selected="false"><?php esc_html_e( 'Server', 'gend-society' ); ?></button>
+                        <div class="gs-mx-devtabs" role="tablist">
+                            <button type="button" class="gs-gas-filter" data-gs-gas-device-tab="mobile" role="tab" aria-selected="false"><span class="dashicons dashicons-smartphone" aria-hidden="true"></span><span><b><?php esc_html_e( 'Phone', 'gend-society' ); ?></b><small><?php esc_html_e( 'iOS or Android', 'gend-society' ); ?></small></span></button>
+                            <button type="button" class="gs-gas-filter is-active" data-gs-gas-device-tab="desktop" role="tab" aria-selected="true"><span class="dashicons dashicons-desktop" aria-hidden="true"></span><span><b><?php esc_html_e( 'Computer', 'gend-society' ); ?></b><small><?php esc_html_e( 'Runs while idle', 'gend-society' ); ?></small></span></button>
+                            <button type="button" class="gs-gas-filter" data-gs-gas-device-tab="server" role="tab" aria-selected="false"><span class="dashicons dashicons-database" aria-hidden="true"></span><span><b><?php esc_html_e( 'Server', 'gend-society' ); ?></b><small><?php esc_html_e( 'Dedicated plan', 'gend-society' ); ?></small></span></button>
                         </div>
 
-                        <div data-gs-gas-device-pane="mobile">
-                            <h4 style="margin: 0 0 6px; color: #fff;"><?php esc_html_e( 'Run Gas Station on your phone', 'gend-society' ); ?></h4>
-                            <p style="color: var(--gs-muted, #94a3b8); font-size: 0.88rem; line-height: 1.6;">
-                                <?php esc_html_e( '1. Install Expo Go from the App Store or Google Play.', 'gend-society' ); ?><br>
-                                <?php esc_html_e( '2. Open Expo Go and scan the QR code below.', 'gend-society' ); ?><br>
-                                <?php esc_html_e( '3. Sign in with this account and enable Gas Station mode to register your phone.', 'gend-society' ); ?>
-                            </p>
+                        <div class="gs-mx-devpane gs-mx-devpane--qr" data-gs-gas-device-pane="mobile" hidden>
+                            <div>
+                                <ol class="gs-mx-steps">
+                                    <li><?php echo wp_kses( __( 'Install <b>Expo Go</b> from the App Store or Google Play.', 'gend-society' ), array( 'b' => array() ) ); ?></li>
+                                    <li><?php esc_html_e( 'Open Expo Go and scan this code.', 'gend-society' ); ?></li>
+                                    <li><?php echo wp_kses( __( 'Sign in with this account and turn on <b>Gas Station mode</b>.', 'gend-society' ), array( 'b' => array() ) ); ?></li>
+                                </ol>
+                                <a class="gs-mx-link" href="https://gend.me/mobile-node-app/" target="_blank" rel="noopener"><?php esc_html_e( 'On your phone already? Open gend.me/mobile-node-app', 'gend-society' ); ?></a>
+                            </div>
 <?php if ( $gs_sa ) : ?>
-                            <div class="gs-dash-sa-qr" data-gs-qr="<?php echo esc_attr( 'https://gend.me/gas-station/mobile/' ); ?>" hidden></div>
+                            <div class="gs-mx-qr gs-dash-sa-qr" data-gs-qr="<?php echo esc_attr( 'https://gend.me/mobile-node-app/' ); ?>" hidden></div>
 <?php else : ?>
-                            <?php // RUN-01: the third-party QR image (api.qrserver.com) only loads once the site is connected; the link below always works. ?>
+                            <?php // RUN-01: the third-party QR image (api.qrserver.com) only loads once the site is connected; the link always works. ?>
                             <?php if ( ! function_exists( 'gend_society_remote_allowed' ) || gend_society_remote_allowed( 'qr' ) ) : ?>
-                            <div style="display: flex; justify-content: center; padding: 16px 0;">
-                                <img src="<?php echo esc_url( 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=' . rawurlencode( 'https://gend.me/gas-station/mobile/' ) ); ?>" alt="<?php esc_attr_e( 'Scan to open the GenD mobile app', 'gend-society' ); ?>" width="220" height="220" style="border-radius: 12px; background: #fff; padding: 8px;">
-                            </div>
+                            <div class="gs-mx-qr"><img src="<?php echo esc_url( 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=' . rawurlencode( 'https://gend.me/mobile-node-app/' ) ); ?>" alt="<?php esc_attr_e( 'Scan to open the gend.me mobile app', 'gend-society' ); ?>" width="200" height="200" loading="lazy"></div>
                             <?php endif; ?>
 <?php endif; ?>
-                            <p style="text-align: center;">
-                                <a href="https://gend.me/gas-station/mobile/" target="_blank" rel="noopener" style="color: #8ab4f8; font-size: 0.82rem;"><?php esc_html_e( 'Or open gend.me/gas-station/mobile on this device', 'gend-society' ); ?></a>
-                            </p>
                         </div>
 
-                        <div data-gs-gas-device-pane="desktop" hidden>
-                            <h4 style="margin: 0 0 6px; color: #fff;"><?php esc_html_e( 'Run Gas Station on this computer', 'gend-society' ); ?></h4>
-                            <p style="color: var(--gs-muted, #94a3b8); font-size: 0.88rem; line-height: 1.6;">
-                                <?php esc_html_e( '1. Download the GenD Desktop App below.', 'gend-society' ); ?><br>
-                                <?php esc_html_e( '2. Sign in with this account.', 'gend-society' ); ?><br>
-                                <?php esc_html_e( '3. Enable Gas Station mode to register this computer — it contributes unused CPU/RAM to the network whenever your machine is idle.', 'gend-society' ); ?>
-                            </p>
-                            <div style="display: flex; justify-content: center; padding: 8px 0 4px;">
-                                <a href="https://gend.me/gas-station/desktop/" target="_blank" rel="noopener" class="gs-hosting__btn gs-upgrade-cta" style="background: linear-gradient(135deg, #22d3ee, #7dd3fc); color: #0b0e14; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px;">
-                                    <span class="dashicons dashicons-download"></span>
-                                    <?php esc_html_e( 'Download Desktop App', 'gend-society' ); ?>
-                                </a>
+                        <div class="gs-mx-devpane" data-gs-gas-device-pane="desktop">
+                            <ol class="gs-mx-steps">
+                                <li><?php echo wp_kses( __( 'Download the <b>gend.me desktop app</b>.', 'gend-society' ), array( 'b' => array() ) ); ?></li>
+                                <li><?php esc_html_e( 'Sign in with this account.', 'gend-society' ); ?></li>
+                                <li><?php echo wp_kses( __( 'Turn on <b>Gas Station mode</b>. Your computer lends spare CPU and memory to the network only while it\'s idle.', 'gend-society' ), array( 'b' => array() ) ); ?></li>
+                            </ol>
+                            <div class="gs-mx-row">
+                                <a href="https://gend.me/grow/downloads/gend-web-builder-desktop-app/" target="_blank" rel="noopener" class="gs-mx-btn gs-mx-btn--cta"><span class="dashicons dashicons-download" aria-hidden="true"></span><?php esc_html_e( 'Download for this computer', 'gend-society' ); ?></a>
+                                <span class="gs-mx-muted"><?php esc_html_e( 'Windows · macOS · Linux', 'gend-society' ); ?></span>
                             </div>
                         </div>
 
-                        <div data-gs-gas-device-pane="server" hidden>
-                            <h4 style="margin: 0 0 6px; color: #fff;"><?php esc_html_e( 'Run Gas Station on a dedicated server', 'gend-society' ); ?></h4>
-                            <p style="color: var(--gs-muted, #94a3b8); font-size: 0.88rem; line-height: 1.6;">
-                                <?php esc_html_e( 'Every server plan you run earns real GAS for the network and lets your own web apps ride 0-fee. Pick a plan below — it registers as a Gas Station automatically.', 'gend-society' ); ?>
-                            </p>
-                            <?php if ( $gs_server_embed_url !== '' ) : ?>
-                                <!-- Real checkout widget, embedded inline (same iframe + lazy-load
-                                     pattern the Hosting → Servers sub-tab already uses -
-                                     [data-gs-hosting-servers-frame] in dashboard-hosting.php), not a
-                                     button that hands off to a separate popup. -->
-                                <div style="border-radius: 12px; overflow: hidden; margin-top: 4px;">
-                                    <iframe data-gs-gas-server-frame data-src="<?php echo esc_url( $gs_server_embed_url ); ?>" src="about:blank" title="<?php esc_attr_e( 'Server plan checkout', 'gend-society' ); ?>" loading="lazy" style="width: 100%; height: 560px; border: 0; display: block; background: #0b0e14;"></iframe>
-                                </div>
-                            <?php else : ?>
+                        <div class="gs-mx-devpane" data-gs-gas-device-pane="server" hidden>
+                            <p class="gs-mx-lead"><?php esc_html_e( 'A dedicated server runs your own web apps with no gas for that compute, and earns gas on open-source AI jobs when it\'s free. It registers as a Gas Station automatically.', 'gend-society' ); ?></p>
 <?php if ( $gs_sa && '' !== $gs_sa_add_url ) : ?>
-                                <p class="gs-dash-sa-center"><a class="gs-mship-action-btn" data-gs-popup href="<?php echo esc_url( $gs_sa_add_url ); ?>" target="_blank" rel="opener"><?php esc_html_e( 'Choose a server plan on gend.me', 'gend-society' ); ?></a></p>
+                            <div class="gs-mx-offer"><span><?php esc_html_e( 'Server plans are chosen on gend.me.', 'gend-society' ); ?></span><a class="gs-mx-btn gs-mx-btn--cta" data-gs-popup href="<?php echo esc_url( $gs_sa_add_url ); ?>" target="_blank" rel="opener"><?php esc_html_e( 'Choose a server plan', 'gend-society' ); ?></a></div>
+<?php elseif ( '' !== $gs_server_upgrade_attrs ) : ?>
+                            <div class="gs-mx-offer">
+                                <span><?php if ( ! empty( $gs_server_price['starting']['label'] ) ) : ?><?php esc_html_e( 'Server plans from', 'gend-society' ); ?> <b><?php echo esc_html( trim( preg_replace( '/\s+every\s+\S+$/i', '', (string) $gs_server_price['starting']['label'] ) ) ); ?></b> <?php esc_html_e( 'a month', 'gend-society' ); ?><?php else : ?><?php esc_html_e( 'Dedicated server plans', 'gend-society' ); ?><?php endif; ?></span>
+                                <button type="button" class="gs-mx-btn gs-mx-btn--cta" data-gs-gas-close data-gs-upgrade-open data-resource="server" data-resource-label="<?php esc_attr_e( 'Server', 'gend-society' ); ?>" <?php echo $gs_server_upgrade_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by gend_society_hosting_resource_upgrade_data_attrs(); every value esc_attr()'d there. ?>><?php esc_html_e( 'Choose a server plan', 'gend-society' ); ?></button>
+                            </div>
 <?php else : ?>
-                                <p style="color: var(--gs-muted, #94a3b8); font-style: italic; text-align: center;"><?php esc_html_e( 'Server plans are not available for this account right now.', 'gend-society' ); ?></p>
+                            <p class="gs-mx-muted"><?php esc_html_e( 'Server plans are not available for this account right now.', 'gend-society' ); ?></p>
 <?php endif; ?>
-                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
@@ -3621,12 +3804,47 @@ function gend_society_render_membership_panel( $payload = null ) {
                 });
         }
 
+        // Brand redesign 2026-11-24: Storage > Backups is one card. The usage ring, its stats and the latest backup
+        // move into the Backups hero; the duplicate rows below it are hidden (their buttons already sit in the hero).
+        (function () {
+            var p = root.querySelector('.gs-hosting__panel[data-panel="backups"]');
+            var hero = p ? p.querySelector('.gs-bk-hero') : null;
+            var ah = p ? p.querySelector('.gs-hosting__analytics-hero') : null;
+            if (!hero || !ah || hero.querySelector('.gs-hosting__analytics-ring')) { return; }
+            var main = hero.querySelector('.gs-bk-main');
+            var ring = ah.querySelector('.gs-hosting__analytics-ring');
+            var extra = p.querySelector('.gs-bk-extra');
+            var tiles = document.createElement('div');
+            tiles.className = 'gs-mx-tiles gs-mx-bk-tiles';
+            var latest = extra ? extra.querySelector('.gs-hosting__analytics-stat') : null;
+            if (latest) { tiles.appendChild(latest); }
+            ah.querySelectorAll('.gs-hosting__analytics-stat').forEach(function (s) { tiles.appendChild(s); });
+            if (ring) { hero.insertBefore(ring, hero.firstChild); hero.classList.add('gs-mx-bk-merged'); }
+            if (main) { main.appendChild(tiles); }
+            var about = extra ? extra.querySelector('a[href]') : null;
+            var acts = hero.querySelector('.gs-bk-actions');
+            if (about && acts) { about.className = 'gs-mx-link'; about.removeAttribute('style'); acts.appendChild(about); }
+            ah.style.display = 'none';
+            if (extra) { extra.style.display = 'none'; }
+        })();
+
+        // "Manage this web app" row: open the matching tab and bring it into view.
+        root.querySelectorAll('[data-gs-mg-tab]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                var t = root.querySelector('.gs-mship-tab-btn[data-tab="' + b.getAttribute('data-gs-mg-tab') + '"]');
+                if (!t) { return; }
+                t.click();
+                t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
         // Tabs
         root.querySelectorAll('.gs-mship-tab-btn').forEach(function (b) {
             b.addEventListener('click', function () {
                 var tab = b.dataset.tab;
                 var panelKey = tab === 'compute-gas' ? 'hosting' : tab;
-                root.querySelectorAll('.gs-mship-tab-btn').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+                root.setAttribute('data-tab', tab);
+                root.querySelectorAll('.gs-mship-tab-btn').forEach(function (x) { x.classList.toggle('is-active', x === b); x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
                 root.querySelectorAll('.gs-mship-tab-panel').forEach(function (p) { p.classList.toggle('is-active', p.dataset.panel === panelKey); });
                 if (panelKey === 'hosting') {
                     var hp = root.querySelector('.gs-mship-tab-panel[data-panel="hosting"]');
@@ -3947,7 +4165,8 @@ function gend_society_render_membership_panel( $payload = null ) {
         // sub-tab heroes (dashboard-hosting.php) carry the same button but
         // render outside this root, so they were silently never wired up.
         document.querySelectorAll('[data-gs-mship="upgrade-plan"]').forEach(function (btn) {
-            var picker = btn.parentElement ? btn.parentElement.querySelector('.gs-plan-picker') : null;
+            var pickerId = btn.getAttribute('aria-controls');
+            var picker = (pickerId && document.getElementById(pickerId)) || (btn.parentElement ? btn.parentElement.querySelector('.gs-plan-picker') : null);
             if (!picker) return;
             var loaded = false;
             // data-group="hosting" buttons ask the hub for that resource
@@ -4328,7 +4547,36 @@ function gend_society_render_membership_panel( $payload = null ) {
     })();
     </script>
     <?php
-    return (string) ob_get_clean();
+    // Brand redesign 2026-11-24: tab bar under the header, the active tab on the root, then the brand layer last.
+    $gs_mx_html = (string) ob_get_clean();
+    $gs_mx_html = str_replace(
+        array( '<!--GS_MX_TABS-->', 'data-tab="GS_MX_DEFTAB"' ),
+        array( isset( $gs_mx_tabs ) && '' !== trim( wp_strip_all_tags( $gs_mx_tabs ) ) ? '<div class="gs-mx-tabbar">' . $gs_mx_tabs . '</div>' : '', 'data-tab="' . esc_attr( isset( $gs_default_tab ) ? $gs_default_tab : 'app' ) . '"' ),
+        $gs_mx_html
+    );
+    return $gs_mx_html . gend_society_membership_brand_css();
+}
+
+if ( ! function_exists( 'gend_society_membership_brand_css' ) ) {
+    /**
+     * The gend.me brand layer for the membership dashboard and its popups (assets/membership-brand.css), printed once
+     * per page after the panel's own inline styles so it wins on order. Used on gend.me's popups and in wp-admin.
+     *
+     * @return string A <style> element, or '' once printed.
+     */
+    function gend_society_membership_brand_css(): string {
+        static $done = false;
+        if ( $done ) {
+            return '';
+        }
+        $file = dirname( __DIR__ ) . '/assets/membership-brand.css';
+        $css  = is_readable( $file ) ? (string) file_get_contents( $file ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin asset.
+        if ( '' === $css ) {
+            return '';
+        }
+        $done = true;
+        return '<style id="gs-membership-brand-css">' . $css . '</style>';
+    }
 }
 
 /**

@@ -632,3 +632,100 @@ body.gs-studio-page #wpbody-content { padding-bottom: 0 !important; float: none;
 .gs-st-scx-color .gs-st-icon-btn[hidden] { display: none; }
 .gs-st-scx-texts { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow: auto; padding-right: 4px; }
 .gs-st-scx-texts .gs-st-field > span { font-size: 12px; color: var(--st-muted); }
+
+/* The studio is a full-screen app (its panels scroll on their own). When the icon rail is a little
+   taller than the window it made the whole page scrollable, and the page scrolled up under the top
+   bar. Keep the page itself still. */
+html:has(body.gs-studio-page), body.gs-studio-page { overflow: hidden !important; height: 100%; }
+body.gs-studio-page #wpwrap { min-height: 0; height: 100%; }
+
+/* ── Colours panel: main + additional colours, Colour assist (2026-11-24) ── */
+.gs-st-pal-group { display: flex; flex-direction: column; gap: 10px; }
+.gs-st-pal-group + .gs-st-pal-group { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--st-border); }
+.gs-st-pal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gs-st-pal-head h3 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--st-muted); }
+.gs-st-pal-head .gs-st-btn { display: inline-flex; align-items: center; gap: 6px; }
+.gs-st-assist-btn { background: linear-gradient(135deg, rgba(182, 8, 201, .28), rgba(110, 193, 228, .22)) !important; border-color: rgba(182, 8, 201, .45) !important; }
+.gs-st-hint { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--st-muted); }
+.gs-st-palette-row.is-extra { grid-template-columns: 40px minmax(0, 1fr) 112px 34px; }
+body.gs-studio-page .gs-st-palette-row .gs-st-pal-name { height: 32px !important; padding: 0 10px !important; font-weight: 600 !important; }
+.gs-st-pal-del { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; color: var(--st-muted); background: transparent; border: 1px solid var(--st-border); transition: color .2s, border-color .2s, background .2s; }
+.gs-st-pal-del:hover, .gs-st-pal-del:focus-visible { color: var(--st-danger); border-color: color-mix(in srgb, var(--st-danger) 50%, transparent); background: color-mix(in srgb, var(--st-danger) 10%, transparent); }
+.gs-ca.gs-st-modal { width: min(760px, 100%); }
+.gs-ca-top { display: flex; align-items: center; justify-content: space-between; }
+.gs-ca-top h2 { margin: 0; }
+.gs-ca-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 26px; align-items: start; }
+.gs-ca-left { display: flex; flex-direction: column; gap: 14px; }
+.gs-ca-wheelbox { position: relative; border-radius: 50%; cursor: crosshair; touch-action: none; box-shadow: 0 0 0 1px var(--st-border-hi), 0 20px 50px rgba(0, 0, 0, .45); }
+.gs-ca-wheel { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.gs-ca-dots { position: absolute; inset: 0; pointer-events: none; }
+.gs-ca-dot { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .6); }
+.gs-ca-dot.is-base { width: 26px; height: 26px; margin: -13px 0 0 -13px; border-width: 3px; }
+.gs-ca-field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: var(--st-muted); }
+.gs-ca-light { width: 100%; accent-color: var(--st-accent); }
+.gs-ca-right { display: flex; flex-direction: column; gap: 12px; }
+.gs-ca-swatches { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.gs-ca-sw { display: grid; grid-template-columns: 40px auto 1fr; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; background: var(--st-card); border: 1px solid var(--st-border); }
+.gs-ca-chip { width: 40px; height: 40px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); }
+.gs-ca-sw code { font: 600 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--st-text); background: none; }
+.gs-ca-acts { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.gs-ca .gs-ca-acts .gs-st-btn { height: 30px; padding: 0 10px; font-size: 12px; }
+@media (max-width: 720px) { .gs-ca-body { grid-template-columns: 1fr; justify-items: center; } .gs-ca-right { width: 100%; } }
+
+/* ── Dashboard Presets & Onboarding Walkthrough ─────────────────────────── */
+.gs-st-preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.gs-st-preset-card { display: flex; flex-direction: column; gap: 10px; }
+.gs-st-preset-card h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--st-text); }
+.gs-st-preset-card p { margin: 0; font-size: 12.5px; line-height: 1.5; flex: 1; }
+.gs-st-preset-swatches { display: flex; gap: 6px; align-items: center; }
+.gs-st-preset-swatch { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .18); }
+.gs-st-preset-actions { display: flex; gap: 8px; margin-top: 4px; }
+
+.gs-st-tour-popover { position: fixed; bottom: 24px; right: 92px; z-index: 99990; width: min(400px, calc(100vw - 48px)); background: #121826; color: #e8edf5; border: 1px solid rgba(255, 255, 255, .18); border-radius: 16px; padding: 18px 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, .55); font-family: inherit; }
+.gs-st-tour-step { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #22d3ee; margin-bottom: 6px; }
+.gs-st-tour-popover h3 { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: #ffffff; }
+.gs-st-tour-popover p { margin: 0 0 14px; font-size: 13px; line-height: 1.5; color: #94a3b8; }
+.gs-st-tour-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.gs-st-tour-highlight { outline: 2px solid #22d3ee !important; outline-offset: -2px; }
+/* The chat changed the open template (design-studio.js gend-uc-turn-done). */
+.gs-studio .gs-st-chat-bar{position:sticky;top:12px;margin:12px auto -56px;width:max-content;z-index:30;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;background:#151a24;border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.45);color:#e8edf5;font-size:13px;white-space:nowrap}
+
+/* Dashboard pages panel (assets/dashboard-pages.js, 2026-11-30). */
+.gs-studio .gs-dp-row { display: grid; grid-template-columns: auto minmax(160px, 1fr) auto auto auto; align-items: center; gap: 10px; padding: 10px 14px; }
+.gs-studio .gs-dp-row.is-hidden { opacity: .55; }
+.gs-studio .gs-dp-move { display: inline-flex; gap: 2px; }
+.gs-studio .gs-dp-key { font-family: ui-monospace, monospace; font-size: 12px; color: var(--st-muted); }
+.gs-studio .gs-dp-used { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 8px 52px; }
+
+/* Combined pages (Blog Posts, Shop, Orders - 2026-11-30). */
+.gs-studio .gs-st-group .gs-st-tt-list { display: grid; gap: 10px; margin: 0 0 28px; }
+.gs-studio .gs-st-group-h { margin: 28px 0 6px; font-size: 1.15rem; }
+
+/* Block editor in the dashboard panels (2026-12-01). */
+.gs-studio .gs-dp-blockedit { margin: -4px 0 12px; padding: 18px; border: 1px solid rgba(255,255,255,.08); border-radius: 0 0 16px 16px; background: rgba(255,255,255,.02); }
+.gs-studio .gs-dp-blockedit h4 { margin: 0 0 10px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--st-muted); }
+.gs-studio .gs-dp-blockedit-grid { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 20px; margin-bottom: 18px; }
+.gs-studio .gs-dp-fields { display: grid; gap: 10px; margin-bottom: 12px; }
+.gs-studio .gs-dp-field { display: grid; gap: 4px; font-size: 13px; }
+.gs-studio .gs-dp-field input[type=checkbox] { justify-self: start; }
+.gs-studio .gs-dp-preview { width: 100%; min-height: 160px; border: 0; border-radius: 12px; background: #0b0e14; }
+@media (max-width: 900px) { .gs-studio .gs-dp-blockedit-grid { grid-template-columns: 1fr; } }
+
+/* Project Pages: custom dashboards + popups (2026-12-01). */
+.gs-studio .gs-dp-newdash { display: flex; gap: 8px; align-items: center; }
+.gs-studio .gs-dp-newdash .gs-st-input { min-width: 240px; }
+.gs-studio .gs-dp-popups { display: grid; gap: 14px; }
+.gs-studio .gs-dp-popup { flex-direction: column; align-items: stretch; }
+.gs-studio .gs-dp-popup-fields { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin: 12px 0 0; }
+.gs-studio .gs-dp-color { display: flex; gap: 6px; align-items: center; }
+.gs-studio .gs-dp-color input[type=color] { width: 36px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
+@media (max-width: 700px) { .gs-studio .gs-dp-newdash { flex-wrap: wrap; } .gs-studio .gs-dp-newdash .gs-st-input { min-width: 0; flex: 1; } }
+
+/* App > Popups panel (2026-12-01). */
+.gs-studio .gs-pop-settings { display: grid; gap: 18px; }
+.gs-studio .gs-pop-group h4 { margin: 0 0 8px; }
+.gs-studio .gs-pop-pagelist { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 12px; max-height: 220px; overflow: auto; padding: 8px; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; margin-top: 8px; }
+.gs-studio .gs-pop-roles { max-height: 140px; margin-top: 0; }
+.gs-studio .gs-pop-check { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.gs-studio .gs-pop-pages { display: grid; gap: 8px; }
+.gs-studio .gs-sp-pill[title] { cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }

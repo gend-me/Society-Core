@@ -22,8 +22,8 @@
         var profileMenu = (data && Array.isArray(data.gendProfileMenu) && data.gendProfileMenu.length)
             ? data.gendProfileMenu
             : [
-                { label: 'Projects', url: base + 'groups/',       icon: 'dashicons-screenoptions' },
-                { label: 'Connections',  url: base + 'friends/',      icon: 'dashicons-networking' },
+                { label: 'Apps',         url: base + 'groups/',       icon: 'dashicons-screenoptions' },
+                { label: 'Connections',  url: base + '#connections',  icon: 'dashicons-networking' },
                 { label: 'Wallet',       url: base + 'member-wallet/', icon: 'dashicons-money-alt' },
                 { label: 'Messages',     url: base + 'messages/',     icon: 'dashicons-email' }
               ];
@@ -155,7 +155,7 @@
             loginBtn +
     // @build-strip-end wporg
             '<nav class="nav-central">' +
-                '<a href="/app-features" class="nav-pill">' +
+                '<a href="/integration-hub" class="nav-pill">' +
                     pillBg(pills.digitalBusiness) +
                     '<span class="pill-content">Digital Business</span>' +
                 '</a>' +

@@ -61,7 +61,7 @@ function gend_society_admin_style_standalone_group_menu()
         array('label' => __('Business Plan', 'gend-society'), 'icon' => 'dashicons-media-document', 'cap' => 'manage_options', 'path' => 'business-plan', 'slug' => 'business-plan'),
         array('label' => __('Organization', 'gend-society'), 'icon' => 'dashicons-groups', 'cap' => 'list_users', 'path' => 'members-hub', 'slug' => 'organization'),
         array('label' => __('Marketing', 'gend-society'), 'icon' => 'dashicons-megaphone', 'cap' => 'manage_options', 'path' => 'files', 'slug' => 'marketing'),
-        array('label' => __('Contracts', 'gend-society'), 'icon' => 'dashicons-portfolio', 'cap' => 'manage_options', 'path' => 'projects', 'slug' => 'contracts'),
+        array('label' => __('Projects', 'gend-society'), 'icon' => 'dashicons-portfolio', 'cap' => 'manage_options', 'path' => 'projects', 'slug' => 'contracts'),
         array('label' => __('Payments', 'gend-society'), 'icon' => 'dashicons-money-alt', 'cap' => 'manage_options', 'path' => 'payments', 'slug' => 'payments'),
     );
     foreach ($tabs as $t) {
@@ -111,8 +111,8 @@ function gend_society_enqueue_admin_assets()
         // Curated subset (avatar is rendered separately): the four
         // most-used profile sections.
         'gendProfileMenu' => [
-            ['label' => 'Projects', 'url' => $members_base . 'groups/',      'icon' => 'dashicons-screenoptions'],
-            ['label' => 'Connections',  'url' => $members_base . 'friends/',     'icon' => 'dashicons-networking'],
+            ['label' => 'Apps',         'url' => $members_base . 'groups/',      'icon' => 'dashicons-screenoptions'],
+            ['label' => 'Connections',  'url' => $members_base . '#connections', 'icon' => 'dashicons-networking'],
             ['label' => 'Wallet',       'url' => $members_base . 'member-wallet/', 'icon' => 'dashicons-money-alt'],
             ['label' => 'Messages',     'url' => $members_base . 'messages/',    'icon' => 'dashicons-email'],
         ],

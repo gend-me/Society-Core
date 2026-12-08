@@ -1,0 +1,397 @@
+/* gend.me brand layer for the web app membership dashboard (gend.me popups + every site's wp-admin) and its popups.
+   Printed last by gend_society_membership_brand_css(). Redesign 2026-11-24. Tokens fall back to the brand palette. */
+.gs-mx, .gs-ts-modal, .gs-gas-modal, .gs-upgrade-modal {
+	--mx-bg: var(--wp--preset--color--base, #0b0e14);
+	--mx-panel: #17191e;
+	--mx-card: rgba(255, 255, 255, .028);
+	--mx-card-2: rgba(255, 255, 255, .045);
+	--mx-line: rgba(255, 255, 255, .085);
+	--mx-line-2: rgba(255, 255, 255, .16);
+	--mx-text: #f2f4f7;
+	--mx-soft: #c9ced6;
+	--mx-mute: #8b929c;
+	--mx-mag: var(--wp--preset--color--brand-primary, #b608c9);
+	--mx-violet: var(--wp--preset--color--brand-highlight, #e06bff);
+	--mx-green: var(--wp--preset--color--brand-success, #00ff88);
+	--mx-green-2: #2ee08a;
+	--mx-blue: var(--wp--preset--color--brand-secondary, #6ec1e4);
+	--mx-gold: var(--wp--preset--color--brand-gold, #f5d08a);
+	--mx-serif: var(--gs-font-heading, "Playfair Display"), Georgia, "Times New Roman", serif;
+	--mx-sans: var(--gs-font-body, Inter), "Segoe UI", system-ui, -apple-system, sans-serif;
+	--mx-mono: var(--gs-font-mono, "JetBrains Mono"), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+/* ── Shell ─────────────────────────────────────────────────────────── */
+#gs-mship-root.gs-mx { font-family: var(--mx-sans); color: var(--mx-text); padding: 0; overflow: hidden; border-radius: 24px; border: 1px solid var(--mx-line); background: radial-gradient(900px 260px at 100% 0%, rgba(182, 8, 201, .14), transparent 60%), radial-gradient(700px 300px at 0% 0%, rgba(110, 193, 228, .05), transparent 60%), var(--mx-panel); box-shadow: 0 40px 90px -40px rgba(0, 0, 0, .8); backdrop-filter: none; animation: none; }
+.gs-hub-member-dash #gs-mship-root.gs-mx { border-radius: 0; border: 0; box-shadow: none; background: transparent; }
+#gs-mship-root.gs-mx > :not(.gs-mx-head):not(.gs-mx-tabbar) { margin-left: 26px; margin-right: 26px; }
+#gs-mship-root.gs-mx > .gs-mship-tabs { margin-bottom: 26px; }
+#gs-mship-root.gs-mx *, #gs-mship-root.gs-mx *::before, #gs-mship-root.gs-mx *::after { box-sizing: border-box; }
+#gs-mship-root.gs-mx :is(h2, h3, h4, .gs-hosting__section-title, .gs-bk-title, .gs-bcg-title, .gs-compute-gas__title) { text-transform: none; letter-spacing: -.005em; }
+#gs-mship-root.gs-mx :is(.gs-hosting__section-title, .gs-bk-title, .gs-mx-h, .gs-hosting__analytics-title)::before { display: none !important; content: none !important; }
+
+/* Shared atoms */
+.gs-mx .gs-mx-h, .gs-mx-modal .gs-mx-h, #gs-mship-root.gs-mx .gs-hosting__section-title, #gs-mship-root.gs-mx .gs-bk-title { margin: 0; padding: 0 !important; border: 0 !important; font-family: var(--mx-serif) !important; font-weight: 700 !important; font-size: 1.5rem !important; line-height: 1.2; color: #fff !important; text-transform: none !important; letter-spacing: -.01em !important; }
+.gs-mx .gs-mx-h em, .gs-mx-modal .gs-mx-h em { font-style: italic; color: var(--mx-violet); }
+.gs-mx [data-view="gas"] .gs-mx-h em, .gs-mx-modal .gs-mx-h em { color: var(--mx-green-2); }
+.gs-mx .gs-mx-p, .gs-mx-modal .gs-mx-p, #gs-mship-root.gs-mx .gs-hosting__section-sub { margin: 4px 0 0; color: var(--mx-soft) !important; font-size: .86rem !important; line-height: 1.5; }
+.gs-mx .gs-mx-h4, #gs-mship-root.gs-mx .gs-compute-gas__breakdown h4 { margin: 0 !important; font-family: var(--mx-serif) !important; font-size: 1.22rem !important; font-weight: 700; color: #fff !important; }
+.gs-mx .gs-mx-label, .gs-gas-modal .gs-mx-label { display: block; font-family: var(--mx-mono); font-size: .64rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--mx-mute); }
+.gs-mx .gs-mx-muted, .gs-mx-modal .gs-mx-muted { color: var(--mx-mute); font-size: .8rem; }
+.gs-mx .gs-mx-link, .gs-mx-modal .gs-mx-link, .gs-mx .gs-mg__link { color: var(--mx-blue) !important; text-decoration: underline !important; text-underline-offset: 3px; font-size: .82rem; font-weight: 500; }
+
+/* Buttons: magenta pill (primary), outlined pill (secondary), soft magenta (plan actions) */
+.gs-mx .gs-mx-btn, .gs-mx-modal .gs-mx-btn, .gs-mx .gs-mg__btn, #gs-mship-root.gs-mx :is(.gs-hosting__btn, .gs-bk-btn, .gs-mship-action-btn, .gs-bcg-btn) {
+	display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 8px 18px !important; border-radius: 999px !important; border: 1px solid var(--mx-line-2) !important; background: rgba(255, 255, 255, .02) !important; color: #fff !important; font-family: var(--mx-sans) !important; font-size: .84rem !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; text-decoration: none !important; line-height: 1.2; box-shadow: none !important; cursor: pointer; transition: background .18s, border-color .18s, transform .18s;
+}
+.gs-mx .gs-mx-btn:hover, .gs-mx-modal .gs-mx-btn:hover, .gs-mx .gs-mg__btn:hover, #gs-mship-root.gs-mx :is(.gs-hosting__btn, .gs-bk-btn, .gs-mship-action-btn, .gs-bcg-btn):hover { background: rgba(255, 255, 255, .07) !important; border-color: rgba(255, 255, 255, .3) !important; transform: none; }
+.gs-mx .gs-mx-btn .dashicons, .gs-mx-modal .gs-mx-btn .dashicons, #gs-mship-root.gs-mx :is(.gs-hosting__btn, .gs-bk-btn, .gs-bcg-btn) .dashicons { font-size: 16px; width: 16px; height: 16px; line-height: 16px; }
+.gs-mx .gs-mx-btn--cta, .gs-mx-modal .gs-mx-btn--cta, #gs-mship-root.gs-mx .gs-mship-open-app, #gs-mship-root.gs-mx :is(.gs-bk-btn--cta, .gs-bcg-btn--cta, .gs-upgrade-cta.gs-bk-btn), #gs-mship-root.gs-mx .gs-em-hero .gs-bk-btn--cta {
+	background: var(--mx-mag) !important; border-color: var(--mx-mag) !important; color: #fff !important; font-weight: 700 !important; box-shadow: 0 10px 28px -10px rgba(182, 8, 201, .85) !important;
+}
+.gs-mx .gs-mx-btn--cta:hover, .gs-mx-modal .gs-mx-btn--cta:hover, #gs-mship-root.gs-mx .gs-mship-open-app:hover, #gs-mship-root.gs-mx :is(.gs-bk-btn--cta, .gs-bcg-btn--cta):hover { background: #c91ddc !important; border-color: #c91ddc !important; }
+.gs-mx .gs-mx-btn--soft, .gs-mx .gs-mx-plan__btn { background: rgba(182, 8, 201, .2) !important; border-color: rgba(224, 107, 255, .55) !important; font-weight: 700 !important; }
+.gs-mx .gs-mx-btn--soft:hover, .gs-mx .gs-mx-plan__btn:hover { background: rgba(182, 8, 201, .34) !important; }
+.gs-mx :is(button, a):focus-visible, .gs-mx-modal :is(button, a):focus-visible { outline: 2px solid var(--mx-violet); outline-offset: 2px; }
+
+/* ── Header ───────────────────────────────────────────────────────── */
+#gs-mship-root.gs-mx .gs-mx-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin: 0; padding: 26px 26px 12px; border: 0; }
+#gs-mship-root.gs-mx .gs-mx-head .gs-mship-title { display: flex; align-items: center; gap: 16px; min-width: 0; }
+#gs-mship-root.gs-mx .gs-mx-head .gs-mship-title::before { display: none !important; }
+.gs-mx .gs-mx-icon { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 14px; overflow: hidden; display: grid; place-content: center; background: #f6f3ee; box-shadow: 0 8px 22px -10px rgba(0, 0, 0, .7); }
+.gs-mx .gs-mx-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gs-mx .gs-mx-icon b { font-family: var(--mx-serif); font-size: 1.9rem; color: #111; font-style: italic; }
+.gs-mx .gs-mx-titletext { min-width: 0; }
+.gs-mx .gs-mx-titlerow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#gs-mship-root.gs-mx .gs-mx-head h2 { margin: 0; font-family: var(--mx-serif) !important; font-size: clamp(1.5rem, 2.4vw, 2rem) !important; font-weight: 700 !important; line-height: 1.1; color: #fff; text-transform: none !important; letter-spacing: -.01em !important; }
+#gs-mship-root.gs-mx .gs-mship-status-badge { padding: 4px 11px !important; border-radius: 999px; font-family: var(--mx-mono); font-size: .62rem !important; font-weight: 700; letter-spacing: .18em !important; text-transform: uppercase; background: rgba(46, 224, 138, .08) !important; border: 1px solid rgba(46, 224, 138, .45) !important; color: var(--mx-green-2) !important; }
+#gs-mship-root.gs-mx .gs-mx-pill[data-status="trialing"], #gs-mship-root.gs-mx .gs-mx-pill[data-status="pending"], #gs-mship-root.gs-mx .gs-mx-pill[data-status="on-hold"] { background: rgba(245, 208, 138, .07) !important; border-color: rgba(245, 208, 138, .55) !important; color: var(--mx-gold) !important; }
+#gs-mship-root.gs-mx .gs-mx-pill[data-status="trialing"]::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 7px 1px 0; border-radius: 50%; background: currentColor; vertical-align: middle; }
+#gs-mship-root.gs-mx .gs-mx-pill:is([data-status="expired"], [data-status="cancelled"]) { background: rgba(255, 62, 62, .08) !important; border-color: rgba(255, 62, 62, .45) !important; color: #ff8a8a !important; }
+.gs-mx .gs-mx-sub { margin: 5px 0 0; color: var(--mx-soft); font-size: .86rem; }
+.gs-mx .gs-mx-sub a { color: var(--mx-mute) !important; font-family: var(--mx-mono); font-size: .78rem; text-decoration: none !important; }
+.gs-mx .gs-mx-sub a:hover { color: #fff !important; }
+#gs-mship-root.gs-mx .gs-mship-open-app { min-height: 46px; padding: 10px 22px !important; font-size: .95rem !important; margin-right: 52px; }
+#gs-mship-root.gs-mx .gs-mship-open-app:hover { transform: translateY(-1px); }
+body.wp-admin #gs-mship-root.gs-mx .gs-mship-open-app { margin-right: 0; }
+
+/* Main tabs: underline */
+#gs-mship-root.gs-mx .gs-mx-tabbar { margin: 0 0 22px; padding: 0 26px 0 98px; border-bottom: 1px solid var(--mx-line); }
+#gs-mship-root.gs-mx .gs-mx-tabbar .gs-mship-tabs-nav { display: flex; justify-content: flex-start; gap: 4px; width: auto; max-width: 100%; margin: 0; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; backdrop-filter: none; overflow-x: auto; scrollbar-width: none; }
+#gs-mship-root.gs-mx .gs-mx-tabbar .gs-mship-tab-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 0 !important; margin: 0 0 -1px; padding: 12px 12px 13px !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--mx-soft) !important; font-family: var(--mx-sans); font-size: .92rem !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; white-space: nowrap; animation: none !important; transform: none !important; }
+#gs-mship-root.gs-mx .gs-mx-tabbar .gs-mship-tab-btn:hover { color: #fff !important; }
+#gs-mship-root.gs-mx .gs-mx-tabbar .gs-mship-tab-btn.is-active { color: #fff !important; font-weight: 700 !important; border-bottom-color: var(--mx-violet) !important; }
+#gs-mship-root.gs-mx .gs-mx-tabbar .gs-mship-tab-icon { font-size: 16px; width: 16px; height: 16px; opacity: .85; filter: none !important; transform: none !important; }
+#gs-mship-root.gs-mx .gs-mship-tabs > .gs-mship-tabs-nav { display: none; }
+
+/* Plan strip + summary cards: App tab only */
+#gs-mship-root.gs-mx:not([data-tab="app"]) > .gs-mship-grid, #gs-mship-root.gs-mx:not([data-tab="app"]) > .gs-mg { display: none !important; }
+#gs-mship-root.gs-mx > .gs-mship-grid { display: block; margin-top: 0; margin-bottom: 0; }
+#gs-mship-root.gs-mx > .gs-mship-grid > .gs-mship-cell { padding: 0; border: 0; background: transparent; box-shadow: none; }
+
+/* ── "Your plan" strip ─────────────────────────────────────────────── */
+.gs-mx .gs-mx-plan { display: flex; align-items: center; gap: 18px; padding: 18px 22px; border-radius: 18px; border: 1px solid var(--mx-line); background: var(--mx-card); }
+.gs-mx .gs-mx-plan__ico { flex: 0 0 54px; width: 54px; height: 54px; border-radius: 14px; display: grid; place-content: center; overflow: hidden; background: linear-gradient(135deg, rgba(182, 8, 201, .35), rgba(110, 193, 228, .2)); border: 1px solid var(--mx-line); color: #fff; }
+.gs-mx .gs-mx-plan__ico img { width: 100%; height: 100%; object-fit: cover; }
+.gs-mx .gs-mx-plan__ico .dashicons { font-size: 22px; width: 22px; height: 22px; }
+.gs-mx .gs-mx-plan__txt { flex: 1 1 auto; min-width: 0; }
+.gs-mx .gs-mx-plan__name { margin-top: 3px; color: var(--mx-soft); font-size: .95rem; }
+.gs-mx .gs-mx-plan__name b { color: #fff; font-size: 1.12rem; font-weight: 700; }
+.gs-mx .gs-mx-plan__note { margin-top: 3px; color: var(--mx-mute); font-size: .84rem; }
+.gs-mx .gs-mx-plan__note.is-trial { color: var(--mx-gold); }
+.gs-mx .gs-mx-plan__days { flex: 0 0 160px; text-align: right; color: var(--mx-mute); font-size: .78rem; }
+.gs-mx .gs-mx-plan__days b { color: #fff; font-size: 1.25rem; font-weight: 700; }
+.gs-mx .gs-mx-plan__bar { margin-top: 8px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.gs-mx .gs-mx-plan__bar span { display: block; height: 100%; border-radius: inherit; background: var(--mx-gold); }
+.gs-mx .gs-mx-plan__btn { flex: 0 0 auto; }
+.gs-mx .gs-mx-plan + .gs-plan-picker { margin-top: 12px; }
+
+/* ── Summary cards ─────────────────────────────────────────────────── */
+#gs-mship-root.gs-mx > .gs-mg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; margin-bottom: 22px; }
+.gs-mx .gs-mg__card { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 18px; border: 1px solid var(--mx-line); background: var(--mx-card); }
+.gs-mx .gs-mg__head { display: flex; align-items: center; gap: 12px; }
+.gs-mx .gs-mg__head b { flex: 1 1 auto; color: #fff; font-size: 1rem; font-weight: 700; }
+.gs-mx .gs-mg__head small { color: var(--mx-mute); font-family: var(--mx-mono); font-size: .68rem; letter-spacing: .04em; white-space: nowrap; }
+.gs-mx .gs-mg__ico { flex: 0 0 36px; width: 36px !important; height: 36px !important; border-radius: 10px; font-size: 18px !important; line-height: 36px !important; text-align: center; }
+.gs-mx .gs-mg__card--host .gs-mg__ico { background: rgba(110, 193, 228, .14); color: var(--mx-blue); }
+.gs-mx .gs-mg__card--gas .gs-mg__ico { background: rgba(46, 224, 138, .13); color: var(--mx-green-2); }
+.gs-mx .gs-mg__card--tok .gs-mg__ico { background: rgba(182, 8, 201, .2); color: var(--mx-violet); }
+.gs-mx .gs-mg__txt { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; color: var(--mx-soft); font-size: .84rem; line-height: 1.55; }
+.gs-mx .gs-mg__meta { color: var(--mx-mute); font-size: .8rem; }
+.gs-mx .gs-mg__meter { display: block; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.gs-mx .gs-mg__meter i { display: block; height: 100%; min-width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--mx-blue), var(--mx-violet)); }
+.gs-mx .gs-mg__big { color: var(--mx-mute); font-size: .82rem; }
+.gs-mx .gs-mg__big em { font-style: normal; color: #fff; font-size: 1.85rem; font-weight: 700; letter-spacing: -.01em; margin-right: 4px; }
+.gs-mx .gs-mg__foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+/* ── Sub-tabs (Storage + Compute gas): underline. App tab: segmented pill ── */
+#gs-mship-root.gs-mx .gs-hosting { gap: 0 !important; }
+#gs-mship-root.gs-mx .gs-hosting__sidebar, #gs-mship-root.gs-mx .gs-compute-gas__subtabs { display: flex !important; flex-direction: row !important; flex-wrap: nowrap; gap: 6px !important; width: auto !important; margin: 0 0 18px !important; padding: 0 !important; border: 0 !important; border-bottom: 1px solid var(--mx-line) !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; overflow-x: auto; scrollbar-width: none; position: static !important; }
+#gs-mship-root.gs-mx :is(.gs-hosting__nav, .gs-compute-gas__subtab) { display: inline-flex !important; align-items: center; gap: 7px; flex: 0 0 auto !important; min-height: 0 !important; margin: 0 0 -1px !important; padding: 11px 10px 12px !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--mx-soft) !important; font-family: var(--mx-sans) !important; font-size: .88rem !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; animation: none !important; opacity: 1 !important; transform: none !important; }
+#gs-mship-root.gs-mx :is(.gs-hosting__nav, .gs-compute-gas__subtab):hover { color: #fff !important; }
+#gs-mship-root.gs-mx :is(.gs-hosting__nav, .gs-compute-gas__subtab).is-active { color: #fff !important; font-weight: 700 !important; border-bottom-color: var(--mx-violet) !important; }
+#gs-mship-root.gs-mx :is(.gs-hosting__nav, .gs-compute-gas__subtab) .dashicons { font-size: 15px !important; width: 15px !important; height: 15px !important; opacity: .85; }
+#gs-mship-root.gs-mx [data-panel="app"] .gs-hosting__sidebar { display: inline-flex !important; gap: 4px !important; padding: 4px !important; border: 1px solid var(--mx-line) !important; border-radius: 999px !important; background: rgba(255, 255, 255, .025) !important; }
+#gs-mship-root.gs-mx [data-panel="app"] .gs-hosting__nav { margin: 0 !important; padding: 8px 16px !important; border: 0 !important; border-radius: 999px !important; font-size: .84rem !important; }
+#gs-mship-root.gs-mx [data-panel="app"] .gs-hosting__nav.is-active { background: rgba(182, 8, 201, .32) !important; box-shadow: inset 0 0 0 1px rgba(224, 107, 255, .35) !important; }
+#gs-mship-root.gs-mx .gs-hosting__main, #gs-mship-root.gs-mx .gs-hosting__panel { padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+
+/* Cards inside the tabs */
+#gs-mship-root.gs-mx :is(.gs-hosting__card, .gs-hosting__resource-card, .gs-bk-hero, .gs-hosting__analytics-hero, .gs-compute-gas__breakdown, .gs-compute-gas__devices, .gs-panel-top, .gs-hosting__table-wrap) { border-radius: 18px !important; border: 1px solid var(--mx-line) !important; background: var(--mx-card) !important; box-shadow: none !important; backdrop-filter: none !important; }
+#gs-mship-root.gs-mx :is(.gs-hosting__card, .gs-bk-hero, .gs-hosting__analytics-hero, .gs-compute-gas__breakdown, .gs-compute-gas__devices)::before, #gs-mship-root.gs-mx :is(.gs-hosting__card, .gs-bk-hero, .gs-hosting__analytics-hero)::after { display: none !important; }
+#gs-mship-root.gs-mx .gs-hosting__stat-label, #gs-mship-root.gs-mx :is(.gs-hosting__table th, .gs-hosting__analytics-stat-label, .gs-bk-stat .k) { font-family: var(--mx-mono) !important; font-size: .62rem !important; font-weight: 600 !important; letter-spacing: .18em !important; text-transform: uppercase; color: var(--mx-mute) !important; }
+
+/* Storage: header + resource cards */
+#gs-mship-root.gs-mx .gs-mx-included { color: var(--mx-green-2); font-weight: 600; }
+#gs-mship-root.gs-mx .gs-hosting__resources-grid { gap: 14px !important; }
+#gs-mship-root.gs-mx .gs-hosting__resource-card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 18px !important; overflow: visible; }
+#gs-mship-root.gs-mx .gs-hosting__resource-card-head { display: flex; align-items: center; gap: 12px; padding-right: 34px; }
+#gs-mship-root.gs-mx .gs-hosting__resource-card-icon { flex: 0 0 38px; width: 38px !important; height: 38px !important; border-radius: 10px; font-size: 18px !important; line-height: 38px !important; text-align: center; background: rgba(110, 193, 228, .13); color: var(--mx-blue) !important; }
+#gs-mship-root.gs-mx .gs-hosting__resource-card:nth-child(2) .gs-hosting__resource-card-icon { background: rgba(182, 8, 201, .18); color: var(--mx-violet) !important; }
+#gs-mship-root.gs-mx .gs-hosting__resource-card:nth-child(3) .gs-hosting__resource-card-icon { background: rgba(46, 224, 138, .13); color: var(--mx-green-2) !important; }
+#gs-mship-root.gs-mx .gs-hosting__resource-card-title { color: #fff !important; font-family: var(--mx-sans) !important; font-size: 1rem !important; font-weight: 700 !important; letter-spacing: 0 !important; }
+#gs-mship-root.gs-mx .gs-hosting__resource-card-hint { color: var(--mx-mute) !important; font-size: .78rem !important; }
+#gs-mship-root.gs-mx .gs-hosting__resource-card-goto { position: absolute; top: 16px; right: 16px; width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--mx-line) !important; background: rgba(255, 255, 255, .03) !important; color: var(--mx-soft) !important; display: grid; place-content: center; }
+#gs-mship-root.gs-mx .gs-hosting__resource-card-goto .dashicons { font-size: 14px; width: 14px; height: 14px; }
+#gs-mship-root.gs-mx .gs-hosting__resource-card-usage { margin-top: 8px; color: #fff !important; font-size: 1.45rem !important; font-weight: 700 !important; }
+#gs-mship-root.gs-mx .gs-hosting__resource-card-cap { color: var(--mx-mute) !important; font-size: .85rem !important; font-weight: 400 !important; }
+#gs-mship-root.gs-mx .gs-hosting__progress { height: 5px !important; border-radius: 999px; background: rgba(255, 255, 255, .08) !important; overflow: hidden; }
+#gs-mship-root.gs-mx .gs-hosting__progress-bar { border-radius: inherit; background: linear-gradient(90deg, var(--mx-blue), var(--mx-violet)) !important; box-shadow: none !important; }
+#gs-mship-root.gs-mx .gs-hosting__progress-bar.is-warn { background: linear-gradient(90deg, var(--mx-gold), #ff8a3d) !important; }
+#gs-mship-root.gs-mx .gs-hosting__resource-card-pct { color: var(--mx-mute) !important; font-size: .8rem !important; }
+#gs-mship-root.gs-mx .gs-mx-cardfoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--mx-line); color: var(--mx-mute); font-size: .8rem; }
+#gs-mship-root.gs-mx .gs-mx-cardfoot b { color: #fff; }
+#gs-mship-root.gs-mx .gs-mx-cardfoot .gs-mx-btn { min-height: 34px; padding: 6px 14px !important; font-size: .8rem !important; }
+
+/* Backups hero */
+#gs-mship-root.gs-mx .gs-bk-hero { padding: 22px 24px !important; }
+#gs-mship-root.gs-mx .gs-bk-badge { padding: 3px 10px !important; border-radius: 999px; font-family: var(--mx-mono) !important; font-size: .6rem !important; letter-spacing: .18em !important; font-weight: 700; background: rgba(245, 208, 138, .07) !important; border: 1px solid rgba(245, 208, 138, .5) !important; color: var(--mx-gold) !important; }
+#gs-mship-root.gs-mx .gs-bk-badge:not(.is-warn):not(.is-neutral) { background: rgba(46, 224, 138, .08) !important; border-color: rgba(46, 224, 138, .45) !important; color: var(--mx-green-2) !important; }
+#gs-mship-root.gs-mx .gs-bk-badge .dashicons { display: none; }
+#gs-mship-root.gs-mx .gs-bk-sub { color: var(--mx-soft) !important; font-size: .88rem !important; }
+#gs-mship-root.gs-mx .gs-bk-actions { gap: 10px !important; }
+#gs-mship-root.gs-mx .gs-bk-actions .gs-bk-btn { min-width: 200px; }
+#gs-mship-root.gs-mx .gs-bk-actions .gs-bk-btn .dashicons { display: none; }
+#gs-mship-root.gs-mx .gs-hosting__table { border-collapse: collapse; }
+#gs-mship-root.gs-mx .gs-hosting__table :is(th, td) { border-color: var(--mx-line) !important; background: transparent !important; }
+#gs-mship-root.gs-mx :is(input[type="text"], input[type="search"], input[type="email"], input[type="url"], select, textarea) { min-height: 40px; border-radius: 12px !important; border: 1px solid var(--mx-line) !important; background: rgba(0, 0, 0, .25) !important; color: #fff !important; font-family: var(--mx-sans) !important; font-size: .86rem; box-shadow: none !important; }
+#gs-mship-root.gs-mx :is(input, textarea)::placeholder { color: var(--mx-mute); }
+
+/* Email hosting card (Storage > Email) */
+#gs-mship-root.gs-mx .gs-bk-hero.gs-em-hero { background: radial-gradient(600px 200px at 100% 0%, rgba(182, 8, 201, .12), transparent 70%), var(--mx-card) !important; }
+#gs-mship-root.gs-mx .gs-em-sel { border-radius: 14px !important; border: 1px solid var(--mx-line) !important; background: var(--mx-card) !important; }
+#gs-mship-root.gs-mx :is(.gs-em-sel__k, .gs-em-meter__k) { font-family: var(--mx-mono); letter-spacing: .16em; font-weight: 600; color: var(--mx-mute); }
+#gs-mship-root.gs-mx .gs-em-meter__bar > span { background: linear-gradient(90deg, var(--mx-blue), var(--mx-violet)); }
+
+/* ── Compute gas: header, You owe / You earn ───────────────────────── */
+.gs-mx .gs-mx-sechead { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 0 0 14px; }
+.gs-mx .gs-mx-sechead .gs-bcg-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+#gs-mship-root.gs-mx .gs-blk--gas { padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+.gs-mx .gs-mx-money { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+.gs-mx .gs-mx-money__card { position: relative; padding: 20px; border-radius: 18px; border: 1px solid var(--mx-line); background: var(--mx-card); overflow: hidden; }
+.gs-mx .gs-mx-money__card.is-earn { background: radial-gradient(420px 160px at 100% 0%, rgba(46, 224, 138, .1), transparent 70%), var(--mx-card); }
+.gs-mx .gs-mx-money__top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: var(--mx-mute); font-size: .78rem; }
+.gs-mx .is-owe .gs-mx-money__top .gs-mx-label { color: var(--mx-gold); }
+.gs-mx .is-earn .gs-mx-money__top .gs-mx-label { color: var(--mx-green-2); }
+.gs-mx .gs-mx-money__big { margin: 16px 0; color: var(--mx-soft); font-size: 1rem; }
+.gs-mx .gs-mx-money__big b { color: #fff; font-size: 2.3rem; font-weight: 700; letter-spacing: -.02em; margin-right: 4px; }
+.gs-mx .gs-mx-money__big small { color: var(--mx-mute); font-size: .82rem; margin-left: 4px; }
+.gs-mx .gs-mx-money__card > .gs-mx-btn--cta { margin: -6px 0 14px; }
+.gs-mx .gs-mx-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gs-mx .gs-mx-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--mx-line); background: rgba(255, 255, 255, .025); text-align: left; font: inherit; color: inherit; }
+.gs-mx .gs-mx-tile b { color: #fff; font-size: .9rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.gs-mx .gs-mx-tile small { color: var(--mx-mute); font-size: .7rem; }
+.gs-mx .gs-mx-tile--btn { cursor: pointer; transition: border-color .18s, background .18s; }
+.gs-mx .gs-mx-tile--btn:hover { border-color: rgba(46, 224, 138, .45); background: rgba(46, 224, 138, .06); }
+#gs-mship-root.gs-mx .gs-compute-gas { padding: 0 !important; background: transparent !important; border: 0 !important; }
+#gs-mship-root.gs-mx .gs-compute-gas__breakdown { padding: 20px 22px !important; }
+#gs-mship-root.gs-mx .gs-compute-gas__devices { padding: 20px 22px !important; margin-bottom: 12px; }
+#gs-mship-root.gs-mx .gs-compute-gas__devices h4 { font-family: var(--mx-serif) !important; font-size: 1.15rem !important; color: #fff !important; }
+#gs-mship-root.gs-mx .gs-compute-gas__devices p { color: var(--mx-soft) !important; }
+.gs-mx .gs-mx-how { margin-top: 18px; }
+.gs-mx .gs-mx-how__bar { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 16px; border: 1px solid var(--mx-line); background: var(--mx-card); color: #fff; font-size: .9rem; }
+.gs-mx .gs-mx-how__bar .dashicons { color: var(--mx-blue); font-size: 17px; width: 17px; height: 17px; }
+.gs-mx .gs-mx-how__bar span:last-child { margin-left: auto; color: var(--mx-mute); font-size: .8rem; }
+.gs-mx .gs-mx-how__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+.gs-mx .gs-mx-how__grid > div { padding: 16px; border-radius: 14px; border: 1px solid var(--mx-line); background: var(--mx-card); }
+.gs-mx .gs-mx-how__grid b { color: #fff; font-size: .92rem; }
+.gs-mx .gs-mx-how__grid p { margin: 6px 0 0; color: var(--mx-mute); font-size: .8rem; line-height: 1.5; }
+.gs-mx .gs-mx-srv { display: flex; align-items: center; gap: 18px; padding: 20px 22px; border-radius: 18px; border: 1px solid rgba(224, 107, 255, .25); background: radial-gradient(520px 180px at 100% 0%, rgba(182, 8, 201, .12), transparent 70%), var(--mx-card); }
+.gs-mx .gs-mx-srv__ico { flex: 0 0 52px; width: 52px !important; height: 52px !important; border-radius: 14px; font-size: 22px !important; line-height: 52px !important; text-align: center; background: rgba(182, 8, 201, .22); color: var(--mx-violet); }
+.gs-mx .gs-mx-srv__txt { flex: 1 1 auto; min-width: 0; }
+.gs-mx .gs-mx-srv__txt p { margin: 4px 0 6px; color: var(--mx-soft); font-size: .86rem; }
+.gs-mx .gs-mx-srv__cta { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; color: var(--mx-soft); font-size: .84rem; white-space: nowrap; }
+.gs-mx .gs-mx-srv__cta b { color: #fff; font-size: 1.2rem; }
+#gs-mship-root.gs-mx [data-gs-cg-admin-panel="servers"]:has(.gs-mx-srv) .gs-mx-srvhead { display: none; }
+
+/* ── Popups: gas modals, two-set pickers, upgrade modal ───────────── */
+.gs-gas-modal .gs-gas-modal__overlay, .gs-ts-backdrop { background: rgba(3, 4, 6, .72) !important; backdrop-filter: blur(6px); }
+.gs-gas-modal .gs-gas-modal__dialog, .gs-ts-dialog { border-radius: 24px !important; border: 1px solid var(--mx-line) !important; background: radial-gradient(700px 220px at 100% 0%, rgba(182, 8, 201, .14), transparent 60%), var(--mx-panel) !important; box-shadow: 0 40px 100px -30px rgba(0, 0, 0, .85) !important; color: var(--mx-text); font-family: var(--mx-sans); }
+.gs-gas-modal.gs-mx-modal .gs-gas-modal__dialog { width: min(760px, calc(100vw - 32px)) !important; max-width: 760px !important; background: radial-gradient(520px 200px at 100% 0%, rgba(46, 224, 138, .1), transparent 60%), var(--mx-panel) !important; }
+.gs-gas-modal .gs-gas-modal__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 26px 28px 10px !important; border: 0 !important; background: transparent !important; }
+.gs-gas-modal .gs-gas-modal__header h3 { margin: 0; font-family: var(--mx-serif) !important; font-size: 1.6rem !important; font-weight: 700; color: #fff; }
+.gs-gas-modal .gs-gas-modal__header h3 .dashicons { display: none; }
+.gs-gas-modal .gs-gas-modal__close, .gs-ts-x { flex: 0 0 40px; width: 40px !important; height: 40px !important; border-radius: 50% !important; border: 1px solid var(--mx-line-2) !important; background: rgba(255, 255, 255, .03) !important; color: #fff !important; font-size: 20px !important; line-height: 1 !important; display: grid !important; place-content: center; cursor: pointer; }
+.gs-gas-modal .gs-gas-modal__body { padding: 8px 28px 28px !important; }
+.gs-gas-modal .gs-gas-filter { border-radius: 999px; border: 1px solid var(--mx-line) !important; background: transparent !important; color: var(--mx-soft) !important; font-family: var(--mx-sans); text-transform: none; letter-spacing: 0; }
+.gs-gas-modal .gs-gas-filter.is-active { background: rgba(182, 8, 201, .3) !important; border-color: rgba(224, 107, 255, .5) !important; color: #fff !important; }
+.gs-mx-modal .gs-mx-devtabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 6px 0 22px; }
+.gs-mx-modal .gs-mx-devtabs .gs-gas-filter { display: flex; align-items: center; gap: 12px; padding: 12px 14px !important; border-radius: 12px !important; background: rgba(255, 255, 255, .025) !important; text-align: left; cursor: pointer; }
+.gs-mx-modal .gs-mx-devtabs .gs-gas-filter > .dashicons { font-size: 20px; width: 20px; height: 20px; color: var(--mx-soft); }
+.gs-mx-modal .gs-mx-devtabs .gs-gas-filter b { display: block; color: #fff; font-size: .9rem; }
+.gs-mx-modal .gs-mx-devtabs .gs-gas-filter small { display: block; color: var(--mx-mute); font-size: .74rem; }
+.gs-mx-modal .gs-mx-devtabs .gs-gas-filter.is-active { background: rgba(46, 224, 138, .08) !important; border-color: rgba(46, 224, 138, .55) !important; }
+.gs-mx-modal .gs-mx-devtabs .gs-gas-filter.is-active > .dashicons { color: var(--mx-green-2); }
+.gs-mx-modal .gs-mx-devpane--qr:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 208px; align-items: center; gap: 24px; }
+.gs-mx-modal .gs-mx-steps { counter-reset: mx; list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.gs-mx-modal .gs-mx-steps li { counter-increment: mx; position: relative; padding-left: 40px; color: var(--mx-soft); font-size: .92rem; line-height: 1.55; }
+.gs-mx-modal .gs-mx-steps li::before { content: counter(mx); position: absolute; left: 0; top: -2px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-content: center; background: rgba(46, 224, 138, .14); color: var(--mx-green-2); font-size: .74rem; font-weight: 700; }
+.gs-mx-modal .gs-mx-steps b { color: #fff; }
+.gs-mx-modal .gs-mx-qr { padding: 6px; border-radius: 18px; background: rgba(46, 224, 138, .14); }
+.gs-mx-modal .gs-mx-qr img { display: block; width: 100%; height: auto; border-radius: 13px; background: #fff; padding: 8px; }
+.gs-mx-modal .gs-mx-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.gs-mx-modal .gs-mx-lead { margin: 0 0 16px; color: var(--mx-soft); font-size: .92rem; line-height: 1.55; }
+.gs-mx-modal .gs-mx-offer { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--mx-line); background: var(--mx-card); color: var(--mx-soft); font-size: .88rem; }
+.gs-mx-modal .gs-mx-offer b { color: #fff; font-size: 1.2rem; }
+
+/* Two-set plan pickers (Backup plans, Email plans) */
+.gs-ts-dialog { background: radial-gradient(700px 220px at 100% 0%, rgba(182, 8, 201, .16), transparent 60%), var(--mx-panel) !important; }
+.gs-ts-head h2 { font-family: var(--mx-serif) !important; font-size: 1.85rem !important; font-weight: 700 !important; letter-spacing: -.01em !important; }
+.gs-ts-head h2 em { font-style: italic; color: var(--mx-violet); }
+.gs-ts-head p { color: var(--mx-soft) !important; }
+.gs-ts-set__icon { width: 26px !important; height: 26px !important; border-radius: 50% !important; background: rgba(182, 8, 201, .3) !important; border: 0 !important; color: #fff !important; font-size: .74rem; font-weight: 700; }
+.gs-ts-set:nth-child(2) .gs-ts-set__icon { background: rgba(110, 193, 228, .22) !important; }
+.gs-ts-set__icon .dashicons { display: none; }
+.gs-ts-set:nth-child(1) .gs-ts-set__icon::after { content: "1"; }
+.gs-ts-set:nth-child(2) .gs-ts-set__icon::after { content: "2"; }
+.gs-ts-set__step { display: none !important; }
+.gs-ts-set__title { font-size: .98rem !important; font-weight: 700 !important; }
+.gs-ts-card { border-radius: 14px !important; border: 1px solid var(--mx-line) !important; background: rgba(255, 255, 255, .025) !important; box-shadow: none !important; }
+.gs-ts-card:hover { border-color: var(--mx-line-2) !important; transform: none !important; }
+.gs-ts-card.is-selected { border-color: rgba(224, 107, 255, .75) !important; background: rgba(182, 8, 201, .16) !important; box-shadow: 0 0 0 1px rgba(224, 107, 255, .25), 0 14px 34px -20px rgba(182, 8, 201, .9) !important; }
+.gs-ts-card.is-current:not(.is-selected) { border-color: var(--mx-line) !important; }
+.gs-ts-tag { background: transparent !important; border: 0 !important; padding: 0 !important; color: var(--mx-green-2) !important; }
+.gs-ts-price { font-size: 1.05rem !important; }
+.gs-ts-foot { background: rgba(0, 0, 0, .18) !important; border-top: 1px solid var(--mx-line) !important; }
+.gs-ts-go { border-radius: 999px !important; background: var(--mx-mag) !important; font-family: var(--mx-sans) !important; font-size: .92rem !important; font-weight: 700 !important; letter-spacing: 0 !important; text-transform: none !important; padding: 13px 26px !important; box-shadow: 0 10px 28px -10px rgba(182, 8, 201, .85) !important; }
+.gs-ts-go[disabled] { opacity: 1 !important; background: rgba(182, 8, 201, .25) !important; color: rgba(255, 255, 255, .45) !important; box-shadow: none !important; }
+
+/* ── Responsive ───────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+	#gs-mship-root.gs-mx > .gs-mg, .gs-mx .gs-mx-money, .gs-mx .gs-mx-how__grid { grid-template-columns: 1fr; }
+	#gs-mship-root.gs-mx .gs-mx-tabbar { padding-left: 26px; }
+	.gs-mx .gs-mx-plan { flex-wrap: wrap; }
+	.gs-mx .gs-mx-plan__days { flex: 1 1 100%; order: 3; text-align: left; }
+	.gs-mx .gs-mx-plan__btn { order: 4; }
+	.gs-mx .gs-mx-srv { flex-wrap: wrap; }
+	.gs-mx .gs-mx-srv__cta { align-items: flex-start; }
+}
+@media (max-width: 600px) {
+	#gs-mship-root.gs-mx > :not(.gs-mx-head):not(.gs-mx-tabbar) { margin-left: 16px; margin-right: 16px; }
+	#gs-mship-root.gs-mx .gs-mx-head { padding: 20px 16px 10px; }
+	#gs-mship-root.gs-mx .gs-mx-tabbar { padding: 0 16px; }
+	#gs-mship-root.gs-mx .gs-mship-open-app { margin-right: 0; width: 100%; }
+	.gs-mx .gs-mx-icon { flex-basis: 46px; width: 46px; height: 46px; }
+	.gs-mx .gs-mx-tiles { grid-template-columns: 1fr 1fr; }
+	.gs-mx-modal .gs-mx-devtabs { grid-template-columns: 1fr; }
+	.gs-mx-modal .gs-mx-devpane--qr:not([hidden]) { grid-template-columns: 1fr; }
+	.gs-mx-modal .gs-mx-qr { max-width: 220px; }
+}
+@media (prefers-reduced-motion: reduce) { .gs-mx *, .gs-mx-modal * { transition: none !important; } }
+
+/* ── Fixes after first preview ────────────────────────────────────── */
+#gs-mship-root.gs-mx .gs-mx-head h2 { border: 0 !important; padding: 0 !important; }
+#gs-mship-root.gs-mx .gs-mship-open-app { text-transform: none !important; letter-spacing: 0 !important; font-weight: 700 !important; border-radius: 999px !important; }
+#gs-mship-root.gs-mx .gs-mx-tabbar .gs-mship-tab-btn { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+#gs-mship-root.gs-mx .gs-mx-tabbar .gs-mship-tab-btn::before, #gs-mship-root.gs-mx .gs-mx-tabbar .gs-mship-tab-btn::after { display: none !important; }
+#gs-mship-root.gs-mx .gs-mx-btn, #gs-mship-root.gs-mx .gs-mg__btn { white-space: nowrap; }
+#gs-mship-root.gs-mx .gs-mx-plan .gs-mx-plan__btn { background: rgba(182, 8, 201, .2) !important; border-color: rgba(224, 107, 255, .55) !important; font-weight: 700 !important; }
+#gs-mship-root.gs-mx .gs-mx-plan .gs-mx-plan__btn:hover { background: rgba(182, 8, 201, .34) !important; }
+#gs-mship-root.gs-mx .gs-mx-srv .gs-mx-btn--soft { background: rgba(182, 8, 201, .2) !important; border-color: rgba(224, 107, 255, .55) !important; font-weight: 700 !important; }
+/* Storage vs Compute gas views share one console: keep each view's own sub-tabs only. */
+#gs-mship-root.gs-mx .gs-mship-tab-panel[data-view="storage"] .gs-hosting__nav[data-section="compute-gas"] { display: none !important; }
+#gs-mship-root.gs-mx .gs-mship-tab-panel[data-view="gas"] .gs-hosting__sidebar { display: none !important; }
+/* Backups: one card (ring | text + tiles | buttons). */
+#gs-mship-root.gs-mx .gs-panel-top { border: 0 !important; background: transparent !important; padding: 0 !important; }
+#gs-mship-root.gs-mx .gs-blk--backups { padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+#gs-mship-root.gs-mx .gs-bk-hero { display: grid !important; grid-template-columns: minmax(0, 1fr) 220px; align-items: center; gap: 18px 24px !important; }
+#gs-mship-root.gs-mx .gs-bk-hero.gs-mx-bk-merged { grid-template-columns: 96px minmax(0, 1fr) 220px; }
+#gs-mship-root.gs-mx .gs-bk-hero .gs-hosting__analytics-ring { width: 96px !important; height: 96px !important; margin: 0; }
+#gs-mship-root.gs-mx .gs-bk-hero .gs-hosting__analytics-ring svg { width: 96px; height: 96px; }
+#gs-mship-root.gs-mx .gs-bk-hero .gs-hosting__analytics-ring-pct { font-size: 1.4rem !important; }
+#gs-mship-root.gs-mx .gs-bk-main { min-width: 0; }
+#gs-mship-root.gs-mx .gs-bk-title { display: inline-block; margin: 0 10px 0 0 !important; vertical-align: middle; }
+#gs-mship-root.gs-mx .gs-bk-hero .gs-bk-badge { vertical-align: middle; margin: 0 0 0 0 !important; }
+#gs-mship-root.gs-mx .gs-bk-main { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+#gs-mship-root.gs-mx .gs-bk-main .gs-bk-badge { order: 2; }
+#gs-mship-root.gs-mx .gs-bk-main .gs-bk-title { order: 1; }
+#gs-mship-root.gs-mx .gs-bk-main .gs-bk-sub { order: 3; margin: 0 !important; }
+#gs-mship-root.gs-mx .gs-bk-main .gs-mx-bk-tiles { order: 4; width: 100%; max-width: 520px; margin-top: 8px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+#gs-mship-root.gs-mx .gs-mx-bk-tiles .gs-hosting__analytics-stat { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px !important; border-radius: 12px !important; border: 1px solid var(--mx-line) !important; background: rgba(255, 255, 255, .025) !important; }
+#gs-mship-root.gs-mx .gs-mx-bk-tiles .gs-hosting__analytics-stat .k { font-family: var(--mx-mono); font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; color: var(--mx-mute); }
+#gs-mship-root.gs-mx .gs-mx-bk-tiles .gs-hosting__analytics-stat .v { color: #fff; font-weight: 700; font-size: .9rem; }
+#gs-mship-root.gs-mx .gs-bk-actions { display: flex !important; flex-direction: column; align-items: stretch; }
+#gs-mship-root.gs-mx .gs-bk-actions .gs-bk-btn { min-width: 0; width: 100%; }
+#gs-mship-root.gs-mx .gs-bk-actions .gs-mx-link { align-self: center; }
+#gs-mship-root.gs-mx .gs-bk-actions [data-gs-hosting-goto="backups"] { display: none !important; }
+#gs-mship-root.gs-mx .gs-hosting__panel[data-panel="backups"] .gs-hosting__filter-row { margin-top: 18px; }
+@media (max-width: 900px) {
+	#gs-mship-root.gs-mx .gs-bk-hero, #gs-mship-root.gs-mx .gs-bk-hero.gs-mx-bk-merged { grid-template-columns: 1fr; }
+}
+#gs-mship-root.gs-mx .gs-bk-main { flex-direction: row !important; flex-wrap: wrap; align-items: center !important; column-gap: 12px; }
+#gs-mship-root.gs-mx .gs-bk-main > :is(.gs-bk-sub, .gs-mx-bk-tiles, .gs-em-sels) { flex: 1 1 100%; }
+#gs-mship-root.gs-mx .gs-bk-hero .gs-hosting__analytics-ring-center { display: flex !important; flex-direction: row !important; flex-wrap: wrap; justify-content: center; align-content: center; align-items: baseline; }
+#gs-mship-root.gs-mx .gs-hosting__analytics-ring-sub { flex: 1 1 100%; text-align: center; font-size: .66rem; color: var(--mx-mute); text-transform: lowercase; }
+
+/* Upgrade popup shell (Add storage / server): brand card + header; the plans render in the frame below. */
+.gs-upgrade-modal .gs-upgrade-modal__backdrop { background: rgba(3, 4, 6, .74) !important; backdrop-filter: blur(6px) !important; }
+.gs-upgrade-modal .gs-upgrade-modal__card { max-width: 880px; border-radius: 24px !important; border: 1px solid var(--mx-line) !important; background: radial-gradient(700px 220px at 100% 0%, rgba(182, 8, 201, .16), transparent 60%), var(--mx-panel) !important; box-shadow: 0 40px 100px -30px rgba(0, 0, 0, .85) !important; font-family: var(--mx-sans); }
+.gs-upgrade-modal .gs-upgrade-modal__close { top: 26px !important; right: 26px !important; width: 40px !important; height: 40px !important; border: 1px solid var(--mx-line-2) !important; background: rgba(255, 255, 255, .03) !important; color: #fff !important; transform: none !important; }
+.gs-upgrade-modal .gs-upgrade-modal__head { display: flex; align-items: flex-start; gap: 16px; padding: 26px 84px 4px 30px; }
+.gs-upgrade-modal .gs-upgrade-modal__head[hidden] { display: none; }
+.gs-upgrade-modal .gs-upgrade-modal__ico { flex: 0 0 48px; width: 48px !important; height: 48px !important; border-radius: 14px; font-size: 22px !important; line-height: 48px !important; text-align: center; background: rgba(182, 8, 201, .22); color: var(--mx-violet); }
+.gs-upgrade-modal .gs-upgrade-modal__ico[data-resource="codebase"] { background: rgba(46, 224, 138, .13); color: var(--mx-green-2); }
+.gs-upgrade-modal .gs-upgrade-modal__ico[data-resource="media"] { background: rgba(110, 193, 228, .14); color: var(--mx-blue); }
+.gs-upgrade-modal .gs-upgrade-modal__title { margin: 2px 0 4px; font-family: var(--mx-serif); font-size: 1.85rem; font-weight: 700; line-height: 1.15; color: #fff; }
+.gs-upgrade-modal .gs-upgrade-modal__title em { font-style: italic; color: var(--mx-violet); }
+.gs-upgrade-modal .gs-upgrade-modal__sub { margin: 0; color: var(--mx-soft); font-size: .9rem; }
+.gs-upgrade-modal .gs-upgrade-modal__frame, .gs-upgrade-modal .gs-upgrade-modal__loading { background: transparent !important; }
+.gs-upgrade-modal .gs-upgrade-modal__spin { border-color: rgba(224, 107, 255, .18); border-top-color: var(--mx-violet); }
+.gs-upgrade-modal .gs-upgrade-modal__direct { border-radius: 999px; background: var(--mx-mag) !important; color: #fff !important; }
+
+/* wp-admin: the gend.me Dashboard Kit (dashboard-kit.css, html body.gdk-home ...) restyles these bars; the brand wins here. */
+html body #gs-mship-root.gs-mx .gs-mx-tabbar .gs-mship-tabs-nav > .gs-mship-tab-btn, html body #gs-mship-root.gs-mx .gs-mx-tabbar .gs-mship-tabs-nav > .gs-mship-tab-btn.is-active { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; border-top: 0 !important; border-left: 0 !important; border-right: 0 !important; }
+html body #gs-mship-root.gs-mx .gs-mx-tabbar .gs-mship-tabs-nav > .gs-mship-tab-btn.is-active { border-bottom: 2px solid var(--mx-violet) !important; }
+html body #gs-mship-root.gs-mx [data-panel="hosting"] .gs-hosting__sidebar, html body #gs-mship-root.gs-mx .gs-compute-gas__subtabs { width: auto !important; max-width: none !important; flex-wrap: nowrap !important; gap: 6px !important; padding: 0 !important; border: 0 !important; border-bottom: 1px solid var(--mx-line) !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+html body #gs-mship-root.gs-mx [data-panel="hosting"] .gs-hosting__nav, html body #gs-mship-root.gs-mx .gs-compute-gas__subtab { min-height: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important; border-bottom: 2px solid transparent !important; }
+html body #gs-mship-root.gs-mx [data-panel="hosting"] .gs-hosting__nav.is-active, html body #gs-mship-root.gs-mx .gs-compute-gas__subtab.is-active { border-bottom-color: var(--mx-violet) !important; }
+html body #gs-mship-root.gs-mx .gs-mship-tab-panel[data-view="gas"] .gs-hosting__sidebar { display: none !important; }
+html body #gs-mship-root.gs-mx .gs-mship-tab-panel[data-view="storage"] .gs-hosting__nav[data-section="compute-gas"] { display: none !important; }
+html body #gs-mship-root.gs-mx [data-panel="app"] .gs-hosting__sidebar { width: fit-content !important; padding: 4px !important; border: 1px solid var(--mx-line) !important; border-radius: 999px !important; background: rgba(255, 255, 255, .025) !important; box-shadow: none !important; }
+html body #gs-mship-root.gs-mx [data-panel="app"] .gs-hosting__nav { min-height: 0 !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; box-shadow: none !important; }
+html body #gs-mship-root.gs-mx [data-panel="app"] .gs-hosting__nav.is-active { background: rgba(182, 8, 201, .32) !important; box-shadow: inset 0 0 0 1px rgba(224, 107, 255, .35) !important; }
+#gs-mship-root.gs-mx .gs-bk-main .gs-bk-sub { max-width: 640px !important; }
+#gs-mship-root.gs-mx .gdc-migrate-cta__btn { border-radius: 999px !important; background: var(--mx-mag) !important; color: #fff !important; box-shadow: 0 10px 28px -10px rgba(182, 8, 201, .85) !important; }
+html body #gs-mship-root.gs-mx .gs-mx-tabbar .gs-mship-tabs-nav { flex-wrap: nowrap !important; overflow-x: auto; }
+html body #gs-mship-root.gs-mx .gs-mx-tabbar .gs-mship-tab-btn { flex: 0 0 auto !important; min-width: 0 !important; }
+/* wp-admin: the App tab's sections (Dashboard settings, Access, Security, Cache, Domains, Logs, Permalinks) sit on a
+   darker panel so the page backdrop does not show through the forms (owner 2026-11-24). */
+html body.wp-admin #gs-mship-root.gs-mx .gs-mship-tab-panel[data-panel="app"] .gs-hosting__panel { padding: 22px 24px !important; border: 1px solid var(--mx-line) !important; border-radius: 18px !important; background: rgba(12, 13, 16, .86) !important; }
+@media (max-width: 600px) { html body.wp-admin #gs-mship-root.gs-mx .gs-mship-tab-panel[data-panel="app"] .gs-hosting__panel { padding: 16px !important; } }
+html body #gs-mship-root.gs-mx .gs-mx-tabbar .gs-mship-tabs-nav { overflow-y: hidden !important; scrollbar-width: none !important; }
+#gs-mship-root.gs-mx .gs-mx-tabbar .gs-mship-tabs-nav::-webkit-scrollbar, #gs-mship-root.gs-mx .gs-hosting__sidebar::-webkit-scrollbar, #gs-mship-root.gs-mx .gs-compute-gas__subtabs::-webkit-scrollbar { display: none; }
+html body #gs-mship-root.gs-mx :is(.gs-hosting__sidebar, .gs-compute-gas__subtabs) { overflow-y: hidden !important; scrollbar-width: none !important; }
+/* Owner 11-25 #2: the dashboard's own popups (Add space / Choose a plan / server plans, gas history + devices,
+   storage tables, transfer, plan checkout, confirms, toasts) move themselves to <body> at z-index 99999-999999,
+   while the Details popup that hosts this dashboard sits at 2147483000 (group header, profile banner, profile
+   Apps tab) or 999999999 (My Account › Memberships), so they opened BEHIND it. Lift them above every shell. */
+body > :is(.gs-upgrade-modal, .gs-gas-modal, .gs-ts-modal, .gs-hosting-tables-modal, .gs-upload-modal, .gdc-attach-modal, .gs-dlg) { z-index: 2147483200 !important; }
+body > .gs-mship-toast { z-index: 2147483300 !important; }
+
+/* Owner 2026-11-30: the Storage and Compute gas sub-tabs match the App sub-tabs (one rounded segmented pill, magenta
+   active). Same values as the [data-panel="app"] rules above; placed last so they beat the underline style. The
+   view switches (Storage hides the Compute gas item, Compute gas hides the Storage sidebar) keep higher specificity. */
+#gs-mship-root.gs-mx [data-panel="hosting"] .gs-hosting__sidebar, #gs-mship-root.gs-mx .gs-compute-gas__subtabs { display: inline-flex !important; gap: 4px !important; padding: 4px !important; border: 1px solid var(--mx-line) !important; border-radius: 999px !important; background: rgba(255, 255, 255, .025) !important; }
+html body #gs-mship-root.gs-mx [data-panel="hosting"] .gs-hosting__sidebar, html body #gs-mship-root.gs-mx .gs-compute-gas__subtabs { width: fit-content !important; max-width: 100% !important; padding: 4px !important; border: 1px solid var(--mx-line) !important; border-radius: 999px !important; background: rgba(255, 255, 255, .025) !important; box-shadow: none !important; }
+html body #gs-mship-root.gs-mx [data-panel="hosting"] .gs-hosting__nav, html body #gs-mship-root.gs-mx .gs-compute-gas__subtab { margin: 0 !important; padding: 8px 16px !important; min-height: 0 !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; box-shadow: none !important; font-size: .84rem !important; }
+html body #gs-mship-root.gs-mx [data-panel="hosting"] .gs-hosting__nav.is-active, html body #gs-mship-root.gs-mx .gs-compute-gas__subtab.is-active { background: rgba(182, 8, 201, .32) !important; box-shadow: inset 0 0 0 1px rgba(224, 107, 255, .35) !important; }

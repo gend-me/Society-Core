@@ -69,13 +69,34 @@ function gend_society_sp_clean_audience( $raw ) {
 	$list = function ( $k ) use ( $raw ) {
 		return isset( $raw[ $k ] ) && is_array( $raw[ $k ] ) ? array_values( array_unique( array_filter( array_map( 'sanitize_key', $raw[ $k ] ) ) ) ) : array();
 	};
+	// Member and group type keys can hold spaces and capitals ("Account Managers"): keep the real key
+	// (2026-12-01; they were saved as "accountmanagers" and never matched anyone).
+	$types = function ( $k, $known ) use ( $raw ) {
+		$out = array();
+		foreach ( isset( $raw[ $k ] ) && is_array( $raw[ $k ] ) ? $raw[ $k ] : array() as $v ) {
+			$v    = sanitize_text_field( (string) $v );
+			$norm = sanitize_key( $v );
+			foreach ( $known as $real ) {
+				if ( sanitize_key( (string) $real ) === $norm ) {
+					$v = (string) $real;
+					break;
+				}
+			}
+			if ( '' !== $v ) {
+				$out[] = $v;
+			}
+		}
+		return array_values( array_unique( $out ) );
+	};
+	$mtypes = function_exists( 'bp_get_member_types' ) ? array_keys( (array) bp_get_member_types() ) : array();
+	$gtypes = function_exists( 'bp_groups_get_group_types' ) ? array_keys( (array) bp_groups_get_group_types() ) : array();
 	$who = isset( $raw['who'] ) && in_array( $raw['who'], array( 'all', 'out', 'in' ), true ) ? $raw['who'] : 'all';
 	return array(
 		'who'          => $who,
 		'roles'        => $list( 'roles' ),
-		'memberTypes'  => $list( 'memberTypes' ),
-		'profileTypes' => $list( 'profileTypes' ),
-		'groupTypes'   => $list( 'groupTypes' ),
+		'memberTypes'  => $types( 'memberTypes', $mtypes ),
+		'profileTypes' => $types( 'profileTypes', $mtypes ),
+		'groupTypes'   => $types( 'groupTypes', $gtypes ),
 		'features'     => $list( 'features' ),
 	);
 }
@@ -164,15 +185,18 @@ function gend_society_sp_matches( $aud, $scope, $id ) {
 	if ( $aud['roles'] && ! in_array( gend_society_sp_viewer_role( $scope, $id ), $aud['roles'], true ) ) {
 		return false;
 	}
-	if ( $aud['memberTypes'] && ! array_intersect( $aud['memberTypes'], gend_society_sp_member_types( $uid ) ) ) {
+	$norm = static function ( $list ) {
+		return array_map( 'sanitize_key', array_map( 'strval', (array) $list ) );
+	};
+	if ( $aud['memberTypes'] && ! array_intersect( $norm( $aud['memberTypes'] ), $norm( gend_society_sp_member_types( $uid ) ) ) ) {
 		return false;
 	}
-	if ( 'profiles' === $scope && $aud['profileTypes'] && ! array_intersect( $aud['profileTypes'], gend_society_sp_member_types( (int) $id ) ) ) {
+	if ( 'profiles' === $scope && $aud['profileTypes'] && ! array_intersect( $norm( $aud['profileTypes'] ), $norm( gend_society_sp_member_types( (int) $id ) ) ) ) {
 		return false;
 	}
 	if ( 'groups' === $scope && $aud['groupTypes'] ) {
 		$types = function_exists( 'bp_groups_get_group_type' ) ? (array) bp_groups_get_group_type( $id, false ) : array();
-		if ( ! array_intersect( $aud['groupTypes'], $types ) ) {
+		if ( ! array_intersect( array_map( 'sanitize_key', $aud['groupTypes'] ), array_map( 'sanitize_key', array_map( 'strval', $types ) ) ) ) {
 			return false;
 		}
 	}
@@ -1042,7 +1066,8 @@ function gend_society_sp_menu( $scope ) {
 				'position'     => isset( $c['position'] ) && null !== $c['position'] ? (int) $c['position'] : ( isset( $defaults[ $slug ] ) ? $defaults[ $slug ] : 100 + $i ),
 				'custom'       => false,
 				'locked'       => $slug === $protected,
-				'hasPages'     => isset( $content[ $slug ] ),
+				// App tabs too: their page shows in place of the app (inc/group-app-pages.php). 2026-12-01.
+				'hasPages'     => isset( $content[ $slug ] ) || function_exists( 'gend_society_gap_is_app_tab' ),
 			);
 			++$i;
 		}
@@ -1552,6 +1577,8 @@ function gend_society_sp_rest_state( WP_REST_Request $req ) {
 				'features'    => (object) $features,
 			),
 			'sampleUrl'  => $sample,
+			// Group tabs with a built-in visitor page (signed out / signed-in non-members): tab slug => page key.
+			'visitorTabs' => 'groups' === $scope ? (object) apply_filters( 'gend_society_sp_visitor_tabs', array() ) : new stdClass(),
 			'photos'     => gend_society_sp_photos( $scope ),
 			'cardStats'  => gend_society_sp_card_stats( $scope ),
 			'notFound'   => 'profiles' === $scope ? gend_society_sp_not_found() : null,
@@ -1727,6 +1754,24 @@ function gend_society_sp_rest_action( WP_REST_Request $req ) {
 			$default = gend_society_sp_default_page( $scope, $slug );
 			$isdef   = ! empty( $body['asDefault'] ) && ! $default;
 			$content = $default ? $default->post_content : ( 'profiles' === $scope ? (string) apply_filters( 'gend_society_ps_default_tab_content', '<!-- wp:gend-society/profile-tab-content /-->', $slug ) : '' );
+			// A group app tab starts from what it shows today: its app section (a page replaces the tab's output). 2026-11-30.
+			if ( '' === $content && 'groups' === $scope && function_exists( 'gdc_gs_endpoints' ) && isset( gdc_gs_endpoints()[ $slug ] ) ) {
+				$content = '<!-- wp:gdc-blocks/endpoint-panel ' . wp_json_encode( array( 'slug' => $slug ) ) . ' /-->';
+			}
+			// A page for visitors starts from the built-in visitor page they see now (owner 2026-12-01).
+			$vtabs = 'groups' === $scope ? (array) apply_filters( 'gend_society_sp_visitor_tabs', array() ) : array();
+			if ( isset( $body['start'] ) && in_array( $body['start'], array( 'visitor-out', 'visitor-in' ), true ) && isset( $vtabs[ $slug ] ) ) {
+				$content = '<!-- wp:gend-society/live-group-visitor-page ' . wp_json_encode( array( 'atts' => array( 'tab' => $vtabs[ $slug ], 'as' => 'visitor-out' === $body['start'] ? 'out' : 'in' ) ) ) . ' /-->';
+				// Owner 2026-12-01: it starts as editable content (every heading, button and card its own part).
+				if ( function_exists( 'gend_society_mk_convert' ) ) {
+					$mk = gend_society_mk_convert( '<div data-gs-live-block="gend-society/live-group-visitor-page" data-gs-attrs=\'' . wp_json_encode( array( 'atts' => array( 'tab' => $vtabs[ $slug ], 'as' => 'visitor-out' === $body['start'] ? 'out' : 'in' ) ) ) . '\'></div>', 0 );
+					if ( ! is_wp_error( $mk ) && ! empty( $mk['html'] ) ) {
+						$content = "<!-- wp:html -->\n" . $mk['html'] . "\n<!-- /wp:html -->";
+					}
+				}
+			} elseif ( '' === $content && 'groups' === $scope && function_exists( 'gend_society_gap_is_app_tab' ) && gend_society_gap_is_app_tab( $slug ) ) {
+				$content = '<!-- wp:gend-society/live-group-tab-app ' . wp_json_encode( array( 'atts' => array( 'slug' => $slug ) ) ) . ' /-->';
+			}
 			$new     = wp_insert_post(
 				array(
 					'post_type'    => $sc['page_type'],
@@ -1971,7 +2016,7 @@ function gend_society_sp_rest_action( WP_REST_Request $req ) {
 
 		case 'photos':
 			if ( ! function_exists( 'gend_sn_update_option' ) ) {
-				return new WP_Error( 'gs_sp_photos', __( 'Default photos need Youzify.', 'gend-society' ), array( 'status' => 400 ) );
+				return new WP_Error( 'gs_sp_photos', __( 'Default photos are not available on this site.', 'gend-society' ), array( 'status' => 400 ) );
 			}
 			$part = isset( $body['part'] ) ? (string) $body['part'] : '';
 			if ( ! in_array( $part, array( 'avatar', 'cover' ), true ) ) {
@@ -2157,3 +2202,66 @@ function gend_society_sp_save_menu( $scope, $menu ) {
 	}
 	return rest_ensure_response( array( 'menu' => gend_society_sp_menu( $scope ) ) );
 }
+
+/* ── The activity feed in the builder canvas (owner 2026-12-01: "completely broken styling in the editor") ── */
+
+// The activity blocks draw social-network markup whose styles load only on community screens (and are scoped to
+// body.gend-bps): the builder canvas of a page with activity blocks loads them too.
+add_action(
+	'gend_builder_canvas_context',
+	static function ( $is_tpl, $post_id, $mode, $raw = '' ) {
+		$content = (string) $raw . ( $post_id ? (string) get_post_field( 'post_content', $post_id ) : '' );
+		if ( false === strpos( $content, 'gend-society/activity-' ) && false === strpos( $content, 'data-gs-live-block="gend-society/live-activity' ) ) {
+			return;
+		}
+		add_filter(
+			'body_class',
+			static function ( $classes ) {
+				$classes[] = 'gend-bps';
+				$classes[] = 'activity';
+				$classes[] = 'buddypress';
+				$classes[] = 'directory';
+				return $classes;
+			}
+		);
+		add_action(
+			'wp_enqueue_scripts',
+			static function () {
+				if ( ! defined( 'WP_PLUGIN_DIR' ) || ! is_dir( WP_PLUGIN_DIR . '/social-network/assets' ) ) {
+					return;
+				}
+				$dir = WP_PLUGIN_DIR . '/social-network/assets/';
+				$url = plugins_url( 'social-network/assets/' );
+				wp_enqueue_style( 'gend-bp-screens', $url . 'bp-screens.css', array(), (string) @filemtime( $dir . 'bp-screens.css' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+				wp_enqueue_style( 'gend-fontawesome', $url . 'vendor/fontawesome/css/all.min.css', array(), '6.5.1' );
+				wp_enqueue_style( 'gend-activity', $url . 'activity.css', array( 'gend-bp-screens', 'gend-fontawesome' ), (string) @filemtime( $dir . 'activity.css' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+				if ( file_exists( GEND_SOCIETY_DIR . 'assets/nice-select.css' ) ) {
+					wp_enqueue_style( 'gend-society-nice-select', GEND_SOCIETY_URL . 'assets/nice-select.css', array(), GEND_SOCIETY_VERSION );
+				}
+				// Underscore templates the feed's scripts fill (link previews…) stay hidden: no scripts run here.
+				wp_add_inline_style( 'gend-activity', '.gsb-editing [class*="youzify-lp-"],.gsb-editing .youzify-wall-link-preview,.gsb-editing .youzify-link-preview-container,.gsb-editing .lp-prepost-container{display:none!important}' );
+			},
+			30
+		);
+	},
+	10,
+	4
+);
+
+// The activity layout's canvas sits inside the activity page's own wrappers (#youzify > .youzify…), which its styles need.
+add_filter(
+	'gend_builder_canvas_frame',
+	static function ( $frame, $post ) {
+		if ( ! $post || 'gdc_bp_layout' !== $post->post_type || 'activity' !== (string) get_post_meta( $post->ID, '_gdc_layout_slug', true ) ) {
+			return $frame;
+		}
+		$before = is_array( $frame ) ? (string) $frame[0] : '';
+		$after  = is_array( $frame ) ? (string) $frame[1] : '';
+		return array(
+			$before . '<div id="youzify"><div id="youzify-bp" class="youzify youzify-page noLightbox youzify-horizontal-layout youzify-global-wall youzify-tabs-list-gradient youzify-purple-scheme youzify-page-btns-border-oval"><div class="youzify-content">',
+			'</div></div></div>' . $after,
+		);
+	},
+	20,
+	2
+);

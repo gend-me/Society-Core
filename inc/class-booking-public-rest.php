@@ -1044,7 +1044,7 @@ class Gend_GS_Booking_Public_REST {
         return array(
             'privacy'  => in_array( ( $vis['privacy'] ?? 'private' ), array( 'private', 'link', 'public' ), true ) ? $vis['privacy'] : 'private',
             'detail'   => in_array( ( $vis['detail']  ?? 'busy' ),    array( 'full', 'busy' ), true )              ? $vis['detail']  : 'busy',
-            'sources'  => array( 'projects' => true, 'campaigns' => true, 'meetings' => true ),
+            'sources'  => array( 'projects' => true, 'campaigns' => true, 'meetings' => true, 'events' => true ),
             'identity' => array( 'name' => true, 'avatar' => true, 'bio' => false, 'timezone' => true ),
         );
     }
@@ -1079,6 +1079,13 @@ class Gend_GS_Booking_Public_REST {
                 continue;
             }
         }
+        // Native personal events — as seen by SOMEONE ELSE (private events come back as "Busy").
+        if ( class_exists( 'Gend_GS_Calendar_Source_Native' ) ) {
+            try {
+                $nat = new Gend_GS_Calendar_Source_Native();
+                if ( $nat->is_available() ) { $events = array_merge( $events, $nat->read_events( $host_user_id, $from_mysql, $to_mysql, true ) ); }
+            } catch ( \Throwable $e ) { error_log( '[gs_cal_public] native adapter threw: ' . $e->getMessage() ); }
+        }
         return $events;
     }
 
@@ -1099,6 +1106,7 @@ class Gend_GS_Booking_Public_REST {
             case 'pm':  return 'projects';
             case 'bm':  return 'campaigns';
             case 'mtg': return 'meetings';
+            case 'ev':  return 'events';
             default:    return null;
         }
     }
@@ -1198,6 +1206,21 @@ class Gend_GS_Booking_Public_REST {
                 if ( $mtg->is_available() ) {
                     foreach ( (array) $mtg->events( $host_user_id, $from_utc_iso, $to_utc_iso ) as $ev ) {
                         if ( ! empty( $ev['busy'] ) && isset( $ev['start'], $ev['end'] ) ) {
+                            $busy_intervals[] = array( 'start' => $ev['start'], 'end' => $ev['end'] );
+                        }
+                    }
+                }
+            } catch ( \Throwable $e ) { /* Pitfall 4 */ }
+        }
+        // Native personal events block booking slots too (timed ones; all-day events don't wipe out the whole day).
+        if ( class_exists( 'Gend_GS_Calendar_Source_Native' ) ) {
+            try {
+                $nat = new Gend_GS_Calendar_Source_Native();
+                if ( $nat->is_available() ) {
+                    $f_my = str_replace( array( 'T', 'Z' ), array( ' ', '' ), $from_utc_iso );
+                    $t_my = str_replace( array( 'T', 'Z' ), array( ' ', '' ), $to_utc_iso );
+                    foreach ( (array) $nat->read_events( $host_user_id, $f_my, $t_my ) as $ev ) {
+                        if ( ! empty( $ev['busy'] ) && empty( $ev['all_day'] ) && isset( $ev['start'], $ev['end'] ) ) {
                             $busy_intervals[] = array( 'start' => $ev['start'], 'end' => $ev['end'] );
                         }
                     }

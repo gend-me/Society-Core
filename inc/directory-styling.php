@@ -495,7 +495,7 @@ function gend_society_ds_block_group_about() {
  */
 function gend_society_ds_block_original_sidebar() {
 	if ( ! function_exists( 'gend_sn_groups_sidebar' ) || ! function_exists( 'bp_is_group' ) || ! bp_is_group() ) {
-		return '<div class="gdc-ps-placeholder"><strong>' . esc_html__( 'Current group sidebar', 'gend-society' ) . '</strong><span>' . esc_html__( 'Youzify’s group sidebar widgets, as they are today.', 'gend-society' ) . '</span></div>';
+		return '<div class="gdc-ps-placeholder"><strong>' . esc_html__( 'Current group sidebar', 'gend-society' ) . '</strong><span>' . esc_html__( 'The standard group sidebar widgets, as they are today.', 'gend-society' ) . '</span></div>';
 	}
 	ob_start();
 	gend_sn_groups_sidebar();
@@ -609,6 +609,12 @@ function gend_society_ds_block_members( $attrs ) {
 	if ( '' !== $type && isset( $types[ $type ] ) ) {
 		$args['member_type'] = $type;
 	}
+	// 2026-11-16: on a web app only its own members are listed (this query does not pass through the
+	// bp_has_members filter that scopes BuddyPress's own loop).
+	if ( function_exists( 'gend_society_sb_scoped' ) && gend_society_sb_scoped() && function_exists( 'gend_society_sb_member_ids' ) ) {
+		$own             = array_values( array_filter( array_map( 'intval', (array) gend_society_sb_member_ids() ) ) );
+		$args['include'] = $own ? $own : array( 0 );
+	}
 	$q     = new BP_User_Query( $args );
 	$cards = '';
 	foreach ( (array) $q->results as $user ) {
@@ -678,6 +684,10 @@ function gend_society_ds_block_groups( $attrs ) {
 	if ( '' !== $type && isset( $types[ $type ] ) ) {
 		$args['group_type'] = $type;
 	}
+	// 2026-11-16: on a web app only its own groups are listed (same scope as BuddyPress's own loop there).
+	if ( function_exists( 'gend_society_sb_scoped' ) && gend_society_sb_scoped() && function_exists( 'gend_society_sb_groups_clause' ) ) {
+		$args['meta_query'] = gend_society_sb_groups_clause(); // phpcs:ignore WordPress.DB.SlowDBQuery
+	}
 	$res   = BP_Groups_Group::get( $args );
 	$cards = '';
 	foreach ( (array) $res['groups'] as $group ) {
@@ -718,7 +728,9 @@ function gend_society_ds_styles() {
 	$slug    = gend_society_ds_current_slug();
 	$sidebar = function_exists( 'bp_is_group' ) && bp_is_group() && apply_filters( 'gend_society_sp_sidebar_layout', gend_society_ds_layout( 'group-sidebar' ), 'groups' );
 	$sidebar = $sidebar || ( function_exists( 'bp_is_user' ) && bp_is_user() && function_exists( 'gend_society_sp_current' ) && gend_society_sp_current() && in_array( gend_society_sp_current()['layout'], array( 'left', 'right' ), true ) );
-	if ( ! $sidebar && ( '' === $slug || ! gend_society_ds_layout( $slug ) ) ) {
+	// GenD Builder canvas drawing a layout (owner 2026-11-30: the directory editor showed bare HTML). The canvas checks its own nonce.
+	$gsb_layout = ! empty( $_REQUEST['gsb_canvas'] ) && 'gdc_bp_layout' === get_post_type( absint( $_REQUEST['gsb_canvas'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+	if ( ! $gsb_layout && ! $sidebar && ( '' === $slug || ! gend_society_ds_layout( $slug ) ) ) {
 		return; // Only pages that use a published layout need these styles.
 	}
 	wp_register_style( 'gend-society-directory-blocks', false, array(), GEND_SOCIETY_VERSION );
@@ -745,7 +757,7 @@ function gend_society_ds_editor_styles() {
  */
 function gend_society_ds_css() {
 	// The GenD skin paints BuddyPress pages dark: light text by default (block colour settings still win).
-	return '.gdc-bp-layout{max-width:1280px;margin:0 auto;padding:40px 24px 80px;color:#e8edf5}'
+	return '.gdc-bp-layout{max-width:1280px;margin:0 auto;padding:40px 24px 80px;color:var(--wp--preset--color--contrast,#e8edf5)}'
 		. '.gdc-bp-layout :where(h1,h2,h3,h4,h5,h6,a){color:inherit}'
 		. '.gdc-dir{display:flex;flex-direction:column;gap:20px}'
 		. '.gdc-dir-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:0}'
@@ -761,19 +773,19 @@ function gend_society_ds_css() {
 		. '.gdc-dir--groups .gdc-dir-avatar img{border-radius:18px}'
 		. '.gdc-dir-name{font-weight:700;font-size:1.05em;text-decoration:none;color:inherit}'
 		. '.gdc-dir-badge{display:inline-block;padding:2px 10px;border-radius:99px;border:1px solid currentColor;font-size:.72em;letter-spacing:.08em;text-transform:uppercase}'
-		. '.gdc-dir-meta{opacity:.7;font-size:.85em}'
+		. '.gdc-dir-meta{opacity:.8;font-size:.85em}'
 		. '.gdc-dir-desc{margin:0;opacity:.8;font-size:.9em;line-height:1.45}'
 		. '.gdc-dir-action{margin-top:auto;padding-top:6px}'
 		. '.gdc-dir-action a,.gdc-dir-action button{display:inline-block;padding:8px 16px;border-radius:99px;border:1px solid currentColor;background:transparent;color:inherit;text-decoration:none;font:inherit;font-size:.85em;cursor:pointer}'
 		. '.gdc-dir-pager{display:flex;justify-content:center;align-items:center;gap:16px}'
 		. '.gdc-dir-pager a{text-decoration:none}'
 		. '.gdc-dir-empty{opacity:.7}'
-		. '.gdc-bp-sidebar{display:flex;flex-direction:column;gap:16px;color:#e8edf5}'
+		. '.gdc-bp-sidebar{display:flex;flex-direction:column;gap:16px;color:var(--wp--preset--color--contrast,#e8edf5)}'
 		. '.gdc-gsb{padding:18px;border-radius:14px;border:1px solid rgba(127,127,127,.22);background:rgba(127,127,127,.06)}'
 		. '.gdc-gsb-title{margin:0 0 12px!important;font-size:1em!important;letter-spacing:.04em}'
 		. '.gdc-gsb ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}'
 		. '.gdc-gsb--members a{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}'
 		. '.gdc-gsb--members img{width:36px;height:36px;border-radius:50%;object-fit:cover}'
 		. '.gdc-gsb-desc{opacity:.85;font-size:.92em;margin-bottom:10px}'
-		. '.gdc-gsb-meta li{opacity:.7;font-size:.85em}';
+		. '.gdc-gsb-meta li{opacity:.8;font-size:.85em}';
 }

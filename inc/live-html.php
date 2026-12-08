@@ -242,7 +242,13 @@ function gend_society_lh_context( $post_id = 0 ) {
 	if ( $gid ) {
 		$ctx = array_merge( $ctx, gend_society_lh_group_context( $gid ) );
 	}
-	return array_merge( $ctx, gend_society_lh_member_context( gend_society_lh_member_id() ) );
+	/**
+	 * Token values for this render (inc/make-editable.php adds sign-in links and fresh security codes).
+	 *
+	 * @param array $ctx     Values.
+	 * @param int   $post_id Template being previewed.
+	 */
+	return (array) apply_filters( 'gend_society_lh_context', array_merge( $ctx, gend_society_lh_member_context( gend_society_lh_member_id() ) ), $post_id );
 }
 
 /**

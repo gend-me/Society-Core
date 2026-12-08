@@ -222,6 +222,7 @@ add_action( 'template_redirect', function () {
         'crop'    => wp_create_nonce( 'bp_avatar_cropstore' ),
         'delAv'   => wp_create_nonce( 'bp_delete_avatar_link' ),
         'delCov'  => wp_create_nonce( 'bp_delete_cover_image' ),
+        'cover'   => $cover['url'],
         'frames'  => array(
             'privacy' => add_query_arg( $frame_qs, $base . 'privacy-data/' ),
             'blocked' => add_query_arg( $frame_qs, $base . 'blocked-members/' ),
@@ -244,6 +245,7 @@ add_action( 'template_redirect', function () {
 <meta name="robots" content="noindex">
 <title><?php esc_html_e( 'Profile settings', 'gend-society' ); ?></title>
 <style><?php echo gend_society_settings_css(); // phpcs:ignore WordPress.Security.EscapeOutput ?></style>
+<?php if ( function_exists( 'gend_society_media_editor_tags' ) ) echo gend_society_media_editor_tags(); // phpcs:ignore WordPress.Security.EscapeOutput -- shared photo/cover editor ?>
 </head>
 <body class="gset">
 <div class="shell">
@@ -275,7 +277,7 @@ add_action( 'template_redirect', function () {
           </div>
           <div class="who__txt">
             <strong id="who-name"><?php echo esc_html( $user->display_name ); ?></strong>
-            <span><?php esc_html_e( 'You can drag and zoom to frame it after choosing. JPG, PNG or GIF.', 'gend-society' ); ?></span>
+            <span><?php esc_html_e( 'Use the camera to reposition, filter or replace your photo. Best as a square, at least 600 × 600 px.', 'gend-society' ); ?></span>
             <button type="button" class="lnk" id="av-del"<?php echo $has_avatar ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove photo', 'gend-society' ); ?></button>
           </div>
         </div>
@@ -720,8 +722,21 @@ function gend_society_settings_js() {
   function bust(u) { return u + (u.indexOf('?') < 0 ? '?' : '&') + 'v=' + Date.now(); }
 
   var avBusy = $('#av-busy'), covBusy = $('#cover-busy');
-  $('#av-pick').addEventListener('click', function () { $('#av-file').click(); });
-  $('#cover-pick').addEventListener('click', function () { $('#cover-file').click(); });
+  var ME = function () { return window.gdcMediaEditor; }, MI = function (k) { return (window.gdcMediaEditorI18n || {})[k] || ''; };
+  function blobQ(c, q) { return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error('Could not prepare the image.')); }, 'image/jpeg', q || .9); }); }
+  $('#av-pick').addEventListener('click', function () {
+    if (!ME()) { $('#av-file').click(); return; }
+    var im = $('#av-img');
+    ME().open({ kind: 'avatar', title: MI('avatarTitle'), rec: MI('avatarRec'), current: im.currentSrc || im.src,
+      outW: 640, outH: 640, recW: 600, recH: 600, maxBytes: 5 * 1048576,
+      save: function (out, q) { return blobQ(out, q).then(avUp); } });
+  });
+  $('#cover-pick').addEventListener('click', function () {
+    if (!ME()) { $('#cover-file').click(); return; }
+    ME().open({ kind: 'cover', title: MI('coverTitle'), rec: MI('coverRec'), current: C.cover || '',
+      outW: 1920, outH: 1080, recW: 1920, recH: 1080, maxBytes: 10 * 1048576,
+      save: function (out, q) { return blobQ(out, q).then(covUp); } });
+  });
 
   $('#av-file').addEventListener('change', function () {
     var f = this.files[0]; this.value = ''; if (!f) return;
@@ -734,6 +749,9 @@ function gend_society_settings_js() {
     }).catch(function (e) { avBusy.hidden = true; toast(e.message || 'Upload failed.', true); });
   });
   function av(blob) {
+    return avUp(blob).catch(function (e) { toast(e.message || 'Upload failed.', true); }).then(function () { avBusy.hidden = true; });
+  }
+  function avUp(blob) {
     return Promise.resolve().then(function () {
       var fd = new FormData(); fd.append('action', 'bp_avatar_upload'); params(fd); fd.append('file', blob, 'avatar.jpg');
       return post(fd);
@@ -747,7 +765,7 @@ function gend_society_settings_js() {
     }).then(function (j) {
       if (!j || !j.success) throw new Error('Could not save the photo.');
       $('#av-img').src = bust(j.data.avatar); $('#av-del').hidden = false; toast('Profile photo updated.'); tell();
-    }).catch(function (e) { toast(e.message || 'Upload failed.', true); }).then(function () { avBusy.hidden = true; });
+    });
   }
   $('#av-del').addEventListener('click', function () {
     avBusy.hidden = false;
@@ -769,9 +787,14 @@ function gend_society_settings_js() {
       return post(fd).then(cov);
     }).catch(function (e) { toast(e.message || 'Upload failed.', true); }).then(function () { covBusy.hidden = true; });
   });
+  function covUp(blob) {
+    var fd = new FormData(); fd.append('action', 'bp_cover_image_upload'); params(fd); fd.append('file', blob, 'cover.jpg');
+    return post(fd).then(cov);
+  }
   function cov(j) {
     return Promise.resolve(j).then(function (j) {
       if (!j || !j.success) throw new Error(msgOf(j, 'Upload failed.'));
+      C.cover = j.data.url;
       $('#cover').style.backgroundImage = 'url("' + bust(j.data.url) + '")'; $('#cover-del').hidden = false; toast('Cover image updated.'); tell();
     });
   }
@@ -780,6 +803,7 @@ function gend_society_settings_js() {
     var fd = new FormData(); fd.append('action', 'bp_cover_image_delete'); fd.append('nonce', C.delCov); fd.append('object', 'user'); fd.append('item_id', C.uid);
     post(fd).then(function (j) {
       if (!j || !j.success) throw new Error('Could not remove the cover.');
+      C.cover = j.data && j.data.reset_url ? j.data.reset_url : '';
       $('#cover').style.backgroundImage = j.data && j.data.reset_url ? 'url("' + j.data.reset_url + '")' : ''; $('#cover-del').hidden = true; toast('Cover image removed.'); tell();
     }).catch(function (e) { toast(e.message, true); }).then(function () { covBusy.hidden = true; });
   });

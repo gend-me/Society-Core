@@ -18,12 +18,24 @@ const GEND_SOCIETY_LIVE_TYPES = array(
 	'tasks'        => 'Open tasks, soonest due first, with overdue ones marked (team)',
 	'pipeline'     => 'Proposals by stage: draft, sent, viewed, agreed (team)',
 	'community'    => 'Members, new members, activity and groups, once the community is on (team)',
+	'revenue_by_product' => 'Revenue per product, with quantity and share of sales (team)',
+	'customers'    => 'New and returning customers, and how many bought more than once (team)',
+	'refunds'      => 'Refunds: amount, count and share of sales, with the latest ones and their reasons (team)',
+	'proposals'    => 'What proposals are worth at each stage: draft, sent, viewed, agreed (team)',
+	'workload'     => 'Open and overdue tasks per person (team)',
+	'commissions'  => 'Referral commissions: earned, not paid yet, and the top referrers (team)',
+	'rewards'      => 'Points given and spent, with a trend and the reasons (team)',
+	'funnel'       => 'Visitors, enquiries and sales, with the share of visitors at each step (team)',
 	'my_orders'    => "The viewer's own recent orders (customers)",
 	'my_projects'  => "The viewer's own deliveries and where each one is (customers)",
 );
 
 add_shortcode( 'gs_live', 'gend_society_live_shortcode' );
 function gend_society_live_shortcode( $atts ) {
+	// A period, comparison, view or refresh, or one of the newer types: inc/live-widgets-pro.php.
+	if ( function_exists( 'gend_society_live_pro_wants' ) && gend_society_live_pro_wants( (array) $atts ) ) {
+		return gend_society_live_pro_shortcode( (array) $atts );
+	}
 	$a    = shortcode_atts( array( 'type' => '', 'days' => 30, 'title' => '' ), $atts, 'gs_live' );
 	$type = sanitize_key( (string) $a['type'] );
 	if ( ! isset( GEND_SOCIETY_LIVE_TYPES[ $type ] ) ) {
@@ -31,6 +43,9 @@ function gend_society_live_shortcode( $atts ) {
 	}
 	$mine = 0 === strpos( $type, 'my_' );
 	if ( $mine ? ! is_user_logged_in() : ! gend_society_live_is_team() ) {
+		return '';
+	}
+	if ( ! function_exists( 'gend_society_live_' . $type ) ) {
 		return '';
 	}
 	$body = call_user_func( 'gend_society_live_' . $type, max( 7, min( 365, (int) $a['days'] ) ) );
@@ -349,8 +364,14 @@ function gend_society_live_community( $days ) {
 			$new   = new WP_User_Query( array( 'blog_id' => get_current_blog_id(), 'number' => 1, 'fields' => 'ID', 'count_total' => true, 'date_query' => array( array( 'after' => $since, 'column' => 'user_registered' ) ) ) );
 			$out   = array( 'members' => (int) $q->get_total(), 'new' => (int) $new->get_total(), 'activity' => -1, 'groups' => -1 );
 			if ( bp_is_active( 'activity' ) ) {
-				$t               = buddypress()->activity->table_name;
-				$out['activity'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t} WHERE date_recorded >= %s AND is_spam = 0", $since ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- BuddyPress table name
+				$t = buddypress()->activity->table_name;
+				if ( function_exists( 'gend_society_sb_scoped' ) && gend_society_sb_scoped() ) {
+					// 2026-11-16: activity is shared across the network; a web app counts its own posts only.
+					$m               = buddypress()->activity->table_name_meta;
+					$out['activity'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT a.id) FROM {$t} a INNER JOIN {$m} m ON m.activity_id = a.id AND m.meta_key = '_gend_site_blog' AND m.meta_value = %s WHERE a.date_recorded >= %s AND a.is_spam = 0", (string) get_current_blog_id(), $since ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- BuddyPress table names
+				} else {
+					$out['activity'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t} WHERE date_recorded >= %s AND is_spam = 0", $since ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- BuddyPress table name
+				}
 			}
 			// Groups are shared across the network: count this site's own.
 			if ( function_exists( 'gend_society_ch_group_count' ) ) {

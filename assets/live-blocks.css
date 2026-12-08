@@ -1,0 +1,123 @@
+/* GenD Society - live blocks (inc/live-blocks.php).
+   The GenD look for live-data blocks: headings, empty states, and the plain points
+   features (balances, ranks, history, transfers, leaderboard, badges, charts) as
+   cards, tables and forms in the site's brand colours. Only those blocks are styled
+   (.gs-live-plain; the designed dashboards keep their own look); the same features placed as shortcodes keep their old look.
+   A block's own Style settings (background, text, border, radius) win: they are inline. */
+
+.gs-live-block {
+	--gl-accent: var(--wp--preset--color--brand-primary, #b608c9);
+	--gl-highlight: var(--wp--preset--color--brand-secondary, #22d3ee);
+	--gl-ink: var(--wp--preset--color--contrast, #e8edf5);
+	--gl-surface: color-mix(in srgb, var(--gl-ink) 5%, transparent);
+	--gl-border: color-mix(in srgb, var(--gl-ink) 14%, transparent);
+	--gl-muted: color-mix(in srgb, var(--gl-ink) 62%, transparent);
+	--gl-radius: 16px;
+	box-sizing: border-box;
+}
+.gs-live-heading { margin: 0 0 .75em; }
+.gs-live-empty { margin: 0; padding: 1.25em; border: 1px dashed var(--gl-border, currentColor); border-radius: 12px; color: var(--gl-muted, inherit); text-align: center; }
+.gs-live-note { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: rgba(255, 200, 0, .12); font-size: 13px; }
+
+/* Cards: every small points feature sits on a card. */
+.gs-live-block:is(.gs-live-balance-card, .gs-live-converted-balance, .gs-live-total-balance, .gs-live-leaderboard-position, .gs-live-my-rank, .gs-live-my-ranks, .gs-live-ranks-list, .gs-live-rank-progress, .gs-live-my-badges, .gs-live-badges, .gs-live-badges-list, .gs-live-leaderboard, .gs-live-points-history, .gs-live-transfer-points, .gs-live-quick-send, .gs-live-redeem-coupon, .gs-live-reward-trigger, .gs-live-point-exchange, .gs-live-referral-stats, .gs-live-chart-circulation, .gs-live-chart-gain-loss, .gs-live-chart-top-balances, .gs-live-chart-balance-history, .gs-live-task-credit-rate) {
+	padding: clamp(16px, 2.2vw, 24px);
+	border: 1px solid var(--gl-border);
+	border-radius: var(--gl-radius);
+	background: var(--gl-surface);
+	color: var(--gl-ink);
+}
+
+/* Big numbers: balances, positions, ranks. */
+.gs-live-block:is(.gs-live-balance-card, .gs-live-converted-balance, .gs-live-total-balance, .gs-live-leaderboard-position, .gs-live-task-credit-rate) {
+	font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -.01em;
+	font-variant-numeric: tabular-nums;
+	color: var(--gl-highlight);
+}
+.gs-live-block:is(.gs-live-balance-card, .gs-live-converted-balance, .gs-live-total-balance, .gs-live-leaderboard-position, .gs-live-task-credit-rate) .gs-live-heading {
+	font-size: .8125rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gl-muted); margin-bottom: .5em;
+}
+.gs-live-plain:is(.gs-live-my-rank, .gs-live-my-ranks) .mycred-my-rank { display: inline-flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 700; color: var(--gl-highlight); }
+.gs-live-plain.gs-live-my-ranks .mycred-all-my-ranks { display: flex; flex-wrap: wrap; gap: 10px; }
+.gs-live-plain .mycred-rank-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.gs-live-plain .mycred-rank-list > * { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 12px; background: var(--gl-surface); border: 1px solid var(--gl-border); }
+
+/* Tables: history, point lists. */
+.gs-live-plain table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .9375rem; }
+.gs-live-plain :is(th, td) { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--gl-border); vertical-align: middle; }
+.gs-live-plain th { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--gl-muted); }
+.gs-live-plain tbody tr:last-child td { border-bottom: 0; }
+.gs-live-plain .table-responsive { overflow-x: auto; }
+.gs-live-plain .pagination { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; padding: 0; list-style: none; }
+.gs-live-plain .pagination :is(a, span) { display: inline-flex; min-width: 34px; height: 34px; align-items: center; justify-content: center; padding: 0 10px; border-radius: 10px; border: 1px solid var(--gl-border); color: inherit; text-decoration: none; }
+.gs-live-plain .pagination .active :is(a, span), .gs-live-plain .pagination :is(a, span):hover { background: var(--gl-accent); border-color: var(--gl-accent); color: #fff; }
+
+/* Forms: transfer, coupon, send. */
+.gs-live-plain :is(input[type="text"], input[type="number"], input[type="email"], input:not([type]), select, textarea, .form-control) {
+	width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 14px; border-radius: 12px;
+	border: 1px solid var(--gl-border); background: color-mix(in srgb, var(--gl-ink) 4%, transparent); color: inherit; font: inherit;
+}
+.gs-live-plain :is(.form-group, .form-inline) { display: grid; gap: 6px; margin: 0 0 12px; }
+.gs-live-plain .form-inline { grid-auto-flow: column; grid-template-columns: 1fr auto; align-items: end; }
+.gs-live-plain label { font-size: .8125rem; font-weight: 600; color: var(--gl-muted); }
+.gs-live-plain :is(button, .button, .btn, input[type="submit"]) {
+	display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px;
+	border-radius: 999px; border: 1px solid var(--gl-accent); background: var(--gl-accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+}
+.gs-live-plain .mycred-transfer-form .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0; }
+.gs-live-plain .mycred-transfer-form [class*="col-"] { width: auto; max-width: none; padding: 0; float: none; }
+
+/* Leaderboard: one row per member. */
+.gs-live-plain .myCRED-leaderboard { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.gs-live-plain .youzify-leaderboard-item { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--gl-border); background: color-mix(in srgb, var(--gl-ink) 3%, transparent); }
+.gs-live-plain .youzify-leaderboard-avatar img { width: 40px; height: 40px; border-radius: 50%; display: block; }
+.gs-live-plain .youzify-leaderboard-position { min-width: 2.25em; font-weight: 700; color: var(--gl-muted); }
+.gs-live-plain .youzify-leaderboard-content { display: flex; flex: 1; justify-content: space-between; align-items: center; gap: 12px; }
+.gs-live-plain .youzify-leaderboard-username { font-weight: 600; color: inherit; text-decoration: none; }
+.gs-live-plain .youzify-leaderboard-points { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--gl-highlight); }
+
+/* Badges: a grid of cards. */
+.gs-live-plain .mycred-users-badges { display: flex; flex-wrap: wrap; gap: 10px; }
+.gs-live-plain .mycred-users-badges img { width: 56px; height: 56px; object-fit: contain; }
+.gs-live-plain.gs-live-badges .the-badge { display: grid; grid-template-columns: 72px 1fr; gap: 6px 16px; padding: 14px 0; border-bottom: 1px solid var(--gl-border); margin: 0; }
+.gs-live-plain.gs-live-badges .the-badge:last-child { border-bottom: 0; }
+.gs-live-plain.gs-live-badges .badge-title { font-size: 1.0625rem; font-weight: 700; margin: 0; }
+.gs-live-plain :is(.badge-requirements, .mycred-badge-requirement-list, .users-with-badge) { font-size: .875rem; color: var(--gl-muted); }
+.gs-live-plain .mycred-badge-image, .gs-live-plain .badge-images img { max-width: 64px; height: auto; }
+.gs-live-plain .mycred-badges-list-panel:not(.active) { display: none; }
+.gs-live-plain .mycred-badges-list-panel.active { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.gs-live-plain .mycred-badges-list-item { padding: 16px; border-radius: 14px; border: 1px solid var(--gl-border); background: color-mix(in srgb, var(--gl-ink) 3%, transparent); }
+.gs-live-plain .mycred-badges-list-item.not-earned { opacity: .7; }
+.gs-live-plain .mycred-badges-list-item h3 { font-size: 1rem; margin: 8px 0 0; }
+.gs-live-plain .mycred-badges-list-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
+.gs-live-plain .mycred-badges-list-tabs > li { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--gl-border); cursor: pointer; }
+.gs-live-plain .mycred-badges-list-tabs > li.active { background: var(--gl-accent); border-color: var(--gl-accent); color: #fff; }
+.gs-live-plain .mycred-search-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.gs-live-plain .mycred-search-bar button:not(.active) { background: transparent; color: inherit; border-color: var(--gl-border); }
+
+/* Charts fill their card. */
+.gs-live-plain .mycred-chart-container { position: relative; width: 100%; min-height: 240px; }
+.gs-live-plain .mycred-chart-canvas { width: 100% !important; }
+
+/* Header & footer parts (inc/live-blocks-site.php). They sit inline in a header row. */
+.gs-live-block:is(.gs-live-cart-button, .gs-live-account-button, .gs-live-wallet-chip, .gs-live-notifications-bell) { display: inline-flex; align-items: center; width: auto; }
+.gs-live-cart, .gs-live-bell { position: relative; display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+.gs-live-cart .gs-mini-cart-count, .gs-live-bell__count {
+	position: absolute; top: -6px; right: -8px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
+	display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
+	background: var(--wp--preset--color--brand-primary, #b608c9); color: #fff; font-size: 11px; font-weight: 700; line-height: 1;
+}
+.gs-live-cart__label { font-weight: 600; }
+.gs-live-account.is-member { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 600; }
+.gs-live-account__photo { border-radius: 50%; display: block; }
+.gs-live-chip { display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); background: color-mix(in srgb, currentColor 6%, transparent); white-space: nowrap; }
+.gs-live-chip__label { font-size: .75rem; opacity: .7; }
+.gs-live-chip__value { font-variant-numeric: tabular-nums; }
+.gs-live-extend { display: contents; }
+
+/* Profile block placeholders (a widget a member has not filled in...): a card, also in the builder canvas. */
+.gdc-ps-placeholder { display: flex; flex-direction: column; gap: 4px; padding: 20px; margin: 0 0 12px; border: 1px dashed rgba(127, 127, 127, .55); border-radius: 12px; text-align: center; font-family: system-ui, sans-serif; }
+.gdc-ps-placeholder span { opacity: .7; font-size: 13px; }

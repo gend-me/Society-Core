@@ -418,6 +418,7 @@ class Gend_GS_Availability_REST {
             'projects'  => array_key_exists( 'projects',  $sources_raw ) ? (bool) $sources_raw['projects']  : true,
             'campaigns' => array_key_exists( 'campaigns', $sources_raw ) ? (bool) $sources_raw['campaigns'] : true,
             'meetings'  => array_key_exists( 'meetings',  $sources_raw ) ? (bool) $sources_raw['meetings']  : true,
+            'events'    => array_key_exists( 'events',    $sources_raw ) ? (bool) $sources_raw['events']    : true,
         );
 
         // identity booleans — name/avatar/timezone default true, bio default false.

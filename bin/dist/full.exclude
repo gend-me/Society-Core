@@ -105,3 +105,11 @@ phpcs.xml*
 # allow-unreferenced: assets/runtime/tpl/steps.css
 # allow-unreferenced: assets/runtime/tpl/text.css
 # allow-unreferenced: assets/runtime/tpl/live.css
+
+# Design Studio promo images, used by the leo plugin's media studio (assets/studio) and the gend-member-media mu-plugin
+# allow-unreferenced: assets/design-studio-cta.webp
+# allow-unreferenced: assets/studio-cta-audio.webp
+# allow-unreferenced: assets/studio-cta-characters.webp
+# allow-unreferenced: assets/studio-cta-image.webp
+# allow-unreferenced: assets/studio-cta-slides.webp
+# allow-unreferenced: assets/studio-cta-video.webp

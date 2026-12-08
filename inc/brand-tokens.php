@@ -154,11 +154,93 @@ function gend_society_bt_clean_style_tokens( array $tokens ) {
 			$clean[ $key ] = $tokens[ $key ];
 		}
 	}
+	// The design DNA: an array of allowed keys and values only. An array that cleans to nothing clears a saved DNA.
+	if ( isset( $tokens['dna'] ) && ( is_array( $tokens['dna'] ) || is_object( $tokens['dna'] ) ) ) {
+		$clean['dna'] = gend_society_bt_clean_dna( (array) $tokens['dna'] );
+	}
 	return $clean;
 }
 
 function gend_society_bt_style_tokens() {
 	return gend_society_bt_clean_style_tokens( (array) get_option( 'gend_society_style_tokens', array() ) );
+}
+
+/**
+ * The design DNA: a web app's visual personality, one value per key. The first value of each key is the look a site
+ * has without a DNA. Colours and fonts are not part of it: they come from the brand.
+ *
+ * @return array[] Key => allowed values.
+ */
+function gend_society_bt_dna_values() {
+	return array(
+		'hero'     => array( 'split', 'centered', 'fullbleed', 'stack', 'form' ),
+		'density'  => array( 'regular', 'compact', 'airy' ),
+		'shape'    => array( 'soft', 'sharp', 'round', 'pill' ),
+		'cards'    => array( 'glass', 'outline', 'flat', 'elevated' ),
+		'grid'     => array( 'even', 'bento', 'offset' ),
+		'divider'  => array( 'none', 'line', 'wave', 'angle' ),
+		'motion'   => array( 'subtle', 'none', 'lively' ),
+		'imagery'  => array( 'plain', 'rounded', 'framed', 'duotone' ),
+		'headings' => array( 'display', 'classic', 'caps' ),
+		'rhythm'   => array( 'clear', 'alternate', 'bands' ),
+	);
+}
+
+/**
+ * A DNA with only the allowed keys and values; anything else is dropped.
+ *
+ * @param array $dna Raw DNA.
+ * @return array
+ */
+function gend_society_bt_clean_dna( array $dna ) {
+	$clean = array();
+	foreach ( gend_society_bt_dna_values() as $key => $values ) {
+		if ( isset( $dna[ $key ] ) && is_string( $dna[ $key ] ) && in_array( $dna[ $key ], $values, true ) ) {
+			$clean[ $key ] = $dna[ $key ];
+		}
+	}
+	return $clean;
+}
+
+/**
+ * The saved DNA, cleaned. Keys that aren't set are absent.
+ *
+ * @return array
+ */
+function gend_society_bt_dna() {
+	$tokens = gend_society_bt_style_tokens();
+	return isset( $tokens['dna'] ) && is_array( $tokens['dna'] ) ? $tokens['dna'] : array();
+}
+
+/**
+ * One class per saved key, gs-dna-<key>-<value>, space separated; '' without a DNA.
+ *
+ * @return string
+ */
+function gend_society_bt_dna_classes() {
+	$classes = array();
+	foreach ( gend_society_bt_dna() as $key => $value ) {
+		$classes[] = sanitize_html_class( 'gs-dna-' . $key . '-' . $value );
+	}
+	return implode( ' ', $classes );
+}
+
+add_filter( 'body_class', 'gend_society_bt_dna_body_class' );
+/**
+ * The front end's body carries the DNA's classes, plus gs-dna, only when a DNA is saved: built pages follow them.
+ *
+ * @param string[] $classes Body classes.
+ * @return string[]
+ */
+function gend_society_bt_dna_body_class( $classes ) {
+	if ( is_admin() ) {
+		return $classes;
+	}
+	$dna = gend_society_bt_dna_classes();
+	if ( '' === $dna ) {
+		return $classes;
+	}
+	return array_merge( (array) $classes, array( 'gs-dna' ), explode( ' ', $dna ) );
 }
 
 /**
@@ -183,6 +265,10 @@ function gend_society_bt_enqueue_built_pages() {
 	wp_enqueue_script( 'gend-society-built-pages', GEND_SOCIETY_URL . 'assets/built-pages.js', array(), GEND_SOCIETY_VERSION . '.' . filemtime( GEND_SOCIETY_DIR . 'assets/built-pages.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	$vars = '';
 	foreach ( gend_society_bt_style_tokens() as $key => $value ) {
+		// The DNA is an array of classes, not a variable.
+		if ( ! is_string( $value ) ) {
+			continue;
+		}
 		$vars .= '--wp--custom--gs--' . _wp_to_kebab_case( $key ) . ':' . $value . ';';
 	}
 	if ( '' !== $vars ) {

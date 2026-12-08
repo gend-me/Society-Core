@@ -198,11 +198,11 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
         public function __construct() {
             parent::init( array(
                 'slug'              => 'davinci-ai',
-                'name'              => __( 'Davinci AI', 'gend-society' ),
+                'name'              => __( 'AI Web Builder', 'gend-society' ),
                 // Sits at the very end of the group nav — after Compute Gas (80).
                 'nav_item_position' => 200,
                 'show_tab'          => 'anyone',
-                'nav_item_name'     => __( 'Davinci AI', 'gend-society' ),
+                'nav_item_name'     => __( 'AI Web Builder', 'gend-society' ),
                 'display_hook'      => 'groups_custom_group_boxes',
                 'template_file'     => 'groups/single/plugins',
             ) );
@@ -262,7 +262,7 @@ add_filter( 'gdc_gs_endpoint_content_callbacks', function ( $callbacks ) {
 } );
 
 add_filter( 'gdc_gs_endpoints', function ( $endpoints ) {
-    $endpoints['davinci-ai'] = __( 'Davinci AI', 'gend-society' );
+    $endpoints['davinci-ai'] = __( 'AI Web Builder', 'gend-society' );
     return $endpoints;
 } );
 
@@ -629,7 +629,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
             <div class="gs-dv-brainhub-head">
                 <span class="gs-dv-badge">🧠 <?php esc_html_e( 'Business Brain', 'gend-society' ); ?></span>
                 <h2><?php esc_html_e( 'The Brain', 'gend-society' ); ?></h2>
-                <p><?php esc_html_e( 'Everything Davinci knows about this business — pick a lobe to dive in.', 'gend-society' ); ?></p>
+                <p><?php esc_html_e( 'Everything the AI knows about this business — pick a lobe to dive in.', 'gend-society' ); ?></p>
             </div>
             <div class="gs-dv-brainhub-grid">
                 <button type="button" class="gs-dv-brainlobe" data-dv-brain-sec="branding"
@@ -948,17 +948,17 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
             <div>
                 <span class="gs-dv-badge">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                    <?php esc_html_e( 'AI Spend Command', 'gend-society' ); ?>
+                    <?php esc_html_e( 'AI spend', 'gend-society' ); ?>
                 </span>
-                <h2><?php esc_html_e( 'Davinci AI', 'gend-society' ); ?></h2>
-                <p><?php esc_html_e( 'A complete overview of every dollar of AI spend on your connected web app — Leo content tokens, autonomous agents, third-party AI integrations, and on-chain compute gas, all in one place.', 'gend-society' ); ?></p>
+                <h2><?php esc_html_e( 'AI Web Builder', 'gend-society' ); ?></h2>
+                <p><?php esc_html_e( 'A complete overview of every dollar of AI spend on your web app: AI Builder Tokens, AI agents, the AI accounts you connected and compute gas, all in one place.', 'gend-society' ); ?></p>
             </div>
             <a class="gs-dv-btn gs-dv-btn--sm" href="#gs-dv-sec-leo" style="align-self:center;"><?php esc_html_e( 'Jump to AI Builder Tokens', 'gend-society' ); ?></a>
         </div>
 
         <div class="gs-dv-summary">
             <div class="gs-dv-sumcard" style="--accent:var(--dv-blue);">
-                <p class="gs-dv-sum-label"><?php esc_html_e( 'Leo Content Tokens', 'gend-society' ); ?></p>
+                <p class="gs-dv-sum-label"><?php esc_html_e( 'AI Builder Tokens', 'gend-society' ); ?></p>
                 <div class="gs-dv-sum-value"><?php echo esc_html( gend_society_davinci_money( $leo_usd ) ); ?></div>
                 <p class="gs-dv-sum-foot"><?php echo esc_html( number_format( $leo_tokens ) . ' ' . __( 'tokens this month', 'gend-society' ) ); ?></p>
             </div>
@@ -1354,7 +1354,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                         <thead><tr>
                             <th><?php esc_html_e( 'Member', 'gend-society' ); ?></th>
                             <th><?php esc_html_e( 'Role', 'gend-society' ); ?></th>
-                            <th><?php esc_html_e( 'Leo Balance', 'gend-society' ); ?></th>
+                            <th><?php esc_html_e( 'AI Builder Tokens', 'gend-society' ); ?></th>
                             <th><?php esc_html_e( 'Buy Tokens', 'gend-society' ); ?></th>
                         </tr></thead>
                         <tbody data-dvm-body>
@@ -1471,14 +1471,14 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
             </p>
             <div class="gs-dv-panel-head">
                 <div>
-                    <h3><?php esc_html_e( 'Leo Web Content Builder', 'gend-society' ); ?></h3>
-                    <p class="lede"><?php esc_html_e( 'Leo writes, designs, and updates your web app. Track the content tokens it has burned this month, top up your own plan, and manage every member’s balance and plan.', 'gend-society' ); ?></p>
+                    <h3><?php esc_html_e( 'AI Web Builder', 'gend-society' ); ?></h3>
+                    <p class="lede"><?php esc_html_e( 'The AI Web Builder writes, designs and updates your web app. See the AI Builder Tokens used this month, top up your own balance and manage each member’s balance and plan.', 'gend-society' ); ?></p>
                 </div>
             </div>
 
             <div class="gs-dv-stat-row">
                 <div class="gs-dv-stat">
-                    <p class="k"><?php esc_html_e( 'Leo Spend (this month)', 'gend-society' ); ?></p>
+                    <p class="k"><?php esc_html_e( 'AI Builder Tokens used (this month)', 'gend-society' ); ?></p>
                     <div class="v"><?php echo esc_html( gend_society_davinci_money( $leo_usd ) ); ?></div>
                 </div>
                 <div class="gs-dv-stat">
@@ -1493,10 +1493,17 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
 
             <?php if ( class_exists( 'AIPA_Usage' ) ) : ?>
             <div style="display:flex; gap:24px; flex-wrap:wrap; align-items:flex-end; margin-bottom:26px;">
-                <form method="post" action="<?php echo esc_url( $post_url ); ?>" style="margin:0;">
-                    <input type="hidden" name="action" value="aipa_buy_credits">
-                    <?php wp_nonce_field( 'aipa_buy_credits' ); ?>
-                    <p class="k" style="font-size:0.6rem; font-weight:900; text-transform:uppercase; letter-spacing:1.3px; opacity:0.45; margin:0 0 8px;"><?php printf( esc_html__( 'Top up your Leo plan (%s)', 'gend-society' ), esc_html( $currency ) ); ?></p>
+                <?php
+                // 2026-11-12: the custom-amount AI Builder Tokens checkout at the real token rate (the old admin-post
+                // aipa_buy_credits path credited 1 token per dollar).
+                $gs_custom_pkg = 0;
+                foreach ( function_exists( 'aipa_token_packages' ) ? (array) aipa_token_packages() : array() as $gs_p ) {
+                    if ( (int) ( $gs_p['tokens'] ?? 0 ) > 0 && (int) $gs_p['tokens'] < 100 ) { $gs_custom_pkg = (int) $gs_p['id']; break; }
+                }
+                ?>
+                <form method="get" action="<?php echo esc_url( $gs_custom_pkg ? home_url( '/' ) : home_url( '/grow/ai/ai-builder-tokens/' ) ); ?>" style="margin:0;">
+                    <?php if ( $gs_custom_pkg ) : ?><input type="hidden" name="gdc_topup" value="ai"><input type="hidden" name="pkg" value="<?php echo esc_attr( $gs_custom_pkg ); ?>"><?php endif; ?>
+                    <p class="k" style="font-size:0.6rem; font-weight:900; text-transform:uppercase; letter-spacing:1.3px; opacity:0.45; margin:0 0 8px;"><?php printf( esc_html__( 'Top up your AI Builder Tokens (%s)', 'gend-society' ), esc_html( $currency ) ); ?></p>
                     <div class="gs-dv-topup">
                         <input type="number" name="amount" min="5" step="5" value="25" aria-label="<?php esc_attr_e( 'Top-up amount', 'gend-society' ); ?>">
                         <button type="submit" class="gs-dv-cta"><?php esc_html_e( 'Buy Tokens', 'gend-society' ); ?></button>
@@ -1504,7 +1511,9 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                     <p class="gs-dv-sum-foot" style="margin-top:8px;"><?php esc_html_e( 'One-time purchase — added to your balance at checkout.', 'gend-society' ); ?></p>
                 </form>
                 <?php if ( current_user_can( 'manage_options' ) ) : ?>
+                    <?php if ( current_user_can( 'manage_options' ) ) : // a wp-admin screen: site admins only (2026-11-15) ?>
                     <a class="gs-dv-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=aipa-ai-members' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Manage Member Plans & Recurring Tokens', 'gend-society' ); ?></a>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
             <?php endif; ?>
@@ -1673,7 +1682,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                             </tbody>
                         </table>
                     </div>
-                    <p class="gs-dv-sum-foot" style="margin-top:10px;"><?php esc_html_e( 'Estimates assume ~1,500 output tokens per gend.me AI step at current Leo pricing; device and Claude-terminal steps cost gend.me nothing. Actual charges are metered per real token at run time.', 'gend-society' ); ?></p>
+                    <p class="gs-dv-sum-foot" style="margin-top:10px;"><?php esc_html_e( 'Estimates assume about 1,500 output tokens for each gend.me AI step at current AI Builder Token prices. Steps that run on your own devices or connected AI accounts use no tokens. Actual charges are measured when each step runs.', 'gend-society' ); ?></p>
                 <?php endif; ?>
             </section>
             <script>
@@ -2343,16 +2352,21 @@ function gend_society_dv_leo_charge( $payer, $amount, $member_id, $pkg_name ) {
         return new WP_Error( 'insufficient', __( 'Not enough DGEN in your wallet — top up and try again.', 'gend-society' ) );
     }
     $member = get_userdata( (int) $member_id );
-    $ok = mycred_add(
-        'leo_token_purchase_for_member',
-        (int) $payer,
-        -$amount,
-        sprintf( 'AI Builder Tokens (%s) purchased for %s', $pkg_name, $member ? $member->display_name : ( '#' . (int) $member_id ) ),
-        (int) $member_id,
-        array( 'package' => $pkg_name ),
-        'transact'
-    );
-    if ( ! $ok ) return new WP_Error( 'charge_failed', __( 'The DGEN charge failed.', 'gend-society' ) );
+    $label  = sprintf( 'AI Builder Tokens (%s) purchased for %s', $pkg_name, $member ? $member->display_name : ( '#' . (int) $member_id ) );
+    // 2026-11-12: the DGEN is paid TO gend.me (its treasury), not destroyed: a locked debit, then the credit in the
+    // same request (the DGEN guard allows it as a transfer). Before, the buyer's DGEN simply vanished.
+    $hub_group = class_exists( 'Gend_CP_Gend_Pay_Handler' ) ? (int) Gend_CP_Gend_Pay_Handler::main_site_group_id() : 0;
+    $treasury  = $hub_group && class_exists( 'Gend_CP_Gend_Pay_Handler' ) ? (int) Gend_CP_Gend_Pay_Handler::resolve_treasury_user( $hub_group ) : 0;
+    if ( $treasury <= 0 || ! class_exists( 'Gend_CP_Balance_Lock' ) ) {
+        return new WP_Error( 'charge_failed', __( 'Buying with DGEN is not available right now.', 'gend-society' ) );
+    }
+    $debit = Gend_CP_Balance_Lock::debit( 'leo_token_purchase_for_member', (int) $payer, $amount, $label, (int) $member_id, array( 'package' => $pkg_name ), 'transact' );
+    if ( true !== $debit ) return is_wp_error( $debit ) ? $debit : new WP_Error( 'charge_failed', __( 'The DGEN charge failed.', 'gend-society' ) );
+    if ( (int) $payer !== $treasury && false === mycred_add( 'leo_token_purchase_for_member', $treasury, $amount, $label, (int) $member_id, array( 'package' => $pkg_name, 'payer' => (int) $payer ), 'transact' ) ) {
+        // Not received: give it back and refuse.
+        mycred_add( 'leo_token_purchase_for_member_undo', (int) $payer, $amount, $label . ' (refunded)', (int) $member_id, array(), 'transact' );
+        return new WP_Error( 'charge_failed', __( 'The DGEN charge failed.', 'gend-society' ) );
+    }
     return true;
 }
 

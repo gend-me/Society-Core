@@ -41,10 +41,113 @@
 	var GS_CAL_SOURCES = {
 		projects:  { label: 'Projects',  color: '#89C2E0' },
 		campaigns: { label: 'Campaigns', color: '#b608c9' },
-		meetings:  { label: 'Meetings',  color: '#00ff88' }
+		meetings:  { label: 'Meetings',  color: '#00ff88' },
+		events:    { label: 'My events', color: '#f59e0b' }
 	};
 
 	var DAY_MS = 86400000;
+	// Calendar-day step (local midnight to local midnight). Adding DAY_MS crosses a DST change at 23:00 or 01:00
+	// instead -- on 2026-11-01 (clocks back) every later month cell landed on the previous day.
+	function addDays(d, n) { var r = new Date(d.getTime()); r.setDate(r.getDate() + n); return r; }
+
+	/** calendar-pro.js (editor, drag, agenda, search, share) registers itself here; every hook call is optional. */
+	function pro() { return window.gsCalendarPro || null; }
+
+	/* ---------------------------------------------------------------------------
+	 * Visible area (owner 2026-11-21). On the profile's My Projects board this page runs in an iframe that is as tall
+	 * as its content, so "the screen" is only the slice of the frame inside the parent window. --gs-vis-top /
+	 * --gs-vis-h describe that slice (0 / window height on a normal page): every calendar popup overlay is pinned to it
+	 * (member-calendar.css), so popups open centred on the screen and at their top. The week/day date headings follow
+	 * it too (stickHeads), since position:sticky can't see the parent's scroll.
+	 * ------------------------------------------------------------------------- */
+	var VIS = { top: 0, h: 0, framed: false, raf: 0 };
+	function frameEl() { try { return window.frameElement || null; } catch (e) { return null; } }
+	function measureVis() {
+		VIS.raf = 0;
+		var de = document.documentElement, fe = frameEl();
+		if (fe && window.parent && window.parent !== window) {
+			var r, ph;
+			try { r = fe.getBoundingClientRect(); ph = window.parent.innerHeight; } catch (e) { r = null; }
+			if (r) {
+				var top = Math.max(0, -r.top);
+				var bottom = Math.min(r.height, ph - r.top);
+				VIS.top = Math.round(top); VIS.h = Math.round(Math.max(260, bottom - top)); VIS.framed = true;
+			}
+		} else {
+			VIS.top = 0; VIS.h = window.innerHeight; VIS.framed = false;
+		}
+		de.style.setProperty('--gs-vis-top', VIS.top + 'px');
+		de.style.setProperty('--gs-vis-h', VIS.h + 'px');
+		stickHeads();
+	}
+	function queueVis() { if (!VIS.raf) { VIS.raf = window.requestAnimationFrame ? window.requestAnimationFrame(measureVis) : setTimeout(measureVis, 16); } }
+	function stickHeads() {
+		var viewTop = VIS.framed ? VIS.top : (window.pageYOffset || 0);
+		document.querySelectorAll('.gs-cal-root .gs-cal-grid--time').forEach(function (wrap) {
+			var head = wrap.querySelector(':scope > .gs-cal-time-head');
+			if (!head) { return; }
+			var wTop = wrap.getBoundingClientRect().top + (window.pageYOffset || 0);
+			var max = Math.max(0, wrap.offsetHeight - head.offsetHeight - 8);
+			var off = Math.min(max, Math.max(0, viewTop - wTop));
+			head.style.transform = off ? 'translateY(' + off + 'px)' : '';
+			head.classList.toggle('is-stuck', off > 0);
+		});
+	}
+	/**
+	 * Owner 2026-11-21: in the My Projects frame (chrome-stripped, body.gdc-tab-only) the calendar starts at the very top.
+	 * The theme / Youzify wrappers above it keep top margins and padding; zero them on the root's ancestors and, if a
+	 * gap is still left, pull the outermost wrapper up by it. Framed pages only; the standalone page is untouched.
+	 */
+	function trimTop(root) {
+		if (!frameEl() || !document.body || !document.body.classList.contains('gdc-tab-only')) { return; }
+		var n = root.parentElement;
+		while (n && n !== document.documentElement) {
+			n.style.setProperty('margin-top', '0', 'important');
+			n.style.setProperty('padding-top', '0', 'important');
+			n = n.parentElement;
+		}
+		document.documentElement.style.setProperty('margin-top', '0', 'important');
+		var gap = Math.round(root.getBoundingClientRect().top + (window.pageYOffset || 0));
+		if (gap > 2) {
+			var outer = root;
+			while (outer.parentElement && outer.parentElement !== document.body) { outer = outer.parentElement; }
+			var cur = parseFloat(getComputedStyle(outer).marginTop) || 0;
+			outer.style.setProperty('margin-top', (cur - gap) + 'px', 'important');
+		}
+		queueVis();
+	}
+
+	(function bindVis() {
+		window.addEventListener('scroll', queueVis, { passive: true });
+		window.addEventListener('resize', queueVis);
+		var fe = frameEl(), pw = null;
+		if (fe) { try { pw = window.parent; pw.addEventListener('scroll', queueVis, { passive: true }); pw.addEventListener('resize', queueVis); } catch (e) { pw = null; } }
+		window.addEventListener('pagehide', function () {
+			if (pw) { try { pw.removeEventListener('scroll', queueVis); pw.removeEventListener('resize', queueVis); } catch (e) {} }
+		});
+		// A popup opening: re-measure, and start it at its top (overlay + its inner scroll areas).
+		var POP = '.gs-pro-overlay, .gs-avail-modal, .gs-schedule-modal, .gs-jitsi-modal, .gs-cal-pop-overlay';
+		function toTop(el) {
+			measureVis();
+			[el].concat(Array.prototype.slice.call(el.querySelectorAll('*'))).forEach(function (n) { if (n.scrollTop) { n.scrollTop = 0; } });
+		}
+		if (window.MutationObserver) {
+			new MutationObserver(function (list) {
+				list.forEach(function (m) {
+					if (m.type === 'attributes') {
+						var t = m.target;
+						if (t.matches && t.matches(POP) && t.getAttribute('aria-hidden') === 'false') { setTimeout(function () { toTop(t); }, 0); }
+						return;
+					}
+					Array.prototype.forEach.call(m.addedNodes, function (n) {
+						if (n.nodeType === 1 && n.matches && n.matches(POP)) { setTimeout(function () { toTop(n); }, 0); }
+					});
+				});
+			}).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-hidden'] });
+		}
+		measureVis();
+		setTimeout(measureVis, 400);
+	})();
 
 	/* The gs/v1/calendar/events adapters tag rows with the short source codes
 	 * pm/bm/mtg. The renderer (GS_CAL_SOURCES, legend toggles, eventsForDay filter)
@@ -54,7 +157,8 @@
 	var GS_SOURCE_ALIAS = {
 		pm: 'projects',  projects:  'projects',
 		bm: 'campaigns', campaigns: 'campaigns',
-		mtg: 'meetings', meetings:  'meetings'
+		mtg: 'meetings', meetings:  'meetings',
+		ev: 'events',    events:    'events'
 	};
 	function normalizeSource(src) {
 		return GS_SOURCE_ALIAS[src] || src;
@@ -237,6 +341,7 @@
 	 * re-renders. Handles both a bare array and an {events:[...]} envelope. On any
 	 * failure it leaves the current events untouched (graceful, never throws).
 	 * ------------------------------------------------------------------------- */
+	Calendar.prototype.refresh = function () { this.ensureEvents(true); };
 	Calendar.prototype.fetchEvents = function (fromISO, toISO) {
 		if (!this._hasRest) { return; }
 		var self = this;
@@ -244,12 +349,15 @@
 		var url = base + '/calendar/events?from=' + encodeURIComponent(fromISO) +
 			'&to=' + encodeURIComponent(toISO);
 		var nonce = window.gsCalendarData.nonce || '';
+		// A slow earlier response must never overwrite a newer one (e.g. the first page-load fetch landing after a refresh).
+		var seq = (this._fetchSeq = (this._fetchSeq || 0) + 1);
 		fetch(url, {
 			credentials: 'same-origin',
 			headers: nonce ? { 'X-WP-Nonce': nonce } : {}
 		}).then(function (r) {
 			return r.ok ? r.json() : null;
 		}).then(function (data) {
+			if (seq !== self._fetchSeq) { return; } // superseded by a newer fetch
 			if (!data) { return; }                 // non-2xx => keep current events
 			if (data.code && !Array.isArray(data)) { return; } // WP_Error envelope
 			var list = Array.isArray(data) ? data
@@ -268,7 +376,9 @@
 			self.state.events = list;
 			self._fetchedFrom = fromISO;
 			self._fetchedTo = toISO;
-			self.render();
+			self._fetchedKind = (self.state.view === 'agenda') ? 'a' : 'g';
+			// Don't yank an open popover away: repaint once it closes.
+			if (self._popover) { self._pendingRender = true; } else { self.render(); }
 		}).catch(function () { /* silent — keep current events on network error */ });
 	};
 
@@ -279,6 +389,11 @@
 	 */
 	Calendar.prototype._fetchRange = function () {
 		var c = this.state.cursor;
+		if (this.state.view === 'agenda') {
+			var a0 = new Date(c.getFullYear(), c.getMonth(), c.getDate() - 1, 0, 0, 0);
+			var a1 = new Date(c.getFullYear(), c.getMonth(), c.getDate() + 45, 0, 0, 0);
+			return { fromISO: a0.toISOString(), toISO: a1.toISOString(), fromMs: a0.getTime(), toMs: a1.getTime() };
+		}
 		var from = new Date(c.getFullYear(), c.getMonth() - 1, 1, 0, 0, 0);
 		var to = new Date(c.getFullYear(), c.getMonth() + 2, 1, 0, 0, 0);
 		return { fromISO: from.toISOString(), toISO: to.toISOString(),
@@ -289,6 +404,7 @@
 	Calendar.prototype.ensureEvents = function (force) {
 		if (!this._hasRest) { return; }
 		var r = this._fetchRange();
+		if (this._fetchedKind !== (this.state.view === 'agenda' ? 'a' : 'g')) { force = true; }
 		if (!force && this._fetchedFrom && this._fetchedTo) {
 			var have = new Date(this._fetchedFrom).getTime();
 			var haveTo = new Date(this._fetchedTo).getTime();
@@ -309,6 +425,7 @@
 		var c = new Date(this.state.cursor.getTime());
 		if (this.state.view === 'month') { c.setMonth(c.getMonth() + dir); }
 		else if (this.state.view === 'week') { c.setDate(c.getDate() + dir * 7); }
+		else if (this.state.view === 'agenda') { c.setDate(c.getDate() + dir * 14); }
 		else { c.setDate(c.getDate() + dir); }
 		this.state.cursor = c;
 		this.render();
@@ -323,6 +440,7 @@
 		if (this.state.view === view) { return; }
 		this.state.view = view;
 		this.render();
+		this.ensureEvents();
 	};
 	Calendar.prototype.toggleSource = function (src) {
 		this.state.hiddenSources[src] = !this.state.hiddenSources[src];
@@ -334,6 +452,12 @@
 		var c = this.state.cursor, tz = this.tz;
 		if (this.state.view === 'month') {
 			return fmt(tz, { month: 'long', year: 'numeric' }).format(c);
+		}
+		if (this.state.view === 'agenda') {
+			var ag0 = new Date(c.getFullYear(), c.getMonth(), c.getDate());
+			var ag1 = addDays(ag0, 27);
+			return fmt(tz, { month: 'short', day: 'numeric' }).format(ag0) + ' – ' +
+				fmt(tz, { month: 'short', day: 'numeric', year: 'numeric' }).format(ag1);
 		}
 		if (this.state.view === 'week') {
 			var days = this.weekDays();
@@ -353,9 +477,12 @@
 		// Lead days: back up to the preceding Sunday.
 		var start = new Date(first.getTime());
 		start.setDate(first.getDate() - first.getDay());
+		// Only the weeks this month touches (owner 2026-11-21): 4–6 rows, days of other months are blank cells.
+		var daysIn = new Date(c.getFullYear(), c.getMonth() + 1, 0).getDate();
+		var total = Math.ceil((first.getDay() + daysIn) / 7) * 7;
 		var cells = [];
-		for (var i = 0; i < 42; i++) {
-			cells.push(new Date(start.getTime() + i * DAY_MS));
+		for (var i = 0; i < total; i++) {
+			cells.push(addDays(start, i));
 		}
 		return cells;
 	};
@@ -367,7 +494,7 @@
 		start.setDate(start.getDate() - start.getDay());
 		var days = [];
 		for (var i = 0; i < 7; i++) {
-			days.push(new Date(start.getTime() + i * DAY_MS));
+			days.push(addDays(start, i));
 		}
 		return days;
 	};
@@ -418,6 +545,7 @@
 				self.openPopover(ev, chip);
 			}
 		});
+		if (pro() && pro().decorateChip) { pro().decorateChip(chip, ev, this); }
 		return chip;
 	};
 
@@ -425,7 +553,7 @@
 	Calendar.prototype.makeToolbar = function () {
 		var self = this;
 		var bar = document.createElement('div');
-		bar.className = 'gs-cal-toolbar';
+		bar.className = 'gs-cal-toolbar gs-cal-toolbar--v2';
 
 		// Nav cluster.
 		var nav = document.createElement('div');
@@ -439,15 +567,26 @@
 			b.addEventListener('click', fn);
 			return b;
 		}
-		nav.appendChild(navBtn('‹', 'Previous', function () { self.shift(-1); }));
+		var prev = navBtn('‹', 'Previous', function () { self.shift(-1); }); prev.classList.add('gs-cal-btn--icon');
+		var next = navBtn('›', 'Next', function () { self.shift(1); }); next.classList.add('gs-cal-btn--icon');
+		nav.appendChild(prev);
 		nav.appendChild(navBtn('Today', 'Today', function () { self.goToday(); }));
-		nav.appendChild(navBtn('›', 'Next', function () { self.shift(1); }));
+		nav.appendChild(next);
 		bar.appendChild(nav);
 
-		// Range label.
+		// Range label (+ the time zone the grid is drawn in).
 		var lbl = document.createElement('div');
 		lbl.className = 'gs-cal-range';
-		lbl.textContent = this.rangeLabel();
+		var lblMain = document.createElement('span');
+		lblMain.className = 'gs-cal-range__main';
+		lblMain.textContent = this.rangeLabel();
+		lbl.appendChild(lblMain);
+		if (this.tz) {
+			var lblTz = document.createElement('small');
+			lblTz.className = 'gs-cal-range__tz';
+			lblTz.textContent = String(this.tz).replace(/_/g, ' ');
+			lbl.appendChild(lblTz);
+		}
 		bar.appendChild(lbl);
 
 		// View switch.
@@ -455,6 +594,7 @@
 		seg.className = 'gs-cal-seg';
 		seg.setAttribute('role', 'group');
 		seg.setAttribute('aria-label', 'Calendar view');
+		// Agenda removed (owner 2026-11-21): My Tasks is the list view.
 		[['month', 'Month'], ['week', 'Week'], ['day', 'Day']].forEach(function (pair) {
 			var b = document.createElement('button');
 			b.type = 'button';
@@ -467,6 +607,44 @@
 		});
 		bar.appendChild(seg);
 
+		if (pro() && pro().decorateToolbar) { pro().decorateToolbar(bar, this); }
+
+		// Re-lay the bar out in two rows (owner 2026-11-21).
+		var top = document.createElement('div');
+		top.className = 'gs-cal-tb-row gs-cal-tb-row--top';
+		top.appendChild(nav); top.appendChild(lbl); top.appendChild(seg);
+		var bottom = document.createElement('div');
+		bottom.className = 'gs-cal-tb-row gs-cal-tb-row--bottom';
+		var filters = document.createElement('div');
+		filters.className = 'gs-cal-tb-filters';
+		var acts = document.createElement('div');
+		acts.className = 'gs-cal-tb-actions';
+		var tools = bar.querySelector('.gs-pro-tools');
+		var search = tools ? tools.querySelector('.gs-pro-searchwrap') : null;
+		if (search) { filters.appendChild(search); }
+		filters.appendChild(this.makeLegend());
+		// The page's Availability / Visibility / New Meeting buttons (printed above the calendar) join the bar.
+		var ext = this._extActions || document.querySelector('.gs-cal-actionbar');
+		if (ext) {
+			this._extActions = ext;
+			Array.prototype.slice.call(ext.querySelectorAll('button')).forEach(function (b) { acts.appendChild(b); });
+			ext.hidden = true;
+			ext.style.display = 'none';
+		}
+		if (this._extButtons) {
+			this._extButtons.forEach(function (b) { if (!acts.contains(b)) { acts.appendChild(b); } });
+		} else {
+			this._extButtons = Array.prototype.slice.call(acts.children);
+		}
+		if (tools) {
+			Array.prototype.slice.call(tools.querySelectorAll(':scope > button')).forEach(function (b) {
+				if (b.classList.contains('gs-pro-new')) { acts.appendChild(b); } else { acts.insertBefore(b, acts.firstChild); }
+			});
+			tools.remove();
+		}
+		bottom.appendChild(filters); bottom.appendChild(acts);
+		bar.textContent = '';
+		bar.appendChild(top); bar.appendChild(bottom);
 		return bar;
 	};
 
@@ -535,7 +713,13 @@
 			var cell = document.createElement('div');
 			cell.className = 'gs-cal-cell';
 			cell.style.setProperty('--cell-i', i);
-			if (date.getMonth() !== cursorMonth) { cell.classList.add('is-adjacent'); }
+			if (date.getMonth() !== cursorMonth) {
+				// Another month's day: an empty spacer (no number, no events, not clickable).
+				cell.className = 'gs-cal-cell is-blank';
+				cell.setAttribute('aria-hidden', 'true');
+				body.appendChild(cell);
+				return;
+			}
 			if (dayKeyInTz(date, tz) === todayKey) { cell.classList.add('is-today'); }
 
 			// Phase 31 — make the day cell a meeting picker. data-gs-date holds the
@@ -544,13 +728,15 @@
 			var dayKey = dayKeyInTz(date, tz);
 			cell.setAttribute('data-gs-date', dayKey);
 			cell.classList.add('gs-cal-cell--clickable');
-			cell.title = 'Click to schedule a meeting';
+			cell.title = pro() ? 'Click to add an event' : 'Click to schedule a meeting';
 			cell.addEventListener('click', function (e) {
 				// Event chips open their own popover (they stopPropagation), but guard
 				// anyway: ignore clicks that originate on/inside a chip.
 				if (e.target && e.target.closest && e.target.closest('.gs-cal-chip')) { return; }
+				if (pro() && pro().newEvent) { pro().newEvent(self, localDateTimeForDay(date, tz, 9, 0)); return; }
 				dispatchScheduleOpen(localDateTimeForDay(date, tz, 9, 0));
 			});
+			cell.setAttribute('data-gs-day', dayKey);
 
 			var num = document.createElement('div');
 			num.className = 'gs-cal-cell__num';
@@ -603,10 +789,21 @@
 		allRow.appendChild(allLabel);
 		days.forEach(function (d) {
 			var slot = document.createElement('div');
-			slot.className = 'gs-cal-allday-slot';
+			slot.className = 'gs-cal-allday-slot gs-cal-cell--clickable';
+			slot.setAttribute('data-gs-label', '+ All day');
+			slot.title = pro() ? 'Click to add an all-day event' : 'Click to schedule a meeting';
 			self.eventsForDay(d).forEach(function (ev) {
 				if (ev.all_day) { slot.appendChild(self.makeChip(ev)); }
 			});
+			// Owner 2026-11-21: All day did nothing when clicked.
+			(function (dayDate) {
+				slot.addEventListener('click', function (e) {
+					if (e.target && e.target.closest && e.target.closest('.gs-cal-chip')) { return; }
+					var at = localDateTimeForDay(dayDate, tz, 9, 0);
+					if (pro() && pro().newEvent) { pro().newEvent(self, at, true); return; }
+					dispatchScheduleOpen(at);
+				});
+			})(d);
 			allRow.appendChild(slot);
 		});
 		wrap.appendChild(allRow);
@@ -624,16 +821,18 @@
 		for (var h = 0; h < 24; h++) {
 			var hl = document.createElement('div');
 			hl.className = 'gs-cal-hour-mark';
-			var probe = new Date(2000, 0, 1, h, 0, 0);
-			hl.textContent = fmt(tz, { hour: 'numeric' }).format(probe);
+			// The rail shows the calendar's own hours 0-23: format a UTC probe as UTC so the viewer's zone can't shift it.
+			hl.textContent = fmt('UTC', { hour: 'numeric' }).format(new Date(Date.UTC(2000, 0, 1, h, 0, 0)));
 			rail.appendChild(hl);
 		}
 		grid.appendChild(rail);
 
 		// Day columns with hour grid + absolutely-positioned timed events.
+		var cascade = days.length > 1 && !!(window.matchMedia && window.matchMedia('(max-width: 760px)').matches);
 		days.forEach(function (d, ci) {
 			var col = document.createElement('div');
 			col.className = 'gs-cal-day-col';
+			col.setAttribute('data-gs-day', dayKeyInTz(d, tz));
 			col.style.setProperty('--cell-i', ci);
 			(function (dayDate) {
 				for (var hh = 0; hh < 24; hh++) {
@@ -643,26 +842,67 @@
 					// pre-filled with this day at this slot's wall-clock hour:00.
 					var slotLocal = localDateTimeForDay(dayDate, tz, hh, 0);
 					slot.setAttribute('data-gs-datetime', slotLocal);
-					slot.title = 'Click to schedule a meeting';
+					slot.setAttribute('data-gs-label', '+ ' + fmt('UTC', { hour: 'numeric', minute: '2-digit' }).format(new Date(Date.UTC(2000, 0, 1, hh, 0, 0))));
+					slot.title = pro() ? 'Click to add an event' : 'Click to schedule a meeting';
 					(function (localStart) {
 						slot.addEventListener('click', function (e) {
 							if (e.target && e.target.closest && e.target.closest('.gs-cal-chip')) { return; }
+							if (pro() && pro().newEvent) { pro().newEvent(self, localStart); return; }
 							dispatchScheduleOpen(localStart);
 						});
 					})(slotLocal);
 					col.appendChild(slot);
 				}
 			})(d);
-			self.eventsForDay(d).forEach(function (ev) {
-				if (ev.all_day) { return; }
+			// Overlap lanes: events that overlap in time sit side by side instead of stacking on top of each other.
+			var timed = self.eventsForDay(d).filter(function (ev) { return !ev.all_day; }).map(function (ev) {
 				var sd = new Date(ev.start);
 				var p = self._minutesInTz(sd);
 				var ed = ev.end ? new Date(ev.end) : new Date(sd.getTime() + 30 * 60000);
 				var durMin = Math.max(20, (ed - sd) / 60000);
-				var chip = self.makeChip(ev);
+				return { ev: ev, p: p, durMin: durMin, end: p + durMin, lane: 0, lanes: 1 };
+			}).sort(function (a, b) { return a.p - b.p || b.durMin - a.durMin; });
+			var cluster = [], clusterEnd = -1;
+			function closeCluster() {
+				var n = 0; cluster.forEach(function (t) { n = Math.max(n, t.lane + 1); });
+				cluster.forEach(function (t, i) { t.lanes = n; t.first = (i === 0); t.size = cluster.length; });
+				cluster = []; clusterEnd = -1;
+			}
+			timed.forEach(function (t) {
+				if (cluster.length && t.p >= clusterEnd) { closeCluster(); }
+				var used = {}; cluster.forEach(function (o) { if (o.end > t.p) { used[o.lane] = true; } });
+				var lane = 0; while (used[lane]) { lane++; }
+				t.lane = lane; cluster.push(t); clusterEnd = Math.max(clusterEnd, t.end);
+			});
+			closeCluster();
+			timed.forEach(function (t) {
+				var chip = self.makeChip(t.ev);
 				chip.classList.add('gs-cal-chip--abs');
-				chip.style.top = (p / 1440 * 100) + '%';
-				chip.style.height = (durMin / 1440 * 100) + '%';
+				chip.style.top = (t.p / 1440 * 100) + '%';
+				chip.style.height = (t.durMin / 1440 * 100) + '%';
+				if (t.lanes > 1 && cascade) {
+					// Phone week view: side-by-side lanes would be ~20px slivers in an ~80px column. Each overlap
+					// cluster shows its first event full width plus a "+N more" pill that opens the day in Day view.
+					if (!t.first) { return; }
+					var more = document.createElement('button');
+					more.type = 'button';
+					more.className = 'gs-cal-more';
+					more.textContent = '+' + (t.size - 1) + ' more';
+					more.setAttribute('aria-label', (t.size - 1) + ' more overlapping events: open this day');
+					more.style.top = 'calc(' + (t.end / 1440 * 100) + '% + 2px)'; // just under the first event
+					(function (dayDate) {
+						more.addEventListener('click', function (e) {
+							e.stopPropagation();
+							self.state.cursor = new Date(dayDate.getTime());
+							self.setView('day');
+						});
+					})(d);
+					col.appendChild(more);
+				} else if (t.lanes > 1) {
+					chip.style.width = 'calc(' + (100 / t.lanes) + '% - 3px)';
+					chip.style.left = (t.lane * 100 / t.lanes) + '%';
+					chip.style.right = 'auto';
+				}
 				col.appendChild(chip);
 			});
 			grid.appendChild(col);
@@ -711,7 +951,7 @@
 		var firstKey = dayKeyInTz(days[0], this.tz);
 		var lastDate = days[days.length - 1];
 		// Move to the next calendar day so the range is half-open and inclusive of the last day.
-		var afterLast = new Date(lastDate.getTime() + DAY_MS);
+		var afterLast = addDays(lastDate, 1);
 		var afterKey = dayKeyInTz(afterLast, this.tz);
 		// Use midnight-UTC of those local day-keys as ISO bounds. A slight tz skew
 		// here is harmless — the server expands each local day independently and the
@@ -785,18 +1025,35 @@
 	/* ---- Master render ----------------------------------------------------- */
 	Calendar.prototype.render = function () {
 		var root = this.root;
+		this._pendingRender = false;
 		this.closePopover();
 		root.textContent = '';
 		root.classList.add('gs-cal-ready');
 
 		root.appendChild(this.makeToolbar());
-		root.appendChild(this.makeLegend());
 
 		var viewEl;
 		if (this.state.view === 'week') { viewEl = this.renderWeek(); }
 		else if (this.state.view === 'day') { viewEl = this.renderDay(); }
+		else if (this.state.view === 'agenda' && typeof this.renderAgenda === 'function') { viewEl = this.renderAgenda(); }
 		else { viewEl = this.renderMonth(); }
 		root.appendChild(viewEl);
+		// Week / day grids open at the working day, not at midnight.
+		var tscroll = viewEl.querySelector ? viewEl.querySelector('.gs-cal-time-scroll') : null;
+		if (tscroll) {
+			var tsc = tscroll;
+			var startHour = (this._timeScroll != null) ? this._timeScroll : 7;
+			setTimeout(function () {
+				var y = tsc.scrollHeight * startHour / 24;
+				// Phones (calendar-mobile.css): the whole grid scrolls (sticky headers) instead of this inner box.
+				var outer = tsc.closest ? tsc.closest('.gs-cal-grid--time') : null;
+				if (outer && getComputedStyle(tsc).overflowY === 'visible') { outer.scrollTop = y; }
+				else { tsc.scrollTop = y; }
+			}, 0);
+		}
+
+		queueVis();
+		setTimeout(queueVis, 60);
 
 		// Trigger the stagger reveal. Reduced-motion => mark already-revealed.
 		if (this.reduced) {
@@ -915,6 +1172,8 @@
 			pop.appendChild(joinBtn);
 		})();
 
+		if (pro() && pro().decoratePopover) { pro().decoratePopover(pop, ev, this); }
+
 		// Close button.
 		var close = document.createElement('button');
 		close.type = 'button';
@@ -924,10 +1183,14 @@
 		close.addEventListener('click', function () { self.closePopover(); });
 		pop.appendChild(close);
 
-		this.root.appendChild(pop);
-		this._popover = pop;
+		// Owner 2026-11-21: centred on the screen (overlay pinned to the visible area, see measureVis), on <body> so no
+		// transformed ancestor can trap the fixed overlay.
+		var overlay = document.createElement('div');
+		overlay.className = 'gs-cal-pop-overlay';
+		overlay.appendChild(pop);
+		document.body.appendChild(overlay);
+		this._popover = overlay;
 		this._popAnchor = anchor;
-		this._positionPopover(pop, anchor);
 
 		// Outside-click + Esc closers (bound once, removed on close).
 		this._onDocClick = function (e) {
@@ -943,7 +1206,7 @@
 			document.addEventListener('keydown', self._onKey, true);
 		}, 0);
 
-		close.focus();
+		try { close.focus({ preventScroll: true }); } catch (e) { close.focus(); }
 	};
 
 	/** Anchor the popover near its chip, kept inside the root's bounds. */
@@ -975,10 +1238,15 @@
 		}
 		if (this._popAnchor && this._popAnchor.focus) {
 			// Return focus to the chip for keyboard users.
-			try { this._popAnchor.focus(); } catch (e) {}
+			try { this._popAnchor.focus({ preventScroll: true }); } catch (e) {}
 		}
 		this._popover = null;
 		this._popAnchor = null;
+		if (this._pendingRender) {
+			this._pendingRender = false;
+			var selfCal = this;
+			setTimeout(function () { selfCal.render(); }, 0);
+		}
 	};
 
 	/* ---------------------------------------------------------------------------
@@ -986,11 +1254,14 @@
 	 * ------------------------------------------------------------------------- */
 	document.addEventListener('DOMContentLoaded', function () {
 		var root = document.getElementById('gs-calendar-app');
-		if (!root) { return; }
+		if (!root || root.__gsCal) { return; } // mounted once only
 		var cal = new Calendar(root);
 		root.__gsCal = cal;     // expose for debugging / Phase 27 hand-off
 		window.__gsCalendar = cal; // Phase 28-03 — handle for the availability-changed listener
+		if (pro() && pro().attach) { pro().attach(cal); }
 		cal.render();
+		trimTop(root);
+		setTimeout(function () { trimTop(root); }, 500);
 		// Phase 27 — populate from the live events endpoint for the visible range.
 		// No-op (renders empty) until the fetch resolves; falls back to mock data
 		// only when gsCalendarData is absent (handled in the constructor).

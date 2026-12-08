@@ -17,6 +17,22 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
+if ( ! function_exists( 'gend_social_sharing_allowed' ) ) {
+    /**
+     * Social posting (Share on social / invite through social accounts / profile Social tab) is "coming soon" while the
+     * network app integrations await approval (owner 2026-11-14). Only these accounts keep it, for recording videos.
+     * Same function (function_exists-guarded) in sales-team includes/grow-network.php.
+     */
+    function gend_social_sharing_allowed( $user_id = 0 ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- established name, called from member-profile-pages.php.
+        $user_id = $user_id ? (int) $user_id : get_current_user_id();
+        if ( ! $user_id ) return false;
+        $u = get_userdata( $user_id );
+        if ( ! $u ) return false;
+        $allowed = (array) apply_filters( 'gend_social_sharing_allowed_emails', array( 'admin@gend.me', 'jordan@gend.me' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- established filter name (gend_social_sharing_allowed).
+        return in_array( strtolower( (string) $u->user_email ), array_map( 'strtolower', $allowed ), true );
+    }
+}
+
 /**
  * Build the affiliate / referral URL for a given user. Mirrors the format
  * used by the [affiliate_link] shortcode in sales-team/includes/shortcodes.php
@@ -29,6 +45,11 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  */
 function gend_society_invite_get_affiliate_url( $user_id, $base_url = '' ) {
     $param = get_option( 'aas_tracking_url_param', 'ref' );
+    // Same parameter as the affiliate dashboard's link ([affiliate_link]): the member's referral program's url_param.
+    if ( function_exists( 'aas_get_user_referral_program' ) ) {
+        $prog = aas_get_user_referral_program( (int) $user_id );
+        if ( is_array( $prog ) && ! empty( $prog['url_param'] ) ) $param = (string) $prog['url_param'];
+    }
     $base  = $base_url ?: home_url( '/' );
     $sep   = ( strpos( $base, '?' ) !== false ) ? '&' : '?';
     return $base . $sep . rawurlencode( $param ) . '=' . (int) $user_id;
@@ -227,6 +248,113 @@ function gend_society_invite_handle_user_register( $user_id ) {
     update_option( 'gend_society_invite_pending', $index, false );
 }
 
+// ─── New gend.me members: auto-friend the referrer + join the gend.me group, silently (owner 2026-11-14) ─────────────
+// Rows are written with the BuddyPress classes' save() (no friends_friendship_accepted / groups_join_group actions), so
+// no "accepted" / "joined" emails, notifications or activity items go out. AI agent accounts are skipped (not members).
+
+/** True for users that should never be auto-connected (AI agents). */
+function gend_society_autolink_skip( $user_id ) {
+    if ( function_exists( 'gend_is_agent_user' ) && gend_is_agent_user( $user_id ) ) return true;
+    $u = get_userdata( $user_id );
+    return ! $u || 0 === strpos( (string) $u->user_login, 'agent-' ) || in_array( 'ai_agent', (array) $u->roles, true );
+}
+
+/** Confirmed friendship between two members without any request/accept emails. */
+function gend_society_silent_friendship( $a, $b ) {
+    $a = (int) $a; $b = (int) $b;
+    if ( ! $a || ! $b || $a === $b || ! class_exists( 'BP_Friends_Friendship' ) || ! function_exists( 'bp_is_active' ) || ! bp_is_active( 'friends' ) ) return false;
+    if ( BP_Friends_Friendship::check_is_friend( $a, $b ) !== 'not_friends' ) return false; // already friends or pending
+    $f = new BP_Friends_Friendship();
+    $f->initiator_user_id = $a;   // the referrer
+    $f->friend_user_id    = $b;   // the new member
+    $f->is_confirmed      = 1;
+    $f->is_limited        = 0;
+    $f->date_created      = bp_core_current_time();
+    if ( ! $f->save() ) return false;
+    if ( function_exists( 'friends_update_friend_totals' ) ) friends_update_friend_totals( $a, $b, 'add' );
+    if ( function_exists( 'gend_society_invite_cta_data' ) ) { delete_transient( 'gs_invite_cta_' . $a ); delete_transient( 'gs_invite_cta_' . $b ); }
+    return true;
+}
+
+/** Confirmed member of a group without join emails or activity. */
+function gend_society_silent_group_join( $group_id, $user_id ) {
+    $group_id = (int) $group_id; $user_id = (int) $user_id;
+    if ( ! $group_id || ! $user_id || ! class_exists( 'BP_Groups_Member' ) || ! function_exists( 'groups_is_user_member' ) ) return false;
+    if ( groups_is_user_member( $user_id, $group_id ) || groups_is_user_banned( $user_id, $group_id ) ) return false;
+    $m = new BP_Groups_Member();
+    $m->group_id      = $group_id;
+    $m->user_id       = $user_id;
+    $m->inviter_id    = 0;
+    $m->is_admin      = 0;
+    $m->is_mod        = 0;
+    $m->is_banned     = 0;
+    $m->user_title    = '';
+    $m->date_modified = bp_core_current_time();
+    $m->is_confirmed  = 1;
+    $m->comments      = '';
+    $m->invite_sent   = 0;
+    if ( ! $m->save() ) return false;
+    // The member count is recounted (real users only) by gend_society_group_real_member_count() on groups_member_after_save.
+    return true;
+}
+
+/**
+ * Group member counts count real users only (owner 2026-11-14): AI agent accounts (login agent-*, or _aipa_is_agent /
+ * _aipa_agent_slug meta) are group members for tooling but are not people, so they never count.
+ */
+function gend_society_group_real_member_count( $group_id ) {
+    global $wpdb;
+    $bp = buddypress();
+    if ( empty( $bp->groups->table_name_members ) ) return 0;
+    return (int) $wpdb->get_var( $wpdb->prepare(
+        "SELECT COUNT(*) FROM {$bp->groups->table_name_members} m JOIN {$wpdb->users} u ON u.ID = m.user_id
+         WHERE m.group_id = %d AND m.is_confirmed = 1 AND m.is_banned = 0 AND u.user_login NOT LIKE %s
+           AND NOT EXISTS ( SELECT 1 FROM {$wpdb->usermeta} um WHERE um.user_id = u.ID AND um.meta_key IN ( '_aipa_is_agent', '_aipa_agent_slug' ) AND um.meta_value NOT IN ( '', '0' ) )",
+        (int) $group_id, $wpdb->esc_like( 'agent-' ) . '%'
+    ) );
+}
+function gend_society_group_recount( $group_id ) {
+    $group_id = (int) $group_id;
+    if ( $group_id && function_exists( 'groups_update_groupmeta' ) ) groups_update_groupmeta( $group_id, 'total_member_count', gend_society_group_real_member_count( $group_id ) );
+}
+// After BuddyPress's own recount (which counts agents), on every way a membership changes.
+add_action( 'groups_member_after_save', function ( $m ) { if ( is_object( $m ) && ! empty( $m->group_id ) ) gend_society_group_recount( $m->group_id ); }, 999 );
+add_action( 'groups_member_after_remove', function ( $m ) { if ( is_object( $m ) && ! empty( $m->group_id ) ) gend_society_group_recount( $m->group_id ); }, 999 );
+add_action( 'bp_groups_member_after_delete', function ( $user_id, $group_id ) { gend_society_group_recount( $group_id ); }, 999, 2 );
+foreach ( array( 'groups_join_group', 'groups_leave_group', 'groups_remove_member', 'groups_ban_member', 'groups_unban_member', 'groups_accept_invite', 'groups_membership_accepted' ) as $gs_h ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- loop variable at file scope.
+    add_action( $gs_h, function ( $a = 0, $b = 0 ) use ( $gs_h ) {
+        // groups_join_group / leave / remove / ban / unban pass ( group_id, user_id ); accept_invite / membership_accepted pass ( user_id, group_id )
+        gend_society_group_recount( in_array( $gs_h, array( 'groups_accept_invite', 'groups_membership_accepted' ), true ) ? $b : $a );
+    }, 999, 2 );
+}
+unset( $gs_h );
+
+/** Friend the new member with their referrer (whenever the referrer is first recorded on a new account). */
+function gend_society_autolink_referrer( $user_id ) {
+    if ( ! function_exists( 'aas_umk' ) || gend_society_autolink_skip( $user_id ) ) return;
+    $ref = (int) get_user_meta( $user_id, aas_umk( 'referrer_id' ), true );
+    if ( $ref && get_userdata( $ref ) && ! gend_society_autolink_skip( $ref ) ) gend_society_silent_friendship( $ref, $user_id );
+}
+
+add_action( 'user_register', function ( $user_id ) {
+    $user_id = (int) $user_id;
+    if ( gend_society_autolink_skip( $user_id ) || ! function_exists( 'groups_get_id' ) ) return;
+    // Sign-ups on gend.me itself (not a web app's own site registration).
+    if ( function_exists( 'is_main_site' ) && ! is_main_site() ) return;
+    $gid = (int) groups_get_id( 'www-gend-me' );
+    if ( $gid ) gend_society_silent_group_join( $gid, $user_id );
+    gend_society_autolink_referrer( $user_id ); // cookie (10) / invite (30) attribution already ran
+}, 40 );
+
+// Attribution recorded after sign-up (e.g. at checkout): friend them then, for accounts made in the last 2 days only, so a
+// later admin re-assignment of an old member's referrer doesn't create a friendship.
+add_action( 'added_user_meta', function ( $mid, $user_id, $meta_key ) {
+    if ( ! function_exists( 'aas_umk' ) || $meta_key !== aas_umk( 'referrer_id' ) || doing_action( 'user_register' ) ) return;
+    $u = get_userdata( (int) $user_id );
+    if ( ! $u || strtotime( $u->user_registered . ' UTC' ) < time() - 2 * DAY_IN_SECONDS ) return;
+    gend_society_autolink_referrer( (int) $user_id );
+}, 20, 3 );
+
 /**
  * Inject a 1×1 tracking pixel and rewrite the invite link to a tracker
  * redirect so we can record opens + clicks. Idempotent — only operates
@@ -353,7 +481,7 @@ function gend_society_invite_render_panel( $share = array(), $opts = array() ) {
         <!-- ── Main invite tabs: Email / Social / Invitations ─────────── -->
         <div class="gs-invite-tabs" role="tablist" data-gs-invite-tabs>
             <button type="button" class="gs-invite-tab is-active" data-gs-tab="email" role="tab" aria-selected="true"><?php esc_html_e( 'Email', 'gend-society' ); ?></button>
-            <button type="button" class="gs-invite-tab" data-gs-tab="social" role="tab" aria-selected="false"><?php esc_html_e( 'Social', 'gend-society' ); ?></button>
+            <button type="button" class="gs-invite-tab" data-gs-tab="social" role="tab" aria-selected="false"><?php esc_html_e( 'Social', 'gend-society' ); ?><?php if ( ! gend_social_sharing_allowed() ) : ?> <span class="gs-invite-soon-pill"><?php esc_html_e( 'Coming soon', 'gend-society' ); ?></span><?php endif; ?></button>
             <?php if ( ! $is_share ) : ?>
             <button type="button" class="gs-invite-tab" data-gs-tab="invitations" role="tab" aria-selected="false"><?php esc_html_e( 'Invitations', 'gend-society' ); ?></button>
             <?php endif; ?>
@@ -476,7 +604,13 @@ function gend_society_invite_render_panel( $share = array(), $opts = array() ) {
 
         <!-- ── Social panel — DM your invite link from your own accounts ── -->
         <div class="gs-invite-tabpanel" data-gs-tab-panel="social" role="tabpanel">
-            <?php if ( $gs_cc_social ) : ?>
+            <?php if ( ! gend_social_sharing_allowed() ) : // awaiting the networks' app approval (owner 2026-11-14) ?>
+            <section class="gs-invite-card gs-invite-soon">
+                <span class="gs-invite-soon-pill"><?php esc_html_e( 'Coming soon', 'gend-society' ); ?></span>
+                <h3><?php echo $is_share ? esc_html__( 'Share From Your Social Accounts', 'gend-society' ) : esc_html__( 'Invite Through Your Social Accounts', 'gend-society' ); ?></h3>
+                <p class="gs-invite-help"><?php esc_html_e( 'Posting to your connected social accounts is coming soon — we’re finishing approval with the social networks. Until then, copy your link above or invite people by email.', 'gend-society' ); ?></p>
+            </section>
+            <?php elseif ( $gs_cc_social ) : ?>
             <section class="gs-invite-card gs-invite-social gs-invite-cc">
                 <h3><?php echo $is_share ? esc_html__( 'Share From Your Social Accounts', 'gend-society' ) : esc_html__( 'Invite Through Your Social Accounts', 'gend-society' ); ?></h3>
                 <?php if ( $gs_cc_channels ) : ?>
@@ -1085,6 +1219,9 @@ function gend_society_invite_render_panel( $share = array(), $opts = array() ) {
     .gs-invite-wrap { --gi-line: rgba(255,255,255,.12); --gi-glass: rgba(255,255,255,.055); --gi-glass-hi: rgba(255,255,255,.1);
         --gi-mag: #b608c9; --gi-blue: #6ec1e4; --gi-ok: #34d399; --gi-bad: #f87171; }
     .gs-invite-wrap.is-embedded { padding: 0; }
+    .gs-invite-soon-pill { display: inline-block; margin-left: 6px; padding: 3px 9px; border-radius: 999px; vertical-align: middle; font: 800 .6rem/1.2 Inter, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: linear-gradient(135deg, #b608c9, #3b82f6); }
+    .gs-invite-soon { text-align: center; }
+    .gs-invite-soon .gs-invite-soon-pill { margin: 0 0 10px; }
     .gs-invite-wrap.is-embedded .gs-invite-hero, .gs-invite-wrap.is-embedded .gs-invite-tabs { display: none !important; }
 
     .gs-invite-wrap .gs-invite-hero { background: radial-gradient(700px 240px at 0% 0%, rgba(182,8,201,.28), transparent 60%), radial-gradient(600px 260px at 100% 100%, rgba(110,193,228,.2), transparent 60%), var(--gi-glass);
@@ -2424,11 +2561,14 @@ function gend_society_invite_ajax_frame() {
     wp_enqueue_style( 'editor-buttons' );
     header( 'Content-Type: text/html; charset=utf-8' );
     echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
-    echo '<style>html,body{margin:0;padding:0;background:transparent;color:#e8edf5;font-family:Inter,"Segoe UI",system-ui,sans-serif}body{padding:2px 2px 18px}</style>';
+    echo '<style>html,body{margin:0;padding:0;background:transparent;color:#e8edf5;font-family:Inter,"Segoe UI",system-ui,sans-serif}html{color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(182,8,201,.45) transparent}body{padding:2px 2px 18px}::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(182,8,201,.4);border-radius:8px}::-webkit-scrollbar-thumb:hover{background:rgba(182,8,201,.65)}</style>';
     wp_print_styles();
     wp_print_head_scripts();
     echo '</head><body class="gs-invite-frame">';
     gend_society_invite_render_panel( $share, array( 'embedded' => ! empty( $_REQUEST['embedded'] ) ) );
+    // Report the panel's height to the parent (same origin), so a host can size the frame to it: the activity Share
+    // popup does, so its body is the only scrollbar. Hosts that keep a fixed-height frame ignore the message.
+    echo '<script>(function(){if(window.parent===window)return;var w=document.querySelector(".gs-invite-wrap");if(!w)return;var last=0;function post(){var h=Math.ceil(w.getBoundingClientRect().height)+24;if(Math.abs(h-last)<2)return;last=h;try{window.parent.postMessage({gsInviteFrameH:h},location.origin);}catch(e){}}if("ResizeObserver" in window)new ResizeObserver(post).observe(w);window.addEventListener("load",post);post();})();</script>';
     if ( is_admin() ) {
         do_action( 'admin_print_footer_scripts' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core hook.
     } else {

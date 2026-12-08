@@ -4,12 +4,14 @@
  */
 (function () {
   'use strict';
-  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // A web app whose design DNA says no motion (body class gs-dna-motion-none) shows numbers finished, too.
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches || (document.body && document.body.classList.contains('gs-dna-motion-none'))) return;
 
   function countUp(el) {
     var to = parseFloat(el.getAttribute('data-count')) || 0;
     var dec = parseInt(el.getAttribute('data-decimals'), 10) || 0;
     var prefix = el.getAttribute('data-prefix') || '';
+    var suffix = el.getAttribute('data-suffix') || '';
     var fmt = new Intl.NumberFormat(document.documentElement.lang || undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
     var start = null;
     var ms = 1100;
@@ -17,7 +19,7 @@
       if (start === null) start = now;
       var t = Math.min(1, (now - start) / ms);
       var eased = 1 - Math.pow(1 - t, 3);
-      el.textContent = prefix + fmt.format(to * eased);
+      el.textContent = prefix + fmt.format(to * eased) + suffix;
       if (t < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
