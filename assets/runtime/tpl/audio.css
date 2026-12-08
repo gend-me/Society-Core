@@ -14,3 +14,20 @@
 @media (max-width: 767px) { .gsl-audio-cover--md { width: 100%; max-width: 280px; } .gsl-audio-row .gsl-chip { display: none; } }
 .gsl-tone-brand .gsl-audio-eb { color: var(--gsl-on-primary); opacity: 1; }
 .gsl-audio-nw { white-space: nowrap; }
+
+
+/* ---- wave 2 ---- */
+.gsl-audio-cover--sm { width: clamp(96px, 11vw, 132px); flex: none; }
+.gsl-audio-cover--sm::before, .gsl-audio-cover--sm::after { width: 30px; height: 30px; right: 8px; bottom: 8px; }
+.gsl-audio-cover--xs { width: 72px; flex: none; border-radius: calc(var(--gsl-radius) - 6px); }
+.gsl-audio-cover--xs::before, .gsl-audio-cover--xs::after { width: 26px; height: 26px; right: 6px; bottom: 6px; }
+.gsl-audio-chapters { padding: clamp(18px, 2.4vw, 28px); }
+.gsl-audio-chap { padding: 14px 6px; box-shadow: 0 1px 0 color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-audio-chap:last-child { box-shadow: none; }
+.gsl-audio-chap h3 { margin: 0; }
+.gsl-audio-time { flex: none; min-width: 3.4em; font-size: .86rem; color: var(--gsl-accent-text); font-variant-numeric: tabular-nums; }
+.gsl-audio-mini { padding: 20px; }
+.gsl-audio-mini .gsl-audio-player { padding: 4px; }
+.gsl-audio-mini .gsl-audio-player audio { height: 44px; }
+.gsl-audio-mini p, .gsl-audio-mini h2 { margin: 0; }
+@media (max-width: 767px) { .gsl-audio-cover--sm { width: 96px; } }

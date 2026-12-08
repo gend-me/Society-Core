@@ -19,3 +19,30 @@
 }
 .gsl-quotes-band .gsl-muted, .gsl-quotes-band .gsl-quotes-rating { color: var(--gsl-on-primary); }
 .gsl-quotes-band .gsl-quotes-rating { font-weight: 600; }
+
+/* ---- wave 2 ---- */
+.gsl-quotes-stat { padding: clamp(16px, 2vw, 24px) 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-quotes-stat:first-child { border-top: 0; padding-top: 0; }
+.gsl-quotes-stat:last-child { padding-bottom: 0; }
+.gsl-quotes-stat > p { margin: 0; }
+.gsl-quotes-stat .gsl-stat__num { font-size: clamp(36px, 4vw, 52px); color: var(--gsl-accent-text); margin-bottom: 6px; }
+.gsl-quotes-note { position: relative; }
+.gsl-quotes-note p, .gsl-quotes-note h2 { margin: 0; }
+.gsl-quotes-letter { margin: 0; font-family: var(--gs-font-heading, inherit); font-weight: 500; font-size: clamp(22px, 2.6vw, 32px); line-height: 1.4; letter-spacing: -.01em; }
+.gsl-quotes-sign { font-family: var(--gs-font-heading, inherit); font-style: italic; font-weight: 600; font-size: clamp(26px, 3vw, 36px); line-height: 1.1; color: var(--gsl-accent-text); }
+.gsl-quotes-duo__item { flex: 1 1 0; min-width: 0; gap: 28px; padding: 0 clamp(24px, 4vw, 64px); justify-content: space-between; }
+.gsl-quotes-duo__item:first-child { padding-left: 0; }
+.gsl-quotes-duo__item:last-child { padding-right: 0; }
+.gsl-quotes-duo__item + .gsl-quotes-duo__item { border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.gsl-quotes-duo__text { margin: 0; font-family: var(--gs-font-heading, inherit); font-weight: 600; font-size: clamp(22px, 2.5vw, 32px); line-height: 1.25; letter-spacing: -.015em; }
+.gsl-quotes-duo__item .gsl-quotes-duo__text::before { content: "\201C"; }
+.gsl-quotes-duo__item .gsl-quotes-duo__text::after { content: "\201D"; }
+.gsl-quotes-duo__by { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+@media (max-width: 767px) {
+	.gsl-quotes-duo__item { padding: 28px 0 0; }
+	.gsl-quotes-duo__item:first-child { padding-top: 0; }
+	.gsl-quotes-duo__item + .gsl-quotes-duo__item { border-left: 0; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+}
+.gsl-quotes-notefoot { border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+.gsl-quotes-duo { width: 100%; }
+.gsl-quotes-stats { align-self: stretch; justify-content: center; }

@@ -36,3 +36,20 @@
 .gsl-bento-tile blockquote, .gsl-bento-tile p { margin: 0; }
 .gsl-bento-tile .gsl-avatars .gsl-avatar { width: 38px; height: 38px; font-size: .68rem; }
 .gsl-bento-tile .gsl-avatars > * + * { margin-left: -9px; }
+/* Wave 2 */
+.gsl-bento-sw { display: inline-block; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--sw, var(--gsl-primary)); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent); }
+.gsl-bento-sw.is-on { box-shadow: 0 0 0 2px var(--gsl-surface), 0 0 0 4px var(--gsl-primary); }
+.gsl-bento-meter { display: block; height: 8px; border-radius: 99px; background: color-mix(in srgb, currentColor 14%, transparent); overflow: hidden; }
+.gsl-bento-meter::before { content: ""; display: block; height: 100%; width: var(--v, 60%); border-radius: inherit; background: linear-gradient(90deg, var(--gsl-highlight), var(--gsl-secondary)); }
+.gsl-bento-tone-brand .gsl-bento-meter::before { background: currentColor; }
+.gsl-bento-big { font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: clamp(56px, 7.4vw, 108px); line-height: .92; letter-spacing: -.045em; margin: 0; }
+.gsl-bento-pl { border-radius: calc(var(--gsl-radius) + 12px); }
+.gsl-bento-sticker { display: inline-flex; align-items: center; gap: .4em; width: fit-content; padding: .45em 1em; border-radius: 999px; font-weight: 700; font-size: .85rem; transform: rotate(-4deg); color: var(--gsl-on-primary); background: linear-gradient(110deg, var(--gsl-primary), var(--gsl-secondary)); }
+.gsl-bento-hours { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; font-size: .95rem; }
+.gsl-bento-hours + .gsl-bento-hours { border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-bento-hours span:last-child { font-variant-numeric: tabular-nums; color: color-mix(in srgb, currentColor 72%, transparent); }
+.gsl-bento-mappin { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; color: var(--gsl-on-primary); background: var(--gsl-primary); box-shadow: 0 0 0 10px color-mix(in srgb, var(--gsl-primary) 25%, transparent); z-index: 3; }
+.gsl-bento-clip { overflow: hidden; }
+@media (max-width: 767px) {
+	.gsl-bento-big { font-size: 64px; }
+}

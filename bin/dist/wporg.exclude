@@ -123,3 +123,9 @@ inc/container-host-urls.php
 # allow-unreferenced: assets/runtime/tpl/consent.css
 # allow-unreferenced: assets/runtime/tpl/wallet.css
 # allow-unreferenced: assets/runtime/tpl/onboarding.css
+# allow-unreferenced: assets/runtime/tpl/features.css
+# allow-unreferenced: assets/runtime/tpl/hero.css
+# allow-unreferenced: assets/runtime/tpl/layouts.css
+# allow-unreferenced: assets/runtime/tpl/split-media.css
+# allow-unreferenced: assets/runtime/tpl/steps.css
+# allow-unreferenced: assets/runtime/tpl/text.css

@@ -22,3 +22,23 @@
 .gsl-logos-quote { font-family: var(--gs-font-heading, inherit); font-size: clamp(1.15rem, 1.8vw, 1.5rem); line-height: 1.45; text-wrap: pretty; }
 .gsl-logos-who { display: inline-flex; align-items: center; gap: 12px; line-height: 1.35; }
 @media (max-width: 767px) { .gsl-logos-img { height: 44px; font-size: 1rem; } .gsl-logos-wall .gsl-logos-img { height: 48px; font-size: 1.2rem; min-width: 120px; } }
+
+/* ---- wave 2 ---- */
+.gsl-logos-stats { flex-direction: row; flex-wrap: wrap; gap: 20px clamp(24px, 3.5vw, 48px); margin-top: 6px; padding-top: 22px; box-shadow: 0 -1px 0 color-mix(in srgb, currentColor 12%, transparent); --gsb-m-flex-direction: row; }
+.gsl-logos-num { font-size: clamp(30px, 3.4vw, 44px); }
+.gsl-logos-panel { padding: clamp(22px, 3vw, 40px); }
+.gsl-logos-panelgrid .gsl-logos-img { font-size: 1rem; height: 56px; }
+.gsl-logos-group { gap: 0; padding: 4px 0; }
+.gsl-logos-grouptitle { margin: 0 0 12px; padding-bottom: 14px; box-shadow: 0 1px 0 color-mix(in srgb, currentColor 18%, transparent); color: var(--gsl-accent-text); }
+.gsl-logos-group .gsl-logos-img { justify-content: flex-start; height: 64px; font-size: 1.25rem; }
+.gsl-logos-group .gsl-logos-img + .gsl-logos-img { box-shadow: 0 -1px 0 color-mix(in srgb, currentColor 9%, transparent); }
+.gsl-logos-band .gsl-logos-img { color: color-mix(in srgb, var(--gsl-on-primary) 86%, transparent); }
+.gsl-logos-band .gsl-logos-img::before { background: currentColor; opacity: .9; }
+.gsl-logos-band .gsl-logos-img:hover { color: var(--gsl-on-primary); }
+.gsl-logos-band .gsl-logos-img[style*="url("] { opacity: .85; }
+.gsl-logos-band .gsl-label, .gsl-logos-band .gsl-lead { color: color-mix(in srgb, var(--gsl-on-primary) 94%, transparent); }
+@media (max-width: 767px) {
+	.gsl-logos-panelgrid .gsl-logos-img { font-size: .9rem; height: 44px; }
+	.gsl-logos-group .gsl-logos-img { height: 52px; }
+	.gsl-logos-stats { gap: 16px 28px; }
+}

@@ -14,3 +14,20 @@
 	.gsl-trust-band .gsb-btn { align-self: stretch; text-align: center; }
 	.gsl-trust-seal { width: 68px; height: 68px; font-size: 32px; }
 }
+
+/* ---- wave 2 ---- */
+.gsl-trust-card p, .gsl-trust-card h3, .gsl-trust-step p, .gsl-trust-step h3, .gsl-trust-row p, .gsl-trust-row h3, .gsl-trust-box h2 { margin: 0; }
+.gsl-trust-steps { position: relative; }
+.gsl-trust-step { position: relative; flex: 1 1 0; min-width: 0; gap: 6px; }
+.gsl-trust-step__tile { position: relative; z-index: 1; width: 52px; height: 52px; margin-bottom: 10px; }
+.gsl-trust-step:not(.is-last)::before { content: ""; position: absolute; top: 25px; left: 66px; right: calc(-1 * clamp(16px, 2vw, 28px) + 14px); height: 2px; border-radius: 2px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--gsl-primary) 60%, transparent) 0 8px, transparent 8px 14px); }
+.gsl-trust-box { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-trust-row + .gsl-trust-row { padding-top: 18px; border-top: 1px solid color-mix(in srgb, currentColor 11%, transparent); }
+.gsl-trust-row__tile { flex: none; width: 40px; height: 40px; border-radius: 12px; }
+@media (max-width: 1024px) {
+	.gsl-trust-steps { flex-direction: column !important; gap: 26px !important; }
+	.gsl-trust-step { flex-direction: row; align-items: flex-start; flex-wrap: wrap; column-gap: 16px; padding-left: 68px; }
+	.gsl-trust-step__tile { position: absolute; left: 0; top: 0; margin: 0; }
+	.gsl-trust-step:not(.is-last)::before { top: 58px; bottom: -22px; left: 25px; right: auto; width: 2px; height: auto; background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--gsl-primary) 60%, transparent) 0 8px, transparent 8px 14px); }
+	.gsl-trust-step { display: flex; flex-direction: column; min-height: 52px; }
+}

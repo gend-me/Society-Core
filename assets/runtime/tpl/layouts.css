@@ -1,0 +1,21 @@
+/* Canvas Library: layouts */
+/* Layouts family */
+
+/* ---- wave 2 ---- */
+.gsl-layouts-sticky { width: 100%; max-width: 1120px; margin-left: auto; margin-right: auto; }
+.gsl-layouts-fs { align-items: stretch; }
+.gsl-layouts-aside { flex: 1 1 0; max-width: 380px; position: sticky; top: 96px; }
+.gsl-layouts-main { flex: 2 1 0; min-width: 0; }
+.gsl-layouts-card .gsl-h3, .gsl-layouts-card p, .gsl-layouts-lead p, .gsl-layouts-col p, .gsl-layouts-col h3 { margin: 0; }
+.gsl-layouts-lead { grid-row: span 2; }
+.gsl-layouts-lead .gsl-chip { margin: 0; }
+.gsl-layouts-price { margin: 0; padding-top: 12px; border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); font-weight: 600; }
+.gsl-layouts-num { color: var(--gsl-accent-text); margin: 0; }
+.gsl-layouts-stagger > .gsl-layouts-col:nth-child(2) { margin-top: clamp(32px, 5vw, 72px); }
+@media (max-width: 767px) {
+	.gsl-layouts-aside { position: static; max-width: none; flex: none; }
+	.gsl-layouts-main { flex: none; width: 100%; }
+	.gsl-layouts-lead { grid-row: auto; }
+	.gsl-layouts-stagger > .gsl-layouts-col:nth-child(2) { margin-top: 0; }
+	.gsl-layouts-col .gsl-media { aspect-ratio: 16 / 10 !important; }
+}

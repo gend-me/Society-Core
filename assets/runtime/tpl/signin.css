@@ -20,3 +20,30 @@
 	.gsl-signin-band-card { flex: 0 0 auto !important; }
 	.gsl-signin-proof { flex-wrap: wrap; }
 }
+
+/* ---- wave 2 ---- */
+.gsl-signin-news { display: grid; gap: 12px; }
+.gsl-signin-news__item { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 18px; background: color-mix(in srgb, currentColor 4%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-signin-news__text { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.gsl-signin-news__text strong { font-size: 1rem; font-weight: 700; }
+.gsl-signin-news__text p { margin: 0; font-size: .9rem; line-height: 1.45; color: color-mix(in srgb, currentColor 70%, transparent); }
+.gsl-signin-news__item .gsl-tag { flex: none; }
+.gsl-signin-trustitem { align-self: start; display: grid; justify-items: center; text-align: center; gap: 8px; min-width: 0; }
+.gsl-signin-trustitem strong { font-size: 1rem; font-weight: 700; margin-top: 4px; }
+.gsl-signin-trustitem p { margin: 0; max-width: 28ch; font-size: .92rem; line-height: 1.5; color: color-mix(in srgb, currentColor 70%, transparent); }
+.gsl-signup-panel { justify-content: space-between; gap: 28px; padding: clamp(28px, 4vw, 52px); border-radius: 28px; color: var(--gsl-on-primary); background: linear-gradient(150deg, var(--gsl-primary), color-mix(in srgb, var(--gsl-primary) 52%, var(--gsl-secondary))); box-shadow: 0 40px 80px -48px color-mix(in srgb, var(--gsl-primary) 80%, #000); }
+.gsl-signup-panel__mark { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; font-size: 24px; background: color-mix(in srgb, #fff 20%, transparent); }
+.gsl-signup-panel__quote { margin: 0; font-size: clamp(22px, 2.5vw, 30px); line-height: 1.35; font-weight: 600; letter-spacing: -.01em; }
+.gsl-signup-panel__who { display: flex; align-items: center; gap: 14px; }
+.gsl-signup-panel__who strong { display: block; font-size: 1.02rem; }
+.gsl-signup-panel__who p { margin: 2px 0 0; font-size: .9rem; opacity: .94; }
+.gsl-signup-panel__rule { border: 0; height: 1px; width: 100%; margin: 0; background: color-mix(in srgb, #fff 28%, transparent); }
+.gsl-signup-panel__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.gsl-signup-panel__stats strong { display: block; font-size: clamp(20px, 2vw, 26px); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gsl-signup-panel__stats p { margin: 2px 0 0; font-size: .85rem; opacity: .94; }
+@media (max-width: 767px) {
+	.gsl-signin-news__item { padding: 12px 14px; gap: 12px; }
+	.gsl-signup-panel { padding: 26px; }
+	.gsl-signup-panel__stats { gap: 10px; }
+}
+.gsl-signin-trustrow { min-width: 0; align-items: start; }

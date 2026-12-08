@@ -75,3 +75,30 @@
 	.gsl-wallet-qr { --s: 72px; }
 	.gsl-wallet-member__main { align-items: flex-end; }
 }
+
+/* ---- wave 2 ---- */
+.gsl-wallet-tile--lg { width: 52px; height: 52px; border-radius: 16px; font-size: 24px; }
+.gsl-wallet-acct { gap: 14px; padding: clamp(20px, 2.4vw, 26px); }
+.gsl-wallet-acct p { margin: 0; }
+.gsl-wallet-acct__amt { font-size: clamp(30px, 3.2vw, 38px); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.gsl-wallet-acct__sub { font-size: .9rem; }
+.gsl-wallet-acct .gsl-wallet-meter { margin-top: 0; }
+.gsl-wallet-statement { max-width: var(--gsl-wallet-w, 640px); }
+.gsl-wallet-statement .gsl-wallet-actions .gsb-btn { white-space: nowrap; padding-left: 12px; padding-right: 12px; }
+.gsl-wallet-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; border-radius: 16px; overflow: hidden; background: color-mix(in srgb, currentColor 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-wallet-sum > div { display: grid; gap: 4px; padding: 14px 16px; background: var(--gsl-surface); }
+.gsl-wallet-sum strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.gsl-wallet-packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.gsl-wallet-pack { position: relative; display: grid; align-content: start; justify-items: center; gap: 4px; padding: 22px 10px 16px; text-align: center; text-decoration: none; color: inherit; border-radius: 18px; background: color-mix(in srgb, currentColor 5%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-wallet-pack strong { font-size: clamp(26px, 3vw, 32px); line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.gsl-wallet-pack__bonus { min-height: 1.4em; font-size: .86rem; font-weight: 700; }
+.gsl-wallet-pack small { font-size: .78rem; line-height: 1.35; }
+.gsl-wallet-pack.is-on { background: color-mix(in srgb, var(--gsl-primary) 14%, transparent); box-shadow: inset 0 0 0 2px var(--gsl-primary); }
+.gsl-wallet-pack__flag { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.gsl-wallet-pack:focus-visible { outline: 2px solid var(--gsl-highlight); outline-offset: 2px; }
+@media (max-width: 767px) {
+	.gsl-wallet-sum > div { padding: 12px 10px; }
+	.gsl-wallet-sum strong { font-size: 1rem; }
+	.gsl-wallet-packs { gap: 8px; }
+	.gsl-wallet-pack { padding: 20px 6px 14px; }
+}

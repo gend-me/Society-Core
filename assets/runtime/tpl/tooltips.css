@@ -59,3 +59,57 @@ html.gsb-editing .gsl-tooltips-tip--card { width: auto; margin-bottom: 6px; box-
 html.gsb-editing .gsl-tooltips-article .gsl-tooltips-wrap { display: inline; }
 html.gsb-editing .gsl-tooltips-article .gsl-tooltips-tip { display: inline; flex: none; margin: 0 0 0 .4em; padding: .12em .6em; font-size: .78em; line-height: 1.6; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 @media (prefers-reduced-motion: reduce) { .gsl-tooltips-tip, .gsl-tooltips-info, .gsl-tooltips-tool, .gsl-tooltips-term { transition: none !important; } }
+
+/* ---- wave 2 ---- */
+.gsl-tooltips-tip--right { top: 50%; bottom: auto; left: calc(100% + 14px); transform: translate(-6px, -50%); }
+.gsl-tooltips-wrap:hover > .gsl-tooltips-tip--right, .gsl-tooltips-wrap:focus-within > .gsl-tooltips-tip--right { transform: translate(0, -50%); }
+.gsl-tooltips-tip--right::before { left: -16px; right: auto; top: 0; bottom: 0; width: 16px; height: auto; }
+.gsl-tooltips-tip--right::after { left: 0; top: 50%; transform: translate(-50%, -50%) rotate(45deg); }
+.gsl-tooltips-tip--start { left: -12px; right: auto; --gsl-tx: 0px; }
+.gsl-tooltips-tip--start::after { left: 24px; }
+.gsl-tooltips-tip--end::after { right: 14px; }
+.gsl-tooltips-sub { display: block; margin-top: 1px; font-size: .78rem; font-weight: 400; opacity: .78; white-space: nowrap; }
+.gsl-tooltips-tip--right { white-space: nowrap; }
+
+.gsl-tooltips-app { overflow: visible; }
+.gsl-tooltips-rail { display: flex; flex: none; flex-direction: column; align-items: center; gap: 18px; width: 72px; padding: 22px 0; border-radius: var(--gsl-radius) 0 0 var(--gsl-radius); border-right: 1px solid color-mix(in srgb, currentColor 10%, transparent); background-color: color-mix(in srgb, currentColor 3%, transparent); }
+.gsl-tooltips-tool.is-on { color: var(--gsl-on-primary); background: var(--gsl-primary); box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--gsl-primary) 80%, transparent); }
+.gsl-tooltips-tool.is-on:hover { color: var(--gsl-on-primary); background: var(--gsl-primary); }
+
+.gsl-tooltips-stage { overflow: visible; }
+.gsl-tooltips-spot { position: absolute; left: var(--x); top: var(--y); z-index: 5; transform: translate(-50%, -50%); }
+.gsl-tooltips-pin { position: relative; appearance: none; display: grid; place-items: center; width: 34px; height: 34px; margin: 0; padding: 0; border: 0; border-radius: 50%; font: inherit; font-size: 15px; font-weight: 700; cursor: help; color: var(--gsl-on-primary); background-color: var(--gsl-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gsl-primary) 30%, transparent), 0 10px 24px -8px color-mix(in srgb, #000 60%, transparent); transition: transform .25s var(--gsl-ease); -webkit-tap-highlight-color: transparent; }
+.gsl-tooltips-pin::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--gsl-primary); opacity: 0; animation: gsl-tooltips-ping 2.4s ease-out infinite; pointer-events: none; }
+@keyframes gsl-tooltips-ping { 0% { transform: scale(.9); opacity: .8; } 100% { transform: scale(1.9); opacity: 0; } }
+.gsl-tooltips-pin:hover, .gsl-tooltips-wrap:focus-within .gsl-tooltips-pin { transform: scale(1.1); }
+.gsl-tooltips-pin:focus-visible { outline: 2px solid var(--gsl-highlight); outline-offset: 4px; }
+
+.gsl-tooltips-sup { font-size: .7em; line-height: 0; vertical-align: baseline; position: relative; top: -.55em; }
+.gsl-tooltips-fn { appearance: none; display: inline-grid; place-items: center; min-width: 1.7em; height: 1.7em; margin: 0 0 0 .15em; padding: 0 .3em; border: 0; border-radius: 999px; font: inherit; font-size: 1em; font-weight: 700; line-height: 1; cursor: help; color: inherit; background: color-mix(in srgb, var(--gsl-primary) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 40%, transparent); transition: background-color .2s, color .2s; -webkit-tap-highlight-color: transparent; }
+.gsl-tooltips-fn:hover, .gsl-tooltips-wrap:focus-within .gsl-tooltips-fn { color: var(--gsl-on-primary); background: var(--gsl-primary); }
+.gsl-tooltips-fn:focus-visible { outline: 2px solid var(--gsl-highlight); outline-offset: 3px; }
+.gsl-tooltips-sup .gsl-tooltips-tip { font-size: 1.43em; line-height: 1.5; }
+.gsl-tooltips-sources { display: grid; gap: 8px; margin: 0; padding-left: 1.4em; }
+
+/* edit canvas: floating tips (rail and pins) stay in place, open, beside their button */
+html.gsb-editing .gsl-tooltips-wrap.gsl-tooltips-float { display: inline-flex; }
+html.gsb-editing .gsl-tooltips-float .gsl-tooltips-tip { position: absolute; display: block; flex: none; margin: 0; width: max-content; max-width: min(260px, calc(100vw - 56px)); transform: translate(var(--gsl-tx, -50%), 0); box-shadow: 0 16px 36px -14px color-mix(in srgb, #000 60%, transparent); }
+html.gsb-editing .gsl-tooltips-float .gsl-tooltips-tip--right { transform: translate(0, -50%); }
+html.gsb-editing .gsl-tooltips-float .gsl-tooltips-tip--card { width: 250px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-on) 18%, transparent), 0 24px 54px -18px color-mix(in srgb, #000 70%, transparent); }
+html.gsb-editing .gsl-tooltips-float .gsl-tooltips-tip::after { display: block; }
+html.gsb-editing .gsl-tooltips-float .gsl-tooltips-tip::before { display: none; }
+html.gsb-editing .gsl-tooltips-sup .gsl-tooltips-tip { font-size: 1.1em; }
+
+@media (max-width: 767px) {
+	.gsl-tooltips-rail { width: 60px; gap: 16px; padding: 18px 0; }
+	.gsl-tooltips-app .gsl-media { min-height: 400px !important; }
+	.gsl-tooltips-spot { left: var(--mx); top: var(--my); }
+	.gsl-tooltips-stage .gsl-media { aspect-ratio: 1 / 2 !important; }
+	.gsl-tooltips-tip--card.gsl-tooltips-tip--below, .gsl-tooltips-tip--card { width: 230px; max-width: 230px; }
+	html.gsb-editing .gsl-tooltips-float .gsl-tooltips-tip--card { width: 230px; }
+	.gsl-tooltips-sup .gsl-tooltips-tip { font-size: 1.3em; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gsl-tooltips-pin, .gsl-tooltips-fn { transition: none !important; }
+	.gsl-tooltips-pin::after { animation: none; opacity: .5; transform: scale(1.4); }
+}

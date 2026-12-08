@@ -42,3 +42,42 @@
 .gsl-contact-list li, .gsl-contact-hours { font-size: 16px; }
 .gsl-contact-list a { font-size: 16px; }
 .gsl-contact-slot + .gsl-rule { margin-top: 12px; }
+
+/* ---- wave 2 ---- */
+.gsl-contact-office { gap: 14px; padding: 26px; align-content: start; }
+.gsl-contact-office h3 { margin: 0; }
+.gsl-contact-office__tag { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gsl-contact-office address { font-style: normal; line-height: 1.6; margin: 0; }
+.gsl-contact-office dl { margin: 0; display: grid; gap: 0; }
+.gsl-contact-office dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); font-size: .92rem; }
+.gsl-contact-office dt { font-weight: 600; } .gsl-contact-office dd { margin: 0; opacity: .75; text-align: right; }
+.gsl-contact-office a.gsl-contact-dir { font-weight: 600; color: var(--gsl-accent-text); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.gsl-contact-office a.gsl-contact-dir:hover { text-decoration: underline; text-underline-offset: 3px; }
+.gsl-contact-office a.gsl-contact-dir .gsl-ic { width: 16px; height: 16px; }
+.gsl-contact-note { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: clamp(24px, 4vw, 64px); width: 100%; padding: clamp(24px, 3.4vw, 40px); }
+.gsl-contact-note > * { min-width: 0; }
+.gsl-contact-note__words { flex: 1 1 0; display: grid; gap: 10px; }
+.gsl-contact-note__words h3, .gsl-contact-note__words p { margin: 0; }
+.gsl-contact-note .gsl-contact-slot { flex: 1.3 1 0; }
+
+.gsl-contact-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.gsl-contact-person { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 18px 0; border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-contact-person:last-child { border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-contact-person .gsl-avatar { width: 56px; height: 56px; font-size: 1.05rem; }
+.gsl-contact-person strong { display: block; font-size: 1.05rem; }
+.gsl-contact-person p { margin: 2px 0 0; font-size: .9rem; }
+.gsl-contact-person a { font-weight: 600; font-size: .92rem; color: var(--gsl-accent-text); text-decoration: none; overflow-wrap: anywhere; text-align: right; }
+.gsl-contact-person a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.gsl-contact-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin: 0; padding: 0; list-style: none; }
+.gsl-contact-quote { margin: 0; padding-left: 18px; border-left: 3px solid var(--gsl-primary); display: grid; gap: 8px; }
+.gsl-contact-quote p { margin: 0; font-size: 1.08rem; line-height: 1.55; }
+.gsl-contact-quote cite { font-style: normal; font-size: .9rem; opacity: .75; }
+.gsl-contact-badges { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 767px) {
+	.gsl-contact-note { flex-direction: column; align-items: stretch; }
+	.gsl-contact-person { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }
+	.gsl-contact-person .gsl-avatar { width: 48px; height: 48px; font-size: .95rem; }
+	.gsl-contact-person a { grid-column: 2; text-align: left; }
+}

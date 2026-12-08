@@ -46,3 +46,37 @@
 @media (prefers-reduced-motion: reduce) {
 	.gsl-backgrounds-aurora::before, .gsl-backgrounds-aurora::after { animation: none; }
 }
+
+
+/* ---- wave 2 ---- */
+.gsl-backgrounds-left .gsl-backgrounds-h { max-width: 14em; }
+
+/* 7. halftone dots fading in from the right */
+.gsl-backgrounds-halftone { background-image: radial-gradient(55% 90% at 100% 40%, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 14%), transparent), transparent 75%); }
+.gsl-backgrounds-halftone::before { background-image: radial-gradient(circle at center, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 70%), transparent) 2.4px, transparent 3px); background-size: 18px 18px; -webkit-mask-image: linear-gradient(100deg, transparent 44%, #000 88%); mask-image: linear-gradient(100deg, transparent 44%, #000 88%); }
+.gsl-backgrounds-halftone::after { display: block; inset: 0; background-image: radial-gradient(circle at center, color-mix(in srgb, var(--gsl-secondary) calc(var(--gsl-backgrounds-k) * 60%), transparent) 4.6px, transparent 5.2px); background-size: 36px 36px; background-position: 9px 9px; -webkit-mask-image: radial-gradient(ellipse 45% 70% at 92% 42%, #000 10%, transparent 80%); mask-image: radial-gradient(ellipse 45% 70% at 92% 42%, #000 10%, transparent 80%); }
+
+/* 8. sunburst rays from the horizon */
+.gsl-backgrounds-rays { background-color: color-mix(in srgb, var(--gsl-primary) 8%, #000); }
+.gsl-backgrounds-rays::before { inset: 0; background-image: repeating-conic-gradient(from 270deg at 50% 118%, color-mix(in srgb, var(--gsl-highlight) calc(var(--gsl-backgrounds-k) * 20%), transparent) 0deg 4deg, transparent 4deg 10deg); -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 100%, #000 5%, transparent 70%); mask-image: radial-gradient(ellipse 85% 70% at 50% 100%, #000 5%, transparent 70%); }
+.gsl-backgrounds-rays::after { display: block; inset: 0; background-image: radial-gradient(36% 38% at 50% 106%, color-mix(in srgb, var(--gsl-highlight) calc(var(--gsl-backgrounds-k) * 40%), transparent), transparent 72%), radial-gradient(60% 38% at 50% 112%, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 34%), transparent), transparent 75%), radial-gradient(ellipse 48% 42% at 50% 42%, color-mix(in srgb, #000 62%, transparent), transparent 100%), radial-gradient(ellipse 90% 80% at 50% 40%, color-mix(in srgb, #000 35%, transparent) 20%, color-mix(in srgb, #000 65%, transparent) 100%); }
+
+/* 9. layered hills under a soft sky */
+.gsl-backgrounds-hills { background-image: linear-gradient(180deg, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 16%), var(--gsl-surface)) 0%, color-mix(in srgb, var(--gsl-highlight) calc(var(--gsl-backgrounds-k) * 14%), var(--gsl-surface)) 70%, var(--gsl-surface) 100%); }
+.gsl-backgrounds-hills::before { background-image: radial-gradient(ellipse 80% 17% at 22% 106%, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 30%), var(--gsl-surface)) 0 98%, transparent 100%), radial-gradient(ellipse 85% 15% at 80% 108%, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 46%), var(--gsl-surface)) 0 98%, transparent 100%), radial-gradient(ellipse 95% 10% at 42% 112%, color-mix(in srgb, var(--gsl-secondary) calc(var(--gsl-backgrounds-k) * 66%), var(--gsl-surface)) 0 98%, transparent 100%); }
+.gsl-backgrounds-hills::after { display: block; inset: 0 0 auto 0; height: 60%; background-image: radial-gradient(34% 60% at 78% 18%, color-mix(in srgb, var(--gsl-highlight) calc(var(--gsl-backgrounds-k) * 30%), transparent), transparent 72%); }
+.gsl-backgrounds-hills { padding-bottom: clamp(120px, 14vw, 190px); }
+
+/* 10. diagonal bands sweeping in from the right */
+.gsl-backgrounds-bands { background-image: linear-gradient(120deg, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 6%), var(--gsl-surface)) 0%, var(--gsl-surface) 55%); }
+.gsl-backgrounds-bands::before { background-image: linear-gradient(112deg, transparent 0 56%, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 30%), transparent) 56% 69%, transparent 69% 71%, color-mix(in srgb, var(--gsl-secondary) calc(var(--gsl-backgrounds-k) * 34%), transparent) 71% 82%, transparent 82% 84%, color-mix(in srgb, var(--gsl-highlight) calc(var(--gsl-backgrounds-k) * 38%), transparent) 84% 100%); }
+.gsl-backgrounds-bands::after { display: block; inset: 0; background-image: linear-gradient(90deg, var(--gsl-surface) 0%, color-mix(in srgb, var(--gsl-surface) 70%, transparent) 38%, transparent 62%); }
+
+@media (max-width: 767px) {
+	.gsl-backgrounds-halftone::before { background-size: 14px 14px; -webkit-mask-image: linear-gradient(180deg, transparent 72%, #000 100%); mask-image: linear-gradient(180deg, transparent 72%, #000 100%); }
+	.gsl-backgrounds-halftone, .gsl-backgrounds-bands { padding-bottom: 150px !important; }
+	.gsl-backgrounds-halftone::after { display: none; }
+	.gsl-backgrounds-hills { padding-bottom: 150px !important; }
+	.gsl-backgrounds-bands::after { background-image: none; }
+	.gsl-backgrounds-bands::before { background-image: linear-gradient(165deg, transparent 0 70%, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 30%), transparent) 70% 80%, transparent 80% 82%, color-mix(in srgb, var(--gsl-secondary) calc(var(--gsl-backgrounds-k) * 34%), transparent) 82% 90%, transparent 90% 92%, color-mix(in srgb, var(--gsl-highlight) calc(var(--gsl-backgrounds-k) * 38%), transparent) 92% 100%); }
+}

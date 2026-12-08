@@ -50,3 +50,34 @@
 	.gsl-badges-medal { width: 68px; height: 68px; font-size: 30px; }
 	.gsl-badges-bar { padding: 12px; }
 }
+
+/* ---- wave 2 ---- */
+.gsl-badges-cat { display: inline-flex; align-items: center; padding: .3em .85em; border-radius: 999px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; color: var(--gsl-on-primary); background: var(--gsl-primary); }
+.gsl-tone-brand .gsl-badges-cat { color: var(--gsl-primary); background: var(--gsl-on-primary); }
+.gsl-badges-meta { display: inline-flex; align-items: center; gap: .45em; margin: 0; }
+.gsl-badges-hash { display: inline-flex; align-items: center; width: fit-content; padding: .42em 1em .42em .85em; border-radius: 10px; font-size: .92rem; font-weight: 600; line-height: 1.2; text-decoration: none; color: inherit; background: color-mix(in srgb, currentColor 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); transition: background-color .2s, box-shadow .2s, transform .2s var(--gsl-ease); }
+.gsl-badges-hash::before { content: "#"; margin-right: .1em; font-weight: 800; color: var(--gsl-accent-text); }
+.gsl-badges-hash:hover { background: color-mix(in srgb, var(--gsl-primary) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 45%, transparent); transform: translateY(-1px); }
+.gsl-badges-hash:focus-visible { outline: 2px solid var(--gsl-highlight); outline-offset: 2px; }
+.gsl-badges-ver { margin: 0; }
+.gsl-badges-rel { flex-direction: row; align-items: baseline; gap: 6px 18px; padding: 16px 0; box-shadow: 0 -1px 0 color-mix(in srgb, currentColor 11%, transparent); --gsb-m-flex-direction: row; }
+.gsl-badges-rel p { margin: 0; }
+.gsl-badges-rel__t { flex: 1 1 0; min-width: 0; line-height: 1.5; }
+.gsl-badges-rel__d { flex: none; white-space: nowrap; }
+.gsl-badges-tag { --bc: currentColor; flex: none; display: inline-block; min-width: 5.6em; padding: .28em .7em; border-radius: 6px; text-align: center; font-family: var(--gs-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1.4; color: color-mix(in srgb, var(--bc) 32%, currentColor); background: color-mix(in srgb, var(--bc) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bc) 45%, transparent); }
+.gsl-badges-tag--new { --bc: var(--gsl-good); }
+.gsl-badges-tag--better { --bc: var(--gsl-primary); color: color-mix(in srgb, var(--gsl-accent-text) 55%, currentColor); }
+.gsl-badges-tag--fix { --bc: var(--gsl-gold); color: color-mix(in srgb, var(--gsl-gold) 22%, currentColor); }
+.gsl-badges-tag--gone { --bc: var(--gsl-bad); color: color-mix(in srgb, var(--gsl-bad) 38%, currentColor); }
+.gsl-badges-check { display: inline-grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; font-size: .95rem; color: var(--gsl-on-primary); background: var(--gsl-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gsl-primary) 25%, transparent); }
+.gsl-badges-tier { display: inline-flex; align-items: center; gap: .5em; width: fit-content; padding: .4em 1em .4em .8em; border-radius: 999px; font-size: .82rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: color-mix(in srgb, #000 88%, var(--gsl-gold)); background: linear-gradient(115deg, color-mix(in srgb, var(--gsl-gold) 70%, #fff), var(--gsl-gold) 55%, color-mix(in srgb, var(--gsl-gold) 70%, #000)); box-shadow: 0 6px 18px -8px var(--gsl-gold); }
+.gsl-badges-tier--silver { background: linear-gradient(115deg, color-mix(in srgb, #fff 94%, #000), color-mix(in srgb, #fff 72%, #000) 55%, color-mix(in srgb, #fff 55%, #000)); box-shadow: 0 6px 18px -8px color-mix(in srgb, #fff 55%, #000); }
+.gsl-badges-tier--gold { letter-spacing: .05em; }
+.gsl-badges-name { line-height: 1.15; }
+.gsl-badges-ichip .gsl-ic { color: var(--gsl-accent-text); font-size: 1.1em; }
+@media (max-width: 767px) {
+	.gsl-badges-rel { flex-wrap: wrap; }
+	.gsl-badges-rel__t { flex: 1 1 100%; order: 3; }
+	.gsl-badges-rel__d { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .gsl-badges-hash { transition: none; } }

@@ -59,3 +59,20 @@
 @media (prefers-reduced-motion: reduce) {
 	.gsl-accordion-list > .gs-acc__item { transition: none; }
 }
+
+/* ---- wave 2 ---- */
+.gsl-accordion-channel { flex-direction: row !important; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
+.gsl-accordion-channel strong { font-weight: 600; font-size: 1.05rem; }
+.gsl-accordion-channel > div { flex: 1 1 auto; }
+.gsl-accordion-channel:focus-visible { outline: 2px solid var(--gsl-highlight); outline-offset: 3px; }
+.gsl-accordion-go { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; font-size: 15px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent); transition: background-color .25s, color .25s, transform .25s var(--gsl-ease); }
+.gsl-accordion-channel:hover .gsl-accordion-go { color: var(--gsl-on-primary); background: var(--gsl-primary); transform: rotate(45deg); }
+.gsl-accordion-rail { --gsx-gap: 12px; --gsx-r: 6px 16px 16px 6px; --gsx-hp: 22px; --gsx-fs: 18px; }
+.gsl-accordion-rail > .gs-acc__item { border-width: 0 0 0 3px; border-style: solid; border-color: color-mix(in srgb, currentColor 20%, transparent); background-color: color-mix(in srgb, currentColor 4%, transparent); }
+.gsl-accordion-rail > .gs-acc__item:hover { border-color: color-mix(in srgb, var(--gsl-primary) 60%, transparent); }
+.gsl-accordion-rail > .gs-acc__item.is-open { border-color: var(--gsl-primary); background-color: color-mix(in srgb, var(--gsl-primary) 12%, transparent); box-shadow: 0 24px 60px -36px color-mix(in srgb, var(--gsl-primary) 80%, transparent); }
+.gsl-accordion-panel-head { border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-accordion-panel .gsl-accordion-flush > .gs-acc__item:first-child { border-top-width: 0; }
+.gsl-accordion-compact { --gsx-hp: 18px; --gsx-bp: 18px; --gsx-fs: 16px; --gsx-gap: 10px; --gsx-r: 14px; }
+.gsl-accordion-compact .gs-acc__body p { font-size: .98rem; line-height: 1.6; }
+@media (prefers-reduced-motion: reduce) { .gsl-accordion-go { transition: none; } .gsl-accordion-channel:hover .gsl-accordion-go { transform: none; } }

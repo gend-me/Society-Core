@@ -58,3 +58,49 @@
 	.gsl-events-slot:last-child .gsl-events-rail::before { bottom: calc(100% - 24px); }
 }
 .gsl-events-agenda, .gsl-events-row__body { min-width: 0; }
+
+/* ---- wave 2 ---- */
+/* Ticket stub */
+.gsl-events-ticket { overflow: hidden; -webkit-mask: radial-gradient(circle 14px at calc(100% - 250px) 0, transparent 97%, #000), radial-gradient(circle 14px at calc(100% - 250px) 100%, transparent 97%, #000); -webkit-mask-composite: source-in; mask: radial-gradient(circle 14px at calc(100% - 250px) 0, transparent 97%, #000), radial-gradient(circle 14px at calc(100% - 250px) 100%, transparent 97%, #000); mask-composite: intersect; }
+.gsl-events-ticket__pic { border-radius: 0 !important; }
+.gsl-events-ticket__stub { position: relative; background: color-mix(in srgb, var(--gsl-primary) 9%, transparent); border-left: 2px dashed color-mix(in srgb, currentColor 26%, transparent); }
+.gsl-events-ticket__price strong { font-family: var(--gs-font-heading, inherit); font-size: clamp(2.6rem, 4.4vw, 3.6rem); font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: lining-nums; }
+.gsl-events-barcode { display: block; width: 100%; max-width: 170px; height: 34px; opacity: .55; background-image: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px, currentColor 5px 6px, transparent 6px 10px, currentColor 10px 13px, transparent 13px 15px); }
+.gsl-events-ticket__main h2 { text-wrap: balance; }
+
+/* Events by month */
+.gsl-events-months { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-events-month { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 0 clamp(20px, 4vw, 56px); padding: clamp(24px, 3vw, 38px) 0; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.gsl-events-month__head { align-self: start; display: grid; gap: 6px; }
+.gsl-events-month__head p { margin: 0; }
+.gsl-events-month__name { font-family: var(--gs-font-heading, inherit); font-size: clamp(2rem, 3.6vw, 2.8rem); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; }
+.gsl-events-mrows { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.gsl-events-mrow { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto; align-items: center; gap: 8px 22px; margin: 0; padding: 16px 0; list-style: none; border-top: 1px solid color-mix(in srgb, currentColor 9%, transparent); }
+.gsl-events-mrow:first-child { border-top: 0; padding-top: 0; }
+.gsl-events-mrow::before { content: none; }
+.gsl-events-day { display: grid; justify-items: center; gap: 4px; margin: 0; line-height: 1; }
+.gsl-events-day strong { font-family: var(--gs-font-heading, inherit); font-size: 2rem; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+.gsl-events-day span { font: 600 .7rem/1 var(--gsl-mono, ui-monospace, monospace); letter-spacing: .12em; text-transform: uppercase; color: var(--gsl-accent-text); }
+.gsl-events-mrow__body { min-width: 0; display: grid; gap: 6px; }
+.gsl-events-mrow__body h3 { margin: 0; font-size: 1.15rem; }
+
+/* Lineup */
+.gsl-events-act { gap: 14px; min-width: 0; }
+.gsl-events-headliner .gsl-media { min-width: 0; }
+.gsl-events-headliner p.gsl-h2 { text-wrap: balance; }
+
+@media (max-width: 1023px) {
+	.gsl-events-ticket { flex-direction: column !important; -webkit-mask: none; mask: none; }
+	.gsl-events-ticket__pic { flex: none !important; width: 100%; min-height: 0 !important; aspect-ratio: 16 / 7; }
+	.gsl-events-ticket__stub { flex: none !important; border-left: 0; border-top: 2px dashed color-mix(in srgb, currentColor 26%, transparent); }
+	.gsl-events-headliner { flex-direction: column !important; }
+	.gsl-events-headliner .gsl-media { flex: none !important; width: 100%; aspect-ratio: 16 / 10 !important; }
+	.gsl-events-month { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 767px) {
+	.gsl-events-mrow { grid-template-columns: 52px minmax(0, 1fr); gap: 10px 14px; }
+	.gsl-events-mrow .gsl-events-tag, .gsl-events-mrow .gsb-btn { grid-column: 2; justify-self: start; }
+	.gsl-events-day strong { font-size: 1.7rem; }
+	.gsl-events-act .gsl-h3 { font-size: 1rem !important; }
+	.gsl-events-ticket__pic { aspect-ratio: 16 / 9; }
+}

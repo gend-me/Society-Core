@@ -34,3 +34,26 @@
 @media (prefers-reduced-motion: reduce) {
 	.gsl-carousel .gs-car__arrow, .gsl-carousel .gs-car__dots button { transition: none !important; }
 }
+
+/* ---- wave 2 ---- */
+/* People cards */
+.gsl-carousel-person { padding: 0 !important; overflow: hidden; background: color-mix(in srgb, var(--gsl-primary) 6%, var(--gsl-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent); border-radius: var(--gsl-radius); box-sizing: border-box; height: auto; }
+.gsl-carousel--people .gs-car__arrow { top: 36%; }
+/* Story slides */
+.gsl-carousel-story { overflow: hidden; }
+.gsl-carousel-story__pic { flex: 1 1 46%; min-width: 0; min-height: 420px; aspect-ratio: auto; }
+.gsl-carousel-story__text { flex: 1 1 54%; min-width: 0; }
+.gsl-carousel--story .gs-car__arrow { top: 50%; }
+/* Big number slides */
+.gsl-carousel-bignum { min-height: clamp(240px, 26vw, 320px); background: none; }
+.gsl-carousel-bignum__n { font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: clamp(64px, 11vw, 144px); line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.gsl-carousel--stat .gs-car__dots { margin-top: 28px; }
+/* Compact tips */
+.gsl-carousel-tips .gs-car__below { margin-top: 6px; justify-content: space-between; }
+.gsl-carousel-tip { min-height: 168px; }
+@media (max-width: 767px) {
+	.gsl-carousel-story__pic { flex: none; min-height: 0; aspect-ratio: 4 / 3; width: 100%; }
+	.gsl-carousel-bignum { min-height: 260px; }
+	.gsl-carousel--story .gs-car__arrow { top: 24%; }
+}
+.gsl-carousel--tips { position: relative; --gsx-dot: color-mix(in srgb, var(--gsl-on) 32%, transparent); }

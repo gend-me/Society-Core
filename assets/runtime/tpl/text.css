@@ -1,0 +1,24 @@
+/* Canvas Library: text */
+/* Text family: typographic sections. Built from --gsl-* variables only. */
+.gsl-text-huge { margin: 0; font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: clamp(34px, 6.2vw, 92px); line-height: 1.04; letter-spacing: -.03em; text-wrap: balance; }
+.gsl-text-huge em { font-style: italic; color: var(--gsl-accent-text); }
+.gsl-text-foot { padding-top: clamp(16px, 2vw, 24px); border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+.gsl-text-cols { display: block; column-count: 2; column-gap: clamp(28px, 4vw, 56px); }
+.gsl-text-cols > p { margin: 0 0 1.1em; line-height: 1.75; font-size: 1.0625rem; color: color-mix(in srgb, currentColor 84%, transparent); text-wrap: pretty; }
+.gsl-text-drop::first-letter { float: left; margin: .04em .12em 0 0; font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: 4.6em; line-height: .8; color: var(--gsl-accent-text); }
+.gsl-text-num { flex: none; width: 2.2em; font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: .9rem; letter-spacing: .1em; color: var(--gsl-accent-text); font-variant-numeric: tabular-nums; }
+.gsl-text-rule { padding: clamp(18px, 2.2vw, 28px) 0; }
+.gsl-text-rule-h { margin: 0; font-family: var(--gs-font-heading, inherit); font-weight: 700; font-size: clamp(24px, 2.8vw, 38px); line-height: 1.15; letter-spacing: -.02em; }
+.gsl-text-stick { position: sticky; top: 96px; }
+.gsl-text-mission { margin: 0; font-family: var(--gs-font-heading, inherit); font-weight: 600; font-size: clamp(28px, 4vw, 52px); line-height: 1.18; letter-spacing: -.02em; text-wrap: balance; }
+.gsl-text-signoff { padding-top: 6px; }
+.gsl-text-sign { margin: 0; font-family: var(--gs-font-heading, inherit); font-style: italic; font-weight: 500; font-size: clamp(34px, 4vw, 52px); line-height: 1.1; color: var(--gsl-accent-text); transform: rotate(-3deg); padding: 0 .4em .1em; border-bottom: 2px solid color-mix(in srgb, var(--gsl-primary) 60%, transparent); border-radius: 0 0 50% 50% / 0 0 14px 14px; }
+.gsl-text-lede { margin: 0; font-size: clamp(22px, 2.5vw, 34px); line-height: 1.42; font-weight: 500; letter-spacing: -.01em; text-wrap: pretty; }
+.gsl-text-note { padding-left: 18px; border-left: 2px solid color-mix(in srgb, var(--gsl-primary) 70%, transparent); }
+@media (max-width: 767px) {
+	.gsl-text-cols { column-count: 1; }
+	.gsl-text-stick { position: static; }
+	.gsl-text-num { width: 1.8em; }
+}
+.gsl-text-rules { border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+.gsl-text-notes { position: relative; }

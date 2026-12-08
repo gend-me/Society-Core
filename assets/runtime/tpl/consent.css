@@ -41,3 +41,16 @@
 	.gsl-consent-card { max-width: none; padding: 18px; }
 	.gsl-consent-cat { padding: 12px 14px; gap: 12px; }
 }
+
+/* ---- wave 2 ---- */
+.gsl-consent-dock { display: flex; align-items: center; gap: 16px; width: min(760px, calc(100vw - 32px)); max-width: none; padding: 14px 16px 14px 18px; border-radius: 22px; color: var(--gsl-on); background-color: color-mix(in srgb, currentColor 7%, var(--gsl-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent), 0 24px 50px -22px color-mix(in srgb, #000 75%, transparent); }
+.gsl-consent-dock .gsl-consent-tile { width: 40px; height: 40px; border-radius: 12px; font-size: 20px; }
+.gsl-consent-dock .gsl-consent-text p { font-size: .88rem; line-height: 1.45; }
+.gsl-consent-promise__list { font-size: .94rem; gap: .6em; }
+.gsl-consent-promise__list li.is-off { color: color-mix(in srgb, currentColor 78%, transparent); text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.gsl-consent-promise .gsl-consent-promise__more { font-size: .86rem; }
+@media (max-width: 767px) {
+	.gsl-consent-dock { align-items: stretch; gap: 12px; padding: 16px; }
+	.gsl-consent-dock .gsl-consent-actions { width: 100%; }
+	.gsl-consent-dock .gsl-consent-actions .gsb-btn { flex: 1 1 0; }
+}

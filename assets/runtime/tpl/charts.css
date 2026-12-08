@@ -10,3 +10,10 @@
 .gsl-tone-brand .gsl-charts-onband { color: var(--gsl-on-primary); opacity: 1; }
 .gsl-charts-kpi .gs-chart { margin-top: 4px; }
 @media (max-width: 767px) { .gsl-charts-kpi { padding: 18px; } .gsl-charts-fig { font-size: clamp(32px, 9vw, 44px); } }
+
+/* ---- wave 2 ---- */
+.gsl-charts-fig--xl { font-size: clamp(56px, 8vw, 112px); line-height: .95; letter-spacing: -.03em; }
+.gsl-charts-stat { padding: 4px 24px; min-width: 0; }
+.gsl-charts-stat:first-child { padding-left: 0; }
+.gsl-charts-stat p { margin: 0; }
+@media (max-width: 767px) { .gsl-charts-stat, .gsl-charts-stat:first-child { padding: 0 14px 0 0; } }

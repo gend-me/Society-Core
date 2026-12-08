@@ -10,3 +10,11 @@
 	.gsl-before-after-fig .gs-compare__label { font-size: .7rem; padding: 5px 10px; bottom: 10px; }
 	.gs-compare[data-gs-compare-dir="v"].gsl-before-after-fig .gs-compare__label--before { top: 10px; }
 }
+
+
+/* ---- wave 2 ---- */
+.gsl-before-after-frame .gs-compare__stage { box-shadow: none; }
+.gsl-before-after-stats p { margin: 0; }
+.gsl-before-after-stats .gsl-stat__num { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.gsl-before-after-cell h3, .gsl-before-after-cell p { margin: 0; }
+.gsl-before-after-cell .gs-compare__label { font-size: .7rem; padding: 4px 10px; }

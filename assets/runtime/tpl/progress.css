@@ -57,3 +57,45 @@
 }
 @media (prefers-reduced-motion: reduce) { .gsl-progress-bar > span { animation: none; } }
 .gsl-progress-step p, .gsl-progress-mod p { margin: 0; }
+
+/* ---- wave 2 ---- */
+.gsl-progress-task { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 14px 14px; border-radius: 14px; }
+.gsl-progress-task p { margin: 0; }
+.gsl-progress-task__box { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; font-size: 16px; box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 24%, transparent); }
+.gsl-progress-task.is-done .gsl-progress-task__box { color: var(--gsl-on-primary); background: linear-gradient(140deg, var(--gsl-primary), color-mix(in srgb, var(--gsl-primary) 55%, var(--gsl-highlight))); box-shadow: none; }
+.gsl-progress-task.is-done .gsl-progress-task__t { color: color-mix(in srgb, currentColor 66%, transparent); text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+.gsl-progress-task.is-now { background: color-mix(in srgb, var(--gsl-primary) 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 30%, transparent); }
+.gsl-progress-task.is-now .gsl-progress-task__box { box-shadow: inset 0 0 0 2px var(--gsl-primary); }
+.gsl-progress-task__t { font-weight: 600; line-height: 1.35; }
+.gsl-progress-task__go { white-space: nowrap; }
+.gsl-progress-task .gsb-btn { white-space: nowrap; }
+
+/* Milestone path */
+.gsl-progress-path { position: relative; height: 14px; margin: 10px 0 4px; }
+.gsl-progress-path .gsl-progress-bar { position: absolute; top: 0; left: 0; right: 0; height: 14px; }
+.gsl-progress-flag { position: absolute; top: 50%; left: var(--at, 50%); width: 26px; height: 26px; margin: -13px 0 0 -13px; display: grid; place-items: center; border-radius: 50%; font-size: 14px; color: color-mix(in srgb, currentColor 65%, transparent); background: var(--gsl-surface); box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 24%, transparent); }
+.gsl-progress-flag.is-reached { color: var(--gsl-on-primary); background: linear-gradient(140deg, var(--gsl-primary), color-mix(in srgb, var(--gsl-primary) 55%, var(--gsl-highlight))); box-shadow: 0 0 0 4px var(--gsl-surface); }
+.gsl-progress-flag.is-next { color: var(--gsl-accent-text); box-shadow: inset 0 0 0 2px var(--gsl-primary), 0 0 0 4px var(--gsl-surface); }
+.gsl-progress-ms { position: relative; }
+.gsl-progress-ms p { margin: 0; }
+.gsl-progress-ms.is-next { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 50%, transparent), 0 0 32px -12px var(--gsl-primary); }
+.gsl-progress-ms.is-locked { background-image: none; }
+
+/* Tier ladder */
+.gsl-progress-ladder { display: flex; flex-direction: column; gap: 10px; }
+.gsl-progress-rung { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, currentColor 5%, transparent); }
+.gsl-progress-rung p { margin: 0; }
+.gsl-progress-rung__ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-size: 19px; background: color-mix(in srgb, currentColor 9%, transparent); }
+.gsl-progress-rung.is-done .gsl-progress-rung__ic { color: var(--gsl-on-primary); background: linear-gradient(140deg, var(--gsl-primary), color-mix(in srgb, var(--gsl-primary) 55%, var(--gsl-highlight))); }
+.gsl-progress-rung.is-now { background: color-mix(in srgb, var(--gsl-primary) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 45%, transparent); }
+.gsl-progress-rung.is-now .gsl-progress-rung__ic { color: var(--gsl-accent-text); background: color-mix(in srgb, var(--gsl-primary) 20%, transparent); }
+.gsl-progress-rung.is-lock .gsl-progress-rung__ic { color: color-mix(in srgb, currentColor 70%, transparent); }
+.gsl-progress-rung__sub { grid-column: 2 / 4; }
+.gsl-progress-xp { font-size: clamp(40px, 5vw, 64px); line-height: 1; }
+@media (max-width: 767px) {
+	.gsl-progress-task { grid-template-columns: 28px minmax(0, 1fr); padding: 12px 10px; }
+	.gsl-progress-task__go { grid-column: 2; }
+	.gsl-progress-rung { grid-template-columns: 36px minmax(0, 1fr); padding: 12px; }
+	.gsl-progress-rung__sub { grid-column: 2; }
+	.gsl-progress-rung > :nth-child(3) { grid-column: 2; }
+}
