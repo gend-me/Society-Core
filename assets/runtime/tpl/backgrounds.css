@@ -1,0 +1,48 @@
+/* Canvas Library: backgrounds */
+/* Backgrounds family: CSS-only section backdrops. Every colour comes from the palette tokens; no files fetched. */
+.gsl-backgrounds-sec { --gsl-backgrounds-k: 1; position: relative; isolation: isolate; overflow: hidden; }
+.gsl-backgrounds-sec::before, .gsl-backgrounds-sec::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+.gsl-backgrounds-sec::before { inset: 0; }
+.gsl-backgrounds-sec::after { display: none; }
+.gsl-backgrounds-h { text-wrap: balance; }
+.gsl-backgrounds-sec .gsl-lead { color: color-mix(in srgb, currentColor 90%, transparent); }
+
+/* 1. soft multi-stop gradient */
+.gsl-backgrounds-soft { background-image: linear-gradient(128deg, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 24%), var(--gsl-surface)) 0%, color-mix(in srgb, var(--gsl-highlight) calc(var(--gsl-backgrounds-k) * 14%), var(--gsl-surface)) 34%, color-mix(in srgb, var(--gsl-secondary) calc(var(--gsl-backgrounds-k) * 20%), var(--gsl-surface)) 68%, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 16%), var(--gsl-surface)) 100%); }
+.gsl-backgrounds-soft::before { background: radial-gradient(60% 70% at 50% 108%, color-mix(in srgb, var(--gsl-highlight) calc(var(--gsl-backgrounds-k) * 22%), transparent), transparent 70%); }
+
+/* 2. mesh gradient: layered radial gradients */
+.gsl-backgrounds-mesh { background-color: color-mix(in srgb, var(--gsl-primary) 5%, var(--gsl-surface)); }
+.gsl-backgrounds-mesh::before { background-image: radial-gradient(38% 55% at 6% 8%, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 40%), transparent), transparent 72%), radial-gradient(42% 52% at 96% 4%, color-mix(in srgb, var(--gsl-secondary) calc(var(--gsl-backgrounds-k) * 38%), transparent), transparent 72%), radial-gradient(40% 60% at 92% 98%, color-mix(in srgb, var(--gsl-highlight) calc(var(--gsl-backgrounds-k) * 34%), transparent), transparent 72%), radial-gradient(46% 56% at 4% 100%, color-mix(in srgb, var(--gsl-secondary) calc(var(--gsl-backgrounds-k) * 26%), transparent), transparent 72%), radial-gradient(46% 56% at 50% 50%, color-mix(in srgb, var(--gsl-surface) 92%, transparent), transparent 82%); }
+
+/* 3. film grain over a dark gradient (inline SVG feTurbulence, no external file) */
+.gsl-backgrounds-grain { --gsl-backgrounds-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-image: radial-gradient(70% 80% at 12% 0%, color-mix(in srgb, var(--gsl-highlight) calc(var(--gsl-backgrounds-k) * 30%), transparent), transparent 70%), linear-gradient(162deg, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 40%), #000) 0%, color-mix(in srgb, var(--gsl-secondary) calc(var(--gsl-backgrounds-k) * 18%), #000) 62%, #000 100%); }
+.gsl-backgrounds-grain::before { background-image: var(--gsl-backgrounds-noise); background-size: 240px 240px; opacity: .5; mix-blend-mode: soft-light; }
+.gsl-backgrounds-grain::after { display: block; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 55%, color-mix(in srgb, #000 40%, transparent) 100%); }
+
+/* 4. lined grid that fades out */
+.gsl-backgrounds-grid { background-image: radial-gradient(50% 55% at 50% 0%, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 22%), transparent), transparent 72%); }
+.gsl-backgrounds-grid::before { background-image: linear-gradient(color-mix(in srgb, currentColor 13%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, currentColor 13%, transparent) 1px, transparent 1px); background-size: 52px 52px; background-position: center top; -webkit-mask-image: radial-gradient(ellipse 75% 85% at 50% 18%, #000 10%, transparent 72%); mask-image: radial-gradient(ellipse 75% 85% at 50% 18%, #000 10%, transparent 72%); }
+.gsl-backgrounds-grid::after { display: block; inset: 0; background-image: radial-gradient(color-mix(in srgb, currentColor 30%, transparent) 1.6px, transparent 2.2px); background-size: 208px 208px; background-position: center top; -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 18%, #000 5%, transparent 65%); mask-image: radial-gradient(ellipse 60% 70% at 50% 18%, #000 5%, transparent 65%); opacity: .8; }
+
+/* 5. drifting aurora */
+.gsl-backgrounds-aurora { background-color: color-mix(in srgb, var(--gsl-primary) 4%, var(--gsl-surface)); }
+.gsl-backgrounds-aurora::before, .gsl-backgrounds-aurora::after { display: block; inset: -30% -20%; will-change: transform; }
+.gsl-backgrounds-aurora::before { background-image: radial-gradient(34% 44% at 22% 30%, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 46%), transparent), transparent 70%), radial-gradient(32% 40% at 74% 24%, color-mix(in srgb, var(--gsl-secondary) calc(var(--gsl-backgrounds-k) * 36%), transparent), transparent 70%); animation: gsl-backgrounds-drift-a 24s ease-in-out infinite alternate; }
+.gsl-backgrounds-aurora::after { background-image: radial-gradient(38% 42% at 58% 78%, color-mix(in srgb, var(--gsl-highlight) calc(var(--gsl-backgrounds-k) * 38%), transparent), transparent 70%), radial-gradient(30% 36% at 14% 74%, color-mix(in srgb, var(--gsl-secondary) calc(var(--gsl-backgrounds-k) * 28%), transparent), transparent 70%); animation: gsl-backgrounds-drift-b 30s ease-in-out infinite alternate; }
+@keyframes gsl-backgrounds-drift-a { from { transform: translate3d(-6%, -3%, 0) rotate(-4deg) scale(1); } to { transform: translate3d(7%, 5%, 0) rotate(6deg) scale(1.14); } }
+@keyframes gsl-backgrounds-drift-b { from { transform: translate3d(6%, 4%, 0) rotate(5deg) scale(1.1); } to { transform: translate3d(-7%, -4%, 0) rotate(-5deg) scale(1); } }
+
+/* 6. spotlight and vignette */
+.gsl-backgrounds-spot { background-color: color-mix(in srgb, var(--gsl-primary) 7%, #000); }
+.gsl-backgrounds-spot::before { background-image: conic-gradient(from 180deg at 50% -8%, transparent 150deg, color-mix(in srgb, #fff calc(var(--gsl-backgrounds-k) * 26%), transparent) 180deg, transparent 210deg), radial-gradient(48% 56% at 50% 34%, color-mix(in srgb, var(--gsl-highlight) calc(var(--gsl-backgrounds-k) * 32%), transparent), transparent 74%), radial-gradient(30% 22% at 50% 100%, color-mix(in srgb, var(--gsl-primary) calc(var(--gsl-backgrounds-k) * 30%), transparent), transparent 80%); }
+.gsl-backgrounds-spot::after { display: block; inset: 0; background: radial-gradient(ellipse 80% 80% at 50% 42%, transparent 35%, color-mix(in srgb, #000 78%, transparent) 100%); }
+
+@media (max-width: 767px) {
+	.gsl-backgrounds-sec { min-height: 0 !important; padding-top: 72px !important; padding-bottom: 72px !important; }
+	.gsl-backgrounds-grid::before { background-size: 40px 40px; }
+	.gsl-backgrounds-grid::after { background-size: 160px 160px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gsl-backgrounds-aurora::before, .gsl-backgrounds-aurora::after { animation: none; }
+}
