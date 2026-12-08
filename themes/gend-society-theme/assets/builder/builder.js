@@ -6148,8 +6148,28 @@
 		S.quickSec = 'tpl';
 		setTimeout(function () { if (S.sel && S.mode === 'edit') openQuick(null, { rebuild: !!QUICK }); }, 80);
 	}
+	/**
+	 * A page template (round 6f) is several sections, each stamped with its own section template: they go in one
+	 * after another below the selected section (or at the end of the page) as one change, so one Undo removes them.
+	 */
+	function insertLibraryPage(html, slug) {
+		var nodes = Array.prototype.slice.call(frag(html, S.doc).children);
+		if (!nodes.length) return null;
+		var sec = S.sel; while (sec && role(sec) !== 'section' && role(sec) !== 'atomic') sec = parentSel(sec);
+		var wrapEl = Array.prototype.find.call(S.root.children, function (c) { return isHost(c) && c !== S.root; });
+		var parent = sec ? sec.parentNode : (wrapEl || S.root), before = sec ? sec.nextElementSibling : null;
+		nodes.forEach(function (n) { parent.insertBefore(n, before); });
+		initHeroWidgets(S.doc);
+		S.roleCache = new WeakMap();
+		commit();
+		select(nodes[0], { force: true });
+		if (S.left) closeLeft();
+		afterLibInsert(nodes[0], { lib: slug });
+		return nodes[0];
+	}
 	function insertLibraryHtml(html, role, slug, name) {
 		if (!S.ready || !html) return null;
+		if (role === 'page') return insertLibraryPage(html, slug);
 		insertSmart({ key: null, html: html, label: name || 'Template', role: role || 'section', lib: slug });
 		var node = S.sel;
 		afterLibInsert(node, { lib: slug });

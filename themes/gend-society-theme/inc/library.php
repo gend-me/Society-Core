@@ -281,12 +281,16 @@ function gend_builder_lib_is_slug( $s ) {
 }
 
 /**
- * The builder role of a template's root element.
+ * The builder role of a template's root element. A page template (round 6f) is several sections in a row, each
+ * stamped with the section template it came from, so each keeps its own settings and Swap look once on the page.
  *
  * @param string $html Template HTML.
- * @return string section|container|widget
+ * @return string page|section|container|widget
  */
 function gend_builder_lib_role_of( $html ) {
+	if ( preg_match_all( '/<section\b[^>]*\sdata-gsb-tpl="/i', (string) $html ) > 1 ) {
+		return 'page';
+	}
 	if ( preg_match( '/^\s*<section\b/i', $html ) || preg_match( '/^\s*<[a-z]+[^>]*\sdata-gsb="section"/i', $html ) ) {
 		return 'section';
 	}
@@ -304,6 +308,10 @@ function gend_builder_lib_role_of( $html ) {
  * @return string
  */
 function gend_builder_lib_stamp( $html, $id ) {
+	// A page's sections already name their own templates; stamping the first with the page id would hide its settings.
+	if ( 'page' === gend_builder_lib_role_of( $html ) ) {
+		return (string) $html;
+	}
 	$html = preg_replace( '/\sdata-gsb-tpl="[^"]*"/', '', (string) $html, 1 );
 	return preg_replace( '/^(\s*<[a-z][a-z0-9-]*)/i', '$1 data-gsb-tpl="' . esc_attr( $id ) . '"', $html, 1 );
 }
@@ -748,7 +756,7 @@ function gend_builder_lib_import( array $items, $status = 'publish' ) {
 			'_gsb_scheme'   => isset( $it['scheme'] ) && in_array( $it['scheme'], array( 'auto', 'light', 'dark' ), true ) ? $it['scheme'] : null,
 			'_gsb_source'   => isset( $it['source'] ) ? sanitize_text_field( $it['source'] ) : null,
 			'_gsb_thumb'    => isset( $it['thumb'] ) ? ( is_array( $it['thumb'] ) ? wp_json_encode( $it['thumb'] ) : (string) $it['thumb'] ) : null,
-			'_gsb_role'     => isset( $it['role'] ) && in_array( $it['role'], array( 'section', 'container', 'widget' ), true ) ? $it['role'] : gend_builder_lib_role_of( $html ),
+			'_gsb_role'     => isset( $it['role'] ) && in_array( $it['role'], array( 'page', 'section', 'container', 'widget' ), true ) ? $it['role'] : gend_builder_lib_role_of( $html ),
 			'_gsb_post'     => isset( $it['post'] ) ? (int) $it['post'] : null,
 			// Round 3: the words for the template's blog post ({about, uses[], seo}).
 			'_gsb_copy'     => isset( $it['copy'] ) && is_array( $it['copy'] ) ? wp_json_encode( $it['copy'] ) : null,
@@ -1297,7 +1305,7 @@ add_action(
 				$f( '_gsb_version', 'Version', 'number' );
 				$f( '_gsb_scheme', 'Scheme', 'select', 0, array( 'auto' => 'Auto', 'light' => 'Light', 'dark' => 'Dark' ) );
 				$f( '_gsb_source', 'Source (static or live:<block>)' );
-				$f( '_gsb_role', 'Role', 'select', 0, array( '' => 'From the HTML', 'section' => 'Section', 'container' => 'Container', 'widget' => 'Widget' ) );
+				$f( '_gsb_role', 'Role', 'select', 0, array( '' => 'From the HTML', 'page' => 'Page', 'section' => 'Section', 'container' => 'Container', 'widget' => 'Widget' ) );
 				$f( '_gsb_thumb', 'Thumbnail (attachment id, image URL, inline <svg> or [[x,y,w,h],…] rects)', 'textarea', 2 );
 				$f( '_gsb_howto', 'How to use it on the canvas', 'textarea', 5 );
 				$f( '_gsb_prompt', 'Authoring prompt (members copy this)', 'textarea', 6 );
@@ -1337,7 +1345,7 @@ add_action(
 					$v = in_array( $v, array( 'auto', 'light', 'dark' ), true ) ? $v : 'auto';
 					break;
 				case '_gsb_role':
-					$v = in_array( $v, array( '', 'section', 'container', 'widget' ), true ) ? $v : '';
+					$v = in_array( $v, array( '', 'page', 'section', 'container', 'widget' ), true ) ? $v : '';
 					break;
 				case '_gsb_features':
 				case '_gsb_source':

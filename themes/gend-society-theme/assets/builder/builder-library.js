@@ -320,7 +320,8 @@
 		t.addEventListener('pointerenter', function () { get(v.slug).catch(function () {}); schedPeek(v.slug); });
 		t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); addVariant(v.slug); } });
 		B.drag(t, function () {
-			if (ST.swap) return null;
+			// A page template (several sections) goes in with a click, below the selected section.
+			if (ST.swap || v.role === 'page') return null;
 			var x = VC[v.slug];
 			if (!x) { get(v.slug).catch(function () {}); toast('Loading the template, drag it again in a moment.'); return null; }
 			hidePeek();
@@ -430,7 +431,7 @@
 		box.appendChild(grid(list, 'No ' + f.name.toLowerCase() + ' match that. Clear the search or the tags.'));
 	}
 	function drawSearch(box) {
-		var list = sortList(M.variants.filter(function (v) { return matches(v, ST.q); }));
+		var list = sortList(M.variants.filter(function (v) { return matches(v, ST.q) && !(ST.swap && v.role === 'page'); }));
 		box.appendChild(el('div', 'gsb-h', list.length + ' match' + (list.length === 1 ? '' : 'es')));
 		box.appendChild(grid(list, 'Nothing matches “' + ST.q + '”. Try a block type such as hero, pricing or form.'));
 	}
