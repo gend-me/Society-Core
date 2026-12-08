@@ -337,8 +337,25 @@
 				return;
 			}
 			if (act === 'settings') { toggleSettings(b); return; }
+			if (act === 'leo') { askLeo(); return; }
 			run(act);
 		});
+
+		// Round 7: Ask Leo puts a request about this block in the chat box; the member edits it and sends it.
+		// The chat (signed-in members only) listens for gend-studio-tell; the button shows once the chat is here.
+		var leoBtn = $('.gcb-act[data-act="leo"]', root);
+		if (leoBtn) {
+			var tries = 0;
+			(function waitChat() {
+				if (document.querySelector('aipa-widget')) { leoBtn.hidden = false; return; }
+				if (++tries < 20) setTimeout(waitChat, 500);
+			})();
+		}
+		function askLeo() {
+			var text = 'Help me use the "' + (cfg.name || cfg.slug) + '" block (' + cfg.slug + ') from the Canvas Blocks library: ';
+			window.dispatchEvent(new CustomEvent('gend-studio-tell', { detail: { text: text } }));
+			say('Your request is in the chat box. Add what you want, then send it.');
+		}
 
 		function getVariant() {
 			if (variant) return Promise.resolve(variant);

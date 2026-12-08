@@ -657,6 +657,7 @@ function gend_builder_lib_icon( $name ) {
 		'eye'      => '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 		'search'   => '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
 		'close'    => '<path d="M6 6l12 12M18 6 6 18"/>',
+		'chat'     => '<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.2l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z"/>',
 	);
 	return '<svg class="gcb-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . ( isset( $paths[ $name ] ) ? $paths[ $name ] : '' ) . '</svg>';
 }
@@ -1089,6 +1090,10 @@ function gend_builder_lib_showcase_shortcode( $atts ) {
 		array( 'prompt', 'prompt', __( 'Copy prompt', 'gend-society' ) ),
 		array( 'settings', 'sliders', __( 'Settings preview', 'gend-society' ) ),
 	);
+	// Round 7: members can ask Leo about the block. The button shows once the chat is on the page (gcb-show.js).
+	if ( $member ) {
+		$actions[] = array( 'leo', 'chat', __( 'Ask Leo', 'gend-society' ) );
+	}
 	ob_start();
 	?>
 <div class="gcb-show" data-gcb-show="<?php echo esc_attr( wp_json_encode( $cfg ) ); ?>"<?php echo $member ? ' data-nonce="' . esc_attr( wp_create_nonce( 'wp_rest' ) ) . '"' : ''; ?>>
@@ -1106,7 +1111,7 @@ function gend_builder_lib_showcase_shortcode( $atts ) {
 	<div class="gcb-show-stage"><div class="gcb-show-frame" data-dev="d"><iframe src="<?php echo esc_url( gend_builder_lib_show_url( $slug ) ); ?>" title="<?php echo esc_attr( sprintf( /* translators: %s: template name */ __( 'Live preview: %s', 'gend-society' ), $info['name'] ) ); ?>" loading="lazy"></iframe></div></div>
 	<div class="gcb-show-actions<?php echo $member ? '' : ' is-locked'; ?>">
 		<?php foreach ( $actions as $a ) : ?>
-		<button type="button" class="gcb-act" data-act="<?php echo esc_attr( $a[0] ); ?>"<?php echo 'settings' === $a[0] ? ' aria-expanded="false"' : ''; ?>><?php echo gend_builder_lib_icon( $member ? $a[1] : 'lock' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped ?><span><?php echo esc_html( $a[2] ); ?></span></button>
+		<button type="button" class="gcb-act" data-act="<?php echo esc_attr( $a[0] ); ?>"<?php echo 'settings' === $a[0] ? ' aria-expanded="false"' : ''; ?><?php echo 'leo' === $a[0] ? ' hidden' : ''; ?>><?php echo gend_builder_lib_icon( $member ? $a[1] : 'lock' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped ?><span><?php echo esc_html( $a[2] ); ?></span></button>
 		<?php endforeach; ?>
 		<span class="gcb-show-status" role="status" aria-live="polite"></span>
 	</div>
