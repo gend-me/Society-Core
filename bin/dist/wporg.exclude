@@ -82,6 +82,12 @@ inc/container-host-urls.php
 # allow-unreferenced: assets/runtime/tpl/progress.css
 # allow-unreferenced: assets/runtime/tpl/badges.css
 # allow-unreferenced: assets/runtime/tpl/events.css
+# allow-unreferenced: assets/runtime/tpl/account.css
+# allow-unreferenced: assets/runtime/tpl/backgrounds.css
+# allow-unreferenced: assets/runtime/tpl/links.css
+# allow-unreferenced: assets/runtime/tpl/members.css
+# allow-unreferenced: assets/runtime/tpl/groups.css
+# allow-unreferenced: assets/runtime/tpl/activity.css
 # allow-unreferenced: assets/runtime/tpl/announcement.css
 # allow-unreferenced: assets/runtime/tpl/breadcrumbs.css
 # allow-unreferenced: assets/runtime/tpl/code.css

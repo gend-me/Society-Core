@@ -1,0 +1,144 @@
+/* Canvas Library: account */
+/* Account family: member account screens with sample text the member edits. */
+.gsl-account-shell { width: 100%; max-width: var(--gsl-account-w, 1040px); margin-left: auto; margin-right: auto; gap: 22px; }
+.gsl-account-hello { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; }
+.gsl-account-hello__who { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.gsl-account-hello h2 { margin: 0; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.15; letter-spacing: -.02em; }
+.gsl-account-hello p { margin: 4px 0 0; }
+.gsl-account-hello__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.gsl-account-card { padding: clamp(18px, 2.4vw, 26px); border-radius: 20px; gap: 14px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 11%, transparent), 0 24px 60px -40px color-mix(in srgb, #000 70%, transparent); }
+.gsl-account-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gsl-account-card__head h3 { margin: 0; font-family: inherit; font-size: 1.05rem; letter-spacing: 0; }
+.gsl-account-link { font-size: .9rem; font-weight: 600; color: var(--gsl-accent-text); text-decoration: none; white-space: nowrap; }
+.gsl-account-link:hover { text-decoration: underline; }
+.gsl-account-link--danger { color: color-mix(in srgb, var(--gsl-bad) 60%, currentColor); }
+
+/* stat tiles */
+.gsl-account-stat { gap: 6px; padding: 20px 22px; border-radius: 18px; }
+.gsl-account-stat p { margin: 0; }
+.gsl-account-stat__num { font-size: clamp(1.7rem, 2.6vw, 2.15rem); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.gsl-account-stat__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gsl-account-stat .gsl-ic-tile { width: 36px; height: 36px; font-size: 17px; }
+
+/* order list rows */
+.gsl-account-rows { display: grid; gap: 0; }
+.gsl-account-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; box-shadow: 0 1px 0 color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-account-row:last-child { box-shadow: none; padding-bottom: 0; }
+.gsl-account-row:first-child { padding-top: 0; }
+.gsl-account-text { display: grid; gap: 3px; min-width: 0; flex: 1 1 auto; }
+.gsl-account-text h3, .gsl-account-text p { margin: 0; }
+.gsl-account-text h3 { font-family: inherit; font-size: .98rem; line-height: 1.3; font-weight: 700; letter-spacing: 0; }
+.gsl-account-text p { font-size: .86rem; color: color-mix(in srgb, currentColor 68%, transparent); }
+.gsl-account-amt { flex: none; min-width: 4.5em; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* status pills */
+.gsl-account-pill { display: inline-flex; align-items: center; gap: .45em; width: fit-content; padding: .28em .8em; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; background: color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-account-pill::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: currentColor; }
+.gsl-account-pill--ok { color: color-mix(in srgb, var(--gsl-good) 22%, currentColor); background: color-mix(in srgb, var(--gsl-good) 14%, transparent); }
+.gsl-account-pill--warn { color: color-mix(in srgb, var(--gsl-gold) 22%, currentColor); background: color-mix(in srgb, var(--gsl-gold) 16%, transparent); }
+.gsl-account-pill--idle { color: color-mix(in srgb, currentColor 78%, transparent); background: color-mix(in srgb, currentColor 8%, transparent); }
+
+/* orders table that becomes cards */
+.gsl-account-tablewrap { width: 100%; border-radius: 20px; overflow: hidden; background-color: color-mix(in srgb, var(--gsl-on) 3.5%, var(--gsl-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 11%, transparent), 0 24px 60px -40px color-mix(in srgb, #000 60%, transparent); }
+.gsl-account-table { width: 100%; border-collapse: collapse; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.gsl-account-table th, .gsl-account-table td { padding: 16px 22px; text-align: left; vertical-align: middle; border: 0; border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); background: transparent; }
+.gsl-account-table thead th { font-family: var(--gs-font-mono, ui-monospace, monospace); font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; background: color-mix(in srgb, currentColor 6%, transparent); }
+.gsl-account-table tbody tr:last-child > * { border-bottom: 0; }
+.gsl-account-table tbody tr:hover > * { background: color-mix(in srgb, var(--gsl-primary) 6%, transparent); }
+.gsl-account-table tbody th { font-weight: 700; }
+.gsl-account-table .is-num, .gsl-account-table .is-end { text-align: right; white-space: nowrap; }
+.gsl-account-table .is-num { font-weight: 700; }
+.gsl-account-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 767px) {
+	.gsl-account-tablewrap { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+	.gsl-account-table, .gsl-account-table tbody, .gsl-account-table tr, .gsl-account-table th, .gsl-account-table td { display: block; }
+	.gsl-account-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.gsl-account-table tbody { display: grid; gap: 14px; }
+	.gsl-account-table tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; padding: 18px; border-radius: 18px; background-color: color-mix(in srgb, var(--gsl-on) 3.5%, var(--gsl-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 11%, transparent); }
+	.gsl-account-table th, .gsl-account-table td { padding: 0; border: 0; }
+	.gsl-account-table tbody tr:hover > * { background: none; }
+	.gsl-account-table tbody th { grid-column: 1; grid-row: 1; font-size: 1.02rem; }
+	.gsl-account-table td:nth-child(2) { grid-column: 1; grid-row: 2; font-size: .88rem; color: color-mix(in srgb, currentColor 70%, transparent); }
+	.gsl-account-table td:nth-child(3) { grid-column: 2; grid-row: 1; justify-self: end; }
+	.gsl-account-table td:nth-child(4) { grid-column: 2; grid-row: 2; justify-self: end; }
+	.gsl-account-table td:nth-child(5) { grid-column: 1 / -1; grid-row: 3; margin-top: 4px; padding-top: 12px; text-align: left; box-shadow: 0 -1px 0 color-mix(in srgb, currentColor 10%, transparent); }
+	.gsl-account-table .is-end { text-align: left; }
+}
+.gsl-account-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.gsl-account-filters a { padding: .45em 1em; border-radius: 999px; font-size: .88rem; font-weight: 600; text-decoration: none; color: inherit; background: color-mix(in srgb, currentColor 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent); }
+.gsl-account-filters a.is-on { color: var(--gsl-on-primary); background: var(--gsl-primary); box-shadow: none; }
+
+/* subscription */
+.gsl-account-sub { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; align-items: stretch; }
+.gsl-account-plan { gap: 18px; position: relative; }
+.gsl-account-plan__name { margin: 0; font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -.02em; line-height: 1.1; font-weight: 700; }
+.gsl-account-plan .gsl-price { margin: 0; }
+.gsl-account-renew { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, currentColor 5%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-account-renew p { margin: 0; font-size: .92rem; }
+.gsl-account-renew strong { display: block; font-size: 1.02rem; }
+.gsl-account-meter { position: relative; height: 10px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, currentColor 11%, transparent); }
+.gsl-account-meter > span { display: block; height: 100%; width: var(--p, 0%); border-radius: inherit; background: linear-gradient(90deg, var(--gsl-primary), var(--gsl-highlight)); }
+.gsl-account-usage { display: grid; gap: 8px; }
+.gsl-account-usage__top { display: flex; justify-content: space-between; gap: 12px; font-size: .9rem; }
+.gsl-account-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; padding-top: 6px; }
+.gsl-account-sub .gsl-checks { font-size: .96rem; }
+.gsl-account-sub .gsl-rule { margin: 4px 0; }
+
+/* settings */
+.gsl-account-settings { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; }
+.gsl-account-nav { display: grid; gap: 4px; padding: 10px; border-radius: 18px; }
+.gsl-account-nav a { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; font-size: .95rem; font-weight: 600; text-decoration: none; color: inherit; white-space: nowrap; }
+.gsl-account-nav a .gsl-ic { font-size: 18px; opacity: .75; }
+.gsl-account-nav a:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+.gsl-account-nav a.is-on { color: inherit; background: color-mix(in srgb, var(--gsl-primary) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-primary) 30%, transparent); }
+.gsl-account-nav a.is-on .gsl-ic { opacity: 1; }
+.gsl-account-profile { display: flex; align-items: center; gap: 18px; }
+.gsl-account-profile .gsl-avatar { width: 76px; height: 76px; font-size: 1.4rem; }
+.gsl-account-profile h3 { font-size: 1.3rem; }
+.gsl-account-fields { display: grid; margin: 0; }
+.gsl-account-field { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 15px 0; box-shadow: 0 1px 0 color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-account-field:last-child { box-shadow: none; padding-bottom: 0; }
+.gsl-account-field dt { font-size: .86rem; color: color-mix(in srgb, currentColor 68%, transparent); }
+.gsl-account-field dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+
+/* notifications */
+.gsl-account-feed { display: grid; margin: 0; padding: 0; list-style: none; }
+.gsl-account-note { display: grid; grid-template-columns: 12px 40px minmax(0, 1fr) auto; align-items: start; gap: 14px; padding: 18px 0; box-shadow: 0 1px 0 color-mix(in srgb, currentColor 10%, transparent); }
+.gsl-account-note:last-child { box-shadow: none; padding-bottom: 0; }
+.gsl-account-note:first-child { padding-top: 0; }
+.gsl-account-unread { width: 9px; height: 9px; margin-top: 15px; border-radius: 50%; background: var(--gsl-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gsl-primary) 20%, transparent); }
+.gsl-account-unread.is-read { background: transparent; box-shadow: none; }
+.gsl-account-note .gsl-ic-tile { width: 40px; height: 40px; font-size: 18px; }
+.gsl-account-note .gsl-account-text { padding-top: 1px; }
+.gsl-account-note.is-new h3 { font-weight: 800; }
+.gsl-account-when { font-size: .82rem; white-space: nowrap; padding-top: 3px; color: color-mix(in srgb, currentColor 64%, transparent); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 900px) {
+	.gsl-account-sub { grid-template-columns: minmax(0, 1fr); }
+	.gsl-account-settings { grid-template-columns: minmax(0, 1fr); }
+	.gsl-account-nav { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; }
+}
+@media (max-width: 767px) {
+	.gsl-account-field { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
+	.gsl-account-field dt { grid-column: 1 / -1; }
+	.gsl-account-profile { flex-wrap: wrap; }
+	.gsl-account-note { grid-template-columns: 10px 36px minmax(0, 1fr); gap: 12px; }
+	.gsl-account-when { grid-column: 3; padding-top: 0; }
+	.gsl-account-row { flex-wrap: wrap; }
+	.gsl-account-hello__acts .gsb-btn { flex: 1 1 auto; justify-content: center; }
+}
+
+.gsl-account-sub .gsl-checks .is-off { color: color-mix(in srgb, currentColor 72%, transparent); }
+.gsl-account-plan .gsl-chip { color: inherit; }
+.gsl-account-field dd { font-size: .98rem; }
+@media (max-width: 767px) {
+	.gsl-account-nav { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+	.gsl-account-nav a { white-space: normal; padding: 10px 12px; gap: 10px; font-size: .9rem; }
+}
+@media (max-width: 767px) {
+	.gsl-account-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; flex-wrap: nowrap; }
+	.gsl-account-row > .gsl-ic-tile { grid-row: 1 / span 2; align-self: start; }
+	.gsl-account-row > .gsl-account-text { grid-column: 2 / -1; }
+	.gsl-account-row > .gsl-account-pill { grid-column: 2; grid-row: 2; margin-top: 6px; }
+	.gsl-account-row > .gsl-account-amt { grid-column: 3; grid-row: 2; margin-top: 6px; min-width: 0; }
+}
