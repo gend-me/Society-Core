@@ -242,7 +242,9 @@ function gend_builder_lib_privacy_erase( $email ) {
  * @return array|null
  */
 function gend_builder_lib_info( $slug ) {
-	return gend_builder_lib_on_registry(
+	// Off the registry's network (a standalone web app) there is no template to describe: null, never a WP_Error
+	// (its callers read the answer as an array; 2026-12-07 a showcase shortcode on pilot2 fataled on one).
+	$info = gend_builder_lib_on_registry(
 		static function () use ( $slug ) {
 			$p = gend_builder_lib_find( $slug );
 			if ( ! $p ) {
@@ -276,6 +278,7 @@ function gend_builder_lib_info( $slug ) {
 			);
 		}
 	);
+	return is_array( $info ) ? $info : null;
 }
 
 /**

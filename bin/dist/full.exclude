@@ -43,3 +43,5 @@ phpcs.xml*
 # allow-unreferenced: assets/runtime/tpl/navigation.css
 # allow-unreferenced: assets/runtime/tpl/alerts.css
 # allow-unreferenced: assets/runtime/tpl/modals.css
+# allow-unreferenced: assets/runtime/tpl/charts.css
+# allow-unreferenced: assets/runtime/tpl/dashboards.css

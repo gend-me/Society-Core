@@ -14,6 +14,8 @@
  *   css    callable|string  inline CSS provider, or a stylesheet URL, or null
  *   js     callable|string  inline JS provider, or a script URL, or null
  *   deps   string[]         module ids that must load first
+ *   canvas bool             its script runs in the edit canvas too (it only draws, and marks what it draws
+ *                           [data-gsb-runtime] so the builder never saves it: charts)
  *
  * @package gend-society
  */
@@ -94,7 +96,7 @@ function gend_society_runtime_enqueue( $id, $script = true ) {
 			wp_enqueue_style( $h, (string) $m['css'], array(), $ver );
 		}
 	}
-	if ( $script && ! isset( $js_done[ $id ] ) && ! empty( $m['js'] ) ) {
+	if ( ( $script || ! empty( $m['canvas'] ) ) && ! isset( $js_done[ $id ] ) && ! empty( $m['js'] ) ) {
 		$js_done[ $id ] = true;
 		if ( is_callable( $m['js'] ) ) {
 			wp_register_script( $h, false, array(), $ver, true );
@@ -167,5 +169,18 @@ add_filter(
 	static function ( $html ) {
 		gend_society_runtime_enqueue_for( (string) $html, ! gend_society_runtime_is_edit_canvas() );
 		return $html;
+	}
+);
+
+// Modules flagged "canvas" keep their script in the edit canvas, which otherwise runs no page scripts.
+add_filter(
+	'gend_builder_canvas_scripts',
+	static function ( $handles ) {
+		foreach ( gend_society_runtime_modules() as $id => $m ) {
+			if ( ! empty( $m['canvas'] ) && ! empty( $m['js'] ) ) {
+				$handles[] = 'gend-society-rt-' . sanitize_key( $id );
+			}
+		}
+		return $handles;
 	}
 );

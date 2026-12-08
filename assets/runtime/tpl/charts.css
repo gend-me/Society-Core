@@ -1,0 +1,12 @@
+/* Canvas Library: charts */
+/* Charts family: figures, deltas and card details around the chart widget. */
+.gsl-charts-fig { font-size: clamp(36px, 4vw, 56px); line-height: 1; }
+.gsl-charts-fig--sm { font-size: clamp(30px, 3vw, 40px); }
+.gsl-charts-delta { display: inline-flex; align-items: center; gap: .3em; width: fit-content; padding: .22em .65em; border-radius: 999px; font-size: .78rem; font-weight: 700; line-height: 1.3; color: color-mix(in srgb, var(--gsl-good) 28%, currentColor); background: color-mix(in srgb, var(--gsl-good) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-good) 32%, transparent); }
+.gsl-charts-delta--down { color: color-mix(in srgb, var(--gsl-bad) 40%, currentColor); background: color-mix(in srgb, var(--gsl-bad) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gsl-bad) 30%, transparent); }
+.gsl-charts-delta--down .gsl-ic, .gsl-charts-delta--fall .gsl-ic { transform: rotate(90deg); }
+.gsl-charts-delta--up { color: color-mix(in srgb, var(--gsl-good) 28%, currentColor); }
+.gsl-charts-delta .gsl-ic { font-size: 1em; }
+.gsl-tone-brand .gsl-charts-onband { color: var(--gsl-on-primary); opacity: 1; }
+.gsl-charts-kpi .gs-chart { margin-top: 4px; }
+@media (max-width: 767px) { .gsl-charts-kpi { padding: 18px; } .gsl-charts-fig { font-size: clamp(32px, 9vw, 44px); } }
