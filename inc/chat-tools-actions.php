@@ -161,8 +161,9 @@ add_filter(
 				if ( '' === $css ) {
 					return array( 'error' => 'That styling was refused: no url(), @import, @font-face, backslashes or angle brackets, balanced braces, up to 8000 characters.' );
 				}
-				if ( ! isset( $all[ $name ] ) && count( $all ) >= 30 ) {
-					return array( 'error' => 'This site has 30 blocks of styling. Replace or remove one.' );
+				// 2026-12-11: 80 (was 30). A designed page takes 4-6 blocks; each page now prints only its own (built-pages).
+				if ( ! isset( $all[ $name ] ) && count( $all ) >= 80 ) {
+					return array( 'error' => 'This site has 80 blocks of styling. Replace or remove one.' );
 				}
 				$all[ $name ] = $css;
 			}

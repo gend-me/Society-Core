@@ -274,12 +274,41 @@ function gend_society_bt_enqueue_built_pages() {
 	if ( '' !== $vars ) {
 		wp_add_inline_style( 'gend-society-built-pages', ':root{' . $vars . '}' );
 	}
-	foreach ( (array) get_option( 'gend_society_site_css', array() ) as $css ) {
+	// 2026-12-11: a designed page's own blocks are named gx-<page slug>-<n> (the page designer). Each page prints its own
+	// and every other block (gx-base-…, headers, footers, the site's own), not the other pages' (220 KB on a 9-page site).
+	$skip = gend_society_bt_other_page_prefixes();
+	foreach ( (array) get_option( 'gend_society_site_css', array() ) as $name => $css ) {
+		if ( $skip && preg_match( '/^(gx-[a-z0-9_-]+-)\d+$/', (string) $name, $m ) && isset( $skip[ $m[1] ] ) ) {
+			continue;
+		}
 		$css = gend_society_bt_clean_css( $css );
 		if ( '' !== $css ) {
 			wp_add_inline_style( 'gend-society-built-pages', $css );
 		}
 	}
+}
+
+/**
+ * The block-name prefixes (gx-<slug>-) of the published pages other than the one being shown. Empty when the request
+ * is not for a page: then every block prints, as before.
+ */
+function gend_society_bt_other_page_prefixes() {
+	$q = get_queried_object();
+	if ( ! ( $q instanceof WP_Post ) || 'page' !== $q->post_type ) {
+		return array();
+	}
+	$pre  = static function ( $slug ) {
+		return 'gx-' . substr( sanitize_key( (string) $slug ), 0, 18 ) . '-';
+	};
+	$mine = $pre( $q->post_name );
+	$out  = array();
+	foreach ( get_pages( array( 'post_status' => 'publish', 'number' => 300 ) ) as $p ) {
+		$k = $pre( $p->post_name );
+		if ( $k !== $mine && 'gx-base-' !== $k ) {
+			$out[ $k ] = true;
+		}
+	}
+	return $out;
 }
 
 add_filter( 'render_block_core/group', 'gend_society_bt_built_chrome_css', 10, 2 );
