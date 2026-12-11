@@ -950,3 +950,9 @@ html body .gs-page-backdrop .gss--section > .gss-sticky{ position:absolute; inse
 :is(.gs-dna-hero-fullbleed .gs-page > section.gs-sec-hero:not([class*="gs-v-"]),.gs-page > section.gs-sec-hero.gs-v-fullbleed) .gs-hero-grid > .gs-page-figure:not(.gs-fit-whole) :is(img,video){ aspect-ratio:auto; height:100%; }
 .gs-page > section.gs-sec-split.gs-v-overlap .gs-cols--even:has(> .gs-col:last-child > .gs-page-figure) > .gs-col:last-child .gs-page-figure:not(.gs-fit-whole) :is(img,video){ aspect-ratio:4/3; }
 /* ==== end Design DNA ==== */
+/* ==== Designed pages (gx-page) ==== */
+/* A designed page sizes its own pictures (full-bleed heroes fill their section), and it meets the site header and
+   footer edge to edge: no 560px picture cap, no block gap between the header, the page and the footer. */
+.gx-page .gs-page-figure :is(img,video){ max-height:none; }
+body:has(.gx-page) .wp-site-blocks > *{ margin-block-start:0; }
+body:has(.gx-page) :is(main,.wp-block-post-content,.entry-content):has(> .gx-page){ margin-block:0; padding-block:0; }
