@@ -200,6 +200,27 @@
         setTimeout(glassify, 900);
         setTimeout(glassify, 2600);
         document.addEventListener('click', function () { setTimeout(glassify, 120); setTimeout(glassify, 900); setTimeout(kick, 400); });
+        // Dashboards that arrive later (psoo-dash-lazy.js: Sales, Contracts, the plan form) get the glass as soon as they
+        // are inserted, before they are painted (owner 2026-12-12: the Sales tab bar showed white on its first open).
+        var glassQueued = false;
+        function glassSoon() {
+            if (glassQueued) return;
+            glassQueued = true;
+            Promise.resolve().then(function () { glassQueued = false; glassify(); });
+        }
+        if (window.MutationObserver) {
+            new MutationObserver(function (list) {
+                for (var i = 0; i < list.length; i++) {
+                    var added = list[i].addedNodes;
+                    for (var j = 0; j < added.length; j++) {
+                        var n = added[j];
+                        if (n.nodeType === 1 && !clip.contains(n) && n.getElementsByTagName('*').length > 40) { glassSoon(); return; }
+                    }
+                }
+            }).observe(host, { childList: true, subtree: true });
+        }
+        document.addEventListener('psoo:dash-lazy-loaded', function () { glassify(); setTimeout(glassify, 600); });
+        document.addEventListener('psoo:order-form-loaded', function () { glassify(); setTimeout(glassify, 600); });
         kick();
     }
 
