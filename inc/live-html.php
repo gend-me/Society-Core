@@ -95,7 +95,7 @@ function gend_society_lh_group_context( $gid ) {
 			'html'    => false,
 		)
 	) : '';
-	$admin   = current_user_can( 'manage_options' ) || ( function_exists( 'groups_is_user_admin' ) && groups_is_user_admin( get_current_user_id(), $gid ) );
+	$admin   = ( is_super_admin() || ( is_main_site() && current_user_can( 'manage_options' ) ) ) || ( function_exists( 'groups_is_user_admin' ) && groups_is_user_admin( get_current_user_id(), $gid ) );
 
 	$ctx['group.id']           = (string) $gid;
 	$ctx['group.name']         = $group->name;
