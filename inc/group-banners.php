@@ -75,7 +75,7 @@ function gend_society_gb_state( $gid ) {
 	}
 	$pm   = (int) groups_get_groupmeta( $gid, '_psoo_project_manager_id', true );
 	$st   = array(
-		'manage'    => $uid && ( current_user_can( 'manage_options' ) || ( function_exists( 'groups_is_user_admin' ) && groups_is_user_admin( $uid, $gid ) ) || ( $pm && $pm === $uid ) ),
+		'manage'    => $uid && ( ( is_super_admin() || ( is_main_site() && current_user_can( 'manage_options' ) ) ) || ( function_exists( 'groups_is_user_admin' ) && groups_is_user_admin( $uid, $gid ) ) || ( $pm && $pm === $uid ) ),
 		'member'    => $uid && function_exists( 'groups_is_user_member' ) && groups_is_user_member( $uid, $gid ),
 		'in'        => (bool) $uid,
 		'has_app'   => false,
