@@ -954,5 +954,9 @@ html body .gs-page-backdrop .gss--section > .gss-sticky{ position:absolute; inse
 /* A designed page sizes its own pictures (full-bleed heroes fill their section), and it meets the site header and
    footer edge to edge: no 560px picture cap, no block gap between the header, the page and the footer. */
 .gx-page .gs-page-figure :is(img,video){ max-height:none; }
+/* R37 (2026-12-14): a designed spot whose frame has its own height (a 4:5 panel) is filled by its picture; a frame
+   without one keeps the 16:10 picture (a percentage height of an auto-height frame is auto). The same for a spot
+   that is alone in a wrapper with its own shape (a 4:5 frame div). */
+.gx-page .gs-page-figure:only-child, .gx-page .gs-page-figure > :is(img,video):only-child{ height:100%; }
 body:has(.gx-page) .wp-site-blocks > *{ margin-block-start:0; }
 body:has(.gx-page) :is(main,.wp-block-post-content,.entry-content):has(> .gx-page){ margin-block:0; padding-block:0; }
