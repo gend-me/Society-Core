@@ -1042,7 +1042,20 @@
 	function panelLogo( hit ) {
 		var main = function () { return S.settings.site_logo && S.media[ S.settings.site_logo ]; };
 		var darkOrMain = function () { return ( S.settings.site_logo_dark && S.media[ S.settings.site_logo_dark ] ) || main(); };
-		var brandBg = 'var(--wp--preset--color--brand-primary, #b608c9)';
+		// 2026-12-13: wp-admin does not define the site's colour presets, so read the Primary colour from the palette being edited.
+		var brandPal = palette();
+		var brandHex = '';
+		brandPal.some( function ( p ) {
+			if ( p && 'brand-primary' === p.slug && p.color ) {
+				brandHex = p.color;
+				return true;
+			}
+			return false;
+		} );
+		if ( ! brandHex && brandPal[ 2 ] && brandPal[ 2 ].color ) {
+			brandHex = brandPal[ 2 ].color;
+		}
+		var brandBg = brandHex || 'var(--wp--preset--color--brand-primary, #b608c9)';
 		var controls = h(
 			'div',
 			{ class: 'gs-st-stack' },
