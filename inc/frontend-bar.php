@@ -244,7 +244,8 @@ function gend_society_enqueue_frontend_assets()
   // Hide WP admin bar on frontend
   remove_action('wp_head', '_admin_bar_bump_cb');
   add_action('wp_head', function () {
-    echo '<style>#wpadminbar{display:none!important;}html{margin-top:0!important;}</style>';
+    // 2026-12-12 (owner): also zero the bar's height variable, or sticky headers (top: var(--wp-admin--admin-bar--height)) keep a 32px empty band above them.
+    echo '<style>#wpadminbar{display:none!important;}html{margin-top:0!important;--wp-admin--admin-bar--height:0px!important;}</style>';
   });
 }
 

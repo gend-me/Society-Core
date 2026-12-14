@@ -4040,6 +4040,13 @@ function gend_society_hosting_collect_tables() {
     if ( 0 === $gs_hub_blog ) {
         return $out;
     }
+    // 2026-12-12: every caller switches to the site it reports on (a web app's own Hosting page, the membership card's
+    // hosting grid, a group's Hosting tab) and means that site's tables. On a sub-site the network's tables share one
+    // database, so an unscoped SHOW TABLE STATUS read all ~3,800 of them (~0.25 s) and showed the whole network as the
+    // site's usage. Only the main site still sees every table.
+    if ( -1 === $gs_hub_blog && is_multisite() && get_current_blog_id() > 1 ) {
+        $gs_hub_blog = (int) get_current_blog_id();
+    }
     $rows = $gs_hub_blog > 0
         ? $wpdb->get_results( $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $wpdb->esc_like( $wpdb->base_prefix . $gs_hub_blog . '_' ) . '%' ), ARRAY_A )
         : $wpdb->get_results( 'SHOW TABLE STATUS', ARRAY_A );

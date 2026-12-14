@@ -149,3 +149,82 @@
     card.style.removeProperty('--gs-rx');
   }, { passive: true });
 })();
+
+/* 2026-12-12 (owner): designed pages (.gx-page) get the motion every art direction asks for, without each build having
+   to write it: headings, text, cards, pictures and buttons rise in one after another as they scroll in, and pictures in
+   a clipping frame settle from a slight zoom. Only with JavaScript, only for visitors who haven't asked for less
+   motion, never on a page whose style guide turned motion off; without it every element is simply there. */
+(function () {
+  var pages = document.querySelectorAll('.gx-page');
+  if (!pages.length || document.body.classList.contains('gs-dna-motion-none')) return;
+  if (!('IntersectionObserver' in window) || !window.matchMedia('(prefers-reduced-motion:no-preference)').matches) return;
+  // What counts as one block: a heading, a paragraph, a picture, a button row, or anything named as a card, item,
+  // tile, stat, step, panel, quote or note. A block inside a block moves with it.
+  var unit = /(^|[\s-])(card|item|tile|stat|step|panel|quote|note|actions|cta|btn|figure|media|visual|bar|list)(s|[\s-]|$)/i;
+  var tags = { H1: 1, H2: 1, H3: 1, H4: 1, P: 1, FIGURE: 1, UL: 1, OL: 1, DL: 1, BLOCKQUOTE: 1, HR: 1 };
+  var skip = '.gsb-live,[data-gsb-in],[data-gsb-scroll],[data-gsb-pin],[class*="marquee"],[aria-hidden="true"]';
+  var cleanup = function (el) {
+    el.classList.remove('gx-rv', 'gx-rv-in');
+    el.style.removeProperty('--gx-rv-d');
+  };
+  var seen = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      seen.unobserve(entry.target);
+      var el = entry.target;
+      el.classList.add('gx-rv-in');
+      // Once in, the element is plain again, so its own hover and transitions work as designed.
+      var delay = parseFloat(el.style.getPropertyValue('--gx-rv-d')) || 0;
+      window.setTimeout(function () { cleanup(el); }, delay * 1000 + 900);
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  pages.forEach(function (page) {
+    page.querySelectorAll(':scope > section').forEach(function (section) {
+      var picked = [];
+      var walk = function (node) {
+        Array.prototype.forEach.call(node.children, function (el) {
+          if (picked.length >= 80 || el.matches(skip) || el.tagName === 'STYLE' || el.tagName === 'SCRIPT') return;
+          var pos = getComputedStyle(el).position;
+          if (pos === 'sticky' || pos === 'fixed') return;
+          if (pos === 'absolute') { if (el.tagName === 'FIGURE') walk(el); return; }
+          if (tags[el.tagName] || unit.test(el.className && el.className.baseVal === undefined ? el.className : '')) {
+            if (el.tagName === 'UL' || el.tagName === 'OL') {
+              // A list of several items enters item by item; a short one as a whole.
+              if (el.children.length >= 3 && el.children.length <= 12) { Array.prototype.forEach.call(el.children, function (li) { picked.push(li); }); return; }
+            }
+            picked.push(el);
+            return;
+          }
+          walk(el);
+        });
+      };
+      walk(section);
+      // One after another within the same parent (80 ms apart, at most 6 steps), so a row of cards sweeps in.
+      var count = new Map();
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      picked.forEach(function (el) {
+        // What is already on screen when the page opens stays as it is: hiding it now would make it flash
+        // (the opening section plays its own entrance on load).
+        var box = el.getBoundingClientRect();
+        if (box.top < vh && box.bottom > 0) return;
+        var n = count.get(el.parentElement) || 0;
+        count.set(el.parentElement, n + 1);
+        el.style.setProperty('--gx-rv-d', (Math.min(n, 5) * 0.08).toFixed(2) + 's');
+        el.classList.add('gx-rv');
+        if (el.tagName === 'FIGURE' || el.querySelector(':scope > img')) {
+          var o = getComputedStyle(el).overflow;
+          if (o === 'hidden' || o === 'clip') el.classList.add('gx-rv-zoom');
+        }
+        seen.observe(el);
+      });
+    });
+    // Pictures in a frame that clips zoom gently on hover; frames that don't clip keep still.
+    page.querySelectorAll('figure,[class*="media"],[class*="visual"]').forEach(function (frame) {
+      if (!frame.querySelector(':scope > img')) return;
+      var o = getComputedStyle(frame).overflow;
+      if (o === 'hidden' || o === 'clip') frame.classList.add('gx-zoom');
+    });
+  });
+  // Printing shows everything.
+  window.addEventListener('beforeprint', function () { document.querySelectorAll('.gx-rv').forEach(cleanup); });
+})();

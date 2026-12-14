@@ -960,3 +960,28 @@ html body .gs-page-backdrop .gss--section > .gss-sticky{ position:absolute; inse
 .gx-page .gs-page-figure:only-child, .gx-page .gs-page-figure > :is(img,video):only-child{ height:100%; }
 body:has(.gx-page) .wp-site-blocks > *{ margin-block-start:0; }
 body:has(.gx-page) :is(main,.wp-block-post-content,.entry-content):has(> .gx-page){ margin-block:0; padding-block:0; }
+
+/* 2026-12-12 (owner): motion for designed pages (.gx-page), the same for every build and matched to the art direction
+   (an 8-16 px rise over about 300-500 ms, staggered by 80 ms; buttons lift 2 px; pictures zoom to 1.03 in their frame).
+   built-pages.js marks the blocks (.gx-rv) only when motion is wanted, so nothing is ever hidden without it. Uses the
+   translate and scale properties, which add to a design's own transform instead of replacing it. */
+.gx-page .gx-rv{ opacity:0; translate:0 16px; transition:opacity .5s cubic-bezier(.2,.7,.2,1) var(--gx-rv-d,0s),translate .6s cubic-bezier(.2,.7,.2,1) var(--gx-rv-d,0s); }
+.gx-page .gx-rv.gx-rv-zoom > img{ scale:1.06; transition:scale 1.1s cubic-bezier(.2,.7,.2,1) var(--gx-rv-d,0s); }
+.gx-page .gx-rv.gx-rv-in{ opacity:1; translate:none; }
+.gx-page .gx-rv.gx-rv-in.gx-rv-zoom > img{ scale:1; }
+@media print{ .gx-page .gx-rv{ opacity:1!important; translate:none!important; } }
+@media (prefers-reduced-motion:no-preference){
+  body:not(.gs-dna-motion-none) .gx-page :is(a[class*="btn"],a[class*="button"],a[class*="-cta"],.gsb-live :is(button,input[type=submit])){ transition:translate .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s ease,background-color .2s ease,color .2s ease,border-color .2s ease,filter .2s ease; }
+  body:not(.gs-dna-motion-none) .gx-page :is(a[class*="btn"],a[class*="button"],a[class*="-cta"],.gsb-live :is(button,input[type=submit])):is(:hover,:focus-visible){ translate:0 -2px; box-shadow:0 12px 24px -14px rgba(15,23,42,.55); }
+  body:not(.gs-dna-motion-none) .gx-page :is(a[class*="btn"],a[class*="button"],a[class*="-cta"]):active{ translate:0 0; box-shadow:none; transition-duration:.08s; }
+  body:not(.gs-dna-motion-none) .gx-page :is(a[class*="btn"],a[class*="button"],a[class*="-cta"]) svg{ transition:translate .22s cubic-bezier(.2,.7,.2,1); }
+  body:not(.gs-dna-motion-none) .gx-page :is(a[class*="btn"],a[class*="button"],a[class*="-cta"]):is(:hover,:focus-visible) svg:last-child{ translate:4px 0; }
+  /* Cards that lead somewhere lift a little; plain text cards stay put. */
+  body:not(.gs-dna-motion-none) .gx-page :is(a[class*="-card"],[class*="-card"]:not([class*="-cards"]):has(a)){ transition:translate .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s ease,border-color .2s ease; }
+  body:not(.gs-dna-motion-none) .gx-page :is(a[class*="-card"],[class*="-card"]:not([class*="-cards"]):has(a)):is(:hover,:focus-within){ translate:0 -4px; box-shadow:0 22px 40px -26px rgba(15,23,42,.5); }
+  body:not(.gs-dna-motion-none) .gx-page .gx-zoom > img{ transition:scale .6s cubic-bezier(.2,.7,.2,1); }
+  body:not(.gs-dna-motion-none) .gx-page .gx-zoom:hover > img,body:not(.gs-dna-motion-none) .gx-page a:hover .gx-zoom > img{ scale:1.03; }
+  /* Text links draw their underline in. */
+  body:not(.gs-dna-motion-none) .gx-page :is(p,li,dd) a:not([class]){ text-decoration-thickness:1px; text-underline-offset:.2em; transition:text-decoration-thickness .2s ease,text-underline-offset .2s ease,color .2s ease; }
+  body:not(.gs-dna-motion-none) .gx-page :is(p,li,dd) a:not([class]):hover{ text-decoration-thickness:2px; text-underline-offset:.28em; }
+}

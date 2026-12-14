@@ -503,8 +503,23 @@ function gend_society_lb_register() {
  * @return string
  */
 function gend_society_lb_title( $tag ) {
-	$info = function_exists( 'gend_society_studio_shortcodes' ) ? gend_society_studio_shortcodes() : array();
+	$info = gend_society_lb_info();
 	return isset( $info[ $tag ]['label'] ) ? $info[ $tag ]['label'] : ucwords( str_replace( array( '_', 'mycred' ), array( ' ', '' ), $tag ) );
+}
+
+/**
+ * 2026-12-11: the Studio feature catalogue, built once per request for the live blocks' titles and descriptions.
+ * gend_society_lb_register() (init, every request incl. AJAX) asked for it twice per block, and each call rebuilt
+ * the whole translated catalogue through its filters: ~1.5 s of CPU per request on the hub.
+ *
+ * @return array
+ */
+function gend_society_lb_info() {
+	static $info = null;
+	if ( null === $info ) {
+		$info = function_exists( 'gend_society_studio_shortcodes' ) ? (array) gend_society_studio_shortcodes() : array();
+	}
+	return $info;
 }
 
 /**
@@ -514,7 +529,7 @@ function gend_society_lb_title( $tag ) {
  * @return string
  */
 function gend_society_lb_description( $tag ) {
-	$info = function_exists( 'gend_society_studio_shortcodes' ) ? gend_society_studio_shortcodes() : array();
+	$info = gend_society_lb_info();
 	return isset( $info[ $tag ]['description'] ) ? (string) $info[ $tag ]['description'] : '';
 }
 
