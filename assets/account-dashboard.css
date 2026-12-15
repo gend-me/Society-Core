@@ -114,7 +114,9 @@ body.gs-acct-dash.woocommerce-account .woocommerce-MyAccount-navigation .woocomm
 body.gs-acct-dash.woocommerce-account .woocommerce-MyAccount-content{
   min-width:0; padding:0!important; border:0; border-radius:0; background:none; box-shadow:none; color:var(--ad-ink); font-family:var(--ad-font-b);
 }
-body.gs-acct-dash .woocommerce-MyAccount-content :is(h1,h2,h3,h4){ font-family:var(--ad-font-h); color:var(--ad-ink); text-transform:var(--ad-head-case); letter-spacing:var(--ad-head-track); font-weight:var(--ad-head-weight); }
+/* A designed tab (.gend-page) keeps its own headings; the live pieces inside it follow the account's. */
+body.gs-acct-dash .woocommerce-MyAccount-content :is(h1,h2,h3,h4):where(:not(.woocommerce-MyAccount-content > .gend-page *)),
+body.gs-acct-dash .woocommerce-MyAccount-content :where(.gend-tpl-live) :is(h1,h2,h3,h4){ font-family:var(--ad-font-h); color:var(--ad-ink); text-transform:var(--ad-head-case); letter-spacing:var(--ad-head-track); font-weight:var(--ad-head-weight); }
 
 /* ---- Cards ---- */
 body.gs-acct-dash :is(.gs-acct-tile,.gs-acct-panel,.gs-acct-actions a,.gs-acct-empty,.gs-acct-address-card){
@@ -156,6 +158,7 @@ body.gs-acct-dash.gs-dna-hero-stack .gs-acct-hero{ flex-direction:column; align-
 }
 
 body.gs-acct-dash .gs-acct-h2{ margin:0; font-size:1.05rem; line-height:1.3; }
+body.gs-acct-dash .woocommerce-MyAccount-content .gend-tpl-live .gs-acct-h2{ font-size:1.05rem; line-height:1.3; } /* inside a designed dashboard */
 body.gs-acct-dash .gs-acct-block > .gs-acct-h2{ margin:0 0 10px; }
 
 body.gs-acct-dash .gs-acct-tiles{ display:flex; flex-wrap:wrap; gap:var(--ad-gap); }
@@ -331,7 +334,7 @@ body.gs-acct-dash .woocommerce-Addresses{ display:grid; grid-template-columns:re
 body.gs-acct-dash .woocommerce-Addresses::before,body.gs-acct-dash .woocommerce-Addresses::after{ content:none!important; display:none!important; }
 body.gs-acct-dash .woocommerce-Addresses .woocommerce-Address{ float:none!important; width:auto!important; max-width:none; display:flex; flex-direction:column; gap:12px; margin:0; padding:var(--ad-pad); border:1px solid var(--ad-card-edge); border-radius:var(--ad-r); background:var(--ad-card-bg); box-shadow:var(--ad-card-sh); }
 body.gs-acct-dash .woocommerce-Address-title{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; width:100%; margin:0; padding:0; }
-body.gs-acct-dash .woocommerce-Address-title h2{ flex:1 1 auto; width:auto; margin:0!important; padding:0!important; text-align:left; font-size:1.05rem; }
+body.gs-acct-dash .woocommerce-MyAccount-content .woocommerce-Address-title h2{ flex:1 1 auto; width:auto; margin:0!important; padding:0!important; text-align:left; font-size:1.05rem; }
 body.gs-acct-dash .woocommerce-Address-title a.edit{ float:none!important; display:inline-flex; align-items:center; min-height:34px; padding:.3em 1em; border-radius:var(--ad-rb); font-size:.84rem; font-weight:650; text-decoration:none!important; margin:0; }
 body.gs-acct-dash .woocommerce-Address address{ margin:0; font-style:normal; line-height:1.65; color:var(--ad-ink); }
 body.gs-acct-dash .woocommerce-Address address:not(:has(br)){ color:var(--ad-muted); }
@@ -373,8 +376,13 @@ body.gs-acct-dash .woocommerce-MyAccount-content .select2-selection__rendered,bo
 body.gs-acct-dash .woocommerce-MyAccount-content .select2-selection__placeholder{ color:var(--ad-muted)!important; }
 
 /* Logged-out account page: the sign-in form as a card */
-body.gs-acct-dash.woocommerce-account .woocommerce:not(:has(> .woocommerce-MyAccount-navigation)){ max-width:520px; margin-inline:auto; padding:clamp(24px,5vw,56px) 16px 64px; font-family:var(--ad-font-b); color:var(--ad-ink); }
+body.gs-acct-dash.woocommerce-account .woocommerce:not(:has(> .woocommerce-MyAccount-navigation)):where(:not(:has(.woocommerce-MyAccount-content),.woocommerce-MyAccount-content *,.gs-acct *,.gend-account-menu-wrap)){ max-width:520px; margin-inline:auto; padding:clamp(24px,5vw,56px) 16px 64px; font-family:var(--ad-font-b); color:var(--ad-ink); }
 body.gs-acct-dash.woocommerce-account .woocommerce form.woocommerce-form{ margin:0; padding:var(--ad-pad); border:1px solid var(--ad-card-edge); border-radius:var(--ad-r); background:var(--ad-card-bg); box-shadow:var(--ad-card-sh); }
+
+/* Narrow phones: first and last name each get the full width (a designed account page leaves less room). */
+@media (max-width:480px){
+  body.gs-acct-dash .woocommerce-EditAccountForm > :is(.form-row-first,.form-row-last),body.gs-acct-dash .woocommerce-address-fields__field-wrapper > :is(.form-row-first,.form-row-last){ grid-column:1 / -1; }
+}
 
 /* ---- Phones: the menu becomes a row of pills ---- */
 @media (max-width:760px){

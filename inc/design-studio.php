@@ -1574,6 +1574,10 @@ function gend_society_studio_wc_endpoint_shortcode( $output, $tag, $attr ) {
 	$GLOBALS['gend_society_wc_sc_rendering'] = $ep;
 	ob_start();
 	if ( 'dashboard' === $ep ) {
+		if ( ! empty( $GLOBALS['gend_society_wc_ep_override'] ) && function_exists( 'gend_society_ad_home' ) && gend_society_ad_on() ) {
+			// A designed dashboard: its live area holds the order counts, quick actions and recent orders too.
+			echo gend_society_ad_home( wp_get_current_user(), false ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the function
+		}
 		if ( function_exists( 'gw_acct_account_dashboard_on' ) && gw_acct_account_dashboard_on() && shortcode_exists( 'gend_wallet' ) ) {
 			$GLOBALS['gw_acct_first'] = 'invoices'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- read by the online-store plugin's account layout (its own name).
 			echo '<div class="gw-acct-dash">' . do_shortcode( '[gend_wallet]' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
