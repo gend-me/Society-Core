@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R39 premium components: demo</title>
+<link rel="stylesheet" href="../../assets/built-pages.css">
+<style>
+  /* The design's own CSS, as the section designer would write it. */
+  :root{ --ink:#14202b; --paper:#f6f3ee; --brand:#c2602f; --muted:#5d6873; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font:17px/1.6 Georgia, "Times New Roman", serif; color:var(--ink); background:var(--paper); }
+  h1,h2,h3{ font-family:"Segoe UI", system-ui, sans-serif; line-height:1.1; letter-spacing:-.02em; margin:0 0 .4em; }
+  h2{ font-size:clamp(28px,4vw,44px); }
+  .nf-wrap{ width:min(1160px, 100% - 40px); margin-inline:auto; }
+  .gx-page > section{ padding:clamp(56px,9vw,112px) 0; }
+  .nf-eyebrow{ font:600 13px/1 "Segoe UI", system-ui, sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--brand); margin:0 0 14px; }
+  .nf-lead{ color:var(--muted); max-width:56ch; }
+
+  .nf-hero{ position:relative; min-height:min(88vh, 760px); display:grid; align-items:end; color:#fff; overflow:hidden; padding:0 !important; }
+  .nf-hero-bg{ position:absolute; inset:0; z-index:0; }
+  .nf-hero-bg::after{ content:""; position:absolute; inset:0; z-index:3; background:linear-gradient(180deg, rgba(10,16,22,.15), rgba(10,16,22,.75)); pointer-events:none; }
+  .nf-hero-inner{ position:relative; z-index:4; padding-block:0 clamp(64px,10vw,120px); }
+  .nf-hero h1{ font-size:clamp(40px,7vw,84px); max-width:12ch; }
+  .nf-hero p{ max-width:46ch; font-size:19px; opacity:.9; }
+  .nf-btn{ display:inline-block; margin-top:18px; padding:14px 26px; border-radius:999px; background:var(--brand); color:#fff; font:600 16px/1 "Segoe UI", system-ui, sans-serif; text-decoration:none; }
+
+  .nf-logos{ padding:36px 0 !important; background:#fff; border-block:1px solid #e6e0d6; }
+  .nf-logos span{ font:700 22px/1 "Segoe UI", system-ui, sans-serif; letter-spacing:.04em; color:#8b949c; white-space:nowrap; }
+
+  .nf-stats ul{ list-style:none; margin:32px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; }
+  .nf-stat{ background:#fff; border-radius:18px; padding:28px; box-shadow:0 18px 40px -30px rgba(20,32,43,.5); }
+  .nf-stat strong{ display:block; font:700 clamp(40px,5vw,56px)/1 "Segoe UI", system-ui, sans-serif; color:var(--brand); }
+  .nf-stat > span{ color:var(--muted); }
+
+  .nf-work{ background:#1b2833; color:#eef2f5; }
+  .nf-work .nf-lead{ color:#b9c4cd; }
+  .nf-work [data-gx="carousel"]{ margin-top:32px; color:#eef2f5; }
+  .nf-card{ background:#24343f; border-radius:16px; overflow:hidden; }
+  .nf-card figure{ margin:0; aspect-ratio:4/3; overflow:hidden; }
+  .nf-card img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .nf-card div{ padding:18px 20px 22px; }
+  .nf-card h3{ font-size:20px; }
+  .nf-card p{ margin:0; color:#b9c4cd; font-size:15px; }
+
+  .nf-compare [data-gx="compare"]{ margin-top:32px; border-radius:20px; overflow:hidden; aspect-ratio:16/9; }
+  .nf-compare figcaption{ font:600 13px/1 "Segoe UI", system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; background:rgba(255,255,255,.9); padding:8px 12px; border-radius:999px; }
+
+  .nf-gallery [data-gx="lightbox"]{ margin-top:32px; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .nf-gallery figure{ margin:0; border-radius:14px; overflow:hidden; aspect-ratio:1; }
+  .nf-gallery figure:first-child{ grid-row:span 2; aspect-ratio:auto; }
+  .nf-gallery img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .nf-gallery figcaption{ display:none; }
+  @media (max-width:640px){ .nf-gallery [data-gx="lightbox"]{ grid-template-columns:1fr 1fr; } }
+
+  .nf-band{ padding:0 !important; }
+  .nf-band-frame{ position:relative; height:clamp(320px,55vw,560px); overflow:hidden; }
+  .nf-band-frame img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .nf-band-text{ position:absolute; inset:auto 0 0 0; padding:40px 0; color:#fff; background:linear-gradient(0deg, rgba(10,16,22,.7), transparent); }
+
+  .nf-story [data-gx="story"]{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(24px,5vw,72px); margin-top:32px; }
+  .nf-story [data-gx-story-media]{ position:sticky; top:12vh; align-self:start; border-radius:20px; overflow:hidden; aspect-ratio:4/5; }
+  .nf-story [data-gx-story-frame]{ margin:0; }
+  .nf-story [data-gx-story-frame] img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .nf-step{ min-height:70vh; display:flex; flex-direction:column; justify-content:center; transition:opacity .4s ease; }
+  [data-gx-ready] .nf-step:not(.is-active){ opacity:.35; }
+  .nf-step h3{ font-size:28px; }
+  @media (max-width:760px){
+    .nf-story [data-gx="story"]{ grid-template-columns:1fr; }
+    .nf-story [data-gx-story-media]{ top:0; order:-1; aspect-ratio:16/10; z-index:2; }
+    .nf-step{ min-height:55vh; }
+  }
+
+  .nf-close{ background:#fff; text-align:center; }
+  .nf-close .nf-lead{ margin-inline:auto; }
+  .nf-quotes{ list-style:none; padding:0; margin:32px 0 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; text-align:left; }
+  .nf-quote{ background:var(--paper); border-radius:16px; padding:24px; }
+  .nf-end{ height:60vh; display:grid; place-items:center; color:var(--muted); }
+</style>
+</head>
+<body>
+<main class="gx-page">
+
+  <!-- 2. Slideshow (hero background, Ken Burns) + 9. hero exit -->
+  <section class="nf-hero" id="hero" data-gx-exit="hero">
+    <div class="nf-hero-bg" data-gx="slideshow" data-gx-interval="3" data-gx-kenburns aria-label="Recent renovations">
+      <figure data-gx-slide><img src="https://picsum.photos/seed/nfhero1/1600/1000" alt="A bright open-plan kitchen with oak cabinets"></figure>
+      <figure data-gx-slide><img src="https://picsum.photos/seed/nfhero2/1600/1000" alt="A restored brick facade at dusk"></figure>
+      <figure data-gx-slide><img src="https://picsum.photos/seed/nfhero3/1600/1000" alt="A walk-in shower finished in green tile"></figure>
+    </div>
+    <div class="nf-hero-inner nf-wrap">
+      <p class="nf-eyebrow">Northfield Renovations</p>
+      <h1>Homes rebuilt with care.</h1>
+      <p>Kitchens, bathrooms and whole-home renovations across the valley, on time and on budget since 2009.</p>
+      <a class="nf-btn" href="#work">See our work</a>
+    </div>
+  </section>
+
+  <!-- 3. Marquee -->
+  <section class="nf-logos" id="logos">
+    <div data-gx="marquee" data-gx-speed="50" aria-label="Brands we install">
+      <div data-gx-track>
+        <span>BLUMWOOD</span><span>Kohler</span><span>CAESARSTONE</span><span>Fisher &amp; Paykel</span><span>Andersen</span><span>MIELE</span><span>Benjamin Moore</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Counters + 9. exit (lift) -->
+  <section class="nf-stats" id="stats" data-gx-exit="lift">
+    <div class="nf-wrap">
+      <p class="nf-eyebrow">By the numbers</p>
+      <h2>Fifteen years of finished projects.</h2>
+      <ul>
+        <li class="nf-stat"><strong><span data-gx-count="1250" data-gx-suffix="+">1,250+</span></strong><span>homes renovated</span></li>
+        <li class="nf-stat"><strong><span data-gx-count="98" data-gx-suffix="%">98%</span></strong><span>finished on schedule</span></li>
+        <li class="nf-stat"><strong><span data-gx-count="4.9" data-gx-decimals="1">4.9</span></strong><span>average review score</span></li>
+        <li class="nf-stat"><strong><span data-gx-count="15" data-gx-prefix="$" data-gx-suffix="M">$15M</span></strong><span>in projects last year</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 1. Carousel -->
+  <section class="nf-work" id="work">
+    <div class="nf-wrap">
+      <p class="nf-eyebrow">Recent projects</p>
+      <h2>Work we're proud of.</h2>
+      <p class="nf-lead">Swipe through a few of this year's projects.</p>
+      <div data-gx="carousel" data-gx-per="3" data-gx-autoplay="5" aria-label="Recent projects">
+        <div data-gx-track>
+          <article class="nf-card"><figure><img src="https://picsum.photos/seed/nfw1/800/600" alt="Kitchen with marble island"></figure><div><h3>Maple Street kitchen</h3><p>Full gut, new island, 9 weeks.</p></div></article>
+          <article class="nf-card"><figure><img src="https://picsum.photos/seed/nfw2/800/600" alt="Spa bathroom"></figure><div><h3>Harbour View bath</h3><p>Curbless shower, heated floors.</p></div></article>
+          <article class="nf-card"><figure><img src="https://picsum.photos/seed/nfw3/800/600" alt="Basement suite"></figure><div><h3>Elm Court suite</h3><p>Legal basement apartment.</p></div></article>
+          <article class="nf-card"><figure><img src="https://picsum.photos/seed/nfw4/800/600" alt="Deck and garden"></figure><div><h3>Ridge Road deck</h3><p>Cedar deck with pergola.</p></div></article>
+          <article class="nf-card"><figure><img src="https://picsum.photos/seed/nfw5/800/600" alt="Living room"></figure><div><h3>Old Mill living room</h3><p>Opened walls, new beam.</p></div></article>
+          <article class="nf-card"><figure><img src="https://picsum.photos/seed/nfw6/800/600" alt="Home office"></figure><div><h3>Birch Lane office</h3><p>Built-ins and a window seat.</p></div></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Before/after -->
+  <section class="nf-compare" id="compare">
+    <div class="nf-wrap">
+      <p class="nf-eyebrow">Before and after</p>
+      <h2>Same room, eight weeks apart.</h2>
+      <div data-gx="compare" aria-label="Maple Street kitchen before and after">
+        <figure data-gx-before><img src="https://picsum.photos/seed/nfcmp/1400/790?grayscale&amp;blur=3" alt="The kitchen before: dark and cramped"><figcaption>Before</figcaption></figure>
+        <figure data-gx-after><img src="https://picsum.photos/seed/nfcmp/1400/790" alt="The kitchen after: bright and open"><figcaption>After</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Lightbox gallery -->
+  <section class="nf-gallery" id="gallery">
+    <div class="nf-wrap">
+      <p class="nf-eyebrow">Gallery</p>
+      <h2>Details up close.</h2>
+      <div data-gx="lightbox" aria-label="Project details">
+        <figure><img src="https://picsum.photos/seed/nfg1/600/900" srcset="https://picsum.photos/seed/nfg1/600/900 600w, https://picsum.photos/seed/nfg1/1200/1800 1200w" sizes="33vw" alt="Hand-cut tile detail"><figcaption>Hand-cut zellige tile, Harbour View bath</figcaption></figure>
+        <figure><img src="https://picsum.photos/seed/nfg2/600/600" alt="Brass cabinet pulls"></figure>
+        <figure><img src="https://picsum.photos/seed/nfg3/600/600" alt="White oak stair treads"></figure>
+        <figure><img src="https://picsum.photos/seed/nfg4/600/600" alt="Custom range hood"></figure>
+        <figure><img src="https://picsum.photos/seed/nfg5/600/600" alt="Reclaimed beam"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Parallax -->
+  <section class="nf-band" id="band">
+    <div class="nf-band-frame">
+      <img data-gx-parallax="0.15" src="https://picsum.photos/seed/nfband/1800/900" alt="A finished farmhouse at sunset">
+      <div class="nf-band-text"><div class="nf-wrap"><h2>Built to last a lifetime.</h2></div></div>
+    </div>
+  </section>
+
+  <!-- 8. Scroll story -->
+  <section class="nf-story" id="story">
+    <div class="nf-wrap">
+      <p class="nf-eyebrow">How we work</p>
+      <h2>From first visit to final walkthrough.</h2>
+      <div data-gx="story">
+        <div>
+          <div class="nf-step" data-gx-step><h3>1. We visit</h3><p>We measure, listen and photograph the space, then send a fixed quote within a week.</p></div>
+          <div class="nf-step" data-gx-step><h3>2. We design</h3><p>Drawings, finishes and a schedule you approve before anything is ordered.</p></div>
+          <div class="nf-step" data-gx-step><h3>3. We build</h3><p>One crew from start to finish, with a daily photo update in your inbox.</p></div>
+        </div>
+        <div data-gx-story-media>
+          <figure data-gx-story-frame><img src="https://picsum.photos/seed/nfs1/800/1000" alt="A designer measuring a room"></figure>
+          <figure data-gx-story-frame><img src="https://picsum.photos/seed/nfs2/800/1000" alt="Drawings and finish samples on a table"></figure>
+          <figure data-gx-story-frame><img src="https://picsum.photos/seed/nfs3/800/1000" alt="The crew installing cabinets"></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Exit (blur) -->
+  <section class="nf-close" id="close" data-gx-exit="blur">
+    <div class="nf-wrap">
+      <p class="nf-eyebrow">Kind words</p>
+      <h2>Neighbours recommend us.</h2>
+      <p class="nf-lead">Most of our work comes from referrals.</p>
+      <ul class="nf-quotes">
+        <li class="nf-quote">"They finished a week early and left the house cleaner than they found it." — Dana R.</li>
+        <li class="nf-quote">"The daily photos meant we never worried while we were away." — Sam &amp; Lee</li>
+        <li class="nf-quote">"Fair price, no surprises, beautiful work." — Priya K.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="nf-end"><p>End of demo.</p></section>
+</main>
+<script src="../../assets/built-pages.js"></script>
+</body>
+</html>
