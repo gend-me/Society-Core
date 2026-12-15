@@ -2573,6 +2573,8 @@ function gend_society_render_profile_header() {
                     // Visitor tabs (ov-*) open an Overview sub-tab; Cover is the one showing when the Overview loads.
                     $gs_ov     = ( 0 === strpos( (string) $item->slug, 'ov-' ) ) ? substr( $item->slug, 3 ) : '';
                     $is_active = $gs_ov ? ( 'overview' === $current_component && 'cover' === $gs_ov ) : ( $current_component === $item->slug );
+                    // 2026-12-15: an item can say itself whether it is open (gend.me's Sales and Contracts share the Apps page).
+                    if ( isset( $item->active ) ) $is_active = (bool) $item->active;
                 ?>
                 <a href="<?php echo esc_url( $item->link ); ?>"<?php echo $gs_ov ? ' data-gs-ov="' . esc_attr( $gs_ov ) . '"' : ''; ?>
                    class="gdc-nav-item gdc-nav-item--<?php echo sanitize_html_class( $item->slug ); ?><?php echo $is_active ? ' gdc-nav-item--active' : ''; ?>"
@@ -3799,11 +3801,13 @@ function gend_society_render_profile_header() {
         }
 
         function markActive(url) {
+            // 2026-12-15: items that share a page (gend.me's Sales and Contracts open on the Apps page) differ by ?gsv=.
+            var gsv = url.searchParams.get('gsv') || '';
             document.querySelectorAll('.gdc-nav-item:not(.gdc-nav-tool)').forEach(function (it) {
                 var on = false;
                 try {
-                    var p = new URL(it.href, location.href).pathname;
-                    on = p.length > 1 && url.pathname.indexOf(p) === 0;
+                    var u = new URL(it.href, location.href), p = u.pathname;
+                    on = p.length > 1 && url.pathname.indexOf(p) === 0 && (u.searchParams.get('gsv') || '') === gsv;
                 } catch (err) { /* leave off */ }
                 it.classList.toggle('gdc-nav-item--active', on);
             });
