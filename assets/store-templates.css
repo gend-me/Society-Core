@@ -80,7 +80,7 @@ body.gs-store-dash.gs-dna-shape-sharp{ --st-rb:0px; }
 
 /* ---- Page frame ---- */
 body.gs-store-dash main{ padding-top:clamp(38px,4.4vw,56px); padding-bottom:clamp(40px,6vw,84px); font-family:var(--st-font-b); color:var(--st-ink); }
-body.gs-store-dash main :is(h1,h2,h3,h4){ font-family:var(--st-font-h); color:var(--st-ink); text-transform:var(--st-head-case); letter-spacing:var(--st-head-track); font-weight:var(--st-head-weight); }
+body.gs-store-dash main :is(h1,h2,h3,h4){ font-family:var(--st-font-h); text-transform:var(--st-head-case); letter-spacing:var(--st-head-track); font-weight:var(--st-head-weight); } body.gs-store-dash main :is(h1,h2,h3,h4):where(:not(.gend-page *),.gend-tpl-live *){ color:var(--st-ink); }
 body.gs-store-dash main :is(.wp-block-post-title,.wc-block-cart__totals-title){ text-wrap:balance; }
 body.gs-store-dash main :is(.woocommerce-breadcrumb,.wc-block-breadcrumbs){ opacity:1!important; margin-bottom:6px; font-size:.86rem; color:var(--st-muted); }
 body.gs-store-dash main .woocommerce-breadcrumb a{ color:var(--st-ink); text-decoration:underline; text-underline-offset:.2em; text-decoration-color:var(--st-line-2); }
