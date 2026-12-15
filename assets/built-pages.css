@@ -1129,3 +1129,7 @@ html:has(.gx-lb[open]){ overflow:hidden; scrollbar-gutter:stable; }
   body:not(.gs-dna-motion-none) .gx-page [data-gx-exit="scale"] .gx-out{ scale:.92; }
   body:not(.gs-dna-motion-none) .gx-page [data-gx-exit="hero"].gx-exiting .gx-exit-c{ opacity:calc(1 - var(--gx-exit,0))!important; scale:calc(1 - var(--gx-exit,0) * .04); filter:blur(calc(var(--gx-exit,0) * 6px)); }
 }
+
+/* 2026-12-15 (owner: aantalya's top menu was cut off): a header with backdrop-filter is the containing block of a
+   fixed child, so the block navigation's overlay drawer was trapped in the header bar. No glass while the menu is open. */
+.gs-site-header:has(.is-menu-open){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:none!important}
