@@ -290,8 +290,8 @@ function gend_society_ad_wallet_block() {
 
 // ---- The dashboard ----
 
-/** Greeting, tiles, quick actions and recent orders. */
-function gend_society_ad_home( $user ) {
+/** Greeting, tiles, quick actions and recent orders. $greet false leaves the greeting out (a designed tab has its own title). */
+function gend_society_ad_home( $user, $greet = true ) {
 	$items = function_exists( 'wc_get_account_menu_items' ) ? wc_get_account_menu_items() : array();
 	$d     = gend_society_ad_data( (int) $user->ID );
 	$hour  = (int) current_time( 'G' );
@@ -326,6 +326,9 @@ function gend_society_ad_home( $user ) {
 		$out .= '<p class="gs-acct-since">' . esc_html( sprintf( __( 'Member since %s', 'gend-society' ), $since ) ) . '</p>';
 	}
 	$out .= '</section>';
+	if ( ! $greet ) {
+		$out = '<div class="gs-acct-home">';
+	}
 
 	// Tiles: only what this web app has, each a link to its page.
 	$tiles = array();
@@ -466,6 +469,9 @@ function gend_society_ad_pagehead() {
 
 /** Start of the account's content: the dashboard, or the title of the page being shown. */
 function gend_society_ad_content_open() {
+	if ( isset( $GLOBALS['gend_society_wc_ep_override'] ) && false === $GLOBALS['gend_society_wc_ep_override'] ) {
+		return; // This tab has its own designed page, just printed on the same priority: no second title or dashboard.
+	}
 	$user = wp_get_current_user();
 	if ( ! $user->exists() || ! function_exists( 'wc_get_account_menu_items' ) ) {
 		return;
