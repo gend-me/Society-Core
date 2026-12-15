@@ -1311,6 +1311,12 @@ function gend_society_mini_cart_qty() {
     ) );
 }
 
+/** R38k: does this site have a published product (a store's header shows the cart button)? */
+function gend_society_mini_cart_sells() {
+    $c = wp_count_posts( 'product' );
+    return isset( $c->publish ) && (int) $c->publish > 0;
+}
+
 add_action( 'wp_footer', 'gend_society_inject_mini_cart', 20 );
 function gend_society_inject_mini_cart() {
     // Skip on iframed embeds — the host page already renders one.
@@ -1395,7 +1401,9 @@ function gend_society_inject_mini_cart() {
             hb.className = 'gs-mini-cart-btn';
             hb.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>'
                 + '<span id="gs-mini-cart-count" class="gs-mini-cart-count"<?php echo $count ? '' : ' style="display:none"'; ?>><?php echo $count > 99 ? '99+' : (int) $count; ?></span>';
-            var host = document.querySelector('.nav-actions-right') || document.querySelector('.header-anchor-wrap') || document.querySelector('header');
+            // 2026-12-15 (R38k): a designed header (no template slot) gets the button only when the site sells
+            // something; a store's design places its own button. Before, it fell below a non-store site's header.
+            var host = document.querySelector('.nav-actions-right') || document.querySelector('.header-anchor-wrap') || (<?php echo gend_society_mini_cart_sells() ? 'true' : 'false'; ?> ? document.querySelector('header') : null);
             if (host) host.appendChild(hb);
         }
         // Remove any duplicate stale buttons that the cache may have baked in.
