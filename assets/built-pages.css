@@ -1133,3 +1133,11 @@ html:has(.gx-lb[open]){ overflow:hidden; scrollbar-gutter:stable; }
 /* 2026-12-15 (owner: aantalya's top menu was cut off): a header with backdrop-filter is the containing block of a
    fixed child, so the block navigation's overlay drawer was trapped in the header bar. No glass while the menu is open. */
 .gs-site-header:has(.is-menu-open){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:none!important}
+
+/* 2026-12-15 (owner: Sojnocki and Above Haircutz home pages broken): GenD Builder makes every section a centred flex
+   column (gsb-front.css), but designed sections are written for block flow. A part whose children are all placed
+   absolutely (hero stages, slideshows) shrank to 0 px, and marquee bands grew to their full track width. Children fill
+   the row as in block flow; a section built around a full-bleed stage drops the builder's padding. Both rules sit at the
+   lowest weight, so a section's own CSS still wins. */
+:where(.gx-page > .gsb-section > *){align-self:stretch}
+.gsb-section:where(.gx-page > :has(> [class*="-stage"])){padding:0}
