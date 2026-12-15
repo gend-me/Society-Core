@@ -1,7 +1,7 @@
 /* The community pages of a site set up through the chat: activity, members, groups, profiles. Theme presets only, so they follow the style guide. */
 body.buddypress{ background:var(--wp--preset--color--base)!important; color:var(--wp--preset--color--contrast)!important; }
 body.buddypress #youzify,body.buddypress #youzify-bp,body.buddypress .youzify,body.buddypress #buddypress,body.buddypress #youzify-wall-nav,body.buddypress .item-list-tabs,body.buddypress #subnav,body.buddypress .youzify-mobile-nav{ background:transparent!important; color:var(--wp--preset--color--contrast)!important; }
-body.buddypress h1,body.buddypress h2,body.buddypress h3,body.buddypress h4{ font-family:var(--gs-font-heading,inherit); color:var(--wp--preset--color--accent-1,inherit)!important; }
+body.buddypress :is(h1,h2,h3,h4):where(:not(.gend-page *),.gend-tpl-live *){ font-family:var(--gs-font-heading,inherit); color:var(--wp--preset--color--accent-1,inherit)!important; }
 
 /* Cards: the post box, posts, and members and groups in their lists. */
 body.buddypress .youzify-wall-form,body.buddypress .youzify-wall-content,body.buddypress #whats-new-content,body.buddypress .activity-list>li,body.buddypress .activity-list .activity-content,body.buddypress #members-list>li,body.buddypress #groups-list>li,body.buddypress .item-list>li,body.buddypress .youzify-tab-content,body.buddypress .youzify-widget{ border:1px solid var(--wp--preset--color--accent-6,#ddd)!important; border-radius:var(--wp--custom--gs--radius,14px)!important; background:color-mix(in srgb,var(--wp--preset--color--base) 70%,#fff)!important; color:var(--wp--preset--color--contrast)!important; box-shadow:none!important; }
@@ -113,3 +113,25 @@ html body.buddypress main.youzify-page-main-content.gs-tab-loading{ opacity:.45;
 /* The name starts below the cover; only the photo overlaps it. */
 html body.buddypress .gs-cph__text{ margin-top:64px; }
 @media (max-width:600px){ html body.buddypress .gs-cph__text{ margin-top:0; flex-basis:100%; } }
+
+/* Designed profile parts (2026-12-15): the headings rule above skips a design's own headings (the design colours them; its live slots keep the rule).
+   gend.me's live parts inside a designed header (menu bar, group card, balances) take the design's text colour instead of gend.me's dark theme. */
+html body.buddypress .gend-page .gdc-profile-nav{ background:transparent!important; border-color:color-mix(in srgb,currentColor 18%,transparent)!important; box-shadow:none!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; }
+html body.buddypress .gend-page .gdc-profile-nav .gdc-nav-item,html body.buddypress .gend-page .gdc-profile-nav .gdc-nav-text{ color:inherit!important; }
+html body.buddypress .gend-page .gdc-profile-nav .gdc-nav-icon{ color:inherit!important; background:color-mix(in srgb,currentColor 6%,transparent)!important; border-color:color-mix(in srgb,currentColor 22%,transparent)!important; }
+html body.buddypress .gend-page .gdc-profile-nav .gdc-nav-item--active .gdc-nav-icon{ background:var(--wp--preset--color--brand-primary)!important; border-color:var(--wp--preset--color--brand-primary)!important; color:var(--wp--preset--color--base)!important; }
+html body.buddypress .gend-page .gdc-kbx :is(.gdc-admin-group-name,.gdc-admin-group-role,.gdc-group-gas__label,.gdc-group-gas__value,.gdc-group-gas__sub,.gdc-group-gas__info,.gdc-group-gas__info span,.gdc-node-label,.gdc-node-value):not(.gdc-gs-group-modal *){ color:inherit!important; }
+html body.buddypress .gend-page .gdc-kbx :is(.gdc-group-gas__label,.gdc-group-gas__sub,.gdc-group-gas__info,.gdc-admin-group-role):not(.gdc-gs-group-modal *){ opacity:.85; }
+html body.buddypress .gend-page .gdc-kbx :is(.gdc-action-btn,.gdc-group-gas__btn):not(.gdc-gs-group-modal *){ background:transparent!important; color:inherit!important; border:1px solid color-mix(in srgb,currentColor 35%,transparent)!important; box-shadow:none!important; }
+html body.buddypress .gend-page .gdc-kbx :is(.gdc-hub-btn,.gdc-details-btn):not(.gdc-gs-group-modal *){ background:var(--wp--preset--color--brand-primary)!important; border-color:var(--wp--preset--color--brand-primary)!important; color:var(--wp--preset--color--base)!important; }
+html body.buddypress .gend-page .gdc-kbx a:not([class]):not(.gdc-gs-group-modal *){ color:inherit!important; text-decoration:underline!important; text-underline-offset:2px; }
+/* An approved designed sidebar shows beside the profile (gend.me's own profile hides Youzify's sidebar column). */
+html body.buddypress .youzify.youzify-profile .youzify-sidebar-column:has(> .gdc-bp-sidebar){ display:block!important; min-width:0; }
+@media (min-width:1025px){ html body.buddypress .youzify.youzify-profile .youzify-right-sidebar-layout:has(> .youzify-sidebar-column > .gdc-bp-sidebar){ display:grid!important; grid-template-columns:minmax(0,1fr) 330px!important; gap:28px!important; } }
+@media (max-width:1024px){ html body.buddypress .youzify.youzify-profile .youzify-right-sidebar-layout:has(> .youzify-sidebar-column > .gdc-bp-sidebar){ display:block!important; } html body.buddypress .youzify.youzify-profile .youzify-sidebar-column:has(> .gdc-bp-sidebar){ width:100%!important; margin-top:24px; } }
+html body.buddypress .gend-page .gdc-nav-badge{ background:var(--wp--preset--color--brand-primary)!important; color:var(--wp--preset--color--base)!important; -webkit-text-fill-color:currentColor!important; border-color:var(--wp--preset--color--base)!important; }
+/* Youzify widgets placed in a designed part drop gend.me's dark glass cards: the design's card frames them. */
+html body.buddypress .gend-page .youzify-widget{ background:transparent!important; border:0!important; box-shadow:none!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; margin-bottom:0!important; }
+html body.buddypress .gend-page .youzify-widget :is(.youzify-widget-head,.youzify-widget-content,.youzify-widget-main-content,.youzify-user-balance-box,.youzify-user-badges,.youzify-wg-item){ background:transparent!important; background-image:none!important; border-color:color-mix(in srgb,currentColor 18%,transparent)!important; box-shadow:none!important; }
+html body.buddypress .gend-page .youzify-widget :is(h2,h3,.youzify-widget-title,p,span,div,.youzify-item-name,i){ color:inherit!important; }
+html body.buddypress .gend-page .youzify-widget a:not([class*=button]){ color:var(--wp--preset--color--brand-primary)!important; }

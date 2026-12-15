@@ -53,6 +53,7 @@ html:has(.gs-site-header){ overflow-x:clip; }
 .gs-site-header .gs-site-cta:hover,.gs-site-header .gs-site-cta:focus-visible{ transform:translateY(-1px); }
 .gs-site-header .gs-mini-cart-btn{ position:relative; color:var(--wp--preset--color--accent-1)!important; opacity:1; background:none; }
 .gs-site-header .gs-mini-cart-btn svg{ stroke:currentColor; }
+.gend-page .gs-mini-cart-btn{ color:inherit; } .gend-page .gs-mini-cart-btn:hover{ background:color-mix(in srgb,currentColor 10%,transparent); }
 .gs-site-burger{ display:none; position:relative; }
 .gs-site-burger summary{ list-style:none; cursor:pointer; width:42px; height:42px; display:grid; place-items:center; border:1px solid var(--wp--preset--color--accent-6); border-radius:10px; }
 .gs-site-burger summary::-webkit-details-marker{ display:none; }

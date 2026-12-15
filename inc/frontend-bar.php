@@ -1739,14 +1739,17 @@ function gend_society_mini_cart_css() {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: #e8edf5 !important;
     text-decoration: none !important;
     padding: 6px 8px;
     border-radius: 8px;
     transition: background .2s, color .2s;
     vertical-align: middle;
 }
-.gs-mini-cart-btn:hover {
+/* Inside a designed header the button takes the header's own colour (built-pages.css). */
+.gs-mini-cart-btn:where(:not(.gend-page *)) {
+    color: #e8edf5 !important;
+}
+.gs-mini-cart-btn:where(:not(.gend-page *)):hover {
     background: rgba(182,8,201,.15);
     color: #fff !important;
 }
