@@ -697,8 +697,12 @@
     });
     var last = -1;
     addMover(section, function () {
-      var r = section.getBoundingClientRect();
-      var p = Math.round(Math.max(0, Math.min(1, -r.top / ((r.height || 1) * 0.75))) * 100) / 100;
+      // 2026-12-15 (owner, Above Haircutz About): a hero taller than the screen faded while its last lines and buttons
+      // were still coming into view. The fade starts once the hero's bottom has reached the bottom of the screen (at
+      // once for a hero that fits) and is done when that bottom is a quarter of the way down.
+      var r = section.getBoundingClientRect(), vh = window.innerHeight || 1, h = r.height || 1;
+      var t0 = Math.min(0, vh - h), span = Math.max(h * 0.4, t0 - (vh * 0.25 - h));
+      var p = Math.round(Math.max(0, Math.min(1, (t0 - r.top) / span)) * 100) / 100;
       if (p === last) return;
       last = p;
       section.style.setProperty('--gx-exit', p);
