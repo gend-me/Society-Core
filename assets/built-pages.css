@@ -994,13 +994,14 @@ body:has(.gx-page) :is(main,.wp-block-post-content,.entry-content):has(> .gx-pag
    script runs, so nothing jumps when it does; with no script at all the no-script layout stays. [data-gx-ready] (set by
    the script) carries the working layout on its own, for browsers without the scripting query. */
 .gx-vh{ position:absolute!important; width:1px; height:1px; margin:-1px; padding:0; border:0; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; }
-/* Shared controls: 44 px round buttons, a focus ring that shows on light and dark backgrounds. */
-:where(.gx-page,.gx-lb) .gx-btn{ -webkit-appearance:none; appearance:none; box-sizing:border-box; display:inline-grid; place-items:center; flex:none; width:44px; height:44px; min-width:44px; min-height:44px; margin:0; padding:0; border:0; border-radius:50%; background:var(--gx-ctl-bg,rgba(15,23,42,.55)); color:var(--gx-ctl-fg,#fff); font:inherit; line-height:1; text-shadow:none; box-shadow:none; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:background-color .2s ease,opacity .2s ease; }
-:where(.gx-page,.gx-lb) .gx-btn:hover{ background:var(--gx-ctl-bg,rgba(15,23,42,.55)); filter:brightness(1.25); }
-:where(.gx-page,.gx-lb) .gx-btn:focus-visible{ outline:2px solid var(--gx-ctl-fg,#fff); outline-offset:2px; box-shadow:0 0 0 5px rgba(15,23,42,.85); }
-:where(.gx-page,.gx-lb) .gx-btn[aria-disabled="true"]{ opacity:.35; cursor:default; filter:none; }
-:where(.gx-page,.gx-lb) :is(.gx-btn,.gx-ctl)[hidden]{ display:none; }
-.gx-btn svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+/* Shared controls: 44 px round buttons, a focus ring that shows on light and dark backgrounds. Only <button>s (the
+   script makes them): designs use .gx-btn for their own link buttons, which these rules squashed to 44 px (2026-12-16). */
+:where(.gx-page,.gx-lb) .gx-btn:where(button){ -webkit-appearance:none; appearance:none; box-sizing:border-box; display:inline-grid; place-items:center; flex:none; width:44px; height:44px; min-width:44px; min-height:44px; margin:0; padding:0; border:0; border-radius:50%; background:var(--gx-ctl-bg,rgba(15,23,42,.55)); color:var(--gx-ctl-fg,#fff); font:inherit; line-height:1; text-shadow:none; box-shadow:none; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:background-color .2s ease,opacity .2s ease; }
+:where(.gx-page,.gx-lb) .gx-btn:where(button):hover{ background:var(--gx-ctl-bg,rgba(15,23,42,.55)); filter:brightness(1.25); }
+:where(.gx-page,.gx-lb) .gx-btn:where(button):focus-visible{ outline:2px solid var(--gx-ctl-fg,#fff); outline-offset:2px; box-shadow:0 0 0 5px rgba(15,23,42,.85); }
+:where(.gx-page,.gx-lb) .gx-btn:where(button)[aria-disabled="true"]{ opacity:.35; cursor:default; filter:none; }
+:where(.gx-page,.gx-lb) :is(.gx-btn:where(button),.gx-ctl)[hidden]{ display:none; }
+.gx-btn:where(button) svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
 :where(.gx-page) .gx-ctl{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; margin-top:16px; }
 :where(.gx-page) .gx-ctl.gx-idle{ visibility:hidden; }
 :where(.gx-page) .gx-dots{ display:flex; align-items:center; justify-content:center; }
