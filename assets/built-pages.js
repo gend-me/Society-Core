@@ -694,6 +694,11 @@
     // cards and lines at the bottom of a tall hero while they were being read. Each block now fades by its own
     // position: it stays fully visible until its bottom edge enters the top 30% of the screen and is gone when that
     // edge reaches the top. Nothing in the reading area below that band is ever faded.
+    // 2026-12-16 (owner, Sojnocki home on phones): designs also key wrapper styles on the section's --gx-exit (for
+    // example .gx-home-s1-content{opacity:calc(1 - var(--gx-exit))}). That value used to be the MOST advanced block,
+    // so once the eyebrow at the top began to leave, the whole wrapper faded and the buttons went invisible mid-screen.
+    // The section value is now the LEAST advanced visible block: it only rises once every block, the lowest included,
+    // is inside the top band, so nothing keyed on it can dim a block that is still being read.
     var blocks = [];
     kids(section).forEach(function (c) {
       if (/^(STYLE|SCRIPT)$/.test(c.tagName) || c.matches('[data-gx="slideshow"],.gx-ctl')) return;
@@ -704,16 +709,17 @@
     blocks.forEach(function (b) { b.classList.add('gx-exit-c'); b.gxP = -1; });
     var last = -1;
     addMover(section, function () {
-      var vh = window.innerHeight || 1, band = vh * 0.3, any = 0;
+      var vh = window.innerHeight || 1, band = vh * 0.3, any = 1, seen = 0;
       blocks.forEach(function (b) {
-        var bottom = b.getBoundingClientRect().bottom;
+        var r = b.getBoundingClientRect(), bottom = r.bottom;
         var p = Math.round(Math.max(0, Math.min(1, (band - bottom) / band)) * 100) / 100;
-        if (p > any) any = p;
+        if (r.height > 0) { seen = 1; if (p < any) any = p; }
         if (p === b.gxP) return;
         b.gxP = p;
         b.style.setProperty('--gx-exit', p);
         b.classList.toggle('gx-exiting', p > 0);
       });
+      if (!seen) any = 0;
       if (any === last) return;
       last = any;
       section.style.setProperty('--gx-exit', any);
