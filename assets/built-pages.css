@@ -1032,6 +1032,9 @@ body:has(.gx-page) :is(main,.wp-block-post-content,.entry-content):has(> .gx-pag
 :where(.gx-page [data-gx="slideshow"] > [data-gx-slide] ~ [data-gx-slide]){ visibility:hidden; }
 :where(.gx-page [data-gx="slideshow"] > [data-gx-slide]) :is(img,video){ display:block; width:100%; height:100%; object-fit:cover; }
 :where(.gx-page [data-gx="slideshow"][data-gx-ready] > [data-gx-slide]){ visibility:visible; opacity:0; }
+/* 2026-12-16 (owner, Above Haircutz hero): the slides' z-index escaped the slideshow and painted over the design's own
+   scrim and text shade (z-index 1). The slideshow is its own stacking layer, so slides only stack among themselves. */
+:where(.gx-page [data-gx="slideshow"]){ isolation:isolate; }
 :where(.gx-page [data-gx="slideshow"][data-gx-ready] > [data-gx-slide].is-active){ opacity:1; z-index:2; transition:opacity 1.2s ease; }
 :where(.gx-page [data-gx="slideshow"][data-gx-ready] > [data-gx-slide].is-prev){ opacity:1; z-index:1; }
 /* Ken Burns: the showing picture grows from 1 to 1.08 over the interval (JS sets .gx-kb only when motion is wanted). */
@@ -1128,7 +1131,7 @@ html:has(.gx-lb[open]){ overflow:hidden; scrollbar-gutter:stable; }
   body:not(.gs-dna-motion-none) .gx-page :is([data-gx-exit=""],[data-gx-exit="lift"]) .gx-out{ translate:0 -32px; }
   body:not(.gs-dna-motion-none) .gx-page [data-gx-exit="blur"] .gx-out{ filter:blur(10px); }
   body:not(.gs-dna-motion-none) .gx-page [data-gx-exit="scale"] .gx-out{ scale:.92; }
-  body:not(.gs-dna-motion-none) .gx-page [data-gx-exit="hero"].gx-exiting .gx-exit-c{ opacity:calc(1 - var(--gx-exit,0))!important; scale:calc(1 - var(--gx-exit,0) * .04); filter:blur(calc(var(--gx-exit,0) * 6px)); }
+  body:not(.gs-dna-motion-none) .gx-page [data-gx-exit="hero"] .gx-exit-c.gx-exiting{ opacity:calc(1 - var(--gx-exit,0))!important; scale:calc(1 - var(--gx-exit,0) * .04); filter:blur(calc(var(--gx-exit,0) * 6px)); }
 }
 
 /* 2026-12-15 (owner: aantalya's top menu was cut off): a header with backdrop-filter is the containing block of a

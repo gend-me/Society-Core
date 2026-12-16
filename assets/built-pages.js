@@ -690,23 +690,34 @@
   }
   function heroExit(section) {
     // The content fades, shrinks to 0.96 and blurs a little; background layers (placed absolutely, no text) stay.
+    // 2026-12-16 (owner, Above Haircutz Contact): fading the whole content box by the hero's own position still dimmed
+    // cards and lines at the bottom of a tall hero while they were being read. Each block now fades by its own
+    // position: it stays fully visible until its bottom edge enters the top 30% of the screen and is gone when that
+    // edge reaches the top. Nothing in the reading area below that band is ever faded.
+    var blocks = [];
     kids(section).forEach(function (c) {
       if (/^(STYLE|SCRIPT)$/.test(c.tagName) || c.matches('[data-gx="slideshow"],.gx-ctl')) return;
       var pos = getComputedStyle(c).position;
-      if ((pos !== 'absolute' && pos !== 'fixed') || c.querySelector('h1,h2,h3,p')) c.classList.add('gx-exit-c');
+      if ((pos !== 'absolute' && pos !== 'fixed') || c.querySelector('h1,h2,h3,p')) exitBlocks(c, blocks);
     });
+    if (!blocks.length) return;
+    blocks.forEach(function (b) { b.classList.add('gx-exit-c'); b.gxP = -1; });
     var last = -1;
     addMover(section, function () {
-      // 2026-12-15 (owner, Above Haircutz About): a hero taller than the screen faded while its last lines and buttons
-      // were still coming into view. The fade starts once the hero's bottom has reached the bottom of the screen (at
-      // once for a hero that fits) and is done when that bottom is a quarter of the way down.
-      var r = section.getBoundingClientRect(), vh = window.innerHeight || 1, h = r.height || 1;
-      var t0 = Math.min(0, vh - h), span = Math.max(h * 0.4, t0 - (vh * 0.25 - h));
-      var p = Math.round(Math.max(0, Math.min(1, (t0 - r.top) / span)) * 100) / 100;
-      if (p === last) return;
-      last = p;
-      section.style.setProperty('--gx-exit', p);
-      section.classList.toggle('gx-exiting', p > 0);
+      var vh = window.innerHeight || 1, band = vh * 0.3, any = 0;
+      blocks.forEach(function (b) {
+        var bottom = b.getBoundingClientRect().bottom;
+        var p = Math.round(Math.max(0, Math.min(1, (band - bottom) / band)) * 100) / 100;
+        if (p > any) any = p;
+        if (p === b.gxP) return;
+        b.gxP = p;
+        b.style.setProperty('--gx-exit', p);
+        b.classList.toggle('gx-exiting', p > 0);
+      });
+      if (any === last) return;
+      last = any;
+      section.style.setProperty('--gx-exit', any);
+      section.classList.toggle('gx-exiting', any > 0);
     });
   }
   function exit(section) {
