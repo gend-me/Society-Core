@@ -117,7 +117,7 @@ class Gend_Society_AI_Widget {
         // 2026-12-17 (owner: the chat opened full screen on every reload of a free build's quote pages): the same
         // rule as the hub's Leo setup chat (aipa_uc_onb_should_open; gend-build-offer-keepbar.php R28): a free build's
         // setup chat does not open by itself on its web app. It still opens when they press it.
-        if ( $found && ! apply_filters( 'aipa_uc_onb_should_open', true, get_current_user_id(), $group_id ) ) {
+        if ( $found && ! apply_filters( 'aipa_uc_onb_should_open', true, get_current_user_id(), $group_id ) ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Leo's hook.
             $found = 0;
         }
         return $found;
