@@ -114,6 +114,12 @@ class Gend_Society_AI_Widget {
             $open    = $created && $created >= time() - 30 * DAY_IN_SECONDS;
         }
         $found = $open ? $group_id : 0;
+        // 2026-12-17 (owner: the chat opened full screen on every reload of a free build's quote pages): the same
+        // rule as the hub's Leo setup chat (aipa_uc_onb_should_open; gend-build-offer-keepbar.php R28): a free build's
+        // setup chat does not open by itself on its web app. It still opens when they press it.
+        if ( $found && ! apply_filters( 'aipa_uc_onb_should_open', true, get_current_user_id(), $group_id ) ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Leo's hook.
+            $found = 0;
+        }
         return $found;
     }
 
@@ -430,6 +436,16 @@ class Gend_Society_AI_Widget {
         );
     }
 }
+
+// 2026-12-17 (owner): on a quote/proposal page the chat starts as its logo in the bottom-right corner, like the free
+// build proposal (body.gend-chat-tuck, read by leo widget-unified-chat.js), so the proposal and its step bar have the
+// whole screen. The chat opens when they press the logo.
+add_filter( 'body_class', function ( $classes ) {
+    if ( is_singular( 'st_proposal' ) && ! in_array( 'gend-chat-tuck', $classes, true ) ) {
+        $classes[] = 'gend-chat-tuck';
+    }
+    return $classes;
+} );
 
 // Defer to plugins_loaded so LEO's presence is reliably known before we
 // decide whether to register the widget (LEO requires its widget.php at

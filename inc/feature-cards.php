@@ -25,7 +25,7 @@ function gend_society_get_feature_definitions()
     return array(
         'wireframe' => array(
             'name' => __('Theme Builder', 'gend-society'),
-            'description' => __('Create a complete brand style guide and seamlessly apply it across fully customizable theme sections to launch your Web App quickly.', 'gend-society'),
+            'description' => __('Set your colours, fonts and logo once, then build every page from 628 ready-made block templates that already wear your brand.', 'gend-society'),
             'plugin' => 'gend-society/gend-society.php',
             'image' => gend_society_feature_card_image('wireframe'),
             'link' => 'https://gend.me/theme-builder/',
@@ -34,7 +34,7 @@ function gend_society_get_feature_definitions()
         ),
         'blog' => array(
             'name' => __('Content Campaigns', 'gend-society'),
-            'description' => __('Supercharge your marketing with built-in analytics, seamless media management, page control, blog postings, social tools, and high-speed ad campaigns.', 'gend-society'),
+            'description' => __('Publish to your blog and social channels, run ads and manage your media from one dashboard, with analytics that show what your marketing brings in.', 'gend-society'),
             'plugin' => 'blog-manager/blog-manager.php',
             'image' => gend_society_feature_card_image('blog'),
             'link' => 'https://gend.me/content-campaigns/',
@@ -43,7 +43,7 @@ function gend_society_get_feature_definitions()
         ),
         'email' => array(
             'name' => __('Talk Flows', 'gend-society'),
-            'description' => __('Connect directly with your users through comprehensive email campaigns, dynamic forms, interactive chatflows, streamlined applications, and dedicated support management.', 'gend-society'),
+            'description' => __('Answer every enquiry from one place: email campaigns, forms, chatflows, applications and support tickets, so nothing sits unanswered.', 'gend-society'),
             'plugin' => 'email-manager/email-manager.php',
             'image' => gend_society_feature_card_image('email'),
             'link' => 'https://gend.me/talk-flows/',
@@ -52,7 +52,7 @@ function gend_society_get_feature_definitions()
         ),
         'store' => array(
             'name' => __('Store Management', 'gend-society'),
-            'description' => __('Sell with a full catalog, personalised custom products, vendors, order and subscription tracking, store emails and every payment gateway in one dashboard.', 'gend-society'),
+            'description' => __('Run your online store from one screen: orders, customers, vendors, coupons, shipping, taxes and store emails, each in its own tab.', 'gend-society'),
             'plugin' => 'online-store/online-store.php',
             'image' => gend_society_feature_card_image('store'),
             'link' => 'https://gend.me/store-management/',
@@ -61,7 +61,7 @@ function gend_society_get_feature_definitions()
         ),
         'sales' => array(
             'name' => __('Sales Team', 'gend-society'),
-            'description' => __('Send trackable proposals, set referral, role and member commission contracts, manage your team and its uplines, and control every sales notification from one dashboard.', 'gend-society'),
+            'description' => __('Send proposals a client can accept and pay in one visit, take online bookings, and set commission contracts for the partners who sell for you.', 'gend-society'),
             'plugin' => 'sales-team/advanced-affiliate-system.php',
             'image' => gend_society_feature_card_image('sales'),
             'link' => 'https://gend.me/sales-team/',
@@ -70,7 +70,7 @@ function gend_society_get_feature_definitions()
         ),
         'membership' => array(
             'name' => __('Payments', 'gend-society'),
-            'description' => __('See balances in every currency, the money your gateways collect, every commission contract and payout and your expenses, then pay earnings bonuses and split what is left between your web app\'s owners with Ownership Tokens.', 'gend-society'),
+            'description' => __('See how customers pay you, what you earned, what you owe partners and what it costs to run, then share what is left between owners with Ownership Tokens.', 'gend-society'),
             'plugin' => 'contracts-and-payments/contracts-and-payments.php',
             'image' => gend_society_feature_card_image('membership'),
             'link' => 'https://gend.me/contracts-payments/',
@@ -79,7 +79,7 @@ function gend_society_get_feature_definitions()
         ),
         'social' => array(
             'name' => __('Member Management', 'gend-society'),
-            'description' => __('Organise members with types and custom profile fields, run groups with their own roles, invite new people and keep the community safe with restrictions, moderation and reports.', 'gend-society'),
+            'description' => __('Know who your members are: member types, custom profile fields, groups with their own roles, invitations, and moderation that keeps your community safe.', 'gend-society'),
             'plugin' => 'social-network/social-network.php',
             'image' => gend_society_feature_card_image('social'),
             'link' => 'https://gend.me/member-management/',
@@ -88,7 +88,7 @@ function gend_society_get_feature_definitions()
         ),
         'rewards' => array(
             'name' => __('Point Bank', 'gend-society'),
-            'description' => __('Create your own point types, set how members buy, earn, spend, transfer and exchange them, award badges and ranks, and audit every member wallet in seconds.', 'gend-society'),
+            'description' => __('Run your own points and rewards: create a point type, decide how members earn and spend it, and recognise people with badges and ranks.', 'gend-society'),
             'plugin' => 'reward-programs/reward-programs.php',
             'image' => gend_society_feature_card_image('rewards'),
             'link' => 'https://gend.me/point-bank/',
@@ -97,7 +97,7 @@ function gend_society_get_feature_definitions()
         ),
         'projects' => array(
             'name' => __('Project Services', 'gend-society'),
-            'description' => __('Turn the services you sell into tracked projects with tasks and milestones, custom team dashboards, time and progress reports, and contracts for the people who do the work.', 'gend-society'),
+            'description' => __('Turn each service you sell into a tracked project with tasks and milestones, give every client an account, and pay your team when the work is approved.', 'gend-society'),
             'plugin' => 'projects/project-service-orders.php',
             'image' => gend_society_feature_card_image('projects'),
             'link' => 'https://gend.me/project-management/',

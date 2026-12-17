@@ -243,8 +243,13 @@ function gend_society_enqueue_frontend_assets()
 
   // Hide WP admin bar on frontend
   remove_action('wp_head', '_admin_bar_bump_cb');
+  // Speed pass 2026-12-17: the bar is hidden here, so do not build it (~0.1 s: every plugin's menus, and "My Sites"
+  // loading each site's options). Scripts that look for #wpadminbar already handle it being absent.
+  remove_action('wp_body_open', 'wp_admin_bar_render', 0);
+  remove_action('wp_footer', 'wp_admin_bar_render', 1000);
   add_action('wp_head', function () {
-    echo '<style>#wpadminbar{display:none!important;}html{margin-top:0!important;}</style>';
+    // 2026-12-12 (owner): also zero the bar's height variable, or sticky headers (top: var(--wp-admin--admin-bar--height)) keep a 32px empty band above them.
+    echo '<style>#wpadminbar{display:none!important;}html{margin-top:0!important;--wp-admin--admin-bar--height:0px!important;}</style>';
   });
 }
 

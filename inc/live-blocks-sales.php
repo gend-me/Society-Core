@@ -23,7 +23,7 @@ add_filter( 'gend_society_shortcode_customizer', 'gend_society_lbs_schema', 30 )
  */
 function gend_society_lbs_schema( $schema ) {
 	$cards = '.aas-card,.aas-stat-card,.aas-result-card,[class*="__card"],[class*="-card"]:not([class*="__"]),.aas-dashboard-panel,.aas-team-section,.aas-pay-section';
-	$nums  = '.aas-stat-value,[class*="__value"],[class*="-value"],[class*="__amount"],[class*="-amount"],.aas-earn-stats strong,[class*="__total"]';
+	$nums  = '.aas-stat-value,[class*="__value"],[class*="-value"],[class*="__amount"],[class*="-amount"],.aas-earn-stats strong,[class*="__total"],[class*="kpi__num"]';
 	$rules = array(
 		'accent'    => array( '& :is(button,.button,.aas-button,.aas-btn,[class*="__btn"],[class*="-btn"]:not([class*="-btns"]),input[type=submit]){background:%c!important;border-color:%c!important}', '& :is([role=tab][aria-selected=true],.is-active[role=tab]){border-color:%c!important;color:%c!important}', '& input[type=range]{accent-color:%c}' ),
 		'highlight' => array( '& :is(' . $nums . '){color:%c!important}' ),
@@ -35,6 +35,27 @@ function gend_society_lbs_schema( $schema ) {
 		$text = isset( $def['colors']['text'][1] ) ? (array) $def['colors']['text'][1] : array();
 		if ( ! in_array( '--aas-ink', $text, true ) ) {
 			continue;
+		}
+		// R38z (2026-12-15): the dashboard frame (dashboard-gend.css) and the commission contacts card read their text colours
+		// from their own variables, so on a light web app their headings and names stayed near-white on light cards.
+		$more = array(
+			'text'  => array( '--gd-text', '--gd-head', '--cc-text', '--cc-head' ),
+			'muted' => array( '--gd-dim', '--gd-mute', '--cc-dim' ),
+		);
+		foreach ( $more as $role => $vars ) {
+			if ( isset( $schema[ $tag ]['colors'][ $role ][1] ) ) {
+				$schema[ $tag ]['colors'][ $role ][1] = array_values( array_unique( array_merge( (array) $schema[ $tag ]['colors'][ $role ][1], $vars ) ) );
+			}
+		}
+		// R38z4: text on accent-coloured buttons and invite cards reads in the page's ground colour, and stat labels take the muted colour.
+		$on_accent = array(
+			'accent' => array( '& :is(.aas-cc-chat,.aas-cc-chat *,.aas-grow__copy){color:var(--wp--preset--color--base,#fff)!important}', '& .aas-grow-cta :is([class*="__meta"],[class*="-meta"]){color:inherit!important;opacity:.85}' ),
+			'muted'  => array( '& :is(.aas-kpi__label,[class*="kpi__label"]){color:%c!important}' ),
+		);
+		foreach ( $on_accent as $role => $list ) {
+			if ( isset( $schema[ $tag ]['colors'][ $role ] ) ) {
+				$schema[ $tag ]['colors'][ $role ][2] = array_merge( isset( $schema[ $tag ]['colors'][ $role ][2] ) ? (array) $schema[ $tag ]['colors'][ $role ][2] : array(), $list );
+			}
 		}
 		foreach ( $rules as $role => $list ) {
 			if ( isset( $schema[ $tag ]['colors'][ $role ] ) ) {

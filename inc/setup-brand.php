@@ -1990,3 +1990,27 @@ function gend_society_sb_proposal_template_save( array $a ) {
 		'slides'   => $slides,
 	);
 }
+
+// ---- Talk Flows form emails (2026-12-16, owner: form emails branded to the site, as part of the setup emails) ----
+
+add_filter( 'tf_mail_brand', 'gend_society_sb_form_mail_brand' );
+/**
+ * The approved style guide on the emails a Talk Flows form sends (the alert to the team and the visitor's copy).
+ *
+ * @param array $mail Talk Flows' brand from the site's palette.
+ * @return array
+ */
+function gend_society_sb_form_mail_brand( $mail ) {
+	$brand = gend_society_sb_brand();
+	if ( ! $brand ) {
+		return $mail;
+	}
+	foreach ( array( 'primary', 'background', 'text', 'heading', 'link', 'caption', 'heading_stack', 'body_stack' ) as $k ) {
+		if ( ! empty( $brand[ $k ] ) ) {
+			$mail[ $k ] = $brand[ $k ];
+		}
+	}
+	$mail['name'] = gend_society_sb_site_name();
+	$mail['logo'] = gend_society_sb_logo_url(); // empty when the site still has the template's logo: the name shows instead
+	return $mail;
+}
