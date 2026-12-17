@@ -63,9 +63,103 @@ function gend_society_render_wallet_source() {
     if ( ! function_exists( 'bp_is_user' ) || ! bp_is_user() || ! bp_is_my_profile() ) return;
     if ( ! shortcode_exists( 'gend_wallet' ) ) return;
     $done = true;
-    echo '<div id="gdc-wallet-home" aria-hidden="true" tabindex="-1" style="position:fixed;left:-99999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;">'
+    $home_style = 'position:fixed;left:-99999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;';
+    if ( gend_society_wallet_source_lazy_enabled() ) {
+        // 2026-12-12 speed: the wallet (~0.35 s, ~80 queries) is fetched only when the member reaches for something that
+        // uses it (the DGEN header card, Commissions › Payment's DGEN card); see gend_society_wallet_source_ajax().
+        echo '<div id="gdc-wallet-home" aria-hidden="true" tabindex="-1" data-gdc-wallet-lazy="1" data-nonce="' . esc_attr( wp_create_nonce( 'gdc_wallet_source' ) ) . '" style="' . esc_attr( $home_style ) . '"></div>';
+        gend_society_wallet_source_lazy_script();
+        return;
+    }
+    echo '<div id="gdc-wallet-home" aria-hidden="true" tabindex="-1" style="' . esc_attr( $home_style ) . '">'
         . do_shortcode( '[gend_wallet]' )
         . '</div>';
+}
+
+/** Whether the profile's hidden wallet loads on demand (signed-in page views only). Filter: gend_society_wallet_source_lazy. */
+function gend_society_wallet_source_lazy_enabled() {
+    $on = is_user_logged_in() && ! wp_doing_ajax() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST );
+    return (bool) apply_filters( 'gend_society_wallet_source_lazy', $on );
+}
+
+// The member's own wallet markup for the hidden source (it only ever shows the signed-in member's wallet).
+add_action( 'wp_ajax_gdc_wallet_source', 'gend_society_wallet_source_ajax' );
+function gend_society_wallet_source_ajax() {
+    check_ajax_referer( 'gdc_wallet_source', 'nonce' );
+    if ( ! is_user_logged_in() || ! shortcode_exists( 'gend_wallet' ) ) {
+        wp_send_json_error( [ 'message' => 'unavailable' ], 403 );
+    }
+    nocache_headers();
+    // Forms in the wallet carry _wp_http_referer: point it at the page the wallet sits on, not admin-ajax.php.
+    $ref = isset( $_POST['ref'] ) ? (string) wp_unslash( $_POST['ref'] ) : '';
+    if ( '' !== $ref && '/' === $ref[0] && ( ! isset( $ref[1] ) || '/' !== $ref[1] ) && false === strpbrk( $ref, "\\\r\n" ) ) {
+        $_SERVER['REQUEST_URI'] = $ref;
+    }
+    wp_send_json_success( [ 'html' => do_shortcode( '[gend_wallet]' ) ] );
+}
+
+function gend_society_wallet_source_lazy_script() {
+    ?>
+<script>
+(function () {
+    var home = document.getElementById('gdc-wallet-home');
+    if (!home || !home.hasAttribute('data-gdc-wallet-lazy')) return;
+    var GATE = '[data-gdc-topup="dgen"],[data-aas-gw]'; // Store Credits opens its own store page (CFG.spendPanel)
+    var busy = null;
+    function runScripts(root) {
+        Array.prototype.forEach.call(root.querySelectorAll('script'), function (old) {
+            var t = (old.getAttribute('type') || '').toLowerCase();
+            if (t && t !== 'text/javascript' && t !== 'module' && t !== 'application/javascript') return; // JSON data stays as is
+            var s = document.createElement('script');
+            Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.value); });
+            s.text = old.text;
+            old.parentNode.replaceChild(s, old);
+        });
+    }
+    function done() {
+        home.removeAttribute('data-gdc-wallet-lazy');
+        document.removeEventListener('pointerover', intent, true);
+        document.removeEventListener('focusin', intent, true);
+        document.removeEventListener('touchstart', intent, true);
+        document.removeEventListener('click', onClick, true);
+    }
+    function load() {
+        if (busy) return busy;
+        var body = new URLSearchParams({ action: 'gdc_wallet_source', nonce: home.getAttribute('data-nonce') || '', ref: location.pathname + location.search });
+        busy = fetch(<?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>, { method: 'POST', credentials: 'same-origin', body: body })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+                if (!j || !j.success || !j.data || typeof j.data.html !== 'string') throw new Error('wallet');
+                home.innerHTML = j.data.html;
+                runScripts(home);
+                done();
+                if (window.GendWallet && typeof window.GendWallet.init === 'function') window.GendWallet.init();
+            })
+            .catch(function () { busy = null; throw new Error('wallet'); });
+        return busy;
+    }
+    window.gdcWalletSource = load;
+    function intent(e) {
+        if (e.target && e.target.closest && e.target.closest(GATE)) load().catch(function () {});
+    }
+    // A click that arrives before the wallet is in: hold it, load, then replay it on the same element.
+    function onClick(e) {
+        var b = e.target && e.target.closest && e.target.closest(GATE);
+        if (!b || !home.hasAttribute('data-gdc-wallet-lazy')) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (b.getAttribute('data-gdc-wallet-wait')) return;
+        b.setAttribute('data-gdc-wallet-wait', '1');
+        b.style.cursor = 'progress';
+        load().catch(function () { done(); }).then(function () { b.removeAttribute('data-gdc-wallet-wait'); b.style.cursor = ''; b.click(); });
+    }
+    document.addEventListener('pointerover', intent, true);
+    document.addEventListener('focusin', intent, true);
+    document.addEventListener('touchstart', intent, { capture: true, passive: true });
+    document.addEventListener('click', onClick, true);
+}());
+</script>
+    <?php
 }
 
 // ─── Wallet Top-Up purchase handler ──────────────────────────────────────────

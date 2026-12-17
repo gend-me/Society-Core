@@ -46,7 +46,13 @@ function gend_society_portfolio_types() {
 function gend_society_portfolio_media_rows( $user_id, $limit = 120 ) {
     global $wpdb;
     $t = $wpdb->prefix . 'youzify_media';
-    if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) !== $t ) return array();
+    // Speed pass 2026-12-17: the table check is cached for a day instead of a SHOW TABLES per profile view.
+    $has = wp_cache_get( 'youzify_media_exists:' . $t, 'gend_society' );
+    if ( false === $has ) {
+        $has = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) === $t ? 'y' : 'n';
+        wp_cache_set( 'youzify_media_exists:' . $t, $has, 'gend_society', DAY_IN_SECONDS );
+    }
+    if ( 'y' !== $has ) return array();
     $sql = "SELECT m.id, m.media_id, m.type, m.component, m.time FROM {$t} m
             WHERE m.user_id = %d AND m.component = 'user' AND m.source IN ('album_image', 'album_video', 'album_audio', 'album_file')
               AND m.privacy IN ('public', '')

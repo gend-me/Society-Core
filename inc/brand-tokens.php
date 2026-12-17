@@ -83,6 +83,50 @@ function gend_society_bt_site_css() {
 	return gend_society_bt_role_css( isset( $raw['styles'] ) ? $raw['styles'] : array() );
 }
 
+add_filter( 'wp_theme_json_data_user', 'gend_society_bt_font_fallbacks', 20 );
+/**
+ * 2026-12-16 (a customer's My Account): a font saved as a bare name ("Montserrat") that the web app never installed fell back to
+ * the browser's serif (Times) on every button; 25 web apps had one. On the front end such a name gets the site's body
+ * font after it (or sans-serif), so it still shows when installed and reads cleanly when not.
+ *
+ * @param WP_Theme_JSON_Data $data The user's Global Styles.
+ * @return WP_Theme_JSON_Data
+ */
+function gend_society_bt_font_fallbacks( $data ) {
+	if ( is_admin() || ! is_object( $data ) || ! method_exists( $data, 'get_data' ) || ! method_exists( $data, 'update_with' ) ) {
+		return $data;
+	}
+	$tree = $data->get_data();
+	if ( empty( $tree['styles'] ) || ! is_array( $tree['styles'] ) ) {
+		return $data;
+	}
+	$body    = isset( $tree['styles']['typography']['fontFamily'] ) ? (string) $tree['styles']['typography']['fontFamily'] : '';
+	$body_fb = 0 === strpos( $body, 'var' ) ? gend_society_bt_css_value( $body ) . ',sans-serif' : 'sans-serif';
+	$changed = false;
+	$walk    = function ( array $node ) use ( &$walk, &$changed, $body_fb ) {
+		foreach ( $node as $k => $v ) {
+			if ( is_array( $v ) ) {
+				$node[ $k ] = $walk( $v );
+			} elseif ( 'fontFamily' === $k && is_string( $v ) ) {
+				$name = trim( $v );
+				if ( '' === $name || 0 === strpos( $name, 'var' ) || false !== strpos( $name, ',' ) || preg_match( '/^(?:inherit|initial|unset|revert|serif|sans-serif|monospace|cursive|fantasy|system-ui)$/i', $name ) ) {
+					continue;
+				}
+				$name       = preg_match( '/\s/', $name ) && ! preg_match( '/^["\']/', $name ) ? '"' . str_replace( '"', '', $name ) . '"' : $name;
+				$node[ $k ] = $name . ',' . $body_fb; // a raw body font gets sans-serif ($body_fb), never itself
+				$changed    = true;
+			}
+		}
+		return $node;
+	};
+	$styles = $walk( $tree['styles'] );
+	if ( ! $changed ) {
+		return $data;
+	}
+	$tree['styles'] = $styles;
+	return $data->update_with( $tree );
+}
+
 add_action( 'wp_enqueue_scripts', 'gend_society_bt_enqueue', 20 );
 /**
  * Front end: after the global styles.

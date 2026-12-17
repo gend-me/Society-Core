@@ -151,10 +151,12 @@ body.gs-acct-dash.gs-dna-hero-centered .gs-acct-eyebrow{ justify-content:center;
 body.gs-acct-dash.gs-dna-hero-centered .gs-acct-lead{ margin-inline:auto; }
 body.gs-acct-dash.gs-dna-hero-fullbleed .gs-acct-hero{ min-height:clamp(180px,22vw,240px); align-items:flex-end; }
 body.gs-acct-dash.gs-dna-hero-stack .gs-acct-hero{ flex-direction:column; align-items:flex-start; }
-@container acct-home (max-width:560px){
+@container acct-home (max-width:640px){
   body.gs-acct-dash .gs-acct-hero{ flex-wrap:wrap; }
   body.gs-acct-dash .gs-acct-hero .gs-acct-avatar{ width:56px; height:56px; font-size:1.4rem; }
   body.gs-acct-dash .gs-acct-since{ order:3; }
+  /* flex:1 has a 0 basis, so the name kept the first row next to the pill and shrank to one word per line: the text takes the whole row beside the 56px avatar (gap max 22px), so the pill always wraps below. Row layouts only (centered/stack heroes are columns). */
+  body.gs-acct-dash:not(.gs-dna-hero-centered):not(.gs-dna-hero-stack) .gs-acct-hero__text{ flex-basis:calc(100% - 80px); }
 }
 
 body.gs-acct-dash .gs-acct-h2{ margin:0; font-size:1.05rem; line-height:1.3; }
@@ -384,18 +386,20 @@ body.gs-acct-dash.woocommerce-account .woocommerce form.woocommerce-form{ margin
   body.gs-acct-dash .woocommerce-EditAccountForm > :is(.form-row-first,.form-row-last),body.gs-acct-dash .woocommerce-address-fields__field-wrapper > :is(.form-row-first,.form-row-last){ grid-column:1 / -1; }
 }
 
-/* ---- Phones: the menu becomes a row of pills ---- */
+/* ---- Phones: the menu becomes a grid of pills ---- */
 @media (max-width:760px){
   body.gs-acct-dash.woocommerce-account .woocommerce:has(> .woocommerce-MyAccount-navigation){ grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto; row-gap:12px; padding-top:30px; }
   body.gs-acct-dash .gs-acct-user{ grid-column:1; grid-row:1; padding:10px 12px; }
   body.gs-acct-dash .gs-acct-user .gs-acct-avatar{ width:38px; height:38px; font-size:1rem; }
   body.gs-acct-dash.woocommerce-account .woocommerce-MyAccount-navigation{ position:static; grid-column:1; grid-row:2; padding:6px!important; border-radius:var(--ad-rm); min-width:0; max-width:100%; overflow:hidden; }
-  body.gs-acct-dash.woocommerce-account .woocommerce-MyAccount-navigation ul{ display:flex; flex-wrap:nowrap; gap:4px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
-  body.gs-acct-dash.woocommerce-account .woocommerce-MyAccount-navigation ul::-webkit-scrollbar{ display:none; }
-  body.gs-acct-dash.woocommerce-account .woocommerce-MyAccount-navigation li{ flex:none; scroll-snap-align:center; }
-  body.gs-acct-dash.woocommerce-account .woocommerce-MyAccount-navigation a{ min-height:42px; padding:8px 16px 8px 12px!important; gap:8px; border-radius:var(--ad-rb); white-space:nowrap; font-size:.9rem; }
+  /* Every page in view at once: a grid of pills (two across on phones, three or four on small tablets). The old single scrolling row hid most pages off the edge. */
+  body.gs-acct-dash.woocommerce-account .woocommerce-MyAccount-navigation ul{ grid-template-columns:repeat(auto-fill,minmax(min(100%,9.25rem),1fr)); gap:4px; }
+  body.gs-acct-dash.woocommerce-account .woocommerce-MyAccount-navigation li{ min-width:0; }
+  body.gs-acct-dash.woocommerce-account .woocommerce-MyAccount-navigation a{ height:100%; min-height:44px; padding:8px 10px!important; gap:8px; border-radius:var(--ad-rb); font-size:min(.88rem,3.7vw); line-height:1.2; background:color-mix(in srgb,var(--ad-ink) 4%,transparent); }
   body.gs-acct-dash.woocommerce-account .woocommerce-MyAccount-navigation a::before{ width:18px; height:18px; }
-  body.gs-acct-dash.woocommerce-account .woocommerce-MyAccount-navigation .woocommerce-MyAccount-navigation-link--customer-logout{ margin:0 0 0 4px; padding:0 0 0 8px; border-top:0; border-left:1px solid var(--ad-line); }
+  /* Log out keeps its own row under a hairline, as in the desktop sidebar */
+  body.gs-acct-dash.woocommerce-account .woocommerce-MyAccount-navigation .woocommerce-MyAccount-navigation-link--customer-logout{ grid-column:1 / -1; margin:4px 0 0; padding:4px 0 0; border-top:1px solid var(--ad-line); }
+  body.gs-acct-dash.woocommerce-account .woocommerce-MyAccount-navigation .woocommerce-MyAccount-navigation-link--customer-logout a{ justify-content:center; min-height:40px; background:none; }
   body.gs-acct-dash.woocommerce-account .woocommerce-MyAccount-content{ grid-column:1; grid-row:3; }
   body.gs-acct-dash .gs-acct-pagehead{ margin-bottom:14px; padding-bottom:14px; }
 }
