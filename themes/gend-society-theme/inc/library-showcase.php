@@ -1028,6 +1028,24 @@ function gend_builder_lib_archive_shortcode() {
 	$out .= '<h1 class="wp-block-heading">' . esc_html( $title ) . '</h1>';
 	$out .= '<p class="gcb-post-lede">' . esc_html( wp_strip_all_tags( $lede ) ) . ' ' . esc_html__( 'Use Quick look to see any block live, in light and dark, on desktop and phone.', 'gend-society' ) . '</p>';
 	$out .= gend_builder_lib_gallery_shortcode( array( 'family' => $family ) );
+	// An introduction below the gallery (term meta gcb_family_intro, HTML paragraphs): what the family is for and
+	// how to choose between its blocks, so each archive is a real landing page for searches like "pricing table templates".
+	$intro = (string) get_term_meta( $term->term_id, 'gcb_family_intro', true );
+	if ( '' !== trim( $intro ) ) {
+		$tb    = get_page_by_path( 'theme-builder' );
+		$tb    = $tb && 'publish' === $tb->post_status ? get_permalink( $tb ) : '';
+		$out  .= '<section class="gcb-post-body gcb-archive-about">';
+		$out  .= '<h2>' . esc_html( $family ? sprintf( /* translators: %s: family name */ __( 'About %s blocks', 'gend-society' ), $term->name ) : __( 'About the Canvas Block Library', 'gend-society' ) ) . '</h2>';
+		$out  .= wp_kses_post( $intro );
+		if ( $tb ) {
+			$out .= '<p>' . sprintf(
+				/* translators: %s: Theme Builder link */
+				esc_html__( 'Build pages with these blocks in the %s: set your colours, fonts and logo once and every block wears your brand. Start with a 7-day free trial, no card required.', 'gend-society' ),
+				'<a href="' . esc_url( $tb ) . '">' . esc_html__( 'Theme Builder', 'gend-society' ) . '</a>'
+			) . '</p>';
+		}
+		$out .= '</section>';
+	}
 	return $out . '</div>';
 }
 
