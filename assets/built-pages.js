@@ -772,3 +772,109 @@
   document.addEventListener('gdc:pjax-load', init);
   window.addEventListener('gdc:pjax-load', init);
 })();
+
+/* Media fit (2026-12-17): pictures keep their own shape. A picture drawn at a different shape from its file (stretched)
+   is cropped to its box instead; a video card whose thumbnail is a different shape from its frame (a 16:9 video in a
+   tall Shorts card, a Short in a wide card) takes the thumbnail's shape, so there is no empty block and no title text
+   cut off. Leave a picture or frame alone with data-gx-fit="keep" (on it or an ancestor). Records what it changed in
+   window.__gxFit. No motion is involved. */
+(function () {
+  var VIDEO = '[data-yt],[data-video],[data-vimeo],[data-tiktok],[data-youtube],a[href*="youtube.com/"],a[href*="youtu.be/"],a[href*="vimeo.com/"],a[href*="tiktok.com/"]';
+  var log = window.__gxFit = window.__gxFit || [];
+  function name(el) { return el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : ''); }
+  // The box the picture sits in: the nearest ancestor (up to 3 up) that holds nothing else in flow (overlays such as a
+  // play mark or a label are absolutely placed), and is bigger than the picture or crops it.
+  function frameOf(img) {
+    var node = img, best = null;
+    for (var d = 0; d < 3; d++) {
+      var p = node.parentElement; if (!p || p === document.body || p.classList.contains('gx-page')) break;
+      var other = false;
+      for (var i = 0; i < p.childNodes.length && !other; i++) {
+        var c = p.childNodes[i]; if (c === node) continue;
+        if (c.nodeType === 3) { if (c.textContent.trim()) other = true; continue; }
+        if (c.nodeType !== 1 || /^(SOURCE|SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(c.tagName)) continue;
+        var cs = getComputedStyle(c); if (cs.display === 'none' || /absolute|fixed/.test(cs.position)) continue;
+        var r = c.getBoundingClientRect(); if (r.width >= 2 && r.height >= 2) other = true;
+      }
+      if (other) break;
+      var pcs = getComputedStyle(p); if (/absolute|fixed/.test(pcs.position)) break; // a slide on a stage: its shape is the stage's
+      if (pcs.display !== 'inline') best = p;
+      node = p;
+    }
+    return best;
+  }
+  // YouTube's hqdefault/sddefault/mqdefault/0.jpg thumbnails are 4:3 files with black bars around a 16:9 picture.
+  function natural(img) {
+    var rn = img.naturalWidth / img.naturalHeight, u = img.currentSrc || img.src || '';
+    if (/(ytimg\.com|img\.youtube\.com)\/vi(_webp)?\//.test(u) && /\/(hq|sd|mq)?default\.|\/[0-3]\.jpg/.test(u) && Math.abs(rn / (4 / 3) - 1) < 0.04) return 16 / 9;
+    return rn;
+  }
+  function check(img, acts) {
+    if (!img.naturalWidth || !img.naturalHeight || img.closest('[data-gx-fit="keep"]') || img.__gxFitDone) return;
+    // Slideshows, reels and marquees share one stage shape on purpose; an absolutely placed picture fills a designed box.
+    if (img.closest('[data-gx="slideshow"],[data-gx="marquee"],[data-gx="story"],[data-gx="compare"]') || /absolute|fixed/.test(getComputedStyle(img).position)) return;
+    if (/\.svg(\?|$)/i.test(img.currentSrc || img.src || '')) return;
+    var r = img.getBoundingClientRect(); if (r.width < 60 || r.height < 60) return;
+    var cs = getComputedStyle(img), rn = natural(img), rb = r.width / r.height;
+    var tol = Math.max(0.03, 2 / r.width + 2 / r.height);
+    var video = img.closest(VIDEO);
+    if (video) {
+      var fr = frameOf(img); if (!fr || fr.closest('[data-gx-fit="keep"]')) return;
+      var f = fr.getBoundingClientRect(); if (f.width < 60 || f.height < 60) return;
+      var rf = f.width / f.height;
+      // The same limits as gend.me's styling check: an empty block of 20% or more of the frame, or a crop that keeps
+      // under 55% of a side (65% when a portrait thumbnail sits in a landscape frame or the other way round).
+      var iw = Math.max(0, Math.min(r.right, f.right) - Math.max(r.left, f.left)), ih = Math.max(0, Math.min(r.bottom, f.bottom) - Math.max(r.top, f.top));
+      var empty = 1 - (iw * ih) / (f.width * f.height);
+      var keep = Math.min(cs.objectFit === 'cover' ? Math.min(rb / rn, rn / rb) : 1, iw / r.width, ih / r.height);
+      var shape = function (x) { return x > 1.15 ? 'l' : x < 0.87 ? 'p' : 's'; };
+      var flip = shape(rn) !== shape(rf) && shape(rn) !== 's' && shape(rf) !== 's';
+      if (empty >= 0.2 || keep < 0.55 || (flip && keep < 0.65)) { acts.push([fr, 'frame', img]); return; }
+      if (cs.objectFit === 'fill' && Math.abs(rb / rn - 1) > tol) acts.push([img, 'cover']);
+      return;
+    }
+    if (cs.objectFit === 'fill' && Math.abs(rb / rn - 1) > tol) acts.push([img, 'cover']);
+  }
+  function apply(acts) {
+    acts.forEach(function (a) {
+      var el = a[0];
+      if (a[1] === 'cover') {
+        el.style.objectFit = 'cover'; el.__gxFitDone = true;
+        log.push({ fix: 'cover', el: name(el), file: (el.currentSrc || el.src || '').split('/').pop() });
+      } else {
+        var img = a[2], rn = natural(img), ratio = rn === 16 / 9 ? '16 / 9' : img.naturalWidth + ' / ' + img.naturalHeight;
+        el.style.aspectRatio = ratio; el.style.height = 'auto'; el.style.minHeight = '0'; el.style.maxHeight = 'none';
+        // A tall thumbnail in a wide column would make a card taller than the screen: keep it within 85% of the screen.
+        if (el.getBoundingClientRect().width / rn > window.innerHeight * 0.85) { el.style.maxWidth = 'calc(85vh * ' + rn.toFixed(4) + ')'; el.style.marginLeft = 'auto'; el.style.marginRight = 'auto'; }
+        img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'cover'; img.style.maxHeight = 'none';
+        img.__gxFitDone = true; el.setAttribute('data-gx-fitted', ratio.replace(/\s/g, ''));
+        log.push({ t: Math.round(performance.now()), fix: 'frame', el: name(el), ratio: ratio, file: (img.currentSrc || img.src || '').split('/').pop() });
+      }
+    });
+  }
+  var pending = false;
+  function run() {
+    pending = false;
+    var acts = [];
+    document.querySelectorAll('.gx-page img').forEach(function (img) { if (img.naturalWidth) check(img, acts); });
+    if (acts.length) apply(acts);
+  }
+  function soon() { if (!pending) { pending = true; window.requestAnimationFrame(run); } }
+  function start() {
+    if (!document.querySelector('.gx-page')) return;
+    soon();
+    // Lazy pictures: check each as it loads.
+    document.addEventListener('load', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.closest('.gx-page')) soon(); }, true);
+    var tm; window.addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(soon, 200); });
+    // A video card in a sideways row (a carousel or scroller) is laid out and loaded only when it comes into view.
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.target.__gxFitDone) io.unobserve(e.target); else if (e.isIntersecting) { soon(); setTimeout(soon, 350); } }); }, { rootMargin: '200px' });
+      // Sections drawn only near the screen (content-visibility:auto) have no layout until then.
+      document.addEventListener('contentvisibilityautostatechange', soon, true);
+      document.querySelectorAll('.gx-page img').forEach(function (img) { if (img.closest(VIDEO)) io.observe(img); });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  window.addEventListener('load', soon);
+  document.addEventListener('gdc:pjax-load', soon);
+})();
