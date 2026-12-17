@@ -117,6 +117,37 @@ class Gend_Society_AI_Widget {
         return $found;
     }
 
+    /**
+     * 2026-12-17 (owner: the chat bar said "Ask gend.me to change Sojnocki Contracting" on Regenerative Way): this
+     * site's web app when the signed-in admin has full access to it (super admin, a group admin, or the customer on its
+     * membership, as aipa_uc_app_access on the hub), or 0. The chat then works on this web app for the page view instead
+     * of the last one picked on another gend.me site. It only sets the default: the hub's REST routes still check every
+     * group_id they are sent.
+     */
+    protected static function here_group() {
+        static $found = null;
+        if ( null !== $found ) {
+            return $found;
+        }
+        $found = 0;
+        if ( is_admin() || isset( $_GET['gend_embed'] ) || ! self::on_hub_login() ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            return $found;
+        }
+        $group_id = self::linked_group();
+        $uid      = get_current_user_id();
+        if ( is_super_admin( $uid ) || ( function_exists( 'groups_is_user_admin' ) && groups_is_user_admin( $uid, $group_id ) ) ) {
+            $found = $group_id;
+        } elseif ( function_exists( 'wu_get_membership' ) ) {
+            $mid = (int) groups_get_groupmeta( $group_id, 'gdc_membership_id', true );
+            $m   = $mid > 0 ? wu_get_membership( $mid ) : null;
+            $c   = ( $m && method_exists( $m, 'get_customer' ) ) ? $m->get_customer() : null;
+            if ( $c && method_exists( $c, 'get_user_id' ) && (int) $c->get_user_id() === $uid ) {
+                $found = $group_id;
+            }
+        }
+        return $found;
+    }
+
     /** Scripts change with their file on this network; elsewhere the pinned version stands. */
     protected static function asset_version( $file ) {
         $path = WP_PLUGIN_DIR . '/leo/assets/js/' . $file;
@@ -249,6 +280,9 @@ class Gend_Society_AI_Widget {
         }
         $done = true;
         echo "\n<!-- GS AI WIDGET START -->\n";
+        if ( self::here_group() ) {
+            echo '<script>window.GEND_UC_HERE=' . (int) self::here_group() . ';</script>';
+        }
         echo '<aipa-widget></aipa-widget>';
         if ( self::setup_group() ) {
             echo '<script>window.GEND_UC_AUTO=' . (int) self::setup_group() . ';</script>';
