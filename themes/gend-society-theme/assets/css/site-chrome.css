@@ -374,6 +374,151 @@ body.logged-in .header-anchor-wrap { display: none !important; }
 .gs-login-form__go[aria-busy="true"] { cursor: progress; opacity: .8; }
 .gs-login-dialog--form .gs-login-dialog__foot { padding-top: 2px; }
 @media (prefers-reduced-motion: reduce) { .gs-login-form__f input, .gs-login-form__go { transition: none; } }
+/* gend.me form popup look (2026-12-18, owner: "cinematic entrance animations and the activate form field styling"):
+   the same card, gold labels, fields and pill button as the Register and Start free trial popups
+   (Leo guest-auth.js .gmr-dlg, reward-programs #gsh-launch-dlg). The iframe popup on other sites is unchanged. */
+.gs-login-dialog.gs-login-dialog--form {
+	--gsl-gold: #c9ad78;
+	--gsl-gold2: #e6cf9a;
+	--gsl-ink: #f6f4ef;
+	width: min(440px, calc(100vw - 24px));
+	border: 1px solid rgba(201, 173, 120, .24);
+	border-radius: 22px;
+	background: linear-gradient(180deg, #15161b, #0e0f12);
+	color: var(--gsl-ink);
+	font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	box-shadow: 0 40px 100px -30px rgba(0, 0, 0, .85);
+	color-scheme: dark;
+}
+.gs-login-dialog--form::backdrop { background: rgba(6, 7, 10, .78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.gs-login-dialog--form .gs-login-dialog__head {
+	position: relative;
+	gap: 16px;
+	padding: 18px 20px 16px 24px;
+	border-bottom: 1px solid rgba(246, 244, 239, .1);
+	background: rgba(246, 244, 239, .02);
+}
+.gs-login-dialog--form .gs-login-dialog__head::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -1px;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, rgba(230, 207, 154, .75), transparent);
+	opacity: 0;
+	pointer-events: none;
+}
+.gs-login-dialog__headtxt { flex: 1 1 0; min-width: 0; }
+.gs-login-dialog--form .gs-login-dialog__title {
+	font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: clamp(1.2rem, 1rem + .9vw, 1.45rem);
+	font-weight: 700;
+	letter-spacing: -.01em;
+	line-height: 1.2;
+	color: var(--gsl-ink);
+}
+.gs-login-dialog__sub {
+	margin: 5px 0 0;
+	font-size: 10.5px;
+	font-weight: 700;
+	letter-spacing: .16em;
+	text-transform: uppercase;
+	color: var(--gsl-gold);
+	line-height: 1.35;
+}
+.gs-login-dialog--form .gs-login-dialog__close {
+	flex: 0 0 36px;
+	border-color: rgba(246, 244, 239, .1);
+	color: rgba(246, 244, 239, .62);
+	font-size: 18px;
+}
+.gs-login-dialog--form .gs-login-dialog__close:hover,
+.gs-login-dialog--form .gs-login-dialog__close:focus-visible { border-color: rgba(201, 173, 120, .5); color: var(--gsl-gold2); background: rgba(201, 173, 120, .08); }
+.gs-login-dialog--form .gs-login-form { gap: 14px; padding: 22px 24px 18px; }
+.gs-login-dialog--form .gs-login-form__f { gap: 6px; }
+.gs-login-dialog--form .gs-login-form__f > span:first-child {
+	color: var(--gsl-gold);
+	font-size: 10.5px;
+	font-weight: 700;
+	letter-spacing: .16em;
+	text-transform: uppercase;
+	line-height: 1.3;
+}
+.gs-login-dialog--form .gs-login-form__f input {
+	min-height: 48px;
+	height: 48px;
+	padding: 11px 14px;
+	background: #0e0f12;
+	border: 1px solid rgba(246, 244, 239, .14);
+	border-radius: 12px;
+	color: var(--gsl-ink);
+	font: 400 16px/1.2 Inter, system-ui, sans-serif;
+	caret-color: var(--gsl-gold2);
+	box-shadow: none;
+	transition: border-color .15s, box-shadow .15s;
+}
+.gs-login-dialog--form .gs-login-form__pw input { padding-right: 50px; }
+.gs-login-dialog--form .gs-login-form__f input:focus,
+.gs-login-dialog--form .gs-login-form__f input:focus-visible { outline: none; border-color: rgba(201, 173, 120, .7); box-shadow: 0 0 0 3px rgba(201, 173, 120, .16); }
+.gs-login-dialog--form .gs-login-form__f input[aria-invalid="true"] { border-color: rgba(244, 63, 94, .72); box-shadow: 0 0 0 3px rgba(244, 63, 94, .16); }
+.gs-login-dialog--form .gs-login-form__f input:-webkit-autofill {
+	-webkit-text-fill-color: var(--gsl-ink);
+	-webkit-box-shadow: 0 0 0 40px #0e0f12 inset;
+	caret-color: var(--gsl-gold2);
+}
+.gs-login-dialog--form .gs-login-form__eye { color: rgba(246, 244, 239, .55); border-radius: 10px; }
+.gs-login-dialog--form .gs-login-form__eye:hover,
+.gs-login-dialog--form .gs-login-form__eye[aria-pressed="true"] { color: var(--gsl-gold2); background: rgba(201, 173, 120, .08); }
+.gs-login-dialog--form .gs-login-form__eye:focus-visible { outline: 2px solid rgba(201, 173, 120, .6); }
+.gs-login-dialog--form .gs-login-form__rem { font-size: 13.5px; color: rgba(246, 244, 239, .78); }
+.gs-login-dialog--form .gs-login-form__rem input { accent-color: var(--gsl-gold); }
+.gs-login-dialog--form .gs-login-form__err { border-radius: 12px; border: 1px solid rgba(244, 63, 94, .36); background: rgba(244, 63, 94, .12); color: #fecdd3; }
+.gs-login-dialog--form .gs-login-form__go {
+	min-height: 50px;
+	margin-top: 4px;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	background: linear-gradient(135deg, #e6cf9a, #a88b57);
+	color: #14110b;
+	font: 700 15px/1 Inter, system-ui, sans-serif;
+	box-shadow: none;
+	transition: filter .15s, transform .15s, box-shadow .15s;
+}
+.gs-login-dialog--form .gs-login-form__go:hover { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 10px 26px rgba(201, 173, 120, .24); }
+.gs-login-dialog--form .gs-login-form__go:focus-visible { outline: 2px solid rgba(201, 173, 120, .6); outline-offset: 3px; }
+.gs-login-dialog--form .gs-login-dialog__foot { padding: 0 24px 22px; font-size: 13.5px; }
+.gs-login-dialog--form .gs-login-dialog__foot a { color: rgba(246, 244, 239, .62); text-underline-offset: 2px; }
+.gs-login-dialog--form .gs-login-dialog__foot a:hover,
+.gs-login-dialog--form .gs-login-dialog__foot a:focus-visible { color: var(--gsl-gold2); }
+
+/* Cinematic entrance: the card opens like a shutter, a gold line runs under the header, then each piece builds in. */
+@media (prefers-reduced-motion: no-preference) {
+	.gs-login-dialog--form {
+		clip-path: inset(47% 7% 47% 7% round 22px);
+		opacity: 0;
+		transform: translateY(14px) scale(.975);
+		transition: opacity .3s cubic-bezier(.16, 1, .3, 1), transform .55s cubic-bezier(.16, 1, .3, 1), clip-path .58s cubic-bezier(.77, 0, .18, 1), display .58s allow-discrete, overlay .58s allow-discrete;
+	}
+	.gs-login-dialog--form[open] { clip-path: inset(-200px round 22px); opacity: 1; transform: none; }
+	@starting-style {
+		.gs-login-dialog--form[open] { clip-path: inset(47% 7% 47% 7% round 22px); opacity: 0; transform: translateY(14px) scale(.975); }
+	}
+	.gs-login-dialog--form::backdrop { transition: background-color .28s, backdrop-filter .28s, display .28s allow-discrete, overlay .28s allow-discrete; }
+	@starting-style {
+		.gs-login-dialog--form[open]::backdrop { background-color: rgba(6, 7, 10, 0); backdrop-filter: blur(0); }
+	}
+	.gs-login-dialog--form[data-build="in"] .gs-login-dialog__head::after { animation: gsLoginLine 1.1s cubic-bezier(.16, 1, .3, 1) .12s both; }
+	.gs-login-dialog--form[data-build="in"] [data-b] { animation: gsLoginBIn .66s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(240ms + var(--b, 0) * 60ms); }
+	.gs-login-dialog--form[data-build="in"] [data-b="pill"] { animation-name: gsLoginBPill; animation-duration: .7s; animation-timing-function: cubic-bezier(.77, 0, .18, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gs-login-dialog--form[data-build="in"] [data-b] { animation: gsLoginFade .2s ease both; }
+}
+@keyframes gsLoginLine { 0% { opacity: 1; transform: scaleX(0); } 60% { opacity: 1; } 100% { opacity: 0; transform: scaleX(1); } }
+@keyframes gsLoginBIn { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.985); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes gsLoginBPill { 0% { opacity: 0; clip-path: inset(0 50% 0 50% round 999px); } 25% { opacity: 1; } 100% { opacity: 1; clip-path: inset(0 0 0 0 round 999px); } }
+@keyframes gsLoginFade { from { opacity: 0; } to { opacity: 1; } }
 
 /* =========================================================================
    FOOTER (parts: footer — footer.site-footer)
