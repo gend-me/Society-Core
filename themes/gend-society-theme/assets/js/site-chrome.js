@@ -25,6 +25,14 @@
  * is what visitors get with no JavaScript, no <dialog> support, or a modified click (new tab).
  * On a successful login WordPress marks the frame's body .interim-login-success; the page then reloads
  * signed in.
+ *
+ * 2026-12-18 (owner: "the login popup on gend.me should be a built form instead of using the iframe; the iframe
+ * oauth is only needed for users signing in from other sites"): where the theme sets window.gsLoginForm (gend.me and
+ * its gend.me/... sites, whose wp-login.php is WordPress's own form), the popup holds a form of its own. It posts the
+ * same fields to wp-login.php in the background (interim-login, so WordPress answers with its success page instead of
+ * a redirect): every login check and security plugin still runs. Success reloads the page signed in; WordPress's own
+ * error message shows in the form; any other answer (a plugin's extra step) is sent as a normal page login instead.
+ * Other sites keep the frame: their sign-in page carries "Continue with gend.me".
  */
 (function () {
 	var dialog = null;
@@ -52,6 +60,126 @@
 		doc.head.appendChild(st);
 	}
 
+	var built = !!window.gsLoginForm;
+	var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+	var EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+	function formHtml() {
+		return '<form class="gs-login-form" action="/wp-login.php" method="post" novalidate>'
+			+ '<p class="gs-login-form__err" role="alert" hidden></p>'
+			+ '<label class="gs-login-form__f"><span>Email or username</span>'
+			+ '<input type="text" name="log" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required></label>'
+			+ '<label class="gs-login-form__f"><span>Password</span><span class="gs-login-form__pw">'
+			+ '<input type="password" name="pwd" autocomplete="current-password" enterkeyhint="go" required>'
+			+ '<button type="button" class="gs-login-form__eye" aria-label="Show password" aria-pressed="false">' + EYE + '</button></span></label>'
+			+ '<label class="gs-login-form__rem"><input type="checkbox" name="rememberme" value="forever"> Keep me signed in</label>'
+			+ '<button type="submit" class="gs-login-form__go">Log in</button>'
+			+ '</form>';
+	}
+
+	function say(form, msg) {
+		var el = form.querySelector('.gs-login-form__err');
+		el.textContent = msg || '';
+		el.hidden = !msg;
+	}
+
+	// Anything WordPress did not answer as "signed in" or "wrong details": log in as a normal page instead.
+	function pageLogin(form) {
+		var f = document.createElement('form');
+		f.method = 'post';
+		f.action = '/wp-login.php';
+		f.hidden = true;
+		[['log', form.log.value], ['pwd', form.pwd.value], ['redirect_to', window.location.href], ['wp-submit', 'Log In']]
+			.concat(form.rememberme.checked ? [['rememberme', 'forever']] : [])
+			.forEach(function (kv) {
+				var i = document.createElement('input');
+				i.type = 'hidden'; i.name = kv[0]; i.value = kv[1];
+				f.appendChild(i);
+			});
+		document.body.appendChild(f);
+		f.submit();
+	}
+
+	function submit(form) {
+		var go = form.querySelector('.gs-login-form__go');
+		if (go.disabled) {
+			return;
+		}
+		var miss = !form.log.value.trim() ? form.log : (!form.pwd.value ? form.pwd : null);
+		if (miss) {
+			say(form, miss === form.log ? 'Enter your email or username.' : 'Enter your password.');
+			miss.setAttribute('aria-invalid', 'true');
+			miss.focus();
+			return;
+		}
+		form.log.removeAttribute('aria-invalid');
+		form.pwd.removeAttribute('aria-invalid');
+		say(form, '');
+		go.disabled = true;
+		go.setAttribute('aria-busy', 'true');
+		go.textContent = 'Logging in…';
+		var body = new URLSearchParams();
+		body.set('log', form.log.value.trim());
+		body.set('pwd', form.pwd.value);
+		if (form.rememberme.checked) {
+			body.set('rememberme', 'forever');
+		}
+		body.set('wp-submit', 'Log In');
+		body.set('interim-login', '1');
+		body.set('redirect_to', window.location.href);
+		var done = function () {
+			go.disabled = false;
+			go.removeAttribute('aria-busy');
+			go.textContent = 'Log in';
+		};
+		fetch('/wp-login.php', { method: 'POST', body: body, credentials: 'same-origin', redirect: 'follow' })
+			.then(function (r) { return r.text(); })
+			.then(function (html) {
+				var doc = new DOMParser().parseFromString(html, 'text/html');
+				if (doc.body && doc.body.classList.contains('interim-login-success')) {
+					go.textContent = 'Signed in';
+					window.location.reload();
+					return;
+				}
+				var err = doc.getElementById('login_error');
+				if (err) {
+					done();
+					var t = (err.textContent || '').replace(/\s+/g, ' ').replace(/\s*Lost your password\?\s*$/i, '').trim();
+					say(form, t || 'Those details did not match. Please try again.');
+					form.pwd.value = '';
+					form.pwd.setAttribute('aria-invalid', 'true');
+					form.pwd.focus();
+					return;
+				}
+				pageLogin(form);
+			})
+			.catch(function () {
+				done();
+				say(form, 'We could not reach the server. Check your connection and try again.');
+			});
+	}
+
+	function bindForm() {
+		var form = dialog.querySelector('.gs-login-form');
+		var eye = form.querySelector('.gs-login-form__eye');
+		eye.addEventListener('click', function () {
+			var show = form.pwd.type === 'password';
+			form.pwd.type = show ? 'text' : 'password';
+			eye.setAttribute('aria-pressed', show ? 'true' : 'false');
+			eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+		});
+		form.addEventListener('submit', function (e) {
+			e.preventDefault();
+			submit(form);
+		});
+		form.log.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter' && !e.isComposing) {
+				e.preventDefault();
+				form.pwd.focus();
+			}
+		});
+	}
+
 	function build() {
 		dialog = document.createElement('dialog');
 		dialog.className = 'gs-login-dialog';
@@ -60,14 +188,20 @@
 			+ '<h2 class="gs-login-dialog__title" id="gs-login-title">Log in</h2>'
 			+ '<button type="button" class="gs-login-dialog__close" aria-label="Close">×</button>'
 			+ '</div>'
-			+ '<iframe class="gs-login-dialog__frame" title="Log in to gend.me"></iframe>'
+			+ (built ? formHtml() : '<iframe class="gs-login-dialog__frame" title="Log in to gend.me"></iframe>')
 			+ '<div class="gs-login-dialog__foot">'
 			+ '<a href="/wp-login.php?action=lostpassword">Forgot password?</a>'
 			+ '<a href="/launch" data-gsh-launch="" data-gsh-title="Start your 7-day free trial">New here? Start Free Trial</a>'
 			+ '</div>';
 		document.body.appendChild(dialog);
-		frame = dialog.querySelector('iframe');
-		frame.addEventListener('load', onFrameLoad);
+		if (built) {
+			dialog.classList.add('gs-login-dialog--form');
+			dialog.querySelector('.gs-login-dialog__title').setAttribute('tabindex', '-1');
+			bindForm();
+		} else {
+			frame = dialog.querySelector('iframe');
+			frame.addEventListener('load', onFrameLoad);
+		}
 		dialog.querySelector('.gs-login-dialog__close').addEventListener('click', function () {
 			dialog.close();
 		});
@@ -90,6 +224,18 @@
 		e.preventDefault();
 		if (!dialog) {
 			build();
+		}
+		if (built) {
+			var form = dialog.querySelector('.gs-login-form');
+			say(form, '');
+			dialog.showModal();
+			// Phones: no keyboard over the popup before they choose a field; elsewhere straight into the first field.
+			if (coarse) {
+				dialog.querySelector('.gs-login-dialog__title').focus();
+			} else {
+				form.log.focus();
+			}
+			return;
 		}
 		frame.src = '/wp-login.php?interim-login=1';
 		dialog.showModal();
