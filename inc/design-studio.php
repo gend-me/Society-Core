@@ -1107,7 +1107,7 @@ function gend_society_studio_enqueue( $hook ) {
 		$preload[] = '/wp/v2/global-styles/themes/' . $sheet . '/variations?context=edit';
 	}
 	if ( current_user_can( 'manage_options' ) ) {
-		foreach ( array_filter( array( (int) get_option( 'site_logo' ), (int) get_option( 'site_icon' ) ) ) as $media_id ) {
+		foreach ( array_unique( array_filter( array( (int) get_option( 'site_logo' ), (int) get_option( 'site_logo_dark' ), (int) get_option( 'site_icon' ) ) ) ) as $media_id ) {
 			$preload[] = '/wp/v2/media/' . $media_id . '?_fields=id,source_url,media_details,alt_text';
 		}
 	}
