@@ -58,9 +58,12 @@
             for (var i = floor; i < count; i += step) if (!seen[i]) { seen[i] = 1; order.push(i); }
         });
         for (var j = 0; j < floor; j++) order.push(j);
-        // Only the coarse set (every 16th frame) loads with the page: at rest one frame shows, and the scrub cross-fades
-        // between the nearest loaded frames. The rest (~5 MB on a 96-frame scene) waits for the visitor's first scroll,
-        // touch, click or key (speed audit 2026-12-18: group pages were downloading every frame on arrival).
+        // Only the first frame loads with the page (at rest that is the one that shows); the rest of the coarse set (every
+        // 16th frame) follows once the page has loaded, and the scrub cross-fades between the nearest loaded frames. The rest
+        // (~5 MB on a 96-frame scene) waits for the visitor's first scroll, touch, click or key (speed audit 2026-12-18:
+        // group pages were downloading every frame on arrival, then six ~100 KB frames while the page was still loading).
+        var pageLoaded = document.readyState === 'complete';
+        if (!pageLoaded) window.addEventListener('load', function () { pageLoaded = true; pump(); });
         var coarse = 0;
         for (var c0 = floor; c0 < count; c0 += 16) coarse++;
         var armed = false;
@@ -73,7 +76,7 @@
         ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, arm, { capture: true, passive: true }); });
         var inflight = 0, qi = 0;
         function pump() {
-            var end = armed ? order.length : coarse;
+            var end = armed ? order.length : (pageLoaded ? coarse : 1);
             while (inflight < 6 && qi < end) load(order[qi++]);
         }
         function load(i) {
