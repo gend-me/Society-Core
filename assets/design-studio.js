@@ -419,7 +419,7 @@
 
 	// The style guide section that matches what is being edited.
 	function guideAnchor() {
-		var byItem = { logo: 'gsg-logo', favicon: 'gsg-icons', 'site-name': 'gsg-cover', palettes: 'gsg-colour', voice: 'gsg-voice', 'app-styling': 'gsg-style', cast: 'gsg-cast' };
+		var byItem = { logo: 'gsg-logo', favicon: 'gsg-icons', 'site-name': 'gsg-cover', palettes: 'gsg-colour', voice: 'gsg-voice', 'app-styling': 'gsg-style', 'art-notes': 'gsg-notes', cast: 'gsg-cast' };
 		if ( current.item === 'fonts' ) {
 			var byEl = { heading: 'gsg-faces', p: 'gsg-type-p', a: 'gsg-comp-links', button: 'gsg-comp-buttons' };
 			return byEl[ S.typeEl ] || 'gsg-type-' + ( S.typeEl || 'h1' );
@@ -842,13 +842,25 @@
 		svg.innerHTML = '<circle cx="40" cy="40" r="' + r + '" class="gs-st-ring-bg"/><circle cx="40" cy="40" r="' + r + '" class="gs-st-ring-fg" stroke-dasharray="' + c + '" stroke-dashoffset="' + ( c * ( 1 - pct / 100 ) ) + '"/>';
 		return h( 'div', { class: 'gs-st-ring-wrap' }, svg, h( 'span', { class: 'gs-st-ring-num' }, Math.round( pct ) + '%' ) );
 	}
+	// The first of these site settings that holds a loaded image (logo or icon).
+	function brandMark( keys ) {
+		var out = null;
+		( keys || [] ).some( function ( k ) {
+			var id = S.settings && S.settings[ k ];
+			out = ( id && S.media[ id ] && S.media[ id ].source_url ) ? S.media[ id ] : null;
+			return !! out;
+		} );
+		return out;
+	}
 	function viewOverview() {
 		var list = checklist();
 		var done = list.filter( function ( x ) {
 			return x.done;
 		} ).length;
 		var pct = ( done / list.length ) * 100;
-		var logo = S.settings && S.settings.site_logo && S.media[ S.settings.site_logo ];
+		// 2026-12-18 (owner): the hero is a dark screen, so it shows the logo chosen for dark backgrounds,
+		// then the main logo, then the site icon, then the monogram.
+		var logo = brandMark( [ 'site_logo_dark', 'site_logo', 'site_icon' ] );
 
 		var heroPreview = h( 'div', { class: 'gs-st-hero-preview' }, h( 'iframe', { src: cfg.homeUrl, title: __( 'Your home page', 'gend-society' ), tabindex: '-1', loading: 'lazy' } ), h( 'a', { class: 'gs-st-hero-open', href: cfg.homeUrl, target: '_blank', rel: 'noopener' }, icon( 'external' ), __( 'Open site', 'gend-society' ) ) );
 		var hero = h(

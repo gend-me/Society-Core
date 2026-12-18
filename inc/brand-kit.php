@@ -12,6 +12,12 @@
  * App Styling describes the look (for the guide and the AI); it does not
  * restyle the site.
  *
+ * Art Direction Notes (2026-12-18, owner): one set of notes per web app, kept
+ * here and edited in the Design Studio or in the group's Marketing › Style
+ * Guide. Every AI that changes the site reads this one copy: chats on the site
+ * (aipa_system_context), the hub's site chat and image briefs (leo
+ * aipa_ad_notes()), and the desktop app (relayed turns and app tool results).
+ *
  * @package GendSociety
  */
 
@@ -20,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Option holding the kit: array( 'voice' => …, 'style' => …, 'cast' => … ).
+ * Option holding the kit: array( 'voice' => …, 'style' => …, 'cast' => …, 'notes' => … ).
  */
 const GEND_SOCIETY_BRAND_KIT = 'gend_society_brand_kit';
 
@@ -264,7 +270,64 @@ function gend_society_bk_get() {
 		'voice' => gend_society_bk_clean_voice( isset( $kit['voice'] ) ? $kit['voice'] : array() ),
 		'style' => gend_society_bk_clean_style( isset( $kit['style'] ) ? $kit['style'] : array() ),
 		'cast'  => gend_society_bk_clean_cast( isset( $kit['cast'] ) ? $kit['cast'] : array() ),
+		'notes' => gend_society_bk_clean_notes( isset( $kit['notes'] ) ? $kit['notes'] : array() ),
 	);
+}
+
+/**
+ * Clean Art Direction Notes: free text, plus who saved it and when.
+ *
+ * @param array $in Raw.
+ * @return array
+ */
+function gend_society_bk_clean_notes( $in ) {
+	$in = is_array( $in ) ? $in : array( 'text' => $in );
+	return array(
+		'text'    => gend_society_bk_text( isset( $in['text'] ) ? $in['text'] : '', 6000 ),
+		'updated' => isset( $in['updated'] ) ? max( 0, (int) $in['updated'] ) : 0,
+		'by'      => isset( $in['by'] ) ? max( 0, (int) $in['by'] ) : 0,
+	);
+}
+
+/**
+ * Saves this site's Art Direction Notes (the Design Studio route, and the hub's
+ * group Style Guide after switch_to_blog() and its own access check).
+ *
+ * @param string $text Notes.
+ * @param int    $by   User id.
+ * @return array The saved notes.
+ */
+function gend_society_bk_save_notes( $text, $by = 0 ) {
+	$kit          = gend_society_bk_get();
+	$kit['notes'] = gend_society_bk_clean_notes(
+		array(
+			'text'    => $text,
+			'updated' => time(),
+			'by'      => (int) $by,
+		)
+	);
+	update_option( GEND_SOCIETY_BRAND_KIT, $kit, false );
+	/**
+	 * Art Direction Notes changed on this site.
+	 *
+	 * @param int   $blog_id Site.
+	 * @param array $notes   Saved notes.
+	 */
+	do_action( 'gend_society_art_notes_saved', get_current_blog_id(), $kit['notes'] );
+	return $kit['notes'];
+}
+
+/**
+ * The notes as a prompt block. Empty when there are none.
+ *
+ * @return string
+ */
+function gend_society_bk_notes_block() {
+	$kit = gend_society_bk_get();
+	if ( '' === $kit['notes']['text'] ) {
+		return '';
+	}
+	return "ART DIRECTION NOTES (this web app's own notes, kept in its brand settings: follow them in every page, section, image, post and email you make or change, whichever AI you are)\n" . $kit['notes']['text'];
 }
 
 /**
@@ -469,7 +532,7 @@ function gend_society_bk_clean_cast( $in ) {
  * @param string[] $parts Any of voice, style, cast.
  * @return string
  */
-function gend_society_brand_brief( $parts = array( 'look', 'voice', 'style', 'cast' ) ) {
+function gend_society_brand_brief( $parts = array( 'look', 'notes', 'voice', 'style', 'cast' ) ) {
 	$kit   = gend_society_bk_get();
 	$c     = gend_society_bk_choices();
 	$name  = get_bloginfo( 'name' );
@@ -479,6 +542,13 @@ function gend_society_brand_brief( $parts = array( 'look', 'voice', 'style', 'ca
 		$look = gend_society_brand_look();
 		if ( $look ) {
 			$lines[] = "BRAND COLOURS, TYPE AND LOGOS (current values from the Design Studio; use exactly these)\n- " . implode( "\n- ", $look );
+		}
+	}
+
+	if ( in_array( 'notes', $parts, true ) ) {
+		$notes = gend_society_bk_notes_block();
+		if ( '' !== $notes ) {
+			$lines[] = $notes;
 		}
 	}
 
@@ -705,7 +775,7 @@ function gend_society_bk_ai_context( $system, $ctx = array() ) {
 		return $system;
 	}
 	// Image and video work needs the look and the cast, not the copy rules.
-	$brief = gend_society_brand_brief( in_array( $wf, array( 'image', 'video' ), true ) ? array( 'look', 'style', 'cast' ) : array( 'look', 'voice', 'style', 'cast' ) );
+	$brief = gend_society_brand_brief( in_array( $wf, array( 'image', 'video' ), true ) ? array( 'look', 'notes', 'style', 'cast' ) : array( 'look', 'notes', 'voice', 'style', 'cast' ) );
 	return '' === $brief ? $system : $system . "\n\n" . $brief . "\n";
 }
 
@@ -749,7 +819,7 @@ function gend_society_bk_routes() {
 		array(
 			'methods'             => 'GET',
 			'callback'            => function ( WP_REST_Request $req ) {
-				$parts = array_intersect( array( 'look', 'voice', 'style', 'cast' ), array_map( 'sanitize_key', explode( ',', (string) ( $req['parts'] ? $req['parts'] : 'look,voice,style,cast' ) ) ) );
+				$parts = array_intersect( array( 'look', 'notes', 'voice', 'style', 'cast' ), array_map( 'sanitize_key', explode( ',', (string) ( $req['parts'] ? $req['parts'] : 'look,notes,voice,style,cast' ) ) ) );
 				return rest_ensure_response( array( 'brief' => gend_society_brand_brief( array_values( $parts ) ) ) );
 			},
 			'permission_callback' => function () {
@@ -768,10 +838,14 @@ function gend_society_bk_routes() {
 function gend_society_bk_save( WP_REST_Request $req ) {
 	$body = (array) $req->get_json_params();
 	$part = isset( $body['part'] ) ? (string) $body['part'] : '';
-	if ( ! in_array( $part, array( 'voice', 'style', 'cast' ), true ) ) {
+	if ( ! in_array( $part, array( 'voice', 'style', 'cast', 'notes' ), true ) ) {
 		return new WP_Error( 'gs_bk_part', __( 'Unknown part of the brand kit.', 'gend-society' ), array( 'status' => 400 ) );
 	}
 	$data          = isset( $body['data'] ) ? $body['data'] : array();
+	if ( 'notes' === $part ) {
+		gend_society_bk_save_notes( is_array( $data ) && isset( $data['text'] ) ? $data['text'] : '', get_current_user_id() );
+		return rest_ensure_response( array( 'kit' => gend_society_bk_get() ) );
+	}
 	$kit           = gend_society_bk_get();
 	$fn            = 'gend_society_bk_clean_' . $part;
 	$kit[ $part ]  = $fn( $data );
@@ -917,9 +991,17 @@ function gend_society_bk_guide_chapters() {
 		$html .= '</div>';
 	}
 	$out['cast'] = array( __( 'Cast', 'gend-society' ), __( 'The recurring faces of the brand: who they are, how they look and sound, and when each one appears.', 'gend-society' ), $html );
+
+	// Art Direction Notes: as written, paragraph by paragraph.
+	$html = '';
+	if ( '' !== $kit['notes']['text'] ) {
+		$html = '<div class="gsg-bk-notes">' . wpautop( esc_html( $kit['notes']['text'] ) ) . '</div>';
+	}
+	$out['notes'] = array( __( 'Art direction notes', 'gend-society' ), __( 'The notes every change to this site follows, whoever or whichever AI makes it.', 'gend-society' ), $html );
 	return array(
 		'voice' => $out['voice'],
 		'style' => $out['style'],
+		'notes' => $out['notes'],
 		'cast'  => $out['cast'],
 	);
 }
