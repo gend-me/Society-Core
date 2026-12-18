@@ -96,9 +96,11 @@ function gend_society_support_access_verify_signed_request(\WP_REST_Request $req
         return new \WP_Error('replay', __('Request is outside the accepted issued_at window.', 'gend-society'), array('status' => 401));
     }
 
-    // Install ID match check (best-effort — gend.me always sends ours).
+    // Install ID match. Security 2026-12-18: required once this site has an install id. The check used to be
+    // skipped when the request carried no install id, so a signed request another site received (support access
+    // or a member role grant) could be replayed here within the 5-minute window.
     $expected_install = (string) get_option('gend_society_install_id', '');
-    if (!empty($payload['install_id']) && $expected_install !== '' && (string) $payload['install_id'] !== $expected_install) {
+    if ($expected_install !== '' && !hash_equals($expected_install, (string) ($payload['install_id'] ?? ''))) {
         return new \WP_Error('install_mismatch', __('install_id does not match this site.', 'gend-society'), array('status' => 401));
     }
 
