@@ -656,14 +656,15 @@ body.logged-in .header-anchor-wrap { display: none !important; }
 	min-height: 44px;
 	padding: 10px 20px;
 	border-radius: 999px;
-	font-weight: 800;
+	font-weight: 600;
 	font-size: var(--wp--preset--font-size--small);
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
+	letter-spacing: 0;
+	text-transform: none;
 	text-decoration: none;
 	color: var(--wp--preset--color--brand-on-surface) !important;
-	background: linear-gradient(135deg, var(--wp--preset--color--brand-primary), color-mix(in srgb, var(--wp--preset--color--brand-primary) 55%, var(--wp--preset--color--brand-secondary)));
-	box-shadow: 0 10px 30px -12px var(--wp--preset--color--brand-primary);
+	/* 2026-12-18 editorial look: one solid brand colour, sentence case, no glow. */
+	background: var(--wp--preset--color--brand-primary);
+	box-shadow: none;
 	transition: filter 0.2s ease;
 }
 .site-footer .gft-pilot:hover, .site-footer .footer-cta a:hover { filter: brightness(1.15); }
@@ -766,7 +767,7 @@ body.logged-in .header-anchor-wrap { display: none !important; }
 .site-footer .footer-links li:last-child { margin-bottom: 0 !important; }
 .site-footer .footer-links a { line-height: 1.45; }
 .site-footer .footer-brand p:not(.footer-cta) { font-size: var(--wp--preset--font-size--small) !important; line-height: 1.65 !important; max-width: 320px !important; margin-bottom: 28px !important; }
-.site-footer .footer-cta a { min-height: 44px; padding: 0 22px; letter-spacing: 0.06em; box-sizing: border-box; }
+.site-footer .footer-cta a { min-height: 44px; padding: 0 22px; letter-spacing: 0; box-sizing: border-box; }
 @media (min-width: 421px) { .site-footer .footer-cta a { white-space: nowrap; } }
 .site-footer .footer-bottom { margin-top: 48px !important; padding-top: 24px !important; }
 .site-footer { padding-bottom: 32px !important; }
