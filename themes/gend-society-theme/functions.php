@@ -96,6 +96,11 @@ if ( ! function_exists( 'gend_society_theme_enqueue_styles' ) ) :
 			(string) filemtime( get_parent_theme_file_path( $chrome_js ) ),
 			array( 'in_footer' => true, 'strategy' => 'defer' )
 		);
+		// gend.me and its gend.me/... sites: the sign-in popup is a form of its own (their wp-login.php is WordPress's
+		// own form). Other sites keep the framed sign-in page with "Continue with gend.me".
+		if ( function_exists( 'gend_society_oauth_is_hub_site' ) && gend_society_oauth_is_hub_site() ) {
+			wp_add_inline_script( 'gend-society-theme-site-chrome', 'window.gsLoginForm=1;', 'before' );
+		}
 	}
 endif;
 add_action( 'wp_enqueue_scripts', 'gend_society_theme_enqueue_styles' );

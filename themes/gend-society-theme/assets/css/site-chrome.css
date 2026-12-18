@@ -294,6 +294,86 @@ body.logged-in .header-anchor-wrap { display: none !important; }
 }
 .gs-login-dialog__foot a { color: color-mix(in srgb, var(--wp--preset--color--brand-on-surface) 70%, transparent); }
 .gs-login-dialog__foot a:hover { color: var(--wp--preset--color--brand-on-surface); }
+/* gend.me: the popup's own form (site-chrome.js, window.gsLoginForm). */
+.gs-login-dialog__title:focus { outline: none; }
+.gs-login-form { display: grid; gap: 16px; padding: 20px 24px 22px; }
+.gs-login-form__err {
+	margin: 0;
+	padding: 10px 14px;
+	border-radius: 12px;
+	border: 1px solid color-mix(in srgb, #ff6b6b 45%, transparent);
+	background: color-mix(in srgb, #ff6b6b 10%, transparent);
+	font-size: 14px;
+	line-height: 1.45;
+}
+.gs-login-form__f { display: grid; gap: 7px; font-size: 14px; color: color-mix(in srgb, var(--wp--preset--color--brand-on-surface) 78%, transparent); }
+.gs-login-form__f input {
+	width: 100%;
+	height: 48px;
+	box-sizing: border-box;
+	padding: 0 14px;
+	border: 1px solid var(--glass-border);
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--wp--preset--color--brand-on-surface) 5%, transparent);
+	color: var(--wp--preset--color--brand-on-surface);
+	-webkit-text-fill-color: currentColor;
+	font: inherit;
+	font-size: 16px;
+	transition: border-color .2s ease, background-color .2s ease;
+}
+.gs-login-form__f input:focus {
+	outline: none;
+	border-color: color-mix(in srgb, var(--wp--preset--color--brand-on-surface) 55%, transparent);
+	background: color-mix(in srgb, var(--wp--preset--color--brand-on-surface) 8%, transparent);
+}
+.gs-login-form__f input[aria-invalid="true"] { border-color: color-mix(in srgb, #ff6b6b 70%, transparent); }
+.gs-login-form__f input:-webkit-autofill {
+	-webkit-box-shadow: 0 0 0 40px var(--wp--preset--color--brand-surface-deep) inset;
+	-webkit-text-fill-color: var(--wp--preset--color--brand-on-surface);
+	caret-color: var(--wp--preset--color--brand-on-surface);
+}
+.gs-login-form__pw { position: relative; display: block; }
+.gs-login-form__pw input { padding-right: 48px; }
+.gs-login-form__eye {
+	position: absolute;
+	top: 50%;
+	right: 6px;
+	display: grid;
+	place-items: center;
+	width: 38px;
+	height: 38px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 10px;
+	background: none;
+	color: color-mix(in srgb, var(--wp--preset--color--brand-on-surface) 60%, transparent);
+	cursor: pointer;
+	transform: translateY(-50%);
+}
+.gs-login-form__eye[aria-pressed="true"] { color: var(--wp--preset--color--brand-on-surface); }
+.gs-login-form__eye:focus-visible { outline: 2px solid var(--wp--preset--color--brand-on-surface); outline-offset: 0; }
+.gs-login-form__rem { display: flex; align-items: center; gap: 10px; font-size: 14px; color: color-mix(in srgb, var(--wp--preset--color--brand-on-surface) 78%, transparent); cursor: pointer; }
+.gs-login-form__rem input { width: 18px; height: 18px; margin: 0; accent-color: var(--wp--preset--color--brand-primary); }
+.gs-login-form__go {
+	height: 50px;
+	margin-top: 4px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--wp--preset--color--brand-primary);
+	color: #fff;
+	font: inherit;
+	font-size: 16px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: filter .2s ease, transform .2s ease;
+}
+.gs-login-form__go:hover { filter: brightness(1.08); }
+.gs-login-form__go:active { transform: scale(.99); }
+.gs-login-form__go:focus-visible { outline: 2px solid var(--wp--preset--color--brand-on-surface); outline-offset: 3px; }
+.gs-login-form__go[aria-busy="true"] { cursor: progress; opacity: .8; }
+.gs-login-dialog--form .gs-login-dialog__foot { padding-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .gs-login-form__f input, .gs-login-form__go { transition: none; } }
 
 /* =========================================================================
    FOOTER (parts: footer — footer.site-footer)
