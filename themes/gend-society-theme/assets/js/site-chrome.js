@@ -67,13 +67,13 @@
 	function formHtml() {
 		return '<form class="gs-login-form" action="/wp-login.php" method="post" novalidate>'
 			+ '<p class="gs-login-form__err" role="alert" hidden></p>'
-			+ '<label class="gs-login-form__f"><span>Email or username</span>'
+			+ '<label class="gs-login-form__f" data-b><span>Email or username</span>'
 			+ '<input type="text" name="log" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required></label>'
-			+ '<label class="gs-login-form__f"><span>Password</span><span class="gs-login-form__pw">'
+			+ '<label class="gs-login-form__f" data-b><span>Password</span><span class="gs-login-form__pw">'
 			+ '<input type="password" name="pwd" autocomplete="current-password" enterkeyhint="go" required>'
 			+ '<button type="button" class="gs-login-form__eye" aria-label="Show password" aria-pressed="false">' + EYE + '</button></span></label>'
-			+ '<label class="gs-login-form__rem"><input type="checkbox" name="rememberme" value="forever"> Keep me signed in</label>'
-			+ '<button type="submit" class="gs-login-form__go">Log in</button>'
+			+ '<label class="gs-login-form__rem" data-b><input type="checkbox" name="rememberme" value="forever"> Keep me signed in</label>'
+			+ '<button type="submit" class="gs-login-form__go" data-b="pill">Log in</button>'
 			+ '</form>';
 	}
 
@@ -180,18 +180,35 @@
 		});
 	}
 
+	// Cinematic entrance (same as the Register popup, Leo guest-auth.js): the card opens like a shutter (CSS) and
+	// its pieces (title, fields, button, links) arrive one after another. Reduced motion: a short fade only.
+	function buildIn() {
+		clearTimeout(dialog._gsBT);
+		var items = dialog.querySelectorAll('[data-b]');
+		for (var i = 0; i < items.length; i++) {
+			items[i].style.setProperty('--b', String(i));
+		}
+		dialog.removeAttribute('data-build');
+		void dialog.offsetWidth; // restart the animations on every open
+		dialog.setAttribute('data-build', 'in');
+		dialog._gsBT = setTimeout(function () { dialog.removeAttribute('data-build'); }, 260 + items.length * 60 + 800);
+	}
+
 	function build() {
 		dialog = document.createElement('dialog');
 		dialog.className = 'gs-login-dialog';
 		dialog.setAttribute('aria-labelledby', 'gs-login-title');
 		dialog.innerHTML = '<div class="gs-login-dialog__head">'
-			+ '<h2 class="gs-login-dialog__title" id="gs-login-title">Log in</h2>'
+			+ (built
+				? '<div class="gs-login-dialog__headtxt"><h2 class="gs-login-dialog__title" id="gs-login-title" data-b>Log in</h2>'
+					+ '<p class="gs-login-dialog__sub" data-b>Welcome back &middot; Members</p></div>'
+				: '<h2 class="gs-login-dialog__title" id="gs-login-title">Log in</h2>')
 			+ '<button type="button" class="gs-login-dialog__close" aria-label="Close">×</button>'
 			+ '</div>'
 			+ (built ? formHtml() : '<iframe class="gs-login-dialog__frame" title="Log in to gend.me"></iframe>')
 			+ '<div class="gs-login-dialog__foot">'
-			+ '<a href="/wp-login.php?action=lostpassword">Forgot password?</a>'
-			+ '<a href="/launch" data-gsh-launch="" data-gsh-title="Start your 7-day free trial">New here? Start Free Trial</a>'
+			+ '<a href="/wp-login.php?action=lostpassword"' + (built ? ' data-b' : '') + '>Forgot password?</a>'
+			+ '<a href="/launch" data-gsh-launch="" data-gsh-title="Start your 7-day free trial"' + (built ? ' data-b' : '') + '>New here? Start Free Trial</a>'
 			+ '</div>';
 		document.body.appendChild(dialog);
 		if (built) {
@@ -229,6 +246,7 @@
 			var form = dialog.querySelector('.gs-login-form');
 			say(form, '');
 			dialog.showModal();
+			buildIn();
 			// Phones: no keyboard over the popup before they choose a field; elsewhere straight into the first field.
 			if (coarse) {
 				dialog.querySelector('.gs-login-dialog__title').focus();
