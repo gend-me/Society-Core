@@ -273,6 +273,14 @@ function gend_society_groups_frontend_background() {
         return;
     }
     $bg_url = function_exists( 'gend_society_remote_asset_url' ) ? gend_society_remote_asset_url( 'account_background' ) : '';
+    // Speed audit 2026-12-18: the animated WebP is 1.1 MB. Its first frame (~40 KB) is the background now, and the same
+    // loop as an MP4 (~150 KB) fades in behind the overlay once the page has loaded (not for reduced motion / Save-Data).
+    $bg_video = '';
+    if ( '' !== $bg_url && preg_match( '#/gs105-account_background\.webp$#', $bg_url ) ) {
+        $bg_video = substr( $bg_url, 0, -5 ) . '.mp4';
+        $bg_url   = substr( $bg_url, 0, -5 ) . '-poster.jpg';
+    }
+    $bg_video = (string) apply_filters( 'gend_society_groups_bg_video', $bg_video, $bg_url );
     ?>
     <style id="gs-groups-bg">
         html { background: transparent !important; }
@@ -472,6 +480,17 @@ function gend_society_groups_frontend_background() {
             background: rgba(78, 170, 255, 0.30) !important;
         }
     </style>
+    <?php if ( '' !== $bg_video ) : ?>
+    <style id="gs-groups-bg-video-css">.gs-groups-bg-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none;opacity:0;transition:opacity .6s ease}.gs-groups-bg-video.is-on{opacity:1}</style>
+    <script id="gs-groups-bg-video">(function(){var src=<?php echo wp_json_encode( esc_url_raw( $bg_video ) ); ?>;
+    if((window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||(navigator.connection&&navigator.connection.saveData))return;
+    function go(){if(document.querySelector('.gs-groups-bg-video'))return;var v=document.createElement('video');v.className='gs-groups-bg-video';v.muted=true;v.loop=true;v.playsInline=true;
+    v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.preload='auto';
+    v.addEventListener('playing',function(){v.classList.add('is-on');},{once:true});
+    v.src=src;document.body.insertBefore(v,document.body.firstChild);var p=v.play();if(p&&p.catch)p.catch(function(){});}
+    function later(){if(window.requestIdleCallback)requestIdleCallback(go,{timeout:3000});else setTimeout(go,1200);}
+    if(document.readyState==='complete')later();else addEventListener('load',later);})();</script>
+    <?php endif; ?>
     <?php
 }
 
