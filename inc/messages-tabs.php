@@ -529,7 +529,7 @@ function gend_society_chat_projects_col_item() {
 	$group = ( $gid > 0 ) ? gend_society_chat_group_name( $gid ) : '';
 	$label = gend_society_chat_project_label( $pid );
 
-	$text = ( '' !== $group ) ? ( $group . ' — ' . $label ) : $label;
+	$text = ( '' !== $group ) ? ( $group . ': ' . $label ) : $label;
 
 	echo '<td class="gs-thread-group" data-project="' . (int) $pid . '">' . $esc( $text ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped via $esc.
 }
@@ -997,7 +997,7 @@ function gend_society_chat_tabs_footer() {
 			<div class="gs-agent-out-form__title"><?php echo $esc_html( __( 'Email', 'gend-society' ) ); ?></div>
 			<label><span><?php echo $esc_html( __( 'To', 'gend-society' ) ); ?></span><input type="text" data-gs-seq-out-field="to" placeholder="<?php echo $esc_attr( __( 'someone@example.com', 'gend-society' ) ); ?>" /></label>
 			<label><span><?php echo $esc_html( __( 'Subject', 'gend-society' ) ); ?></span><input type="text" data-gs-seq-out-field="subject" placeholder="<?php echo $esc_attr( __( 'Subject line', 'gend-society' ) ); ?>" /></label>
-			<label class="gs-agent-out-email-body"><span><?php echo $esc_html( __( 'Body', 'gend-society' ) ); ?></span><textarea rows="4" data-gs-seq-out-field="body" placeholder="<?php echo $esc_attr( __( "Email body — use {{response}} to insert the agent's output (leave blank to send the output as the body)", 'gend-society' ) ); ?>"></textarea></label>
+			<label class="gs-agent-out-email-body"><span><?php echo $esc_html( __( 'Body', 'gend-society' ) ); ?></span><textarea rows="4" data-gs-seq-out-field="body" placeholder="<?php echo $esc_attr( __( "Email body: use {{response}} to insert the agent's output (leave blank to send the output as the body)", 'gend-society' ) ); ?>"></textarea></label>
 		  </div>
 		</template>
 		<?php /* v8.3 step-studio refinement: chat output = a member multi-select.
@@ -2137,7 +2137,7 @@ function gend_society_chat_tabs_footer() {
 			// spend later). Returns a display string; '' = hide the line.
 			function stepCostText(step) {
 				if (!step || !step.model) { return ''; }
-				if (step.deviceId) { return 'Local — no metered cost'; }
+				if (step.deviceId) { return 'Local: no metered cost'; }
 				var rate = COST_RATES[step.model];
 				if (typeof rate !== 'number') { return ''; }
 				var inTok = Math.ceil((String(step.prompt || '').length) / 4);
@@ -2380,7 +2380,7 @@ function gend_society_chat_tabs_footer() {
 				if (!list || !rowTpl) return;
 				list.innerHTML = '';
 				if (!sequences.length) {
-					list.innerHTML = '<p class="gs-agent-help gs-agent-seqlist__empty">No sequences yet — add one to define what this agent does.</p>';
+					list.innerHTML = '<p class="gs-agent-help gs-agent-seqlist__empty">No sequences yet. Add one to define what this agent does.</p>';
 					return;
 				}
 				for (var i = 0; i < sequences.length; i++) {
@@ -2944,7 +2944,7 @@ function gend_society_chat_tabs_footer() {
 				if (!st || !st.configured) {
 					// NOT configured (or unknown) → paste-link + a tiny "not set up" note.
 					wrap.innerHTML = pasteHtml
-						+ '<p class="gs-agent-help gs-agent-gdrive-note">' + escHtml('Google Drive (paste link) — Drive sign-in not set up') + '</p>';
+						+ '<p class="gs-agent-help gs-agent-gdrive-note">' + escHtml('Google Drive (paste link): Drive sign-in not set up') + '</p>';
 					return;
 				}
 
@@ -4653,7 +4653,7 @@ function gend_society_rest_gdrive_callback( $req = null ) {
 		}
 	}
 
-	$render( true, 'Connected — you can close this window.' );
+	$render( true, 'Connected: you can close this window.' );
 }
 
 /**

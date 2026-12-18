@@ -57,7 +57,7 @@
 									<h4 class="wp-block-heading"><a href="#"><?php esc_html_e( 'Fauna from North America and its characteristics', 'gend-society-theme' ); ?></a></h4>
 									<!-- /wp:heading -->
 									<!-- wp:paragraph -->
-									<p><?php echo esc_html_x( '9 AM — 11 AM', 'Example event time in pattern.', 'gend-society-theme' ); ?></p>
+									<p><?php echo esc_html_x( '9 AM: 11 AM', 'Example event time in pattern.', 'gend-society-theme' ); ?></p>
 									<!-- /wp:paragraph -->
 								</div>
 								<!-- /wp:group -->
@@ -89,7 +89,7 @@
 									<h4 class="wp-block-heading"><a href="#"><?php esc_html_e( 'Things you didn’t know about the deep ocean', 'gend-society-theme' ); ?></a></h4>
 									<!-- /wp:heading -->
 									<!-- wp:paragraph -->
-									<p><?php echo esc_html_x( '9 AM — 11 AM', 'Example event time in pattern.', 'gend-society-theme' ); ?></p>
+									<p><?php echo esc_html_x( '9 AM: 11 AM', 'Example event time in pattern.', 'gend-society-theme' ); ?></p>
 									<!-- /wp:paragraph -->
 								</div>
 								<!-- /wp:group -->
@@ -142,7 +142,7 @@
 									<h4 class="wp-block-heading"><a href="#"><?php esc_html_e( 'Ancient buildings and symbols', 'gend-society-theme' ); ?></a></h4>
 									<!-- /wp:heading -->
 									<!-- wp:paragraph -->
-									<p><?php echo esc_html_x( '9 AM — 11 AM', 'Example event time in pattern.', 'gend-society-theme' ); ?></p>
+									<p><?php echo esc_html_x( '9 AM: 11 AM', 'Example event time in pattern.', 'gend-society-theme' ); ?></p>
 									<!-- /wp:paragraph -->
 								</div>
 								<!-- /wp:group -->
@@ -174,7 +174,7 @@
 									<h4 class="wp-block-heading"><a href="#"><?php esc_html_e( 'An introduction to African dialects', 'gend-society-theme' ); ?></a></h4>
 									<!-- /wp:heading -->
 									<!-- wp:paragraph -->
-									<p><?php echo esc_html_x( '9 AM — 11 AM', 'Example event time in pattern.', 'gend-society-theme' ); ?></p>
+									<p><?php echo esc_html_x( '9 AM: 11 AM', 'Example event time in pattern.', 'gend-society-theme' ); ?></p>
 									<!-- /wp:paragraph -->
 								</div>
 								<!-- /wp:group -->

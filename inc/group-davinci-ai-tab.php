@@ -629,7 +629,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
             <div class="gs-dv-brainhub-head">
                 <span class="gs-dv-badge">🧠 <?php esc_html_e( 'Business Brain', 'gend-society' ); ?></span>
                 <h2><?php esc_html_e( 'The Brain', 'gend-society' ); ?></h2>
-                <p><?php esc_html_e( 'Everything the AI knows about this business — pick a lobe to dive in.', 'gend-society' ); ?></p>
+                <p><?php esc_html_e( 'Everything the AI knows about this business. Pick a lobe to dive in.', 'gend-society' ); ?></p>
             </div>
             <div class="gs-dv-brainhub-grid">
                 <button type="button" class="gs-dv-brainlobe" data-dv-brain-sec="branding"
@@ -648,7 +648,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                         data-dv-brain-url="<?php echo esc_url( $gs_bp_base . 'wireframe/' ); ?>">
                     <span class="gs-dv-brainlobe-ico">📐</span>
                     <strong><?php esc_html_e( 'Wireframe', 'gend-society' ); ?></strong>
-                    <span class="gs-dv-brainlobe-sub"><?php esc_html_e( 'The live app wireframe — or generate the first one', 'gend-society' ); ?></span>
+                    <span class="gs-dv-brainlobe-sub"><?php esc_html_e( 'The live app wireframe, or generate the first one', 'gend-society' ); ?></span>
                 </button>
                 <button type="button" class="gs-dv-brainlobe" data-dv-brain-sec="growth"
                         data-dv-brain-url="<?php echo esc_url( $gs_bp_base ); ?>">
@@ -802,7 +802,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                 function fill(files) {
                     var items = (files || []).filter(function (f) { return f.group === sec; });
                     var grid = wrap.querySelector('.gs-dv-brainfiles-grid');
-                    if (!items.length) { grid.innerHTML = '<p class="gs-dv-empty"><?php echo esc_js( __( 'No files yet — they appear as this area of the brain fills in.', 'gend-society' ) ); ?></p>'; return; }
+                    if (!items.length) { grid.innerHTML = '<p class="gs-dv-empty"><?php echo esc_js( __( 'No files yet. They appear as this area of the brain fills in.', 'gend-society' ) ); ?></p>'; return; }
                     grid.innerHTML = items.map(function (f) {
                         return '<div class="gs-dv-brainfile' + (f.filled ? ' is-filled' : '') + '">'
                             + '<strong>' + escT(f.title) + '</strong>'
@@ -885,7 +885,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                             after();
                         })
                         .catch(function () {
-                            body.innerHTML = '<p class="gs-dv-empty"><?php echo esc_js( __( 'Could not open Branding — try again in a moment.', 'gend-society' ) ); ?></p>';
+                            body.innerHTML = '<p class="gs-dv-empty"><?php echo esc_js( __( 'Could not open Branding. Try again in a moment.', 'gend-society' ) ); ?></p>';
                         });
                     return;
                 }
@@ -906,7 +906,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                         after();
                     })
                     .catch(function () {
-                        body.innerHTML = '<p class="gs-dv-empty"><?php echo esc_js( __( 'Could not open this section — try again in a moment.', 'gend-society' ) ); ?></p>';
+                        body.innerHTML = '<p class="gs-dv-empty"><?php echo esc_js( __( 'Could not open this section. Try again in a moment.', 'gend-society' ) ); ?></p>';
                     });
             }
             document.addEventListener('click', function (e) {
@@ -1342,7 +1342,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                 <div class="gs-dv-panel-head">
                     <div>
                         <h3><?php esc_html_e( 'Member AI Builder Token Balances', 'gend-society' ); ?></h3>
-                        <p class="lede"><?php esc_html_e( 'Every member of the connected web app with their live AI Builder Token balance. Buy any member more tokens on the spot — the package price bills your DGEN wallet (1 CAD = 1 DGEN) and the tokens land on their account instantly.', 'gend-society' ); ?></p>
+                        <p class="lede"><?php esc_html_e( 'Every member of the connected web app with their live AI Builder Token balance. Buy any member more tokens on the spot: the package price bills your DGEN wallet (1 CAD = 1 DGEN) and the tokens land on their account instantly.', 'gend-society' ); ?></p>
                     </div>
                     <span class="gs-dvm-wallet" data-dvm-wallet><?php esc_html_e( 'Your DGEN: …', 'gend-society' ); ?></span>
                 </div>
@@ -1372,7 +1372,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                 <div class="gs-dv-panel-head">
                     <div>
                         <h3><?php esc_html_e( 'Scheduled Purchase Contracts', 'gend-society' ); ?></h3>
-                        <p class="lede"><?php esc_html_e( 'Keep the team topped up automatically: pick a member role or specific members, a token package, and a cadence — the purchase repeats daily, weekly or monthly, billed to your DGEN wallet. Runs are skipped (and retried) whenever the wallet balance is short.', 'gend-society' ); ?></p>
+                        <p class="lede"><?php esc_html_e( 'Keep the team topped up automatically: pick a member role or specific members, a token package, and a cadence: the purchase repeats daily, weekly or monthly, billed to your DGEN wallet. Runs are skipped (and retried) whenever the wallet balance is short.', 'gend-society' ); ?></p>
                     </div>
                 </div>
                 <div data-dvm-contracts>
@@ -1387,7 +1387,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                     <div class="gs-dvm-cmodal-dialog" role="dialog" aria-modal="true">
                         <button type="button" class="gs-dvm-cmodal-x" data-cm-close aria-label="<?php esc_attr_e( 'Close', 'gend-society' ); ?>">&times;</button>
                         <h3 data-cm-title><?php esc_html_e( 'New Purchase Contract', 'gend-society' ); ?></h3>
-                        <p class="gs-dvm-cmodal-sub"><?php esc_html_e( 'Automatic AI Builder Token purchases for this app\'s members — billed to your DGEN wallet on the chosen cadence.', 'gend-society' ); ?></p>
+                        <p class="gs-dvm-cmodal-sub"><?php esc_html_e( 'Automatic AI Builder Token purchases for this app\'s members, billed to your DGEN wallet on the chosen cadence.', 'gend-society' ); ?></p>
 
                         <div class="gs-dvm-cmodal-field">
                             <span class="gs-dvm-cmodal-lbl">👥 <?php esc_html_e( 'Who receives the AI Builder Tokens', 'gend-society' ); ?></span>
@@ -1409,7 +1409,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
 
                         <div class="gs-dvm-cmodal-field" data-dvm-crole-wrap hidden>
                             <div class="gs-dvm-rolebar">
-                                <small class="gs-dvm-cmodal-hint"><?php esc_html_e( 'Pick one or more roles — everyone holding them at run time receives the package.', 'gend-society' ); ?></small>
+                                <small class="gs-dvm-cmodal-hint"><?php esc_html_e( 'Pick one or more roles. Everyone holding them at run time receives the package.', 'gend-society' ); ?></small>
                                 <button type="button" class="gs-dvm-mini" data-cm-roles-all><?php esc_html_e( 'Select all', 'gend-society' ); ?></button>
                             </div>
                             <div class="gs-dvm-rolepills" data-cm-roles>
@@ -1426,7 +1426,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                         <label class="gs-dvm-cmodal-field">💠 <?php esc_html_e( 'Token package', 'gend-society' ); ?>
                             <select class="gs-dvm-sel" data-dvm-cpackage>
                                 <?php foreach ( gend_society_dv_leo_packages() as $gs_dvc_pk ) : ?>
-                                    <option value="<?php echo esc_attr( $gs_dvc_pk['id'] ); ?>"><?php echo esc_html( $gs_dvc_pk['name'] . ' — ' . number_format_i18n( $gs_dvc_pk['tokens'] ) . ' Leo · $' . number_format_i18n( $gs_dvc_pk['price'], 2 ) ); ?></option>
+                                    <option value="<?php echo esc_attr( $gs_dvc_pk['id'] ); ?>"><?php echo esc_html( $gs_dvc_pk['name'] . ': ' . number_format_i18n( $gs_dvc_pk['tokens'] ) . ' Leo · $' . number_format_i18n( $gs_dvc_pk['price'], 2 ) ); ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </label>
@@ -1508,7 +1508,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                         <input type="number" name="amount" min="5" step="5" value="25" aria-label="<?php esc_attr_e( 'Top-up amount', 'gend-society' ); ?>">
                         <button type="submit" class="gs-dv-cta"><?php esc_html_e( 'Buy Tokens', 'gend-society' ); ?></button>
                     </div>
-                    <p class="gs-dv-sum-foot" style="margin-top:8px;"><?php esc_html_e( 'One-time purchase — added to your balance at checkout.', 'gend-society' ); ?></p>
+                    <p class="gs-dv-sum-foot" style="margin-top:8px;"><?php esc_html_e( 'One-time purchase, added to your balance at checkout.', 'gend-society' ); ?></p>
                 </form>
                 <?php if ( current_user_can( 'manage_options' ) ) : ?>
                     <?php if ( current_user_can( 'manage_options' ) ) : // a wp-admin screen: site admins only (2026-11-15) ?>
@@ -1582,7 +1582,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
 
             <?php if ( empty( $agent_ids ) ) : ?>
                 <p class="gs-dv-empty">
-                    <?php esc_html_e( 'No AI agents are connected to this web app yet. Add an agent from the group’s Organization tab or the Agents view in the desktop app — once an agent runs, its spend appears here automatically.', 'gend-society' ); ?>
+                    <?php esc_html_e( 'No AI agents are connected to this web app yet. Add an agent from the group’s Organization tab or the Agents view in the desktop app. Once an agent runs, its spend appears here automatically.', 'gend-society' ); ?>
                 </p>
             <?php else : ?>
                 <div style="overflow-x:auto;">
@@ -1630,7 +1630,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                 </div>
                 <?php $gs_dv_sq = gend_society_dv_sequences_cost( $group_id ); ?>
                 <?php if ( empty( $gs_dv_sq['rows'] ) ) : ?>
-                    <p class="gs-dv-empty"><?php esc_html_e( 'No sequences synced from the desktop app yet — build one in the desktop Sequences tab (or the chat widget) and it appears here with its run cost.', 'gend-society' ); ?></p>
+                    <p class="gs-dv-empty"><?php esc_html_e( 'No sequences synced from the desktop app yet. Build one in the desktop Sequences tab (or the chat widget) and it appears here with its run cost.', 'gend-society' ); ?></p>
                     <button type="button" class="gs-dv-btn gs-dv-btn--sm" data-gs-dv-seq-new style="margin-top:10px;"><?php esc_html_e( '＋ Add Sequence', 'gend-society' ); ?></button>
                 <?php else : ?>
                     <div class="gs-dv-stat-row" style="margin-bottom:16px;">
@@ -1639,7 +1639,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                             <div class="v"><?php echo esc_html( number_format_i18n( count( $gs_dv_sq['rows'] ) ) ); ?></div>
                         </div>
                         <div class="gs-dv-stat">
-                            <p class="k"><?php esc_html_e( 'Est. Cost — Run All Once', 'gend-society' ); ?></p>
+                            <p class="k"><?php esc_html_e( 'Est. Cost: Run All Once', 'gend-society' ); ?></p>
                             <div class="v"><?php echo esc_html( gend_society_davinci_money( $gs_dv_sq['totalUsd'] ) ); ?></div>
                         </div>
                         <div class="gs-dv-stat">
@@ -1701,7 +1701,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                         ? { action: 'new', headless: true, groupId: <?php echo (int) $group_id; ?> }
                         : { action: 'edit', headless: true, groupId: <?php echo (int) $group_id; ?>, workspaceId: eb.getAttribute('data-gs-dv-seq-edit') };
                     if (window.emSeqStudioOpen) { window.emSeqStudioOpen(detail); }
-                    else { window.alert('<?php echo esc_js( __( 'The chat widget is still loading — try again in a second.', 'gend-society' ) ); ?>'); }
+                    else { window.alert('<?php echo esc_js( __( 'The chat widget is still loading. Try again in a second.', 'gend-society' ) ); ?>'); }
                 }, true);
             })();
             </script>
@@ -1783,7 +1783,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                 <p class="gs-dv-sum-foot" data-gs-dv-cg-period><?php esc_html_e( 'Current billing period', 'gend-society' ); ?></p>
             <?php else : ?>
                 <p class="gs-dv-empty" style="margin-bottom:16px;">
-                    <?php esc_html_e( 'This web app isn’t running its AI through the gend.me blockchain yet. Move the linked app to a Networked / Containers / Server hosting plan to meter AI model compute on-chain and pay only for what you use — no flat monthly compute fees.', 'gend-society' ); ?>
+                    <?php esc_html_e( 'This web app isn’t running its AI through the gend.me blockchain yet. Move the linked app to a Networked / Containers / Server hosting plan to meter AI model compute on-chain and pay only for what you use: no flat monthly compute fees.', 'gend-society' ); ?>
                 </p>
                 <?php if ( $compute_plan_url ) : ?>
                     <a class="gs-dv-cta gs-dv-cta--sm" href="<?php echo esc_url( $compute_plan_url ); ?>"><?php esc_html_e( 'Upgrade Hosting Plan', 'gend-society' ); ?></a>
@@ -2008,7 +2008,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
             }
             function renderContracts(){
                 if (!cWrap) return;
-                if (!contracts.length){ cWrap.innerHTML = '<p class="gs-dv-empty" style="margin:0 0 12px;"><?php echo esc_js( __( 'No purchase contracts yet — add the first one with the button below.', 'gend-society' ) ); ?></p>'; return; }
+                if (!contracts.length){ cWrap.innerHTML = '<p class="gs-dv-empty" style="margin:0 0 12px;"><?php echo esc_js( __( 'No purchase contracts yet. Add the first one with the button below.', 'gend-society' ) ); ?></p>'; return; }
                 cWrap.innerHTML = contracts.map(function(c){
                     var L = contractLabel(c);
                     return '<div class="gs-dvm-contract" data-cid="'+esc(c.id)+'">'
@@ -2041,7 +2041,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                 }).catch(function(err){
                     console.error('[gs-dv] members load error:', err);
                     say(statusEl, '<?php echo esc_js( __( 'Network error loading members.', 'gend-society' ) ); ?>', false);
-                    say(cStatus, '<?php echo esc_js( __( 'Network error — member picker unavailable. Reload to retry.', 'gend-society' ) ); ?>', false);
+                    say(cStatus, '<?php echo esc_js( __( 'Network error: member picker unavailable. Reload to retry.', 'gend-society' ) ); ?>', false);
                 });
             }
             if (searchEl){ searchEl.addEventListener('input', function(){ clearTimeout(loadTimer); loadTimer = setTimeout(function(){ loadMembers(searchEl.value.trim()); }, 300); }); }
@@ -2059,7 +2059,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                 var pk = pkgById(sel && sel.value);
                 var m = members.filter(function(x){ return String(x.id)===String(mid); })[0];
                 if (!pk || !m) return;
-                if (!window.confirm('<?php echo esc_js( __( 'Buy', 'gend-society' ) ); ?> ' + pk.name + ' <?php echo esc_js( __( 'for', 'gend-society' ) ); ?> ' + m.name + ' — ' + fmtN(pk.price) + ' DGEN <?php echo esc_js( __( 'from your wallet?', 'gend-society' ) ); ?>')) return;
+                if (!window.confirm('<?php echo esc_js( __( 'Buy', 'gend-society' ) ); ?> ' + pk.name + ' <?php echo esc_js( __( 'for', 'gend-society' ) ); ?> ' + m.name + ': ' + fmtN(pk.price) + ' DGEN <?php echo esc_js( __( 'from your wallet?', 'gend-society' ) ); ?>')) return;
                 btn.disabled = true;
                 post('gend_society_dv_leo_buy', { member_id: mid, package_id: pk.id }).then(function(resp){
                     btn.disabled = false;
@@ -2215,7 +2215,7 @@ function gend_society_group_render_davinci_ai_suite( $group_id ) {
                     contracts = (resp.data && resp.data.contracts) || contracts;
                     renderContracts();
                     cmClose();
-                    say(cStatus, cmEditId ? '<?php echo esc_js( __( 'Contract updated.', 'gend-society' ) ); ?>' : '<?php echo esc_js( __( 'Contract saved — first purchase fires within the hour.', 'gend-society' ) ); ?>', true);
+                    say(cStatus, cmEditId ? '<?php echo esc_js( __( 'Contract updated.', 'gend-society' ) ); ?>' : '<?php echo esc_js( __( 'Contract saved: first purchase fires within the hour.', 'gend-society' ) ); ?>', true);
                 }).catch(function(){ cmSave.disabled = false; say(cmStatus, '<?php echo esc_js( __( 'Network error.', 'gend-society' ) ); ?>', false); });
             }); }
             if (cWrap){ cWrap.addEventListener('click', function(e){
@@ -2349,7 +2349,7 @@ function gend_society_dv_leo_charge( $payer, $amount, $member_id, $pkg_name ) {
         return new WP_Error( 'no_wallet', __( 'The DGEN wallet system is unavailable.', 'gend-society' ) );
     }
     if ( gend_society_dv_leo_dgen_balance( $payer ) < $amount ) {
-        return new WP_Error( 'insufficient', __( 'Not enough DGEN in your wallet — top up and try again.', 'gend-society' ) );
+        return new WP_Error( 'insufficient', __( 'Not enough DGEN in your wallet. Top up and try again.', 'gend-society' ) );
     }
     $member = get_userdata( (int) $member_id );
     $label  = sprintf( 'AI Builder Tokens (%s) purchased for %s', $pkg_name, $member ? $member->display_name : ( '#' . (int) $member_id ) );
@@ -2588,7 +2588,7 @@ function gend_society_dv_leo_contracts_run() {
             if ( $moved ) { $c['packageId'] = $moved; $all[ $group_id ][ $i ]['packageId'] = $moved; $dirty = true; }
             foreach ( gend_society_dv_leo_packages() as $cand ) { if ( $cand['id'] === (int) ( $c['packageId'] ?? 0 ) ) { $pkg = $cand; break; } }
             if ( ! $pkg ) {
-                $all[ $group_id ][ $i ]['lastNote'] = 'package missing — paused';
+                $all[ $group_id ][ $i ]['lastNote'] = 'package missing, paused';
                 $all[ $group_id ][ $i ]['active']   = false;
                 $dirty = true;
                 continue;
@@ -2615,7 +2615,7 @@ function gend_society_dv_leo_contracts_run() {
             $payer_ok = $payer > 0 && ( is_super_admin( $payer )
                 || ( function_exists( 'groups_is_user_admin' ) && groups_is_user_admin( $payer, (int) $group_id ) ) );
             if ( ! $payer_ok ) {
-                $all[ $group_id ][ $i ]['lastNote'] = 'payer is no longer a group admin — paused';
+                $all[ $group_id ][ $i ]['lastNote'] = 'payer is no longer a group admin, paused';
                 $all[ $group_id ][ $i ]['active']   = false;
                 $dirty = true;
                 continue;

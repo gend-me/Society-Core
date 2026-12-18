@@ -374,7 +374,7 @@
 							paint();
 						} }, icon( 'arrow-up-alt2' ) ) : null,
 						h( 'button', { type: 'button', class: 'gs-st-btn is-primary is-sm', onclick: function () {
-							openDrawer( line, 'tabv-' + v.id, ( r.label || r.defaultLabel ) + ' — ' + v.label, v.editUrl );
+							openDrawer( line, 'tabv-' + v.id, ( r.label || r.defaultLabel ) + ': ' + v.label, v.editUrl );
 						} }, icon( 'edit' ), __( 'Edit page', 'gend-society' ) ),
 						h( 'button', { type: 'button', class: 'gs-st-btn is-ghost is-sm', onclick: function () {
 							if ( ! window.confirm( sprintf( __( 'Delete the page for %s? They will see the tab’s main page again.', 'gend-society' ), v.label ) ) ) {
@@ -408,7 +408,7 @@
 						r.variants.push( v );
 						paint();
 						var last = box.querySelectorAll( '.gs-dp-variant' );
-						openDrawer( last[ last.length - 1 ], 'tabv-' + v.id, ( r.label || r.defaultLabel ) + ' — ' + v.label, v.editUrl );
+						openDrawer( last[ last.length - 1 ], 'tabv-' + v.id, ( r.label || r.defaultLabel ) + ': ' + v.label, v.editUrl );
 						kit.toast( __( 'Page made from the tab’s main page. Change it for this audience and save.', 'gend-society' ), 'ok' );
 					}, function ( e ) {
 						add.disabled = false;

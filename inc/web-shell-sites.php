@@ -227,7 +227,7 @@ if ( ! function_exists( 'gend_society_ws_sites_rest_restart' ) ) {
         if ( ! $site ) return new WP_Error( 'no_site', 'Site not found.', array( 'status' => 404 ) );
         $hostname = method_exists( $site, 'get_meta' ) ? (string) $site->get_meta( 'gdc_container_hostname', '' ) : '';
         if ( $hostname === '' ) {
-            return new WP_Error( 'no_container', 'Site is not hosted in a container — restart is a no-op.', array( 'status' => 400 ) );
+            return new WP_Error( 'no_container', 'Site is not hosted in a container. Restart is a no-op.', array( 'status' => 400 ) );
         }
 
         // Fire a filter so a separate companion plugin can wire the
@@ -250,7 +250,7 @@ if ( ! function_exists( 'gend_society_ws_sites_rest_restart' ) ) {
 
         $result = array(
             'status'   => 'queued',
-            'message'  => 'Restart enqueued — a worker will bounce the container on its next tick. Hook gs_ws_site_restart filter to execute immediately.',
+            'message'  => 'Restart enqueued: a worker will bounce the container on its next tick. Hook gs_ws_site_restart filter to execute immediately.',
             'queue_at' => gmdate( 'c' ),
         );
         return apply_filters( 'gend_society_ws_site_restart', $result, $site, $req );

@@ -2069,7 +2069,7 @@
 					openUrl.then( function ( r ) {
 						main.textContent = '';
 						previewFrame = null;
-						main.appendChild( frameView( sprintf( __( 'My Account — %s', 'gend-society' ), ep.label ), r.editUrl ) );
+						main.appendChild( frameView( sprintf( __( 'My Account: %s', 'gend-society' ), ep.label ), r.editUrl ) );
 					}, function ( e ) {
 						btn.disabled = false;
 						toast( errMsg( e ), 'error' );

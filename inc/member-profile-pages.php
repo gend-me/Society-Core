@@ -1680,7 +1680,7 @@ function gend_society_render_currency_hold( $uid ) {
     $out .= '<div class="gci-hold-intro">'
         . '<div class="gci-hold-intro__head"><span class="gci-hold-badge">' . esc_html__( 'DGEN Accelerator · Active', 'gend-society' ) . '</span></div>'
         . '<h3>' . esc_html__( 'Your DGEN is working for you', 'gend-society' ) . '</h3>'
-        . '<p>' . esc_html__( 'Held DGEN automatically earns yield through the network treasury — the currency-holding exchanges are facilitated for you, and your interest accrues and pays out without any action needed.', 'gend-society' ) . '</p>'
+        . '<p>' . esc_html__( 'Held DGEN automatically earns yield through the network treasury. The currency-holding exchanges are facilitated for you, and your interest accrues and pays out without any action needed.', 'gend-society' ) . '</p>'
         . '<div class="gci-hold-balance"><span class="gci-hold-balance__label">' . esc_html__( 'Currently holding', 'gend-society' ) . '</span><span class="gci-hold-balance__value">' . esc_html( number_format_i18n( $dgen, 2 ) ) . ' <small>DGEN</small></span></div>'
         . '</div>';
     $out .= Gend_CP_yDGEN_Display::render_card( $uid );
@@ -1726,7 +1726,7 @@ function gend_society_render_currency_hold_optin( $uid ) {
         . '<span class="gci-ch-optin__state">' . ( $opted_in ? esc_html__( 'ON', 'gend-society' ) : esc_html__( 'OFF', 'gend-society' ) ) . '</span>'
         . '</div>'
         . '<h3 class="gci-ch-optin__title">' . esc_html__( 'Let AI manage your held DGEN', 'gend-society' ) . '</h3>'
-        . '<p class="gci-ch-optin__desc">' . esc_html__( 'When enabled, your DGEN is automatically allocated to the current champion strategy — a conservative treasury portfolio (money market, T-bills, and short-term yield venues) chosen and rebalanced by the network to maximize CAD-denominated return.', 'gend-society' ) . '</p>';
+        . '<p class="gci-ch-optin__desc">' . esc_html__( 'When enabled, your DGEN is automatically allocated to the current champion strategy: a conservative treasury portfolio (money market, T-bills, and short-term yield venues) chosen and rebalanced by the network to maximize CAD-denominated return.', 'gend-society' ) . '</p>';
 
     if ( $opted_in ) {
         $out .= '<div class="gci-ch-optin__status">'
@@ -1850,7 +1850,7 @@ function gend_society_render_currency_hold_horizons() {
     $out = '<section class="gci-ch-hz">'
         . '<header class="gci-ch-hz__head"><h3>' . esc_html__( 'Historical Strategy Returns', 'gend-society' ) . '</h3>'
         . '<span class="gci-ch-hz__pill">' . esc_html__( 'Simulated at strategy annualized rate', 'gend-society' ) . '</span></header>'
-        . '<p class="gci-ch-hz__desc">' . esc_html__( 'What the current champion strategy would return over each holding period, compounded from its annualized rate. Long horizons are hypothetical projections — the strategy has not been live that long. Actual returns depend on continued execution at similar rates.', 'gend-society' ) . '</p>'
+        . '<p class="gci-ch-hz__desc">' . esc_html__( 'What the current champion strategy would return over each holding period, compounded from its annualized rate. Long horizons are hypothetical projections. The strategy has not been live that long. Actual returns depend on continued execution at similar rates.', 'gend-society' ) . '</p>'
         . '<table class="gci-ch-hz__table">'
         . '<thead><tr>'
         . '<th>' . esc_html__( 'Horizon', 'gend-society' ) . '</th>'

@@ -103,7 +103,7 @@
 		var bps = parseInt( rakeBps, 10 );
 		if ( isNaN( bps ) || bps < 0 ) { bps = 0; }
 		var rate = ( bps / 100 ).toFixed( 2 );
-		return 'Platform fee: ' + esc( rate ) + '% — skimmed from the losing pool at resolution (not charged now).';
+		return 'Platform fee: ' + esc( rate ) + '%, skimmed from the losing pool at resolution (not charged now).';
 	}
 
 	// --- markets list ----------------------------------------------------------

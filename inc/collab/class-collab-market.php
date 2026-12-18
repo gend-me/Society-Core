@@ -592,7 +592,7 @@ if ( ! class_exists( 'Gend_GS_Collab_Market' ) ) {
 
 			// myCRED must be present to move DGEN.
 			if ( ! function_exists( 'mycred_add' ) || ! function_exists( 'mycred_get_users_balance' ) ) {
-				return new WP_Error( 'gs_market_no_mycred', 'myCRED unavailable — subsidy cannot be funded.', array( 'status' => 500 ) );
+				return new WP_Error( 'gs_market_no_mycred', 'myCRED unavailable: subsidy cannot be funded.', array( 'status' => 500 ) );
 			}
 
 			$treasury     = self::treasury_uid();
@@ -636,7 +636,7 @@ if ( ! class_exists( 'Gend_GS_Collab_Market' ) ) {
 				'collab_market_subsidy',
 				$treasury,
 				-1 * (float) $subsidy_dgen,
-				sprintf( 'Collaboration market subsidy escrowed — Market #%d', $market_id ),
+				sprintf( 'Collaboration market subsidy escrowed: Market #%d', $market_id ),
 				$market_id,
 				array( 'market_id' => $market_id ),
 				'transact'
@@ -1244,7 +1244,7 @@ if ( ! class_exists( 'Gend_GS_Collab_Market' ) ) {
 				return new WP_Error( 'gs_market_no_schema', 'Collab schema unavailable.', array( 'status' => 500 ) );
 			}
 			if ( ! function_exists( 'mycred_subtract' ) || ! function_exists( 'mycred_add' ) || ! function_exists( 'mycred_get_users_balance' ) ) {
-				return new WP_Error( 'gs_market_no_mycred', 'myCRED unavailable — stake cannot be settled.', array( 'status' => 500 ) );
+				return new WP_Error( 'gs_market_no_mycred', 'myCRED unavailable: stake cannot be settled.', array( 'status' => 500 ) );
 			}
 
 			// Prefer a client-supplied key (so a retry reuses it); else derive one.
@@ -1334,7 +1334,7 @@ if ( ! class_exists( 'Gend_GS_Collab_Market' ) ) {
 						'gend_gs_market_bet',
 						$user_id,
 						(float) $cost,
-						sprintf( 'Collaboration market stake — Market #%d', $market_id ),
+						sprintf( 'Collaboration market stake: Market #%d', $market_id ),
 						$market_id,
 						array( 'idem' => $idem_key, 'outcome' => $outcome, 'dir' => 'buy' ),
 						'transact'
@@ -1352,7 +1352,7 @@ if ( ! class_exists( 'Gend_GS_Collab_Market' ) ) {
 							'gend_gs_market_sell',
 							$user_id,
 							(float) $refund,
-							sprintf( 'Collaboration market early exit — Market #%d', $market_id ),
+							sprintf( 'Collaboration market early exit: Market #%d', $market_id ),
 							$market_id,
 							array( 'idem' => $idem_key, 'outcome' => $outcome, 'dir' => 'sell' ),
 							'transact'
@@ -1409,7 +1409,7 @@ if ( ! class_exists( 'Gend_GS_Collab_Market' ) ) {
 				),
 				'rake_bps'    => $rake,
 				'rake_disclosure' => sprintf(
-					'Platform fee: %s%% — skimmed from the losing pool at resolution (not charged now).',
+					'Platform fee: %s%%, skimmed from the losing pool at resolution (not charged now).',
 					rtrim( rtrim( number_format( $rake / 100, 2, '.', '' ), '0' ), '.' )
 				),
 			);
@@ -1681,7 +1681,7 @@ if ( ! class_exists( 'Gend_GS_Collab_Market' ) ) {
 						'gend_gs_market_refund',
 						(int) $pos->user_id,
 						(float) $payout_dgen,
-						sprintf( 'Collaboration market voided — refund, Market #%d', $market_id ),
+						sprintf( 'Collaboration market voided: refund, Market #%d', $market_id ),
 						(int) $pos->id, // ref_id = position id -> myCRED dedup on re-credit.
 						array( 'market_id' => $market_id, 'position_id' => (int) $pos->id ),
 						'transact'
@@ -1702,7 +1702,7 @@ if ( ! class_exists( 'Gend_GS_Collab_Market' ) ) {
 						'gend_gs_market_payout',
 						(int) $pos->user_id,
 						(float) $payout_dgen,
-						sprintf( 'Collaboration market payout — Market #%d', $market_id ),
+						sprintf( 'Collaboration market payout: Market #%d', $market_id ),
 						(int) $pos->id, // ref_id = position id -> myCRED dedup on re-credit.
 						array( 'market_id' => $market_id, 'position_id' => (int) $pos->id, 'outcome' => (string) $pos->outcome ),
 						'transact'
@@ -1766,7 +1766,7 @@ if ( ! class_exists( 'Gend_GS_Collab_Market' ) ) {
 					'gend_gs_market_residual',
 					self::treasury_uid(),
 					(float) $residual,
-					sprintf( 'Collaboration market residual + rake to treasury — Market #%d', $market_id ),
+					sprintf( 'Collaboration market residual + rake to treasury: Market #%d', $market_id ),
 					$market_id,
 					array( 'market_id' => $market_id, 'residual_dgen' => $residual, 'rake_bps' => $rake_bps ),
 					'transact'

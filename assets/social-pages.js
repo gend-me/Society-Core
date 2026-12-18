@@ -336,7 +336,7 @@
 							sel.appendChild( h( 'option', { value: '0', selected: ( cur.sidebar || 0 ) === 0 ? true : null }, __( 'Default sidebar (today’s widgets)', 'gend-society' ) ) );
 							return;
 						}
-						var o = h( 'option', { value: String( v ) }, s.title + ( s.isDefault ? ' (' + __( 'default', 'gend-society' ) + ')' : '' ) + ( s.status !== 'publish' ? ' — ' + __( 'draft', 'gend-society' ) : '' ) );
+						var o = h( 'option', { value: String( v ) }, s.title + ( s.isDefault ? ' (' + __( 'default', 'gend-society' ) + ')' : '' ) + ( s.status !== 'publish' ? ': ' + __( 'draft', 'gend-society' ) : '' ) );
 						if ( ( cur.sidebar || 0 ) === v ) {
 							o.selected = true;
 						}
@@ -656,7 +656,7 @@
 					saveMenu();
 				} } ) )
 				: h( 'span', { class: 'gs-sp-slug', title: __( 'Built-in tabs keep their address; add a tab to choose your own.', 'gend-society' ) }, icon( 'lock' ), '/' + r.slug );
-			var eye = h( 'button', { type: 'button', class: 'gs-sp-eye' + ( r.hidden ? ' is-off' : '' ), disabled: r.locked ? true : null, 'aria-pressed': r.hidden ? 'false' : 'true', title: r.locked ? __( 'The landing tab is always shown.', 'gend-society' ) : ( r.hidden ? __( 'Hidden — click to show', 'gend-society' ) : __( 'Shown — click to hide', 'gend-society' ) ), onclick: function () {
+			var eye = h( 'button', { type: 'button', class: 'gs-sp-eye' + ( r.hidden ? ' is-off' : '' ), disabled: r.locked ? true : null, 'aria-pressed': r.hidden ? 'false' : 'true', title: r.locked ? __( 'The landing tab is always shown.', 'gend-society' ) : ( r.hidden ? __( 'Hidden: click to show', 'gend-society' ) : __( 'Shown: click to hide', 'gend-society' ) ), onclick: function () {
 				r.hidden = ! r.hidden;
 				eye.classList.toggle( 'is-off', r.hidden );
 				eye.firstChild.className = 'dashicons dashicons-' + ( r.hidden ? 'hidden' : 'visibility' );
@@ -753,7 +753,7 @@
 							h( 'button', { type: 'button', class: 'gs-st-btn is-primary is-sm', onclick: function ( e ) {
 								var b = e.currentTarget;
 								b.disabled = true;
-								post( 'page', { slug: r.slug, asDefault: true, title: sprintf( __( 'Default — %s', 'gend-society' ), r.label || r.defaultLabel ) } ).then( function ( p ) {
+								post( 'page', { slug: r.slug, asDefault: true, title: sprintf( __( 'Default: %s', 'gend-society' ), r.label || r.defaultLabel ) } ).then( function ( p ) {
 									D.pages[ r.slug ] = pagesOf( r.slug ).concat( [ p ] );
 									fillTab( body, r );
 									var cards = body.querySelectorAll( '.gs-sp-page.is-default' );
@@ -796,13 +796,13 @@
 				var card = h( 'div', { class: 'gs-sp-page is-standard' },
 					h( 'div', { class: 'gs-sp-std' },
 						h( 'div', null,
-							h( 'strong', null, sprintf( __( '%s — built-in visitor page', 'gend-society' ), v[ 1 ] ) ),
+							h( 'strong', null, sprintf( __( '%s: built-in visitor page', 'gend-society' ), v[ 1 ] ) ),
 							h( 'p', { class: 'gs-st-muted' }, __( 'What they see on this tab now: what is inside and how to get in. Edit it to design it: it starts exactly as it looks today.', 'gend-society' ) ) ),
 						h( 'div', { class: 'gs-st-row' },
 							h( 'button', { type: 'button', class: 'gs-st-btn is-primary is-sm', onclick: function ( e ) {
 								var b = e.currentTarget;
 								b.disabled = true;
-								post( 'page', { slug: r.slug, title: sprintf( __( '%1$s — %2$s', 'gend-society' ), r.label || r.defaultLabel, v[ 1 ] ), audience: v[ 2 ], start: v[ 0 ] } ).then( function ( p ) {
+								post( 'page', { slug: r.slug, title: sprintf( __( '%1$s: %2$s', 'gend-society' ), r.label || r.defaultLabel, v[ 1 ] ), audience: v[ 2 ], start: v[ 0 ] } ).then( function ( p ) {
 									D.pages[ r.slug ] = pagesOf( r.slug ).concat( [ p ] );
 									fillTab( body, r );
 									updateCount( r );
@@ -832,7 +832,7 @@
 				presets.map( function ( pr ) {
 					return h( 'button', { type: 'button', class: 'gs-sp-pill', onclick: function () {
 						var aud = pr[ 1 ] || { who: 'all' };
-						var title = sprintf( __( '%1$s — %2$s', 'gend-society' ), r.label || r.defaultLabel, pr[ 1 ] ? pr[ 0 ] : __( 'custom audience', 'gend-society' ) );
+						var title = sprintf( __( '%1$s: %2$s', 'gend-society' ), r.label || r.defaultLabel, pr[ 1 ] ? pr[ 0 ] : __( 'custom audience', 'gend-society' ) );
 						post( 'page', { slug: r.slug, title: title, audience: aud } ).then( function ( p ) {
 							D.pages[ r.slug ] = pagesOf( r.slug ).concat( [ p ] );
 							var b = document.querySelector( '.gs-sp-tab[data-key="' + r.slug + '"] .gs-sp-tab-body' );
@@ -941,8 +941,8 @@
 							} } ),
 							h( 'div', { class: 'gs-sp-tags' },
 								s.isDefault ? h( 'span', { class: 'gs-st-badge is-custom' }, __( 'Default sidebar', 'gend-society' ) ) : null,
-								s.status === 'none' ? h( 'span', { class: 'gs-st-badge is-missing' }, __( 'Today’s widgets — not built yet', 'gend-society' ) ) : null,
-								s.status === 'draft' ? h( 'span', { class: 'gs-st-badge is-missing' }, isGroups ? __( 'Draft — groups still show today’s widgets', 'gend-society' ) : __( 'Draft — profiles still show today’s widgets', 'gend-society' ) ) : null,
+								s.status === 'none' ? h( 'span', { class: 'gs-st-badge is-missing' }, __( 'Today’s widgets, not built yet', 'gend-society' ) ) : null,
+								s.status === 'draft' ? h( 'span', { class: 'gs-st-badge is-missing' }, isGroups ? __( 'Draft: groups still show today’s widgets', 'gend-society' ) : __( 'Draft: profiles still show today’s widgets', 'gend-society' ) ) : null,
 								h( 'span', { class: 'gs-st-badge' }, sprintf( __( 'Used by %d page(s)', 'gend-society' ), usage( s ) ) ) ) ) ),
 					h( 'div', { class: 'gs-sp-card-actions' },
 						s.status === 'draft' ? h( 'button', { type: 'button', class: 'gs-st-btn is-ghost is-sm', onclick: function () {

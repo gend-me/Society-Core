@@ -634,7 +634,7 @@ function gend_society_hp_sticky_menu( $atts = array() ) {
 	$gid  = function_exists( 'gend_society_pv_group_id' ) ? (int) gend_society_pv_group_id( 0 ) : 0;
 	$menu = $gid ? gend_society_hp_group_menu_live( $gid ) : '';
 	$menu = '' !== $menu ? preg_replace( '#^<nav\b[^>]*>|</nav>$#', '', trim( $menu ) ) : '';
-	$note = $s['on'] ? __( 'Sticky menu — pinned to the top once the page scrolls past the header', 'gend-society' ) : __( 'Sticky menu is off', 'gend-society' );
+	$note = $s['on'] ? __( 'Sticky menu, pinned to the top once the page scrolls past the header', 'gend-society' ) : __( 'Sticky menu is off', 'gend-society' );
 	return '<div class="gs-sticky-prev"><p class="gs-sticky-prev__note">' . esc_html( $note ) . '</p>'
 		. ( $s['on'] ? '<nav id="bridge-sticky-bar" class="is-visible gs-sticky-prev__bar">' . $menu . '</nav>' : '' )
 		. '<style>.gs-sticky-prev{width:100%;margin:12px 0}.gs-sticky-prev__note{margin:0 0 6px;font:600 11px/1.4 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#c084fc}.gs-sticky-prev #bridge-sticky-bar.gs-sticky-prev__bar{position:relative!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;opacity:1!important;visibility:visible!important;display:flex!important;z-index:1!important}'

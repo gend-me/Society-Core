@@ -375,7 +375,7 @@ function gend_society_invite_oauth_rest_callback( WP_REST_Request $req ) {
         }
     }
     if ( ! $current_user_id || $current_user_id !== $user_id ) {
-        return gend_society_invite_oauth_render_callback_page( false, 'Authentication mismatch — please retry from your profile.' );
+        return gend_society_invite_oauth_render_callback_page( false, 'Authentication mismatch: please retry from your profile.' );
     }
     if ( ! $code ) {
         return gend_society_invite_oauth_render_callback_page( false, 'No authorization code returned.' );
@@ -403,7 +403,7 @@ function gend_society_invite_oauth_render_callback_page( $success, $message, $pr
     header( 'Content-Type: text/html; charset=utf-8' );
     ?><!doctype html>
 <meta charset="utf-8">
-<title>OAuth — <?php echo esc_html( $success ? 'Success' : 'Failed' ); ?></title>
+<title>OAuth: <?php echo esc_html( $success ? 'Success' : 'Failed' ); ?></title>
 <style>
     body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
          background:#0b0e14;color:#e2e8f0;display:flex;align-items:center;justify-content:center;

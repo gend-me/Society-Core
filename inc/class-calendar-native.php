@@ -677,7 +677,7 @@ class Gend_GS_Calendar_Native {
 		$wpdb->update( self::t_attendees(), array( 'status' => $resp, 'responded_ts' => self::now() ), array( 'id' => (int) $a['id'] ) );
 		self::notify_rsvp( $ev, $a, $resp );
 		$word = array( 'accepted' => 'accepted', 'declined' => 'declined', 'tentative' => 'marked as maybe' );
-		self::page( 'Thanks — your response is saved', 'You ' . $word[ $resp ] . ' “' . esc_html( $ev['title'] ) . '” on ' . esc_html( self::human( self::ts( $ev['starts_utc'] ), $ev['tz'], (bool) $ev['all_day'] ) ) . '.' );
+		self::page( 'Thanks: your response is saved', 'You ' . $word[ $resp ] . ' “' . esc_html( $ev['title'] ) . '” on ' . esc_html( self::human( self::ts( $ev['starts_utc'] ), $ev['tz'], (bool) $ev['all_day'] ) ) . '.' );
 	}
 
 	private static function page( string $title, string $body ) : void {
@@ -716,7 +716,7 @@ class Gend_GS_Calendar_Native {
 		$when  = self::human( self::ts( $ev['starts_utc'] ), $ev['tz'], (bool) $ev['all_day'] );
 		$rule  = self::rrule_text( $ev['rrule'] ? json_decode( $ev['rrule'], true ) : null );
 		$verbs = array( 'invite' => 'invited you to', 'update' => 'updated', 'cancel' => 'cancelled' );
-		$subject = ( $kind === 'cancel' ? 'Cancelled: ' : ( $kind === 'update' ? 'Updated: ' : 'Invitation: ' ) ) . $ev['title'] . ' — ' . $when;
+		$subject = ( $kind === 'cancel' ? 'Cancelled: ' : ( $kind === 'update' ? 'Updated: ' : 'Invitation: ' ) ) . $ev['title'] . ': ' . $when;
 		$btn = function ( $label, $resp, $bg ) use ( $a ) {
 			$url = rest_url( self::NS . '/calendar/rsvp/' . $a['token'] . '/' . $resp );
 			return '<a href="' . esc_url( $url ) . '" style="display:inline-block;margin:0 6px 6px 0;padding:11px 20px;border-radius:999px;background:' . $bg . ';color:#fff;font-weight:700;text-decoration:none">' . $label . '</a>';
@@ -827,7 +827,7 @@ class Gend_GS_Calendar_Native {
 	private static function mail_reminder( array $r, array $ev, int $occ, int $minutes ) : void {
 		$lead = $minutes >= 1440 ? round( $minutes / 1440 ) . ' day(s)' : ( $minutes >= 60 ? round( $minutes / 60 ) . ' hour(s)' : ( $minutes === 0 ? 'now' : $minutes . ' minutes' ) );
 		$when = self::human( $occ, $ev['tz'], (bool) $ev['all_day'] );
-		wp_mail( $r['email'], 'Reminder: ' . $ev['title'] . ( $minutes ? ' in ' . $lead : ' — starting now' ),
+		wp_mail( $r['email'], 'Reminder: ' . $ev['title'] . ( $minutes ? ' in ' . $lead : ': starting now' ),
 			'<div style="font-family:Segoe UI,Arial,sans-serif;max-width:520px"><h2 style="margin:0 0 8px">' . esc_html( $ev['title'] ) . '</h2><p style="margin:0 0 4px"><strong>' . esc_html( $when ) . '</strong></p>'
 			. ( $ev['location'] ? '<p style="margin:0 0 4px">📍 ' . esc_html( $ev['location'] ) . '</p>' : '' )
 			. ( $ev['video_url'] ? '<p style="margin:0">🎥 <a href="' . esc_url( $ev['video_url'] ) . '">Join the video call</a></p>' : '' ) . '</div>',

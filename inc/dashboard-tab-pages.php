@@ -270,7 +270,7 @@ add_action(
 									'post_type'    => 'gs_dash_page',
 									'post_status'  => 'publish',
 									/* translators: 1: dashboard, 2: tab, 3: audience */
-									'post_title'   => sprintf( __( '%1$s — %2$s (%3$s)', 'gend-society' ), $all[ $tag ]['title'], $all[ $tag ]['tabs'][ $tab ], gend_society_dtp_aud_label( $aud ) ),
+									'post_title'   => sprintf( __( '%1$s: %2$s (%3$s)', 'gend-society' ), $all[ $tag ]['title'], $all[ $tag ]['tabs'][ $tab ], gend_society_dtp_aud_label( $aud ) ),
 									'post_content' => $from ? $from->post_content : '<!-- wp:gend-society/live-dash-tab ' . wp_json_encode( array( 'atts' => array( 'tag' => $tag, 'tab' => $tab ) ) ) . ' /-->',
 									'menu_order'   => count( gend_society_dtp_variants( $tag, $tab, true ) ),
 								)
@@ -292,7 +292,7 @@ add_action(
 									'post_type'    => 'gs_dash_page',
 									'post_status'  => 'publish',
 									/* translators: 1: dashboard, 2: tab */
-									'post_title'   => sprintf( __( '%1$s — %2$s', 'gend-society' ), $all[ $tag ]['title'], $all[ $tag ]['tabs'][ $tab ] ),
+									'post_title'   => sprintf( __( '%1$s: %2$s', 'gend-society' ), $all[ $tag ]['title'], $all[ $tag ]['tabs'][ $tab ] ),
 									'post_content' => '<!-- wp:gend-society/live-dash-tab ' . wp_json_encode( array( 'atts' => array( 'tag' => $tag, 'tab' => $tab ) ) ) . ' /-->',
 								)
 							),

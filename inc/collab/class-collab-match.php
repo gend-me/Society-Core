@@ -212,7 +212,7 @@ class Gend_GS_Collab_Match {
 
 		$name_a  = self::group_name( $a );
 		$name_b  = self::group_name( $b );
-		$subject = sprintf( '%s x %s — collaboration intro', $name_a, $name_b );
+		$subject = sprintf( '%s x %s: collaboration intro', $name_a, $name_b );
 		$body    = sprintf(
 			"You matched! %s and %s are both interested in collaborating. Start the conversation here.",
 			$name_a,
@@ -318,7 +318,7 @@ class Gend_GS_Collab_Match {
 			return; // No usable from-address; in-app leg already covered everyone.
 		}
 
-		$subject = sprintf( 'You have a new GenD Match — %s x %s', $name_a, $name_b );
+		$subject = sprintf( 'You have a new GenD Match: %s x %s', $name_a, $name_b );
 		$body_plain = sprintf(
 			"You have a new GenD Match!\n\n%s and %s are both interested in collaborating. Open your member inbox to start the conversation.",
 			$name_a,

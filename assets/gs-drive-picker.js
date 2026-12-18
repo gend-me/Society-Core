@@ -69,7 +69,7 @@
 				error_callback: function (e) {
 					var t = e && e.type;
 					rej(new Error(t === 'popup_closed' ? 'The Google window was closed before finishing.'
-						: t === 'popup_failed_to_open' ? 'Your browser blocked the Google window — allow pop-ups for this site and try again.'
+						: t === 'popup_failed_to_open' ? 'Your browser blocked the Google window: allow pop-ups for this site and try again.'
 						: 'Google sign-in failed. Please try again.'));
 				}
 			});

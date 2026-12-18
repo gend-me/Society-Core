@@ -902,7 +902,7 @@ class Gend_GS_Collab_REST {
 			"SELECT id FROM {$matches} WHERE group_a = %d AND group_b = %d LIMIT 1", $a, $b ) );
 		if ( $matched > 0 ) {
 			return new WP_Error( 'gs_collab_undo_after_match',
-				'That swipe created a match — it can’t be undone.', array( 'status' => 409 ) );
+				'That swipe created a match. It can’t be undone.', array( 'status' => 409 ) );
 		}
 
 		// 3. Delete by EXPLICIT id (race-safe) → the card re-enters the deck.

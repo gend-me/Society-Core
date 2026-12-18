@@ -325,7 +325,7 @@ function gend_society_render_portfolio_panel( $user_id, $is_own ) {
     $type_meta = array();
     $plural = array( 'image' => __( 'Photos', 'gend-society' ), 'video' => __( 'Videos', 'gend-society' ), 'audio' => __( 'Audio', 'gend-society' ), 'file' => __( 'Files', 'gend-society' ) );
     $blurb = array(
-        'image' => __( 'Show your work in pictures — screenshots, designs, events and products.', 'gend-society' ),
+        'image' => __( 'Show your work in pictures: screenshots, designs, events and products.', 'gend-society' ),
         'video' => __( 'Demos, walkthroughs and highlight reels that play right on your profile.', 'gend-society' ),
         'audio' => __( 'Podcasts, interviews, music and voice notes for your audience.', 'gend-society' ),
         'file'  => __( 'Decks, case studies, one-pagers and documents people can open.', 'gend-society' ),
@@ -518,7 +518,7 @@ function gend_society_portfolio_owner_popups( $type_meta, $own_posts, $post_coun
                 <span class="gs-pf-dash__icon gs-pf-type--post"><?php echo gend_society_portfolio_icon( 'post' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
                 <div>
                     <h3><?php esc_html_e( 'Blog posts', 'gend-society' ); ?></h3>
-                    <p><?php echo $can_publish ? esc_html__( 'Write in the WordPress block editor — set categories, a featured image and SEO, then publish.', 'gend-society' ) : esc_html__( 'Write in the WordPress block editor — set categories, a featured image and SEO, then submit for review. The gend.me team approves posts before they go public.', 'gend-society' ); ?></p>
+                    <p><?php echo $can_publish ? esc_html__( 'Write in the WordPress block editor, set categories, a featured image and SEO, then publish.', 'gend-society' ) : esc_html__( 'Write in the WordPress block editor, set categories, a featured image and SEO, then submit for review. The gend.me team approves posts before they go public.', 'gend-society' ); ?></p>
                 </div>
                 <div class="gs-pf-dash__stats">
                     <div><strong><?php echo (int) $post_counts['publish']; ?></strong><span><?php esc_html_e( 'published', 'gend-society' ); ?></span></div>

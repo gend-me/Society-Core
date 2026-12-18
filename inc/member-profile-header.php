@@ -3536,7 +3536,7 @@ function gend_society_render_profile_header() {
             var rate = CFG.creditValue || 50;
             var head = el('div', 'gdc-tp-head',
                 '<span class="gdc-tp-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/></svg></span>' +
-                '<div><h2>Top Up Human-in-the-loop Credits</h2><p class="gdc-tp-tag">On-demand dev support — 1 credit covers one request (CSS / code / feature, up to 30 min).</p></div>');
+                '<div><h2>Top Up Human-in-the-loop Credits</h2><p class="gdc-tp-tag">On-demand dev support: 1 credit covers one request (CSS / code / feature, up to 30 min).</p></div>');
             var bal = el('div', 'gdc-tp-balance', 'Current balance &middot; <strong>' + fmt(CFG.taskBalance) + '</strong> credits');
             var amtLabel = el('div', 'gdc-tp-label', 'How many Human-in-the-loop credits would you like?');
             var totalRow = el('div', 'gdc-tp-total', '');

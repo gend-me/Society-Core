@@ -231,7 +231,7 @@ function gend_society_portfolio_render_schedule ( $own_profile ) {
             </script>
             <?php
         } else {
-            echo '<p class="gs-portfolio-empty">' . esc_html__( 'Schedule UI not available — the sales-team plugin is required.', 'gend-society' ) . '</p>';
+            echo '<p class="gs-portfolio-empty">' . esc_html__( 'Schedule UI not available. The sales-team plugin is required.', 'gend-society' ) . '</p>';
         }
         return;
     }

@@ -2190,7 +2190,7 @@ function gend_society_sp_save_menu( $scope, $menu ) {
 					'post_type'   => 'gdc_group_page',
 					'post_status' => 'publish',
 					/* translators: %s: tab name. */
-					'post_title'  => sprintf( __( 'Default — %s', 'gend-society' ), $c['label'] ),
+					'post_title'  => sprintf( __( 'Default: %s', 'gend-society' ), $c['label'] ),
 				),
 				true
 			);

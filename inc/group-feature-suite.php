@@ -43,7 +43,7 @@ defined('ABSPATH') || exit;
 function gend_society_render_group_feature_suite($group_id, $show_hero = true) {
     $group_id = (int) $group_id;
     if (!$group_id) {
-        echo '<p style="color:rgba(203,213,245,0.7);">' . esc_html__('No group context — feature suite cannot resolve a membership.', 'gend-society') . '</p>';
+        echo '<p style="color:rgba(203,213,245,0.7);">' . esc_html__('No group context. Feature suite cannot resolve a membership.', 'gend-society') . '</p>';
         return;
     }
 

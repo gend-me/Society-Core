@@ -196,7 +196,7 @@ function gend_society_ps_default_header_id() {
 		array(
 			'post_type'    => 'gdc_profile_header',
 			'post_status'  => 'publish',
-			'post_title'   => __( 'Default — Profile Header', 'gend-society' ),
+			'post_title'   => __( 'Default: Profile Header', 'gend-society' ),
 			'post_content' => '<!-- wp:gend-society/profile-header-classic /-->',
 		)
 	);
@@ -875,9 +875,9 @@ function gend_society_ps_rest_action( WP_REST_Request $req ) {
 				'post_status'  => 'publish',
 				'post_title'   => $variant
 					/* translators: %s: profile tab name. */
-					? sprintf( __( '%s tab — member type layout', 'gend-society' ), $label )
+					? sprintf( __( '%s tab: member type layout', 'gend-society' ), $label )
 					/* translators: %s: profile tab name. */
-					: sprintf( __( 'Default — %s tab', 'gend-society' ), $label ),
+					: sprintf( __( 'Default: %s tab', 'gend-society' ), $label ),
 				/**
 				 * Filters what a new tab layout starts with (default: the tab's own content).
 				 *

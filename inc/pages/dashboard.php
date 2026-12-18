@@ -1239,7 +1239,7 @@ function gend_society_render_application_passwords_form()
 
     echo '<h3 style="margin: 0 0 8px 0; color: #fff; font-size: 1.1rem;">' . esc_html__('Application Passwords', 'gend-society') . '</h3>';
     echo '<p class="gs-settings-help-text" style="margin-bottom: 20px;">'
-        . esc_html__('Application passwords let apps like GenD Mobile sign in to this account over the API without your real password. Create one per device and revoke it any time — revoking never affects your normal login.', 'gend-society')
+        . esc_html__('Application passwords let apps like GenD Mobile sign in to this account over the API without your real password. Create one per device and revoke it any time: revoking never affects your normal login.', 'gend-society')
         . '</p>';
 
     if (!class_exists('WP_Application_Passwords') || !function_exists('wp_is_application_passwords_available')) {
@@ -1256,7 +1256,7 @@ function gend_society_render_application_passwords_form()
         if ($_GET['gs_app_pw'] === 'revoked') {
             echo '<div style="background: rgba(0, 163, 42, 0.1); border: 1px solid #00a32a; color: #fff; padding: 10px 16px; border-radius: 8px; margin-bottom: 16px;">' . esc_html__('Application password revoked.', 'gend-society') . '</div>';
         } elseif ($_GET['gs_app_pw'] === 'error') {
-            echo '<div style="background: rgba(214, 54, 56, 0.1); border: 1px solid #d63638; color: #fff; padding: 10px 16px; border-radius: 8px; margin-bottom: 16px;">' . esc_html__('Something went wrong — the application password was not changed.', 'gend-society') . '</div>';
+            echo '<div style="background: rgba(214, 54, 56, 0.1); border: 1px solid #d63638; color: #fff; padding: 10px 16px; border-radius: 8px; margin-bottom: 16px;">' . esc_html__('Something went wrong. The application password was not changed.', 'gend-society') . '</div>';
         }
     }
 
@@ -1266,7 +1266,7 @@ function gend_society_render_application_passwords_form()
         delete_transient('gend_society_app_pw_new_' . $user_id);
         echo '<div style="background: rgba(78,170,255,0.10); border: 1px solid rgba(78,170,255,0.45); border-radius: 12px; padding: 18px 20px; margin-bottom: 20px;">';
         echo '<div style="color: #fff; font-weight: 600; margin-bottom: 6px;">'
-            . sprintf(/* translators: %s: Application password name. */ esc_html__('New password for “%s” — copy it now, it will not be shown again:', 'gend-society'), esc_html($fresh['name']))
+            . sprintf(/* translators: %s: Application password name. */ esc_html__('New password for “%s”. Copy it now, it will not be shown again:', 'gend-society'), esc_html($fresh['name']))
             . '</div>';
         echo '<code id="gs-app-pw-plain" style="display: inline-block; background: rgba(0,0,0,0.35); color: #4eaaff; font-size: 1.15rem; letter-spacing: 1px; padding: 10px 14px; border-radius: 8px; user-select: all;">' . esc_html($fresh['password']) . '</code>';
         echo ' <button type="button" class="gs-btn gs-btn-secondary" style="vertical-align: middle; margin-left: 8px;" onclick="navigator.clipboard.writeText(document.getElementById(\'gs-app-pw-plain\').textContent).then(function(){ var b = event.target; b.textContent = \'' . esc_js(__('Copied ✓', 'gend-society')) . '\'; });">' . esc_html__('Copy', 'gend-society') . '</button>';

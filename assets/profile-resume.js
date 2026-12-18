@@ -186,7 +186,7 @@
                     if (json && json.success) { setLogo(logo, json.data.id, json.data.url); }
                     else { label.textContent = before; setStatus((json && json.data && json.data.message) ? json.data.message : 'Upload failed.', true); }
                 })
-                .catch(function () { input.value = ''; label.textContent = before; setStatus('Upload failed — try again.', true); });
+                .catch(function () { input.value = ''; label.textContent = before; setStatus('Upload failed: try again.', true); });
         });
 
         // ── Save ─────────────────────────────────────────────────────────
@@ -248,7 +248,7 @@
                 })
                 .catch(function () {
                     saveBtn.disabled = false;
-                    setStatus('Network error — try again.', true);
+                    setStatus('Network error: try again.', true);
                 });
         });
     }

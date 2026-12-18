@@ -345,7 +345,7 @@
             var grid = dash.querySelector('[data-gs-pf-recent]');
             grid.innerHTML = '';
             var tiles = mosaic.querySelectorAll('.gs-pf-tile[data-kind="' + kind + '"]');
-            if (!tiles.length) { grid.innerHTML = '<p class="gs-pf-recent__none">Nothing yet — your first upload lands here.</p>'; return; }
+            if (!tiles.length) { grid.innerHTML = '<p class="gs-pf-recent__none">Nothing yet: your first upload lands here.</p>'; return; }
             Array.prototype.slice.call(tiles, 0, 8).forEach(function (t) {
                 var c = t.cloneNode(true);
                 c.hidden = false;

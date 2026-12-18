@@ -129,7 +129,7 @@ class Gend_GS_Jitsi_REST {
         if ( ! is_array( $meta ) || ( isset( $meta['provider'] ) ? $meta['provider'] : '' ) !== 'gend' ) {
             return new WP_Error(
                 'not_a_gend_video_meeting',
-                'Meeting provider is not "gend" — JWT mint is for native gend video only.',
+                'Meeting provider is not "gend": JWT mint is for native gend video only.',
                 array( 'status' => 422 )
             );
         }
@@ -140,7 +140,7 @@ class Gend_GS_Jitsi_REST {
         if ( ! class_exists( 'Gend_GS_Jitsi_JWT' ) ) {
             return new WP_Error(
                 'internal',
-                'Gend_GS_Jitsi_JWT class missing — deploy order violation (Plan 30-01 file not yet on PVC).',
+                'Gend_GS_Jitsi_JWT class missing. Deploy order violation (Plan 30-01 file not yet on PVC).',
                 array( 'status' => 500 )
             );
         }

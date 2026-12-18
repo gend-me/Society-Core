@@ -123,7 +123,7 @@
     }
 
     function showSiteStatus(siteId, host, title) {
-        openModal('Site Status — ' + (title || ('#' + siteId)),
+        openModal('Site Status: ' + (title || ('#' + siteId)),
             '<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;">Loading status…</div>');
         apiSite('GET', siteId, 'status').then(function (j) {
             if (!j || j.code) {
@@ -137,7 +137,7 @@
             var probeLine = probe.http_status
                 ? ('HTTP ' + probe.http_status + ' · ' + (probe.ms || '?') + ' ms')
                 : (probe.ms != null ? ('no response (' + probe.ms + ' ms)') : 'not probed');
-            openModal('Site Status — ' + esc(j.title || ('#' + siteId)),
+            openModal('Site Status: ' + esc(j.title || ('#' + siteId)),
                 '<dl>'
                 + '<dt>Status</dt><dd>' + up + ' &nbsp;' + esc(probeLine) + '</dd>'
                 + '<dt>Site ID</dt><dd>' + esc(String(j.site_id)) + '</dd>'
@@ -176,7 +176,7 @@
             } else if (j.deleted !== undefined) {
                 body = j.deleted
                     ? ('Staging site #' + esc(String(j.staging_id)) + ' deleted.')
-                    : 'Delete failed — staging may have already been removed.';
+                    : 'Delete failed: staging may have already been removed.';
                 if (!j.deleted) cls = 'is-err';
                 if (j.deleted) setTimeout(loadSites, 500);
             } else {
@@ -381,11 +381,11 @@
         }
         if (cmd === 'clear') { term.clear(); return; }
         if (cmd === 'status') {
-            term.write('phase 22 backend: \x1b[33mpending\x1b[0m — see https://gend.me/web-shell/davinci for the design doc.\r\n');
+            term.write('phase 22 backend: \x1b[33mpending\x1b[0m. See https://gend.me/web-shell/davinci for the design doc.\r\n');
             return;
         }
         if (cmd.indexOf('echo ') === 0) { term.write(cmd.slice(5) + '\r\n'); return; }
-        term.write('\x1b[31moffline:\x1b[0m unknown command "' + cmd + '" — try \x1b[36mhelp\x1b[0m.\r\n');
+        term.write('\x1b[31moffline:\x1b[0m unknown command "' + cmd + '": try \x1b[36mhelp\x1b[0m.\r\n');
     }
 
     function connectTerminalBackend() {
@@ -397,13 +397,13 @@
             .then(function (r) { return r.json(); })
             .then(function (j) {
                 if (j && j.status === 'pending') {
-                    setTermStatus('phase 22 — pending', 'err');
+                    setTermStatus('phase 22: pending', 'err');
                     if (term) {
                         term.write('\r\n\x1b[2m── GenD Web Shell terminal ──\x1b[0m\r\n');
                         term.write('Backend status: \x1b[33m' + (j.message || 'pending') + '\x1b[0m\r\n');
                         term.write('Isolation when ready: \x1b[36m' + (j.isolation || 'per-user-ephemeral-container') + '\x1b[0m\r\n');
                         term.write('Capabilities: \x1b[36m' + ((j.capabilities || []).join(', ') || '—') + '\x1b[0m\r\n\r\n');
-                        term.write('You can still try the prompt — type \x1b[36mhelp\x1b[0m for offline commands.\r\n\r\n');
+                        term.write('You can still try the prompt. Type \x1b[36mhelp\x1b[0m for offline commands.\r\n\r\n');
                         writePrompt();
                     }
                 } else if (j && j.ws_url && j.token) {
@@ -653,7 +653,7 @@
             };
             r.start();
             davRecog = r;
-            setDavStatus('listening — say “Leo, …”', true);
+            setDavStatus('listening: say “Leo, …”', true);
             davToggle.textContent = '⏹ Stop Listening';
         } catch (e) {
             setDavStatus('start failed: ' + e.message, false);
@@ -721,7 +721,7 @@
     var CHAT_TOOLS = [
         {
             name: 'shell_exec',
-            description: 'Run a bash command in the user\'s ephemeral container on shell.gend.me. Returns stdout, stderr, exit code. 30s wall-clock cap, 1MB output cap. Working directory persists per-session — use cd or absolute paths.',
+            description: 'Run a bash command in the user\'s ephemeral container on shell.gend.me. Returns stdout, stderr, exit code. 30s wall-clock cap, 1MB output cap. Working directory persists per-session. Use cd or absolute paths.',
             input_schema: {
                 type: 'object',
                 properties: { command: { type: 'string', description: 'The bash command line to execute.' } },
@@ -838,7 +838,7 @@
                     if (chatSetupEl) chatSetupEl.hidden = false;
                     if (chatConvEl)  chatConvEl.hidden  = true;
                     chatKeyStat.className = 'ws-chat-status is-err';
-                    chatKeyStat.textContent = 'Encryption key (GS_GCLOUD_CREDS_KEY) not set on the hub — admin needs to configure it before API keys can be stored.';
+                    chatKeyStat.textContent = 'Encryption key (GS_GCLOUD_CREDS_KEY) not set on the hub. Admin needs to configure it before API keys can be stored.';
                     return;
                 }
                 if (j.connected) {
