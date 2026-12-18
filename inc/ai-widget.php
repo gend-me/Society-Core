@@ -55,12 +55,14 @@ class Gend_Society_AI_Widget {
         return apply_filters( 'gend_society_ai_widget_js_file', 'widget-app-v1.9.82.js' );
     }
 
-    /** Only members who connected their gend.me account can use AI. */
+    /**
+     * Only people with backend (wp-admin) access to this site who connected their gend.me account can use AI.
+     * 2026-12-18 (owner: on other sites the chat shows only to users with backend wp-admin access to that site, and lets
+     * them edit only what their backend access allows): edit_posts is the line, on every page. What each person may then
+     * change is checked again where it runs (the hub's group checks, this site's chat-tools.php per-tool capabilities).
+     */
     protected static function eligible() {
-        if ( ! is_user_logged_in() ) {
-            return false;
-        }
-        if ( is_admin() && ! current_user_can( 'edit_posts' ) ) {
+        if ( ! is_user_logged_in() || ! current_user_can( 'edit_posts' ) ) {
             return false;
         }
         return self::on_hub_login() || ( class_exists( 'Gend_CP_OAuth_Client' )
@@ -74,7 +76,9 @@ class Gend_Society_AI_Widget {
      * and stays on the forwarder.
      */
     protected static function on_hub_login() {
-        if ( ! is_multisite() || is_main_site() || ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
+        // Backend access to this site (2026-12-18; it was manage_options): editors and authors get the chat too, limited
+        // by their own capabilities wherever an edit runs.
+        if ( ! is_multisite() || is_main_site() || ! is_user_logged_in() || ! current_user_can( 'edit_posts' ) ) {
             return false;
         }
         if ( wp_parse_url( home_url(), PHP_URL_HOST ) !== wp_parse_url( network_home_url(), PHP_URL_HOST ) ) {
@@ -102,7 +106,8 @@ class Gend_Society_AI_Widget {
             return $found;
         }
         $found = 0;
-        if ( is_admin() || isset( $_GET['gend_embed'] ) || ! self::on_hub_login() ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        // The setup chat that opens by itself is for the site's admins only.
+        if ( is_admin() || isset( $_GET['gend_embed'] ) || ! self::on_hub_login() || ! current_user_can( 'manage_options' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
             return $found;
         }
         $group_id = self::linked_group();
@@ -129,6 +134,8 @@ class Gend_Society_AI_Widget {
      * membership, as aipa_uc_app_access on the hub), or 0. The chat then works on this web app for the page view instead
      * of the last one picked on another gend.me site. It only sets the default: the hub's REST routes still check every
      * group_id they are sent.
+     * 2026-12-18: members of its group with backend access here (an editor, say) get it too, in wp-admin as well; the hub
+     * gives them member access (aipa_uc_app_access), so this site's per-tool capability checks decide what they can do.
      */
     protected static function here_group() {
         static $found = null;
@@ -136,12 +143,13 @@ class Gend_Society_AI_Widget {
             return $found;
         }
         $found = 0;
-        if ( is_admin() || isset( $_GET['gend_embed'] ) || ! self::on_hub_login() ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        if ( isset( $_GET['gend_embed'] ) || ! self::on_hub_login() ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
             return $found;
         }
         $group_id = self::linked_group();
         $uid      = get_current_user_id();
-        if ( is_super_admin( $uid ) || ( function_exists( 'groups_is_user_admin' ) && groups_is_user_admin( $uid, $group_id ) ) ) {
+        if ( is_super_admin( $uid ) || ( function_exists( 'groups_is_user_admin' ) && groups_is_user_admin( $uid, $group_id ) )
+            || ( function_exists( 'groups_is_user_member' ) && groups_is_user_member( $uid, $group_id ) ) ) {
             $found = $group_id;
         } elseif ( function_exists( 'wu_get_membership' ) ) {
             $mid = (int) groups_get_groupmeta( $group_id, 'gdc_membership_id', true );
@@ -286,7 +294,9 @@ class Gend_Society_AI_Widget {
         }
         $done = true;
         echo "\n<!-- GS AI WIDGET START -->\n";
-        if ( self::here_group() ) {
+        // On gend.me's own domain the chat always works on this site: its web app, or none (0) when this person isn't in
+        // its group. Never the web app picked on another gend.me site (2026-12-18).
+        if ( self::on_hub_login() ) {
             echo '<script>window.GEND_UC_HERE=' . (int) self::here_group() . ';</script>';
         }
         echo '<aipa-widget></aipa-widget>';
