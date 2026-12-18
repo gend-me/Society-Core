@@ -341,6 +341,7 @@ function gend_society_studio_sections() {
 						array( 'id' => 'fonts', 'label' => __( 'Font Types', 'gend-society' ), 'kind' => 'panel', 'panel' => 'fonts' ),
 						array( 'id' => 'voice', 'label' => __( 'Voice & Tone', 'gend-society' ), 'kind' => 'panel', 'panel' => 'brand-voice' ),
 						array( 'id' => 'app-styling', 'label' => __( 'App Styling', 'gend-society' ), 'kind' => 'panel', 'panel' => 'brand-style' ),
+						array( 'id' => 'art-notes', 'label' => __( 'Art Direction Notes', 'gend-society' ), 'kind' => 'panel', 'panel' => 'brand-notes' ),
 						array( 'id' => 'cast', 'label' => __( 'Cast Members', 'gend-society' ), 'kind' => 'panel', 'panel' => 'brand-cast' ),
 					),
 				),

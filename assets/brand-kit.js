@@ -393,6 +393,38 @@
 		} );
 	};
 
+	/* ── Art Direction Notes ───────────────────────────────────────────── */
+	// 2026-12-18 (owner): one set of notes per web app. The group's Marketing › Style Guide edits the same copy, and
+	// every AI that changes this site gets them (chat on the site, the gend.me site chat, image briefs, the desktop app).
+	window.gsStudioPanels[ 'brand-notes' ] = function ( hit, kit ) {
+		return wait( hit, kit, function ( r ) {
+			var h = kit.h;
+			var t = tools( kit );
+			var n = clone( r.kit.notes || { text: '' } );
+			var stamp = h( 'small', { class: 'gs-bk-hint' } );
+			var paintStamp = function ( notes ) {
+				stamp.textContent = notes && notes.updated ? sprintf( __( 'Last saved %s.', 'gend-society' ), new Date( notes.updated * 1000 ).toLocaleString() ) : '';
+			};
+			paintStamp( n );
+			var bar = t.saveBar( 'notes', function () {
+				return { text: n.text };
+			}, function ( saved ) {
+				paintStamp( saved.notes );
+			} );
+			var box = t.text( n.text, function ( x ) {
+				n.text = x;
+			}, __( 'Dark base, one accent colour for the main action only. Real product screens, never stock photos. One motion moment per page…', 'gend-society' ), 16 );
+			box.style.minHeight = '24em';
+			box.setAttribute( 'maxlength', '6000' );
+			var form = t.form( [
+				t.group( __( 'Art Direction Notes', 'gend-society' ), __( 'How every change to this site should look and feel: the art direction, what to show and what never to show, layout and motion rules, anything you would tell a designer. Every AI that edits this site reads these notes, whichever one runs it.', 'gend-society' ), h( 'div', { class: 'gs-st-stack' },
+					t.field( __( 'Notes', 'gend-society' ), __( 'Plain text, up to 6,000 characters. Short lines and lists work best.', 'gend-society' ), box ),
+					stamp ) ),
+			], bar );
+			return kit.panelLayout( hit, __( 'The notes every AI follows when it changes this site. The same notes show in your group’s Marketing › Style Guide.', 'gend-society' ), form );
+		} );
+	};
+
 	/* ── Cast Members ──────────────────────────────────────────────────── */
 	window.gsStudioPanels[ 'brand-cast' ] = function ( hit, kit ) {
 		return wait( hit, kit, function ( r ) {
