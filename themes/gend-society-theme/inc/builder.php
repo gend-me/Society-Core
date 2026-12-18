@@ -637,7 +637,7 @@ function gend_builder_live_preview( $markup, $label ) {
 				return '<div class="gsb-live-preview" aria-hidden="true">' . gend_builder_inert( $ep_html ) . '</div>';
 			}
 			$ep_label = ucwords( str_replace( '-', ' ', $ep_match[1] ) );
-			return '<div class="gsb-live-preview" aria-hidden="true">' . $make_chip( 'WooCommerce My Account', $ep_label . ' — renders on the frontend' ) . '</div>';
+			return '<div class="gsb-live-preview" aria-hidden="true">' . $make_chip( 'WooCommerce My Account', $ep_label . ': renders on the frontend' ) . '</div>';
 		}
 		// Bare [woocommerce_my_account] (no endpoint=): show the compact Account Menu pills
 		// so menu styling is visible/editable, without dumping 230KB of endpoint content.
@@ -715,7 +715,7 @@ function gend_builder_live_preview( $markup, $label ) {
 	// Only a truly huge app still shows as a chip.
 	if ( strlen( $html ) > 1200000 ) {
 		$chip_title = $label ? $label : 'Live Widget';
-		return '<div class="gsb-live-preview" aria-hidden="true">' . $make_chip( $chip_title, 'Interactive widget — renders on the frontend' ) . '</div>';
+		return '<div class="gsb-live-preview" aria-hidden="true">' . $make_chip( $chip_title, 'Interactive widget: renders on the frontend' ) . '</div>';
 	}
 	if ( '' === trim( wp_strip_all_tags( $html, true ) ) && ! preg_match( '/<(img|iframe|video|svg|canvas|input|button)\b/i', $html ) ) {
 		$html = '<div class="gsb-block-ph">' . esc_html( $label ) . '</div>';

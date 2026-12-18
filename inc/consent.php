@@ -185,7 +185,7 @@ if ( ! function_exists( 'gend_society_data_sharing_items' ) ) {
 			),
 			'compute_meter' => array(
 				'label'       => __( 'Report this site\'s compute time to gend.me', 'gend-society' ),
-				'description' => __( 'Once an hour the site sends how many CPU seconds its PHP used in the past hour — a number, nothing about visitors or content. Because this server is yours, gend.me records it as compute you did not have to buy and shows the saving in your dashboard.', 'gend-society' ),
+				'description' => __( 'Once an hour the site sends how many CPU seconds its PHP used in the past hour: a number, nothing about visitors or content. Because this server is yours, gend.me records it as compute you did not have to buy and shows the saving in your dashboard.', 'gend-society' ),
 			),
 		);
 	}

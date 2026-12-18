@@ -658,7 +658,7 @@
 
 	// The code editor: say why server-rendered sections show no HTML, and convert them.
 	var TOKENS_HELP = '{{group.name}} {{group.excerpt}} {{group.description}} {{group.url}} {{group.admin_url}} {{group.avatar}} {{group.initial}} {{group.status_label}} {{group.status_color}} {{group.members}} {{group.last_active}} {{app.name}} {{app.url}} {{app.connect_url}} {{pm.name}} {{pm.url}} {{pm.avatar}} {{proposal.title}} {{proposal.url}} {{member.name}} {{member.username}} {{member.url}} {{member.avatar}} {{member.cover}} {{member.type}} {{member.bio_html}} {{site.name}} {{site.url}} {{user.name}}';
-	var FLAGS_HELP = '{{#if pm.id}} … {{else}} … {{/if}}   {{#unless app.connected}} … {{/unless}}   — can.manage, app.connected, pm.can_chat, invest.active, group.is_current, member.is_me, user.logged_in';
+	var FLAGS_HELP = '{{#if pm.id}} … {{else}} … {{/if}}   {{#unless app.connected}} … {{/unless}}. Can.manage, app.connected, pm.can_chat, invest.active, group.is_current, member.is_me, user.logged_in';
 	function ensureCodeBanner() {
 		var box = document.querySelector( '.editor-text-editor' );
 		var banner = document.querySelector( '.gs-lh-banner' );

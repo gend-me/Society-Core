@@ -1264,7 +1264,7 @@ if ( ! function_exists( 'gend_society_render_hosting_domains_panel' ) ) {
         <div class="gs-hosting__card" style="margin-top: 16px;">
             <h5 class="gs-hosting__card-title" style="margin-bottom: 12px;"><?php esc_html_e( 'Registered domains', 'gend-society' ); ?></h5>
             <?php if ( empty( $gs_domains ) ) : ?>
-                <p style="color: var(--gs-muted, #94a3b8); font-style: italic; margin: 0;"><?php esc_html_e( 'No custom domains registered yet — this install is reachable via its hub-issued URL.', 'gend-society' ); ?></p>
+                <p style="color: var(--gs-muted, #94a3b8); font-style: italic; margin: 0;"><?php esc_html_e( 'No custom domains registered yet. This install is reachable via its hub-issued URL.', 'gend-society' ); ?></p>
             <?php else : ?>
                 <div class="gs-dom-list" data-gs-domain-list="1">
                         <?php foreach ( $gs_domains as $gs_d ) :
@@ -1994,7 +1994,7 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                     <div class="gs-hosting__card-header">
                         <div>
                             <h5 class="gs-hosting__card-title"><?php esc_html_e( 'Reset to Fresh Template', 'gend-society' ); ?></h5>
-                            <p class="gs-hosting__card-desc"><?php esc_html_e( 'Destructive — wipes posts, pages, and media, then re-seeds the template content. Backup runs first.', 'gend-society' ); ?></p>
+                            <p class="gs-hosting__card-desc"><?php esc_html_e( 'Destructive: wipes posts, pages, and media, then re-seeds the template content. Backup runs first.', 'gend-society' ); ?></p>
                         </div>
                         <button type="button" class="gs-hosting__btn is-danger" data-gs-hosting="template-reset"><?php esc_html_e( 'Reset web app', 'gend-society' ); ?></button>
                     </div>
@@ -2110,7 +2110,7 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                     <div class="gs-hosting__card-header">
                         <div>
                             <h5 class="gs-hosting__card-title"><?php esc_html_e( 'Reset to Fresh Template', 'gend-society' ); ?></h5>
-                            <p class="gs-hosting__card-desc"><?php esc_html_e( 'Destructive — wipes posts, pages, and media, then re-seeds the template content. Backup runs first.', 'gend-society' ); ?></p>
+                            <p class="gs-hosting__card-desc"><?php esc_html_e( 'Destructive: wipes posts, pages, and media, then re-seeds the template content. Backup runs first.', 'gend-society' ); ?></p>
                         </div>
                         <button type="button" class="gs-hosting__btn is-danger" data-gs-hosting="template-reset"><?php esc_html_e( 'Reset web app', 'gend-society' ); ?></button>
                     </div>
@@ -2283,7 +2283,7 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                         <?php $gs_cg_server_info_url = function_exists( 'gend_society_hosting_info_urls' ) ? (string) ( gend_society_hosting_info_urls()['server'] ?? '' ) : ''; ?>
                         <div class="gs-mx-srvhead" style="margin-bottom: 14px;">
                             <h4 style="color:#fff; font-size:1.05rem; margin:0;"><?php esc_html_e( 'Servers', 'gend-society' ); ?></h4>
-                            <p style="color: var(--gs-muted, #94a3b8); font-size:0.85rem; margin:4px 0 0;"><?php esc_html_e( 'Dedicated server resources for your app — pick a plan and attach it to this membership.', 'gend-society' ); ?></p>
+                            <p style="color: var(--gs-muted, #94a3b8); font-size:0.85rem; margin:4px 0 0;"><?php esc_html_e( 'Dedicated server resources for your app. Pick a plan and attach it to this membership.', 'gend-society' ); ?></p>
                             <?php $gs_cg_server_info_url = function_exists( 'gend_society_hosting_info_urls' ) ? (string) ( gend_society_hosting_info_urls()['server'] ?? '' ) : ''; ?>
                             <?php if ( '' !== $gs_cg_server_info_url ) : ?>
                             <p style="font-size:0.8rem; margin:6px 0 0;"><a href="<?php echo esc_url( $gs_cg_server_info_url ); ?>" target="_blank" rel="noopener" style="color: var(--gs-muted, #94a3b8); text-decoration: underline;"><?php esc_html_e( 'About Managed Server Hosting', 'gend-society' ); ?></a></p>
@@ -2944,7 +2944,7 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
             <section class="gs-hosting__panel" data-panel="servers" role="tabpanel">
                 <div style="margin-bottom: 14px;">
                     <h4 class="gs-hosting__section-title"><?php esc_html_e( 'Servers', 'gend-society' ); ?></h4>
-                    <p class="gs-hosting__section-sub" style="margin: 0;"><?php esc_html_e( 'Dedicated server resources for your app — pick a plan and attach it to this membership.', 'gend-society' ); ?></p>
+                    <p class="gs-hosting__section-sub" style="margin: 0;"><?php esc_html_e( 'Dedicated server resources for your app. Pick a plan and attach it to this membership.', 'gend-society' ); ?></p>
                     <?php $gs_machines = function_exists( 'gend_society_hosting_machines' ) ? gend_society_hosting_machines() : array(); ?>
                     <?php if ( $gs_machines ) : ?>
                     <ul class="gs-hosting__machines" style="margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px;">
@@ -3526,7 +3526,7 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                     navigator.clipboard.writeText(txt).then(function(){
                         feedback('logs', 'Copied. Paste into the Brain.', 'success');
                     }).catch(function(){
-                        feedback('logs', 'Copy failed — select manually.', 'error');
+                        feedback('logs', 'Copy failed: select manually.', 'error');
                     });
                 } else {
                     feedback('logs', 'Clipboard unavailable in this browser.', 'error');
@@ -3865,7 +3865,7 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                 }
                 if ($meta) $meta.textContent = elapsed + ' ms · ' + rows.length + ' row' + (rows.length === 1 ? '' : 's');
             } else if (data.kind === 'modify') {
-                $results.innerHTML = '<div class="is-ok">Query OK — ' + (data.affected != null ? data.affected : 0) + ' row(s) affected.</div>';
+                $results.innerHTML = '<div class="is-ok">Query OK: ' + (data.affected != null ? data.affected : 0) + ' row(s) affected.</div>';
                 if ($meta) $meta.textContent = elapsed + ' ms · ' + (data.affected != null ? data.affected : 0) + ' affected';
             } else {
                 $results.innerHTML = '<div class="is-ok">Query executed.</div>';
@@ -3919,7 +3919,7 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                 : '';
             var system = 'You are a read-only SQL assistant for a WordPress / MariaDB database. '
                 + 'Generate ONE MySQL/MariaDB SELECT (or SHOW/EXPLAIN) statement that answers the user\'s question. '
-                + 'Return ONLY the SQL — no markdown fences, no commentary, no leading "SQL:" prefix. '
+                + 'Return ONLY the SQL: no markdown fences, no commentary, no leading "SQL:" prefix. '
                 + 'Prefer simple, readable queries. Always include LIMIT 100 unless the user asked for a total/count.'
                 + schemaHint;
 
@@ -3941,7 +3941,7 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                     var fb = $ask.dataset.recipeSql || '';
                     if (fb) {
                         if ($sql) $sql.value = fb;
-                        if ($askMeta) $askMeta.textContent = 'LEO unavailable — running the template instead.';
+                        if ($askMeta) $askMeta.textContent = 'LEO unavailable: running the template instead.';
                         runSqlForAsk(fb, question);
                     } else {
                         $results.innerHTML = '<div class="is-err">LEO could not turn that into a query. Try rewording, pick a quick-pick chip, or open the SQL editor below to write it yourself.</div>';
@@ -3951,13 +3951,13 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
                     return;
                 }
                 if ($sql) $sql.value = generated;
-                if ($askMeta) $askMeta.textContent = 'LEO wrote a query — running it…';
+                if ($askMeta) $askMeta.textContent = 'LEO wrote a query: running it…';
                 runSqlForAsk(generated, question);
             }).catch(function(){
                 var fb = $ask.dataset.recipeSql || '';
                 if (fb) {
                     if ($sql) $sql.value = fb;
-                    if ($askMeta) $askMeta.textContent = 'Network error — running the template instead.';
+                    if ($askMeta) $askMeta.textContent = 'Network error: running the template instead.';
                     runSqlForAsk(fb, question);
                 } else {
                     $results.innerHTML = '<div class="is-err">Network error reaching LEO. Try a quick-pick or open the SQL editor.</div>';
@@ -4174,7 +4174,7 @@ function gend_society_hosting_collect_container_resources( $media_data, $tables_
         'slug'       => 'media',
         'label'      => __( 'Media Storage', 'gend-society' ),
         'icon'       => 'dashicons-format-image',
-        'hint'       => __( 'Uploads PVC — images, video, attachments', 'gend-society' ),
+        'hint'       => __( 'Uploads PVC: images, video, attachments', 'gend-society' ),
         'used'       => $media_used,
         'cap'        => $media_cap,
         'used_label' => size_format( $media_used, 2 ),
@@ -5449,7 +5449,7 @@ function gend_society_hosting_gas_history_rows( $limit = 100 ) {
         $base    = isset( $catalog[ $task_id ]['description'] ) ? $catalog[ $task_id ]['description'] : $task_id;
         $out[]   = array(
             'direction'    => 'earned',
-            'label'        => $base . ( $row['station_id'] !== '' ? ' — ' . (string) $row['station_id'] : '' ),
+            'label'        => $base . ( $row['station_id'] !== '' ? ': ' . (string) $row['station_id'] : '' ),
             'amount_label' => number_format( (float) $row['amount'], 6 ) . ' GAS',
             'status'       => (string) $row['status'],
             'created_at'   => (string) $row['created_at'],

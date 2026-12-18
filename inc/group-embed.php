@@ -46,7 +46,7 @@ function gend_society_group_embed_tabs() {
 			'label' => __( 'Compute Gas', 'gend-society' ),
 			'icon'  => 'dashicons-superhero',
 			'cap'   => 'manage_options',
-			'intro' => __( 'How compute is metered across the network — and your usage this period.', 'gend-society' ),
+			'intro' => __( 'How compute is metered across the network, and your usage this period.', 'gend-society' ),
 		),
 		'organization' => array(
 			'label' => __( 'Organization', 'gend-society' ),
@@ -420,7 +420,7 @@ function gend_society_group_embed_render_compute_gas() {
 				<?php
 				printf(
 					/* translators: 1: bold "Blockchain Compute network", 2: bold "Gas Station Nodes" */
-					esc_html__( "Networked businesses on GenD don't pay flat monthly server or compute fees. Your storage container integrates with our %1\$s, which uses the unused compute power of the servers and devices running our %2\$s across the network. That same network powers every payment, workflow, and smart contract — so what your app uses, the network earns. You only pay for the compute you actually consume.", 'gend-society' ),
+					esc_html__( "Networked businesses on GenD don't pay flat monthly server or compute fees. Your storage container integrates with our %1\$s, which uses the unused compute power of the servers and devices running our %2\$s across the network. That same network powers every payment, workflow, and smart contract, so what your app uses, the network earns. You only pay for the compute you actually consume.", 'gend-society' ),
 					'<strong>' . esc_html__( 'Blockchain Compute network', 'gend-society' ) . '</strong>',
 					'<strong>' . esc_html__( 'Gas Station Nodes', 'gend-society' ) . '</strong>'
 				);
@@ -430,7 +430,7 @@ function gend_society_group_embed_render_compute_gas() {
 				<div class="gs-cgx-pillar">
 					<span class="dashicons dashicons-money-alt"></span>
 					<div class="gs-cgx-pillar-label"><?php esc_html_e( 'Payments', 'gend-society' ); ?></div>
-					<div class="gs-cgx-pillar-desc"><?php esc_html_e( 'Every checkout settles on the network — no merchant processor fees.', 'gend-society' ); ?></div>
+					<div class="gs-cgx-pillar-desc"><?php esc_html_e( 'Every checkout settles on the network: no merchant processor fees.', 'gend-society' ); ?></div>
 				</div>
 				<div class="gs-cgx-pillar">
 					<span class="dashicons dashicons-performance"></span>
@@ -440,7 +440,7 @@ function gend_society_group_embed_render_compute_gas() {
 				<div class="gs-cgx-pillar">
 					<span class="dashicons dashicons-shield"></span>
 					<div class="gs-cgx-pillar-label"><?php esc_html_e( 'Smart Contracts', 'gend-society' ); ?></div>
-					<div class="gs-cgx-pillar-desc"><?php esc_html_e( 'Tasks, escrows, and payouts execute on-chain — settlement is the receipt.', 'gend-society' ); ?></div>
+					<div class="gs-cgx-pillar-desc"><?php esc_html_e( 'Tasks, escrows, and payouts execute on-chain. Settlement is the receipt.', 'gend-society' ); ?></div>
 				</div>
 			</div>
 		</div>

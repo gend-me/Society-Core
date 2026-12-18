@@ -332,7 +332,7 @@
 					cardEl.classList.remove( 'gs-collab-fly-right', 'gs-collab-fly-left' );
 					cardEl.style.transform = '';
 				}
-				setStatus( 'Swipe failed — please try again.', true );
+				setStatus( 'Swipe failed: please try again.', true );
 			}
 		} );
 	}

@@ -169,7 +169,7 @@
 			case 'proposal_received':
 				var weFund = ( parseInt( p.payer_group, 10 ) === groupId );
 				return '<span class="gs-collab-mstate">They proposed a collaboration · ' + parseInt( p.credits || 0, 10 ) + ' DGEN escrow' + ( weFund ? ' (you fund)' : ' (they fund)' ) + '</span>' +
-					'<button type="button" class="gs-collab-mbtn gs-collab-mbtn-go" data-act="accept">Accept' + ( weFund && p.credits > 0 ? ' — escrow ' + parseInt( p.credits, 10 ) + ' DGEN' : '' ) + '</button>' +
+					'<button type="button" class="gs-collab-mbtn gs-collab-mbtn-go" data-act="accept">Accept' + ( weFund && p.credits > 0 ? ': escrow ' + parseInt( p.credits, 10 ) + ' DGEN' : '' ) + '</button>' +
 					'<button type="button" class="gs-collab-mbtn gs-collab-mbtn-warn" data-act="decline">Decline</button>';
 			case 'contracted':
 				return '<span class="gs-collab-mstate gs-collab-mstate-live">● Active collaboration</span>' +

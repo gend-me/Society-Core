@@ -144,10 +144,10 @@ if ( ! function_exists( 'gend_society_welcome_render_page' ) ) {
 			<div class="gend-society-card gend-society-steps-card">
 				<h2><?php esc_html_e( 'How it works', 'gend-society' ); ?></h2>
 				<ol class="gend-society-steps">
-					<li><strong><?php esc_html_e( 'Connect', 'gend-society' ); ?></strong> &mdash; <?php esc_html_e( 'Connect this site to a gend.me business group.', 'gend-society' ); ?></li>
-					<li><strong><?php esc_html_e( 'Choose a plan', 'gend-society' ); ?></strong> &mdash; <?php esc_html_e( 'Choose a dashboard plan.', 'gend-society' ); ?></li>
-					<li><strong><?php esc_html_e( 'Add a container', 'gend-society' ); ?></strong> &mdash; <?php esc_html_e( 'Add a gend.me container (storage + hosting).', 'gend-society' ); ?></li>
-					<li><strong><?php esc_html_e( 'Migrate', 'gend-society' ); ?></strong> &mdash; <?php esc_html_e( 'Only after you have paid for a container and press Start. Nothing ever moves on install or connect.', 'gend-society' ); ?></li>
+					<li><strong><?php esc_html_e( 'Connect', 'gend-society' ); ?></strong>: <?php esc_html_e( 'Connect this site to a gend.me business group.', 'gend-society' ); ?></li>
+					<li><strong><?php esc_html_e( 'Choose a plan', 'gend-society' ); ?></strong>: <?php esc_html_e( 'Choose a dashboard plan.', 'gend-society' ); ?></li>
+					<li><strong><?php esc_html_e( 'Add a container', 'gend-society' ); ?></strong>: <?php esc_html_e( 'Add a gend.me container (storage + hosting).', 'gend-society' ); ?></li>
+					<li><strong><?php esc_html_e( 'Migrate', 'gend-society' ); ?></strong>: <?php esc_html_e( 'Only after you have paid for a container and press Start. Nothing ever moves on install or connect.', 'gend-society' ); ?></li>
 				</ol>
 			</div>
 
@@ -230,7 +230,7 @@ if ( ! function_exists( 'gend_society_welcome_render_notice' ) ) {
 		?>
 		<div class="notice notice-info is-dismissible gend-society-welcome-notice" data-nonce="<?php echo esc_attr( wp_create_nonce( 'gend_society_dismiss_welcome' ) ); ?>">
 			<p>
-				<?php esc_html_e( "GenD Society is installed. Nothing has been sent anywhere yet — connect to gend.me when you're ready.", 'gend-society' ); ?>
+				<?php esc_html_e( "GenD Society is installed. Nothing has been sent anywhere yet. Connect to gend.me when you're ready.", 'gend-society' ); ?>
 				<a href="<?php echo esc_url( gend_society_welcome_page_url() ); ?>"><?php esc_html_e( 'Open GenD', 'gend-society' ); ?></a>
 				&middot;
 				<a href="<?php echo esc_url( $dismiss_url ); ?>"><?php esc_html_e( 'Dismiss', 'gend-society' ); ?></a>

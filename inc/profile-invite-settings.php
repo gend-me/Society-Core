@@ -40,7 +40,7 @@ function gend_society_invite_settings_render_inline() {
     $redirect_uri = rest_url( 'gs/v1/invite/oauth/callback' );
     ?>
         <p style="max-width:760px;color:#94a3b8;line-height:1.6;">
-            <?php esc_html_e( 'These credentials power the "Connect Google" and "Connect Outlook" buttons on each member\'s Connections → Invite tab. Apple has no Contacts OAuth — Apple users upload a vCard (.vcf) instead.', 'gend-society' ); ?>
+            <?php esc_html_e( 'These credentials power the "Connect Google" and "Connect Outlook" buttons on each member\'s Connections → Invite tab. Apple has no Contacts OAuth: Apple users upload a vCard (.vcf) instead.', 'gend-society' ); ?>
         </p>
 
         <div class="notice notice-info inline" style="padding:12px 16px;">
@@ -99,14 +99,14 @@ function gend_society_invite_settings_render_inline() {
                     <th scope="row"><label for="gs-ms-cs"><?php esc_html_e( 'Client Secret value', 'gend-society' ); ?></label></th>
                     <td>
                         <input id="gs-ms-cs" type="password" class="regular-text" name="gs_invite_oauth_credentials[microsoft][client_secret]" value="<?php echo esc_attr( $microsoft['client_secret'] ); ?>">
-                        <p class="description"><?php esc_html_e( 'Use the secret VALUE shown immediately after creation in Azure — not the secret ID.', 'gend-society' ); ?></p>
+                        <p class="description"><?php esc_html_e( 'Use the secret VALUE shown immediately after creation in Azure, not the secret ID.', 'gend-society' ); ?></p>
                     </td>
                 </tr>
             </table>
 
             <h2><?php esc_html_e( 'Apple', 'gend-society' ); ?></h2>
             <p style="max-width:760px;color:#94a3b8;line-height:1.6;">
-                <?php esc_html_e( 'Apple does not provide a Contacts API — "Sign in with Apple" only returns the signed-in user\'s email and name. The Apple Contacts integration on the Invite tab is therefore a vCard (.vcf) upload, parsed in the browser. Apple Contacts.app exports your address book as a single .vcf file via File → Export → Export vCard. No configuration is required here.', 'gend-society' ); ?>
+                <?php esc_html_e( 'Apple does not provide a Contacts API: "Sign in with Apple" only returns the signed-in user\'s email and name. The Apple Contacts integration on the Invite tab is therefore a vCard (.vcf) upload, parsed in the browser. Apple Contacts.app exports your address book as a single .vcf file via File → Export → Export vCard. No configuration is required here.', 'gend-society' ); ?>
             </p>
 
             <?php submit_button( __( 'Save Settings', 'gend-society' ) ); ?>

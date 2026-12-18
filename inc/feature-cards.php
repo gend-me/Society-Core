@@ -713,7 +713,7 @@ function gend_society_feature_cards_ajax_script() {
                     $btn.prop('disabled', false).text(origText);
                     if (response.success && response.data && response.data.results) {
                         var lines = response.data.results.map(function(r) {
-                            return (r.success ? '✓ ' : '✗ ') + r.name + ' — ' + r.message;
+                            return (r.success ? '✓ ' : '✗ ') + r.name + ': ' + r.message;
                         });
                         alert(lines.join('\n'));
                         location.reload();

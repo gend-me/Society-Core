@@ -164,7 +164,7 @@ if ( ! function_exists( 'gend_society_gcloud_rest_callback' ) ) {
         if ( $code === '' ) return new WP_Error( 'no_code', 'Missing authorization code.', array( 'status' => 400 ) );
         $expected = get_transient( 'gend_society_gcloud_state_' . $uid );
         if ( ! $expected || ! hash_equals( (string) $expected, $state ) ) {
-            return new WP_Error( 'bad_state', 'State mismatch — restart the flow.', array( 'status' => 400 ) );
+            return new WP_Error( 'bad_state', 'State mismatch: restart the flow.', array( 'status' => 400 ) );
         }
         delete_transient( 'gend_society_gcloud_state_' . $uid );
 

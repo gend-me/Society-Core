@@ -101,7 +101,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
 				? trailingslashit( bp_get_group_permalink( groups_get_current_group() ) ) . 'payments/'
 				: '';
 			echo '<div class="gs-collab-moved-notice" style="margin-bottom:16px; padding:12px 16px; border-radius:8px; background:rgba(78,170,255,0.12); border:1px solid rgba(78,170,255,0.35); color:#fff; font-size:0.88rem;">'
-				. esc_html__( 'GenD Match has moved — find it via the "Get Matched With Business Partners" button at the top of this group\'s Payments page.', 'gend-society' )
+				. esc_html__( 'GenD Match has moved. Find it via the "Get Matched With Business Partners" button at the top of this group\'s Payments page.', 'gend-society' )
 				. ( $gs_collab_payments_url ? ' <a href="' . esc_url( $gs_collab_payments_url ) . '" style="color:#9fd0ff;">' . esc_html__( 'Open Payments', 'gend-society' ) . '</a>' : '' )
 				. '</div>';
 
@@ -227,7 +227,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
 
 						<div class="gs-collab-empty" hidden>
 							<p style="color:#fff; text-align:center; margin:6px 0 8px; font-weight:600;"><?php echo esc_html__( 'No businesses to review yet.', 'gend-society' ); ?></p>
-							<p style="color:#cbd5f5; text-align:center; margin:0; font-size:0.88rem; line-height:1.5;"><?php echo esc_html__( 'A business appears here once it sets its collaboration tags and opens to collaboration (the switch above). As more businesses join, they’ll show up in your deck — check back soon.', 'gend-society' ); ?></p>
+							<p style="color:#cbd5f5; text-align:center; margin:0; font-size:0.88rem; line-height:1.5;"><?php echo esc_html__( 'A business appears here once it sets its collaboration tags and opens to collaboration (the switch above). As more businesses join, they’ll show up in your deck. Check back soon.', 'gend-society' ); ?></p>
 						</div>
 
 						<div class="gs-collab-controls" style="display:flex; justify-content:center; gap:18px; margin-top:16px;">

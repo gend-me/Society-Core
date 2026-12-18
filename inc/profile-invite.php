@@ -95,7 +95,7 @@ function gend_society_invite_default_template() {
         'subject' => __( '{sender_name} invited you to join gend.me', 'gend-society' ),
         'body'    => __(
             '<p>Hi {name},</p>'
-            . '<p><strong>{sender_name}</strong> thinks you\'d be a great addition to <a href="https://gend.me">gend.me</a> &mdash; a community for digital business builders, web app creators, and remote teams.</p>'
+            . '<p><strong>{sender_name}</strong> thinks you\'d be a great addition to <a href="https://gend.me">gend.me</a>: a community for digital business builders, web app creators, and remote teams.</p>'
             . '<p><a href="{invite_link}" style="display:inline-block;background:#b608c9;color:#fff;padding:12px 22px;border-radius:8px;font-weight:700;text-decoration:none;">Join through their invite</a></p>'
             . '<p>Or paste this link into your browser:<br><a href="{invite_link}">{invite_link}</a></p>'
             . '<p>See you there!<br>&mdash; The gend.me team</p>',
@@ -466,10 +466,10 @@ function gend_society_invite_render_panel( $share = array(), $opts = array() ) {
         <div class="gs-invite-hero">
             <?php if ( $is_share ) : ?>
                 <h2><?php echo $share_title !== '' ? esc_html( sprintf( __( 'Share: %s', 'gend-society' ), $share_title ) ) : esc_html__( 'Share This Post', 'gend-society' ); ?></h2>
-                <p><?php esc_html_e( 'Send this post to anyone — by email or from your connected social accounts. The link carries your tracking automatically, so anyone who joins gend.me through it is attributed to you.', 'gend-society' ); ?></p>
+                <p><?php esc_html_e( 'Send this post to anyone: by email or from your connected social accounts. The link carries your tracking automatically, so anyone who joins gend.me through it is attributed to you.', 'gend-society' ); ?></p>
             <?php else : ?>
                 <h2><?php esc_html_e( 'Grow Your Network', 'gend-society' ); ?></h2>
-                <p><?php esc_html_e( 'Invite people who aren\'t on gend.me yet. Every link carries your affiliate tracking automatically — when invitees join and purchase, the commission flows back to you.', 'gend-society' ); ?></p>
+                <p><?php esc_html_e( 'Invite people who aren\'t on gend.me yet. Every link carries your affiliate tracking automatically: when invitees join and purchase, the commission flows back to you.', 'gend-society' ); ?></p>
             <?php endif; ?>
             <div class="gs-invite-link-pill">
                 <span class="gs-invite-link-label"><?php echo $is_share ? esc_html__( 'Share link', 'gend-society' ) : esc_html__( 'Your invite link', 'gend-society' ); ?></span>
@@ -496,13 +496,13 @@ function gend_society_invite_render_panel( $share = array(), $opts = array() ) {
                     <span class="gs-invite-step__n">1</span>
                     <div>
                         <h3><?php esc_html_e( 'Who are you inviting?', 'gend-society' ); ?></h3>
-                        <p><?php esc_html_e( 'Type or paste one email or a whole list — commas, spaces or new lines all work.', 'gend-society' ); ?></p>
+                        <p><?php esc_html_e( 'Type or paste one email or a whole list: commas, spaces or new lines all work.', 'gend-society' ); ?></p>
                     </div>
                 </header>
 
                 <div class="gs-invite-entry">
                     <input type="text" data-gs-email inputmode="email" autocomplete="off" spellcheck="false"
-                           placeholder="<?php esc_attr_e( 'name@example.com — or paste a whole list', 'gend-society' ); ?>" aria-label="<?php esc_attr_e( 'Email addresses', 'gend-society' ); ?>" />
+                           placeholder="<?php esc_attr_e( 'name@example.com, or paste a whole list', 'gend-society' ); ?>" aria-label="<?php esc_attr_e( 'Email addresses', 'gend-society' ); ?>" />
                     <input type="text" data-gs-name autocomplete="off" class="gs-invite-entry__name"
                            placeholder="<?php esc_attr_e( 'Name (optional)', 'gend-society' ); ?>" aria-label="<?php esc_attr_e( 'Name', 'gend-society' ); ?>" />
                     <button type="button" class="gs-invite-btn gs-invite-btn--primary" data-gs-add-email><?php esc_html_e( 'Add', 'gend-society' ); ?></button>
@@ -541,7 +541,7 @@ function gend_society_invite_render_panel( $share = array(), $opts = array() ) {
                     <span class="gs-invite-step__n">2</span>
                     <div>
                         <h3><?php esc_html_e( 'Your message', 'gend-society' ); ?></h3>
-                        <p><?php esc_html_e( 'Personalised for each person. Every gend.me link in it — your button included — automatically carries your affiliate link, so anyone who joins is added to your team.', 'gend-society' ); ?></p>
+                        <p><?php esc_html_e( 'Personalised for each person. Every gend.me link in it. Your button included. Automatically carries your affiliate link, so anyone who joins is added to your team.', 'gend-society' ); ?></p>
                     </div>
                 </header>
                 <p class="gs-invite-help">
@@ -608,7 +608,7 @@ function gend_society_invite_render_panel( $share = array(), $opts = array() ) {
             <section class="gs-invite-card gs-invite-soon">
                 <span class="gs-invite-soon-pill"><?php esc_html_e( 'Coming soon', 'gend-society' ); ?></span>
                 <h3><?php echo $is_share ? esc_html__( 'Share From Your Social Accounts', 'gend-society' ) : esc_html__( 'Invite Through Your Social Accounts', 'gend-society' ); ?></h3>
-                <p class="gs-invite-help"><?php esc_html_e( 'Posting to your connected social accounts is coming soon — we’re finishing approval with the social networks. Until then, copy your link above or invite people by email.', 'gend-society' ); ?></p>
+                <p class="gs-invite-help"><?php esc_html_e( 'Posting to your connected social accounts is coming soon: we’re finishing approval with the social networks. Until then, copy your link above or invite people by email.', 'gend-society' ); ?></p>
             </section>
             <?php elseif ( $gs_cc_social ) : ?>
             <section class="gs-invite-card gs-invite-social gs-invite-cc">
@@ -624,12 +624,12 @@ function gend_society_invite_render_panel( $share = array(), $opts = array() ) {
                     <a class="gs-invite-cc-chan is-add" href="<?php echo esc_url( $gs_cc_manage ); ?>"><span class="dashicons dashicons-plus-alt2"></span><span><b><?php esc_html_e( 'Manage channels', 'gend-society' ); ?></b><small><?php esc_html_e( 'On your profile’s Social tab', 'gend-society' ); ?></small></span></a>
                 </div>
                 <p class="gs-invite-help" style="margin:0 0 12px !important;"><?php echo $is_share
-                    ? esc_html__( 'The link to this post is already in the composer, with your tracking on it — post it to any of your channels now or schedule it.', 'gend-society' )
-                    : esc_html__( 'Your invite link is already in the post, with your tracking on it — post it to any of your channels now or schedule it. Any gend.me link you share from here carries it automatically.', 'gend-society' ); ?></p>
+                    ? esc_html__( 'The link to this post is already in the composer, with your tracking on it: post it to any of your channels now or schedule it.', 'gend-society' )
+                    : esc_html__( 'Your invite link is already in the post, with your tracking on it: post it to any of your channels now or schedule it. Any gend.me link you share from here carries it automatically.', 'gend-society' ); ?></p>
                 <iframe class="gs-invite-cc-app" data-gs-src="<?php echo esc_url( $gs_cc_app ); ?>" title="<?php esc_attr_e( 'Compose a social post', 'gend-society' ); ?>"></iframe>
                 <?php else : ?>
                 <div class="gs-invite-cc-empty">
-                    <p><?php esc_html_e( 'Connect your social accounts on your profile’s Social tab — then come back here to post your invite link to all of them at once, schedule posts and track who joins.', 'gend-society' ); ?></p>
+                    <p><?php esc_html_e( 'Connect your social accounts on your profile’s Social tab, then come back here to post your invite link to all of them at once, schedule posts and track who joins.', 'gend-society' ); ?></p>
                     <a class="gs-invite-btn gs-invite-btn--primary" href="<?php echo esc_url( $gs_cc_manage ); ?>"><?php esc_html_e( 'Connect your channels', 'gend-society' ); ?></a>
                 </div>
                 <?php endif; ?>
@@ -640,7 +640,7 @@ function gend_society_invite_render_panel( $share = array(), $opts = array() ) {
                 <p class="gs-invite-help" style="margin:0 0 14px !important;">
                     <?php echo $is_share
                         ? esc_html__( 'Send this post as a private DM from any social account connected to your profile. Your tracking link is baked into every message, so sign-ups it brings in are attributed to you.', 'gend-society' )
-                        : esc_html__( 'Send a private DM from any social account connected to your profile. Your custom tracking link is baked into every message — invites and sign-ups are attributed to you automatically, per network.', 'gend-society' ); ?>
+                        : esc_html__( 'Send a private DM from any social account connected to your profile. Your custom tracking link is baked into every message. Invites and sign-ups are attributed to you automatically, per network.', 'gend-society' ); ?>
                 </p>
 
                 <label><?php esc_html_e( 'Your DM message', 'gend-society' ); ?></label>
@@ -648,16 +648,16 @@ function gend_society_invite_render_panel( $share = array(), $opts = array() ) {
                     if ( $is_share ) {
                         /* translators: default social share DM; %1$s post title, %2$s link placeholder. */
                         echo esc_textarea( sprintf(
-                            __( 'Check this out on gend.me — %1$s: %2$s', 'gend-society' ),
+                            __( 'Check this out on gend.me: %1$s: %2$s', 'gend-society' ),
                             ( $share_title !== '' ? $share_title : __( 'a post worth seeing', 'gend-society' ) ),
                             '{invite_link}'
                         ) );
                     } else {
                         /* translators: default social DM text; {invite_link} is replaced per network. */
-                        echo esc_textarea( sprintf( __( "Hey! I'm building on gend.me — a community for digital business builders. Come join me: %s", 'gend-society' ), '{invite_link}' ) );
+                        echo esc_textarea( sprintf( __( "Hey! I'm building on gend.me: a community for digital business builders. Come join me: %s", 'gend-society' ), '{invite_link}' ) );
                     }
                 ?></textarea>
-                <p class="gs-invite-help"><?php esc_html_e( 'Keep {invite_link} in the message — it becomes your personal tracking URL for each network when you send.', 'gend-society' ); ?></p>
+                <p class="gs-invite-help"><?php esc_html_e( 'Keep {invite_link} in the message. It becomes your personal tracking URL for each network when you send.', 'gend-society' ); ?></p>
 
                 <div class="gs-invite-social-list" data-gs-social-list>
                     <?php foreach ( $social_networks as $net_key => $net ) : ?>
@@ -1831,7 +1831,7 @@ function gend_society_invite_render_panel( $share = array(), $opts = array() ) {
                 // arrives.
                 var popup = openOAuthPopup( 'about:blank', 'gs-invite-' + provider );
                 if ( ! popup ) {
-                    setStatus( 'Popup blocked — please allow popups for this site and try again.', 'error' );
+                    setStatus( 'Popup blocked: please allow popups for this site and try again.', 'error' );
                     return;
                 }
 
@@ -2207,11 +2207,11 @@ function gend_society_invite_render_panel( $share = array(), $opts = array() ) {
                         socialStatus(
                             target.prefilled
                                 ? 'DM composer opened with your tracked message.'
-                                : 'Message (with your tracking link) copied — paste it into the DM that just opened.',
+                                : 'Message (with your tracking link) copied. Paste it into the DM that just opened.',
                             'success'
                         );
                     } else {
-                        socialStatus( 'Message with your tracking link copied — paste it into a private DM on ' + network + '.', 'success' );
+                        socialStatus( 'Message with your tracking link copied. Paste it into a private DM on ' + network + '.', 'success' );
                     }
                 });
             });

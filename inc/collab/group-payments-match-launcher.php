@@ -102,7 +102,7 @@ function gend_society_collab_payments_match_launcher() {
 
 	<!-- ── GenD Match modal (stays at body level; full deck/matches panel) ── -->
 	<div id="gs-match-modal" class="gs-match-modal" role="dialog" aria-modal="true"
-		aria-label="<?php esc_attr_e( 'GenD Match — get matched with business partners', 'gend-society' ); ?>" hidden>
+		aria-label="<?php esc_attr_e( 'GenD Match: get matched with business partners', 'gend-society' ); ?>" hidden>
 		<div class="gs-match-modal__backdrop" data-gs-match-close></div>
 		<div class="gs-match-modal__panel" role="document">
 			<div class="gs-match-modal__head">

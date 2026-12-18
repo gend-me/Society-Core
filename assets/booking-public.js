@@ -164,7 +164,7 @@
         .then(function (res) { return res.json().then(function (j) { return { status: res.status, ok: res.ok, body: j }; }); })
         .then(function (r) {
           if (r.status === 409 && r.body && r.body.code === 'slot_taken') {
-            alert('That slot was just taken — refreshing open slots.');
+            alert('That slot was just taken: refreshing open slots.');
             self.state.pickedSlot = null;
             self.loadSlots();
             return;

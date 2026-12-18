@@ -351,7 +351,7 @@ if ( ! function_exists( 'gend_society_web_shell_render' ) ) {
         </button>
         <div class="ws-nav-spacer"></div>
         <div class="ws-nav-foot">
-            Web Shell v0.1 — mirrors the GenD Desktop App. Terminal isolation: per-user ephemeral container.
+            Web Shell v0.1: mirrors the GenD Desktop App. Terminal isolation: per-user ephemeral container.
         </div>
     </nav>
 
@@ -403,7 +403,7 @@ if ( ! function_exists( 'gend_society_web_shell_render' ) ) {
         <section class="ws-panel<?php if ( $tab === 'chat' ) echo ' is-active'; ?>" data-ws-panel="chat">
             <header class="ws-panel-head">
                 <h1>Chat</h1>
-                <p>Claude streaming chat — your own Anthropic API key, your messages stay between you + Anthropic. (Tool use lands in a follow-up phase.)</p>
+                <p>Claude streaming chat. Your own Anthropic API key, your messages stay between you + Anthropic. (Tool use lands in a follow-up phase.)</p>
             </header>
 
             <div id="ws-chat-setup" class="ws-chat-setup" hidden>
@@ -450,12 +450,12 @@ if ( ! function_exists( 'gend_society_web_shell_render' ) ) {
         <section class="ws-panel<?php if ( $tab === 'davinci' ) echo ' is-active'; ?>" data-ws-panel="davinci">
             <header class="ws-panel-head">
                 <h1>Leo Voice</h1>
-                <p>Voice control for the Web Shell — same wake-word + shortcuts as the desktop app.</p>
+                <p>Voice control for the Web Shell: same wake-word + shortcuts as the desktop app.</p>
             </header>
             <div class="ws-davinci">
                 <button class="ws-btn ws-btn--primary" id="ws-davinci-toggle">🎙 Start Listening</button>
                 <span class="ws-davinci-status" id="ws-davinci-status" style="margin-left:10px;"><span class="dot"></span> idle</span>
-                <div class="ws-davinci-transcript" id="ws-davinci-transcript"><em>Press Start Listening, then say "Leo, …" — anything after the wake word becomes the command.</em></div>
+                <div class="ws-davinci-transcript" id="ws-davinci-transcript"><em>Press Start Listening, then say "Leo, …": anything after the wake word becomes the command.</em></div>
                 <div class="ws-davinci-help">
                     Shortcuts:
                     <code>Leo, send</code> ·

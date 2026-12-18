@@ -564,7 +564,7 @@ function gend_society_resume_row_experience( $row ) {
         </div>
         <div class="gdc-resume-field gdc-resume-field--row">
             <label><?php esc_html_e( 'Highlights & responsibilities', 'gend-society' ); ?></label>
-            <textarea data-f="notes" rows="4" placeholder="<?php esc_attr_e( 'One per line — each becomes a bullet point', 'gend-society' ); ?>"><?php echo esc_textarea( $row['notes'] ?? '' ); ?></textarea>
+            <textarea data-f="notes" rows="4" placeholder="<?php esc_attr_e( 'One per line. Each becomes a bullet point', 'gend-society' ); ?>"><?php echo esc_textarea( $row['notes'] ?? '' ); ?></textarea>
         </div>
         <button type="button" class="gdc-resume-remove" data-remove aria-label="<?php esc_attr_e( 'Remove', 'gend-society' ); ?>">&times;</button>
     </div>

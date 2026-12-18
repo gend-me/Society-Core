@@ -34,7 +34,7 @@ function gend_society_render_completed_contracts_panel( $displayed_user_id ) {
         // string (its own styled header + table, incl. an empty state).
         echo psoo_render_vendor_completed_contracts_panel( $displayed_user_id, $tasks ); // phpcs:ignore WordPress.Security.EscapeOutput
     } else {
-        echo '<p class="gs-portfolio-empty">' . esc_html__( 'Task contract history is unavailable — the projects plugin is required.', 'gend-society' ) . '</p>';
+        echo '<p class="gs-portfolio-empty">' . esc_html__( 'Task contract history is unavailable. The projects plugin is required.', 'gend-society' ) . '</p>';
     }
 
     // ── 2. Completed sales proposals (sales-team) ────────────────────────────

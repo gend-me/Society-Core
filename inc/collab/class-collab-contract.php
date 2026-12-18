@@ -488,7 +488,7 @@ class Gend_GS_Collab_Contract {
 		$project_a = (int) $proj_a;
 
 		$task_a = PSOO_PM_Tasks::create( array(
-			'title'       => sprintf( 'Collaboration bond — %s', $name_a ),
+			'title'       => sprintf( 'Collaboration bond: %s', $name_a ),
 			'project_id'  => $project_a,
 			'description' => $milestones_html,
 		) );
@@ -516,7 +516,7 @@ class Gend_GS_Collab_Contract {
 		$project_b = (int) $proj_b;
 
 		$task_b = PSOO_PM_Tasks::create( array(
-			'title'       => sprintf( 'Collaboration bond — %s', $name_b ),
+			'title'       => sprintf( 'Collaboration bond: %s', $name_b ),
 			'project_id'  => $project_b,
 			'description' => $milestones_html,
 		) );
@@ -667,7 +667,7 @@ class Gend_GS_Collab_Contract {
 			error_log( '[gs_collab_contract] accept_both_sided: side-A rollback FAILED for task ' . $task_a . ' (' . $reason . '): ' . $reversed->get_error_message() );
 			return new WP_Error(
 				'gs_collab_rollback_failed',
-				sprintf( 'Both-sided accept failed (%s) AND side-A escrow reversal could not complete — manual review required.', $reason ),
+				sprintf( 'Both-sided accept failed (%s) AND side-A escrow reversal could not complete: manual review required.', $reason ),
 				array( 'status' => 500 )
 			);
 		}
@@ -683,7 +683,7 @@ class Gend_GS_Collab_Contract {
 
 		return new WP_Error(
 			$cause_code,
-			sprintf( 'Both-sided escrow aborted (%s). Side A was rolled back — no contract created, DGEN returned.', $reason ),
+			sprintf( 'Both-sided escrow aborted (%s). Side A was rolled back: no contract created, DGEN returned.', $reason ),
 			array( 'status' => $status )
 		);
 	}
@@ -954,7 +954,7 @@ class Gend_GS_Collab_Contract {
 		// guard: a later retry with myCRED present would double-refund; manual review).
 		if ( ! function_exists( 'mycred_add' ) ) {
 			error_log( '[gs_collab_contract] reverse_escrow: myCRED absent while ' . $dgen . ' DGEN held in escrow for task ' . $task_id . ' — manual review required' );
-			return new WP_Error( 'gs_collab_reverse_no_mycred', 'myCRED unavailable — escrow reversal could not complete', array( 'status' => 500 ) );
+			return new WP_Error( 'gs_collab_reverse_no_mycred', 'myCRED unavailable: escrow reversal could not complete', array( 'status' => 500 ) );
 		}
 
 		$escrow_holder = self::escrow_holder_uid();
@@ -966,7 +966,7 @@ class Gend_GS_Collab_Contract {
 			'collab_bond_reverse_debit',
 			$escrow_holder,
 			-$dgen,
-			sprintf( 'Collaboration bond escrow reversed (rollback) — Task #%d', $task_id ),
+			sprintf( 'Collaboration bond escrow reversed (rollback): Task #%d', $task_id ),
 			$task_id,
 			$log_data,
 			'transact'
@@ -975,7 +975,7 @@ class Gend_GS_Collab_Contract {
 			'collab_bond_reverse_credit',
 			$payer_user,
 			$dgen,
-			sprintf( 'Collaboration bond returned (rollback) — Task #%d', $task_id ),
+			sprintf( 'Collaboration bond returned (rollback): Task #%d', $task_id ),
 			$task_id,
 			$log_data,
 			'transact'

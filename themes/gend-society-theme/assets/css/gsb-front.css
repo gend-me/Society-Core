@@ -442,3 +442,27 @@ html:not(.gsb-rest) [data-gsb-scroll] { transition: none !important; }
 	[style*="--gsb-d-margin-bottom"] { margin-bottom: var(--gsb-d-margin-bottom) !important; }
 	[style*="--gsb-d-margin-left"] { margin-left: var(--gsb-d-margin-left) !important; }
 }
+
+/* 2026-12-18: header buttons keep their label on one line. On phone width a flex header squeezed "Shop the studio"
+   into a tall vertical pill; the label never wraps, the button never shrinks, and padding/type scale down instead. */
+header.wp-block-template-part :is(.gsb-btn, .wp-block-button__link) {
+	white-space: nowrap;
+	flex-shrink: 0;
+	width: auto;
+	max-width: none;
+}
+@media (max-width: 767px) {
+	header.wp-block-template-part :is(.gsb-btn, .wp-block-button__link) {
+		padding: .6em 1.05em;
+		font-size: .7rem;
+		letter-spacing: .06em;
+		min-height: 0;
+	}
+}
+@media (max-width: 400px) {
+	header.wp-block-template-part :is(.gsb-btn, .wp-block-button__link) {
+		padding: .5em .8em;
+		font-size: .62rem;
+		letter-spacing: .02em;
+	}
+}

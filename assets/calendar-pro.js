@@ -125,7 +125,7 @@
 			});
 			var m;
 			var body = h('div', { class: 'gs-pro-modal__body' }, [
-				h('p', { class: 'gs-pro-muted', text: verb + ' a repeating event — which ones?' }),
+				h('p', { class: 'gs-pro-muted', text: verb + ' a repeating event, which ones?' }),
 				h('div', { class: 'gs-pro-radios' }, rows),
 				h('div', { class: 'gs-pro-actions' }, [
 					h('button', { type: 'button', class: 'gs-pro-btn', text: 'Cancel', onclick: function () { m.close(); resolve(null); } }),
@@ -253,7 +253,7 @@
 				attChips.appendChild(h('span', { class: 'gs-pro-att__chip' }, [dot, h('span', { text: a.name || a.email }), h('button', { type: 'button', 'aria-label': 'Remove', text: '×', onclick: function () { attList.splice(i, 1); drawAtt(); } })]));
 			});
 		}
-		f.att = inp('text', '', { placeholder: 'Invite people — type a name or an e-mail address, then press Enter', autocomplete: 'off' });
+		f.att = inp('text', '', { placeholder: 'Invite people: type a name or an e-mail address, then press Enter', autocomplete: 'off' });
 		var sugg = h('div', { class: 'gs-pro-sugg', hidden: true });
 		var sTimer = null;
 		function addAtt(a) { if (!attList.some(function (x) { return (a.user_id && x.user_id === a.user_id) || (a.email && x.email === a.email); })) { attList.push(a); drawAtt(); } f.att.value = ''; sugg.hidden = true; }
@@ -307,7 +307,7 @@
 			// An address typed in the guest box but not yet confirmed (Enter / comma / picking a suggestion) must not be silently dropped.
 			var pending = f.att.value.trim();
 			if (pending) {
-				if (!tryEmail()) { err.textContent = '“' + pending + '” is not a guest yet — type a full e-mail address and press Enter, or pick someone from the list.'; err.hidden = false; f.att.focus(); return; }
+				if (!tryEmail()) { err.textContent = '“' + pending + '” is not a guest yet. Type a full e-mail address and press Enter, or pick someone from the list.'; err.hidden = false; f.att.focus(); return; }
 			}
 			var res = collect();
 			if (res.error) { err.textContent = res.error; err.hidden = false; return; }
@@ -317,7 +317,7 @@
 				if (isEdit && st.recurring) { p.scope = scope; p.occurrence = st.occurrence; }
 				saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
 				(isEdit ? api('POST', 'calendar/event/' + st.event_id, p) : api('POST', 'calendar/event', p)).then(function () {
-					m.close(); c.refresh(); toast(isEdit ? 'Event updated' : 'Event created' + (attList.length ? ' — invitations sent' : ''));
+					m.close(); c.refresh(); toast(isEdit ? 'Event updated' : 'Event created' + (attList.length ? ': invitations sent' : ''));
 				}).catch(function (e) { err.textContent = e.message; err.hidden = false; saveBtn.disabled = false; drawAtt(); });
 			};
 			if (isEdit && st.recurring) { askScope('Edit').then(function (sc) { if (sc) { go(sc); } }); } else { go('all'); }
@@ -380,7 +380,7 @@
 	function deleteEvent(c, ev) {
 		var go = function (scope) {
 			api('DELETE', 'calendar/event/' + ev.event_id + '?scope=' + scope + '&occurrence=' + encodeURIComponent(ev.occurrence || '')).then(function () {
-				c.refresh(); toast('Event deleted' + ((ev.attendees || []).length && scope === 'all' ? ' — guests notified' : ''));
+				c.refresh(); toast('Event deleted' + ((ev.attendees || []).length && scope === 'all' ? ': guests notified' : ''));
 			}).catch(function (e) { toast(e.message); });
 		};
 		if (ev.recurring) { askScope('Delete').then(function (sc) { if (sc) { go(sc); } }); return; }
@@ -547,7 +547,7 @@
 			var urlBox = function (u) { var b = h('button', { type: 'button', class: 'gs-pro-btn gs-pro-btn--sm', text: 'Copy' }); b.addEventListener('click', function () { copy(u, b); }); return h('div', { class: 'gs-pro-urlbox' }, [h('code', { text: u }), b]); };
 			body.appendChild(h('section', { class: 'gs-pro-card' }, [
 				h('h4', { text: 'Subscribe in Google, Outlook or Apple Calendar' }),
-				h('p', { class: 'gs-pro-muted', text: 'Your events, meetings and bookings appear in the calendar app you already use and stay up to date automatically (one-way). Keep this link private — anyone with it can see your calendar. Private events show only as “Busy”, and video-call links are not included.' }),
+				h('p', { class: 'gs-pro-muted', text: 'Your events, meetings and bookings appear in the calendar app you already use and stay up to date automatically (one-way). Keep this link private. Anyone with it can see your calendar. Private events show only as “Busy”, and video-call links are not included.' }),
 				urlBox(feed),
 				h('div', { class: 'gs-pro-linkrow' }, [
 					h('a', { class: 'gs-pro-btn gs-pro-btn--sm', target: '_blank', rel: 'noopener noreferrer', href: 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(info.webcal_url), text: 'Add to Google' }),
@@ -571,7 +571,7 @@
 				rd.onload = function () { api('POST', 'calendar/import', { ics: String(rd.result) }).then(function (r) { c.refresh(); toast('Imported ' + r.imported + ' event' + (r.imported === 1 ? '' : 's') + (r.skipped ? ' (' + r.skipped + ' skipped)' : '')); file.value = ''; }).catch(function (e) { toast(e.message); }); };
 				rd.readAsText(fl);
 			});
-			body.appendChild(h('section', { class: 'gs-pro-card' }, [h('h4', { text: 'Import events' }), h('p', { class: 'gs-pro-muted', text: 'Bring events in from Google, Outlook or Apple Calendar — export an .ics file there and choose it here. Repeats and all-day events are kept.' }), file]));
+			body.appendChild(h('section', { class: 'gs-pro-card' }, [h('h4', { text: 'Import events' }), h('p', { class: 'gs-pro-muted', text: 'Bring events in from Google, Outlook or Apple Calendar: export an .ics file there and choose it here. Repeats and all-day events are kept.' }), file]));
 		}
 		api('GET', 'calendar/feed/info').then(render).catch(function (e) { body.textContent = ''; body.appendChild(h('p', { class: 'gs-pro-err', text: e.message })); });
 	}

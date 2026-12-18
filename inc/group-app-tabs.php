@@ -1026,7 +1026,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                             <?php else : ?>
                                 <div class="gs-cg-empty">
                                     <p class="gs-cg-empty-msg">
-                                        <?php esc_html_e( "Group Payments aren't activated yet — no payment-facilitation gas is being collected on this group's behalf.", 'gend-society' ); ?>
+                                        <?php esc_html_e( "Group Payments aren't activated yet. No payment-facilitation gas is being collected on this group's behalf.", 'gend-society' ); ?>
                                     </p>
                                     <a class="gs-cg-cta" href="<?php echo esc_url( $st['payments_activate_url'] ); ?>">
                                         <?php esc_html_e( 'Activate Payments', 'gend-society' ); ?>
@@ -1095,14 +1095,14 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                             <!-- ─── Server panel ─── -->
                             <div class="gs-cg-step-panel" data-gs-cg-panel="server" hidden>
                                 <p class="gs-cg-step-intro">
-                                    <?php esc_html_e( 'Turn any Linux server into a Gas Station node. The server uses your existing WordPress Management site + the Contracts & Payments plugin to register the device on-chain — no separate runtime to install.', 'gend-society' ); ?>
+                                    <?php esc_html_e( 'Turn any Linux server into a Gas Station node. The server uses your existing WordPress Management site + the Contracts & Payments plugin to register the device on-chain: no separate runtime to install.', 'gend-society' ); ?>
                                 </p>
                                 <ol class="gs-cg-steps">
                                     <li>
                                         <span class="gs-cg-step-num">1</span>
                                         <div>
                                             <h4><?php esc_html_e( 'Have a WordPress Management site ready', 'gend-society' ); ?></h4>
-                                            <p><?php esc_html_e( 'Any WordPress install you control — could be the same site that hosts your business. The Gas Station node piggybacks on its uptime + cron, so the server only needs to host one WP install.', 'gend-society' ); ?></p>
+                                            <p><?php esc_html_e( 'Any WordPress install you control. Could be the same site that hosts your business. The Gas Station node piggybacks on its uptime + cron, so the server only needs to host one WP install.', 'gend-society' ); ?></p>
                                         </div>
                                     </li>
                                     <li>
@@ -1159,7 +1159,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                                             </a>
                                         <?php else : ?>
                                             <span class="gs-cg-cta gs-cg-cta--ghost is-disabled" aria-disabled="true">
-                                                <span class="gs-cg-cta-title"><?php esc_html_e( 'macOS — Coming Soon', 'gend-society' ); ?></span>
+                                                <span class="gs-cg-cta-title"><?php esc_html_e( 'macOS: Coming Soon', 'gend-society' ); ?></span>
                                             </span>
                                         <?php endif; ?>
                                         <?php if ( ! empty( $release['linux_url'] ) ) : ?>
@@ -1211,7 +1211,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                                     <div class="gs-cg-coming-icon" aria-hidden="true">
                                         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
                                     </div>
-                                    <h4><?php esc_html_e( 'iOS &amp; Android apps — coming soon', 'gend-society' ); ?></h4>
+                                    <h4><?php esc_html_e( 'iOS &amp; Android apps: coming soon', 'gend-society' ); ?></h4>
                                     <p><?php esc_html_e( "We're porting the desktop runtime to mobile. Drop your email and we'll ping you the moment beta builds open up.", 'gend-society' ); ?></p>
                                     <form class="gs-cg-waitlist" data-gs-cg-waitlist>
                                         <input type="email" name="email" required placeholder="<?php esc_attr_e( 'you@example.com', 'gend-society' ); ?>" value="<?php echo esc_attr( wp_get_current_user()->user_email ?? '' ); ?>" />
@@ -1236,7 +1236,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                                         <span class="gs-cg-step-num">2</span>
                                         <div>
                                             <h4><?php esc_html_e( 'Pick when it runs', 'gend-society' ); ?></h4>
-                                            <p><?php esc_html_e( 'Charging-only, Wi-Fi-only, idle-only — whichever combination protects your battery and data while the device contributes spare capacity.', 'gend-society' ); ?></p>
+                                            <p><?php esc_html_e( 'Charging-only, Wi-Fi-only, idle-only: whichever combination protects your battery and data while the device contributes spare capacity.', 'gend-society' ); ?></p>
                                         </div>
                                     </li>
                                     <li>
@@ -1305,7 +1305,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                             }
                         })
                         .catch(function(){
-                            if (runtimeText) runtimeText.textContent = '<?php echo esc_js( __( 'Network error reaching the ledger — retry the refresh.', 'gend-society' ) ); ?>';
+                            if (runtimeText) runtimeText.textContent = '<?php echo esc_js( __( 'Network error reaching the ledger. Retry the refresh.', 'gend-society' ) ); ?>';
                         })
                         .finally(function(){
                             if (btn) { btn.disabled = false; btn.textContent = btn.dataset.prev || '<?php echo esc_js( __( 'Refresh Ledger', 'gend-society' ) ); ?>'; }
@@ -1371,11 +1371,11 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                             .then(function (r) { return r.json(); })
                             .then(function (resp) {
                                 if (resp && resp.success) {
-                                    if (status) { status.className = 'gs-cg-waitlist-status is-ok'; status.textContent = '<?php echo esc_js( __( '✓ You\'re on the list — we\'ll email when builds open up.', 'gend-society' ) ); ?>'; }
+                                    if (status) { status.className = 'gs-cg-waitlist-status is-ok'; status.textContent = '<?php echo esc_js( __( '✓ You\'re on the list: we\'ll email when builds open up.', 'gend-society' ) ); ?>'; }
                                     waitlist.querySelector('button[type="submit"]').disabled = true;
                                 } else if (status) {
                                     status.className = 'gs-cg-waitlist-status is-err';
-                                    status.textContent = (resp && resp.data && resp.data.message) || '<?php echo esc_js( __( 'Could not save — try again.', 'gend-society' ) ); ?>';
+                                    status.textContent = (resp && resp.data && resp.data.message) || '<?php echo esc_js( __( 'Could not save: try again.', 'gend-society' ) ); ?>';
                                 }
                             })
                             .catch(function () { if (status) { status.className = 'gs-cg-waitlist-status is-err'; status.textContent = '<?php echo esc_js( __( 'Network error.', 'gend-society' ) ); ?>'; } });
@@ -1718,7 +1718,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                         ),
                         'desktop' => array(
                             'label'    => __( 'Desktop', 'gend-society' ),
-                            'blurb'    => __( 'Your workstation or gaming rig — high compute plus the desktop app unlocks the full developer toolkit (visual builder, container CLI, local AI models, chain wallet).', 'gend-society' ),
+                            'blurb'    => __( 'Your workstation or gaming rig: high compute plus the desktop app unlocks the full developer toolkit (visual builder, container CLI, local AI models, chain wallet).', 'gend-society' ),
                             'icon_svg' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
                             'icon_lg'  => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
                         ),
@@ -2134,10 +2134,10 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                         <section class="gs-cg-srv-section gs-cg-gcp-block">
                             <h3 class="gs-cg-srv-title">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee"><path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25"/><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/></svg>
-                                <?php esc_html_e( 'Google Cloud Cost Breakdown — gend.me Network', 'gend-society' ); ?>
+                                <?php esc_html_e( 'Google Cloud Cost Breakdown: gend.me Network', 'gend-society' ); ?>
                             </h3>
                             <p class="gs-cg-srv-lede">
-                                <?php esc_html_e( 'The complete monthly Google Cloud spend that powers the gend.me network — Compute + GKE, DNS + networking, storage + backups, and managed data. This is what the Server tier is running under the hood.', 'gend-society' ); ?>
+                                <?php esc_html_e( 'The complete monthly Google Cloud spend that powers the gend.me network: Compute + GKE, DNS + networking, storage + backups, and managed data. This is what the Server tier is running under the hood.', 'gend-society' ); ?>
                             </p>
                             <div class="gs-cg-gcp-grid">
                                 <div class="gs-cg-gcp-card">
@@ -2193,7 +2193,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                             <div class="gs-cg-desktop-cta__inner">
                                 <h3 class="gs-cg-desktop-cta__title"><?php esc_html_e( 'Download the gend.me Desktop App', 'gend-society' ); ?></h3>
                                 <p class="gs-cg-desktop-cta__pitch">
-                                    <?php esc_html_e( 'The desktop app turns your machine into a Gas Station AND unlocks the full developer toolkit — every builder tool the network uses to ship digital businesses, running locally on your box.', 'gend-society' ); ?>
+                                    <?php esc_html_e( 'The desktop app turns your machine into a Gas Station AND unlocks the full developer toolkit. Every builder tool the network uses to ship digital businesses, running locally on your box.', 'gend-society' ); ?>
                                 </p>
                                 <a class="gs-cg-download-btn" href="https://gend.me/grow/downloads/gend-web-builder-desktop-app/" target="_blank" rel="noopener">
                                     <span class="gs-cg-download-btn__icon" aria-hidden="true">
@@ -2226,7 +2226,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                                         </span>
                                         <div class="gs-cg-dev-tool__body">
                                             <strong><?php esc_html_e( 'Local AI Models + Voice', 'gend-society' ); ?></strong>
-                                            <span><?php esc_html_e( 'Whisper transcription + Piper TTS + local LLM inference — private, zero-cost, no cloud round-trip.', 'gend-society' ); ?></span>
+                                            <span><?php esc_html_e( 'Whisper transcription + Piper TTS + local LLM inference: private, zero-cost, no cloud round-trip.', 'gend-society' ); ?></span>
                                         </div>
                                     </div>
                                     <div class="gs-cg-dev-tool">
@@ -2335,7 +2335,7 @@ if ( class_exists( 'BP_Group_Extension' ) ) :
                             var edit = e.target && e.target.closest && e.target.closest('.gs-cg-edit-device');
                             if (edit) {
                                 selectedDevice = edit.getAttribute('data-id') || '';
-                                if (editorTitle) editorTitle.textContent = 'Run as a node — ' + (edit.getAttribute('data-label') || selectedDevice);
+                                if (editorTitle) editorTitle.textContent = 'Run as a node: ' + (edit.getAttribute('data-label') || selectedDevice);
                                 if (editor) editor.hidden = false;
                                 return;
                             }
@@ -3237,7 +3237,7 @@ function gend_society_group_render_hosting_suite( $group_id ) {
                             <h3 style="font-size:1rem !important; letter-spacing:0 !important; text-transform:uppercase !important;"><?php esc_html_e( 'Registered domains', 'gend-society' ); ?></h3>
                         </div>
                         <?php if ( empty( $domains_list ) ) : ?>
-                            <div class="empty-state-card"><p><?php esc_html_e( 'No custom domains registered yet — the container is reachable via its hub-issued URL.', 'gend-society' ); ?></p></div>
+                            <div class="empty-state-card"><p><?php esc_html_e( 'No custom domains registered yet. The container is reachable via its hub-issued URL.', 'gend-society' ); ?></p></div>
                         <?php else : ?>
                             <div class="domain-list" data-gs-host-domain-list>
                                 <?php foreach ( $domains_list as $d ) :
@@ -3582,7 +3582,7 @@ function gend_society_group_render_hosting_suite( $group_id ) {
                                 <span data-gs-upg-eyebrow><?php esc_html_e( 'Container Upgrade', 'gend-society' ); ?></span>
                             </span>
                             <h3 class="gs-upg-reveal gs-upg-title" style="--gs-i:1" data-gs-upg-title><?php esc_html_e( 'Grow past your current cap', 'gend-society' ); ?></h3>
-                            <p class="gs-upg-reveal gs-upg-lede" style="--gs-i:2" data-gs-upg-lede><?php esc_html_e( 'Bump this container to a bigger tier — settles into effect within a few minutes, no downtime, prorated on your existing membership.', 'gend-society' ); ?></p>
+                            <p class="gs-upg-reveal gs-upg-lede" style="--gs-i:2" data-gs-upg-lede><?php esc_html_e( 'Bump this container to a bigger tier: settles into effect within a few minutes, no downtime, prorated on your existing membership.', 'gend-society' ); ?></p>
                             <div class="gs-upg-reveal gs-upg-current" style="--gs-i:3">
                                 <div>
                                     <p class="gs-upg-cur-label"><?php esc_html_e( 'Current usage', 'gend-society' ); ?></p>
@@ -3666,7 +3666,7 @@ function gend_society_group_render_hosting_suite( $group_id ) {
                             var usedL = btn.getAttribute('data-used-label') || '—';
                             var capL  = btn.getAttribute('data-cap-label') || '—';
                             var copy = COPY[currentSlug] || COPY.media;
-                            eyebrow.textContent = label ? (label + ' — Upgrade') : 'Upgrade';
+                            eyebrow.textContent = label ? (label + ': Upgrade') : 'Upgrade';
                             title.textContent = copy.title;
                             lede.textContent  = copy.lede;
                             curEl.textContent = usedL;
@@ -3721,7 +3721,7 @@ function gend_society_group_render_hosting_suite( $group_id ) {
                         <div class="action-row">
                             <div class="ar-text">
                                 <strong><?php esc_html_e( 'Take a backup now', 'gend-society' ); ?></strong>
-                                <span><?php esc_html_e( 'Queues an immediate full snapshot — database + uploads — on the hub.', 'gend-society' ); ?></span>
+                                <span><?php esc_html_e( 'Queues an immediate full snapshot: database + uploads: on the hub.', 'gend-society' ); ?></span>
                             </div>
                             <button type="button" class="btn-action-node btn-blue" data-gs-host-action="backup-now"><?php esc_html_e( 'Backup now', 'gend-society' ); ?></button>
                         </div>
@@ -3963,7 +3963,7 @@ function gend_society_group_render_hosting_suite( $group_id ) {
                     return;
                 }
                 var entries = (resp.data && resp.data.entries) || [];
-                if (!entries.length) { if (out) out.innerHTML = '<p style="opacity:0.55; margin:0;">' + '<?php echo esc_js( __( 'Clean — no recent errors.', 'gend-society' ) ); ?>' + '</p>'; return; }
+                if (!entries.length) { if (out) out.innerHTML = '<p style="opacity:0.55; margin:0;">' + '<?php echo esc_js( __( 'Clean: no recent errors.', 'gend-society' ) ); ?>' + '</p>'; return; }
                 var lines = entries.map(function(e){
                     var sev = (e.severity || '').toLowerCase();
                     var klass = (sev.indexOf('error') >= 0 || sev.indexOf('fatal') >= 0) ? 'is-error'

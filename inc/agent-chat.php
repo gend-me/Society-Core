@@ -125,7 +125,7 @@ function gend_society_agent_chat_maybe_reply( $message ) {
 		// post a short placeholder so the thread isn't dead, and log. Never
 		// fatal, never silent-drop the member's message.
 		if ( '' === $reply ) {
-			$reply = __( "Thanks for your message — I'll get back to you shortly.", 'gend-society' );
+			$reply = __( "Thanks for your message: I'll get back to you shortly.", 'gend-society' );
 			error_log( '[gs-agent-chat] empty/failed reply for agent ' . $agent_id );
 		}
 

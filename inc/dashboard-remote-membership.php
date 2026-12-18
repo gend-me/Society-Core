@@ -4137,7 +4137,7 @@ function gend_society_render_membership_panel( $payload = null ) {
             }
             if (e.target.closest && e.target.closest('[data-gs-cg-connect-close]') && connectModal) { connectModal.hidden = true; return; }
             var edit = e.target.closest && e.target.closest('.gs-cg-admin-edit');
-            if (edit) { cgAdminDeviceId = edit.dataset.id || ''; cgAdminTitle.textContent = 'Run as a node — ' + (edit.dataset.label || cgAdminDeviceId); cgAdminEditor.hidden = false; return; }
+            if (edit) { cgAdminDeviceId = edit.dataset.id || ''; cgAdminTitle.textContent = 'Run as a node: ' + (edit.dataset.label || cgAdminDeviceId); cgAdminEditor.hidden = false; return; }
             var node = e.target.closest && e.target.closest('[data-gs-cg-admin-node]');
             if (!node || !cgAdminDeviceId) return;
             node.disabled = true;

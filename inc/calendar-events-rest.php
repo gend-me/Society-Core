@@ -425,7 +425,7 @@ class Gend_GS_Calendar_Source_Projects {
 			$events[] = $this->to_event_all_day(
 				'pm-milestone-' . (int) $row->id,
 				'milestone',
-				(string) $row->title . ' — milestone (' . (string) $row->project_title . ')',
+				(string) $row->title . ': milestone (' . (string) $row->project_title . ')',
 				(string) $row->due_date,
 				'',
 				''
@@ -436,7 +436,7 @@ class Gend_GS_Calendar_Source_Projects {
 			$events[] = $this->to_event_all_day(
 				'pm-project-' . (int) $row->id,
 				'project',
-				(string) $row->title . ' — est. completion',
+				(string) $row->title . ': est. completion',
 				(string) $row->est_completion_date,
 				'',
 				''

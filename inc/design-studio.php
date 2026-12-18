@@ -1447,7 +1447,7 @@ function gend_society_studio_rest_wc_endpoints_post( WP_REST_Request $request ) 
 	$pid  = isset( $saved[ $ep ] ) ? absint( $saved[ $ep ] ) : 0;
 	$post = $pid ? get_post( $pid ) : null;
 	if ( ! $post || 'page' !== $post->post_type || 'trash' === $post->post_status ) {
-		$title   = sprintf( /* translators: %s: My Account menu label */ __( 'My Account — %s', 'gend-society' ), $label ? $label : ucfirst( $ep ) );
+		$title   = sprintf( /* translators: %s: My Account menu label */ __( 'My Account: %s', 'gend-society' ), $label ? $label : ucfirst( $ep ) );
 		$content = gend_society_studio_wc_endpoint_default_content( $ep, $label );
 		$pid     = wp_insert_post(
 			array(

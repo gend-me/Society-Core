@@ -338,7 +338,7 @@ class Gend_GS_Booking_Notifications {
 	 */
 	public static function render_reminder( $ctx ) {
 		$subject = sprintf(
-			'Reminder: meeting in %d minutes — %s',
+			'Reminder: meeting in %d minutes: %s',
 			(int) self::REMINDER_LEAD_MIN,
 			self::format_in_tz( $ctx['starts_at_utc'], $ctx['host_tz'] )
 		);

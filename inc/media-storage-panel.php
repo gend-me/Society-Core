@@ -122,7 +122,7 @@ function gend_society_media_storage_panel_render() {
 						<span class="dashicons dashicons-format-image" style="color:#4eaaff; font-size: 22px; width: 22px; height: 22px;"></span>
 						<div>
 							<div style="color: #fff; font-weight: 600;"><?php esc_html_e( 'Media Storage', 'gend-society' ); ?></div>
-							<div style="color: var(--gs-muted, #94a3b8); font-size: 0.8rem;"><?php esc_html_e( 'Uploads PVC — images, video, attachments', 'gend-society' ); ?></div>
+							<div style="color: var(--gs-muted, #94a3b8); font-size: 0.8rem;"><?php esc_html_e( 'Uploads PVC: images, video, attachments', 'gend-society' ); ?></div>
 						</div>
 					</div>
 					<div style="display: flex; align-items: center; gap: 14px;">
@@ -137,7 +137,7 @@ function gend_society_media_storage_panel_render() {
 						</div>
 						<?php if ( '' === $member_url ) : ?>
 							<button type="button" class="gs-hosting__btn" disabled
-								title="<?php esc_attr_e( 'Membership URL unavailable — reconnect this site to gend.me to manage your plan.', 'gend-society' ); ?>"
+								title="<?php esc_attr_e( 'Membership URL unavailable. Reconnect this site to gend.me to manage your plan.', 'gend-society' ); ?>"
 								style="font-size: 0.75rem; padding: 7px 14px; opacity: 0.5; cursor: not-allowed;">
 								<?php esc_html_e( 'Upgrade / Downgrade', 'gend-society' ); ?>
 							</button>
