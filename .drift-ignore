@@ -22,6 +22,9 @@
 # Repo tooling: helper scripts (drift check, release), never deployed
 bin/
 
+# Repo tooling: test batteries (e.g. tests/premium-components), never deployed
+tests/
+
 # UAT batteries and runbooks; not runtime code, deployed ad hoc when a phase is verified
 handoff/
 
