@@ -1846,6 +1846,10 @@ html.gs-mc-lock { overflow: hidden !important; padding-right: var(--gs-mc-sb, 0)
     pointer-events: auto;
     transition: opacity .35s ease, visibility 0s;
 }
+/* 2026-12-19 speed audit: the closed drawer is visibility:hidden, which still downloads the fonts its text asks for.
+   Its "Nothing here yet" line alone fetched the mono font (Fira Code ~104 KB on web apps, JetBrains Mono on the hub)
+   on every page. Closed, it uses the system mono; the real one loads when the cart opens. */
+.gs-mini-cart-overlay:not(.is-open) { --gs-mc-f-mono: ui-monospace, monospace; }
 .gs-mc-orb svg, .gs-mini-cart-close svg, .gs-mc-step svg, .gs-mc-trust svg, .gs-mc-empty-art svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ── Panel: tablet default = full-height drawer on the right ── */
