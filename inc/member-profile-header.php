@@ -3247,7 +3247,7 @@ function gend_society_render_profile_header() {
                 accent: 'var(--gph-magenta)',
                 bar: 'Task Services Retainers &middot; <strong style="color:var(--gph-accent)">' + fmt(CFG.taskBalance) + '</strong> credits available',
                 loading: 'Loading retainer plans&hellip;',
-                foot: 'Need a one-off request? <a href="#" data-gdc-buy-credits="1">Buy individual Human-in-the-loop credits &rarr;</a>'
+                foot: 'Need a one-off request? <a href="#" data-gdc-buy-credits="1">Buy individual Service Credits &rarr;</a>'
             });
             var a = fb && fb.querySelector('[data-gdc-buy-credits]');
             if (a && !a.__gdcBound) {
@@ -3536,9 +3536,9 @@ function gend_society_render_profile_header() {
             var rate = CFG.creditValue || 50;
             var head = el('div', 'gdc-tp-head',
                 '<span class="gdc-tp-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/></svg></span>' +
-                '<div><h2>Top Up Human-in-the-loop Credits</h2><p class="gdc-tp-tag">On-demand dev support: 1 credit covers one request (CSS / code / feature, up to 30 min).</p></div>');
+                '<div><h2>Top Up Service Credits</h2><p class="gdc-tp-tag">On-demand dev support: 1 credit covers one request (CSS / code / feature, up to 30 min).</p></div>');
             var bal = el('div', 'gdc-tp-balance', 'Current balance &middot; <strong>' + fmt(CFG.taskBalance) + '</strong> credits');
-            var amtLabel = el('div', 'gdc-tp-label', 'How many Human-in-the-loop credits would you like?');
+            var amtLabel = el('div', 'gdc-tp-label', 'How many Service Credits would you like?');
             var totalRow = el('div', 'gdc-tp-total', '');
             function paint(v) { totalRow.innerHTML = 'Total <strong>' + CFG.sym + fmt(v * rate) + '</strong> <small>' + fmt(v) + ' &times; ' + CFG.sym + fmt(rate) + '</small>'; }
             var amt = amountField([1, 5, 10, 25], 'credits', paint);
