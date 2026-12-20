@@ -420,7 +420,7 @@ function gend_society_ldp_defs() {
 	return array(
 		'gend_dash_hero' => array( 'dash-hero', __( 'Dashboard Heading', 'gend-society' ), __( 'The heading of the vendor or project manager dashboard: title and introduction.', 'gend-society' ) ),
 		'gend_dash_tabs' => array( 'dash-tabs', __( 'Dashboard Tabs', 'gend-society' ), __( 'The tab bar of the vendor or project manager dashboard. It switches the section blocks on the page and carries the dashboard’s popups.', 'gend-society' ) ),
-		'gend_dash_kpis' => array( 'dash-kpis', __( 'Project KPI Cards', 'gend-society' ), __( 'The project manager’s numbers: task credits, earnings and more.', 'gend-society' ) ),
+		'gend_dash_kpis' => array( 'dash-kpis', __( 'Project KPI Cards', 'gend-society' ), __( 'The project manager’s numbers: Service Credits, earnings and more.', 'gend-society' ) ),
 	);
 }
 
