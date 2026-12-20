@@ -2016,7 +2016,7 @@ function gend_builder_app_widgets( $context = array() ) {
 	$sc( 'Projects & work', 'My Tickets',                           '[gend_my_tickets]' );
 	$sc( 'Projects & work', 'Retainer Page',                        '[gend_retainer_page]' );
 	$sc( 'Projects & work', 'Retainer Plans',                       '[gend_retainer_plans]' );
-	$sc( 'Projects & work', 'Task Credit Rate',                     '[gend_task_credit_rate]' );
+	$sc( 'Projects & work', 'Service Credit Rate',                  '[gend_task_credit_rate]' );
 	$sc( 'Projects & work', 'Consultant Calculator',                '[project_consultant_calculator]' );
 	$sc( 'Projects & work', 'Group Directory',                      '[psoo_group_directory]' );
 

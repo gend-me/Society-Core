@@ -718,7 +718,7 @@ function gend_society_studio_shortcodes() {
 			),
 			'task_balance_checkout'      => array(
 				'label'       => __( 'Task Balance Checkout', 'gend-society' ),
-				'description' => __( 'Top-up and checkout form for task credits.', 'gend-society' ),
+				'description' => __( 'Top-up and checkout form for Service Credits.', 'gend-society' ),
 				'shows'       => array( __( 'Credit packages and instant checkout', 'gend-society' ) ),
 				'audience'    => $login,
 			),
@@ -766,8 +766,8 @@ function gend_society_studio_shortcodes() {
 				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
 			),
 			'gend_task_credit_rate'      => array(
-				'label'       => __( 'Task Credit Rate', 'gend-society' ),
-				'description' => __( 'Displays current task credit conversion rates.', 'gend-society' ),
+				'label'       => __( 'Service Credit Rate', 'gend-society' ),
+				'description' => __( 'Displays current Service Credit conversion rates.', 'gend-society' ),
 				'shows'       => array( __( 'Credit-to-currency rate table', 'gend-society' ) ),
 				'audience'    => __( 'Visitors and logged-in members.', 'gend-society' ),
 			),
