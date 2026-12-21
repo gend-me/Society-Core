@@ -3759,6 +3759,31 @@ function gend_society_member_groups_tabs_open() {
         <?php if ( $gs_show_memberships ) : ?>
         <div class="gs-member-groups-panel<?php echo 'memberships' === $gs_default_panel ? ' is-active' : ''; ?>" data-gs-panel="memberships" role="tabpanel">
             <?php
+            // 2026-12-21 speed: when another tab opens first, a filter may print a placeholder instead and load this
+            // panel when it is opened (gend.me: mu-plugins/gend-sales-workspace.php). gs:ms-loaded then re-runs the
+            // panel's arrangement scripts below.
+            $gs_ms_lazy = 'memberships' !== $gs_default_panel ? (string) apply_filters( 'gend_society_memberships_lazy', '', (int) bp_displayed_user_id() ) : '';
+            echo '' !== $gs_ms_lazy ? $gs_ms_lazy : gend_society_member_memberships_inner(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built here / by the filter
+            ?>
+        </div>
+        <?php endif; ?>
+
+        <div class="gs-member-groups-panel<?php echo 'groups' === $gs_default_panel ? ' is-active' : ''; ?>" data-gs-panel="groups" role="tabpanel">
+        <?php
+        // The page's BuddyPress groups loop (the groups this member is in) renders into this panel; the inline script
+        // after it moves the panel into Projects → Memberships → Joined. Pending invitations are rendered by
+        // gend_society_member_hub_invites_html() into Memberships → Invitations.
+}
+
+/** Pending hub (BP group) invitations for the viewer's own profile — Projects → Memberships → Invitations. */
+/**
+ * Profile → Apps → Memberships: the panel's content (Owned / Joined / Invitations), for your own profile.
+ * 2026-12-21: a function of its own so the panel can also be built when it is first opened.
+ */
+function gend_society_member_memberships_inner() {
+    ob_start();
+    ?>
+            <?php
             // The shared customer-surface CSS (membership cards, subgroup tags,
             // domain-stage tags) only auto-enqueues on is_account_page(). On
             // the BP profile we have to inject it manually, otherwise the
@@ -3789,17 +3814,10 @@ function gend_society_member_groups_tabs_open() {
                 }
                 ?>
             </div>
-        </div>
-        <?php endif; ?>
-
-        <div class="gs-member-groups-panel<?php echo 'groups' === $gs_default_panel ? ' is-active' : ''; ?>" data-gs-panel="groups" role="tabpanel">
-        <?php
-        // The page's BuddyPress groups loop (the groups this member is in) renders into this panel; the inline script
-        // after it moves the panel into Projects → Memberships → Joined. Pending invitations are rendered by
-        // gend_society_member_hub_invites_html() into Memberships → Invitations.
+    <?php
+    return ob_get_clean();
 }
 
-/** Pending hub (BP group) invitations for the viewer's own profile — Projects → Memberships → Invitations. */
 function gend_society_member_hub_invites_html() {
     ob_start();
         if ( function_exists( 'bp_is_my_profile' ) && bp_is_my_profile()
@@ -3925,6 +3943,8 @@ function gend_society_member_groups_tabs_close() {
         </div><!-- /panel:groups -->
         <script>
         (function () {
+          // 2026-12-21: also run when the panel arrives later (gs:ms-loaded); a second run finds nothing to do.
+          function gsMsArrange() {
             // The strip and the Joined / Invitations panels go INTO the membership-list column, so switching only
             // changes that column (the Launch a Web App sidebar stays). The Owned panel becomes the always-visible
             // shell holding the layout, and the list column's original content becomes the "owned" panel.
@@ -3992,6 +4012,9 @@ function gend_society_member_groups_tabs_close() {
                 addEventListener('resize', centre);
                 document.addEventListener('click', function () { setTimeout(centre, 80); });
             }
+          }
+            gsMsArrange();
+            document.addEventListener('gs:ms-loaded', gsMsArrange);
             document.addEventListener('click', function (e) {
                 var t = e.target.closest && e.target.closest('.gs-ms-tab[data-gs-ms]');
                 if (!t) return;
@@ -4170,6 +4193,7 @@ function gend_society_member_groups_tabs_close() {
             }
         }
         gsFixMembershipOrder();
+        document.addEventListener( 'gs:ms-loaded', gsFixMembershipOrder );
         setTimeout( gsFixMembershipOrder, 400 );
         setTimeout( gsFixMembershipOrder, 1500 );
 
