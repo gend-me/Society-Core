@@ -4024,7 +4024,7 @@ function gend_society_render_hosting_tab( $payload = array(), $opts = array() ) 
  * SHOW TABLE STATUS — returns row count, data/index size per table plus
  * aggregate stats. Cheap on most installs (< 50ms for hundreds of tables).
  */
-function gend_society_hosting_collect_tables() {
+function gend_society_hosting_collect_tables( $force_rescan = false ) {
     global $wpdb;
     $out = array(
         'tables' => array(),
@@ -4046,6 +4046,15 @@ function gend_society_hosting_collect_tables() {
     // site's usage. Only the main site still sees every table.
     if ( -1 === $gs_hub_blog && is_multisite() && get_current_blog_id() > 1 ) {
         $gs_hub_blog = (int) get_current_blog_id();
+    }
+    // 2026-12-21 speed: kept 5 minutes like the media scan (the main site's unscoped scan reads ~3,800 tables: 0.15-0.25 s
+    // on every view of the owner's Apps page). Pass $force_rescan for a fresh read.
+    $gs_tkey = 'gs_host_tables_' . md5( $wpdb->dbname . '|' . get_current_blog_id() . '|' . $gs_hub_blog );
+    if ( ! $force_rescan ) {
+        $gs_cached = get_site_transient( $gs_tkey );
+        if ( is_array( $gs_cached ) && isset( $gs_cached['tables'] ) ) {
+            return $gs_cached;
+        }
     }
     $rows = $gs_hub_blog > 0
         ? $wpdb->get_results( $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $wpdb->esc_like( $wpdb->base_prefix . $gs_hub_blog . '_' ) . '%' ), ARRAY_A )
@@ -4078,6 +4087,7 @@ function gend_society_hosting_collect_tables() {
     usort( $out['tables'], function ( $a, $b ) {
         return $b['total_bytes'] - $a['total_bytes'];
     } );
+    set_site_transient( $gs_tkey, $out, 5 * MINUTE_IN_SECONDS );
     return $out;
 }
 

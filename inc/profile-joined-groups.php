@@ -72,11 +72,12 @@ function gend_society_discover_groups_find( $q = '', $page = 1 ) {
         $r = groups_get_groups( array( 'status' => array( 'public', 'private' ), 'per_page' => 40, 'page' => 1, 'orderby' => 'last_activity', 'order' => 'DESC', 'show_hidden' => false ) );
         $with = array();
         $without = array();
+        // 2026-12-21 speed: which groups have a web app first, then cards for the six shown (was 40 full cards).
         foreach ( (array) ( isset( $r['groups'] ) ? $r['groups'] : array() ) as $g ) {
-            $c = gend_society_joined_group_card( $g );
-            if ( empty( $c['app'] ) ) { $without[] = $c; } else { $with[] = $c; }
+            $apps = function_exists( 'psoo_get_group_apps' ) ? (array) psoo_get_group_apps( (int) $g->id ) : array();
+            if ( $apps && $apps[0] ) { $with[] = $g; } else { $without[] = $g; } // as the card's 'app'
         }
-        $cards = array_slice( array_merge( $with, $without ), 0, 6 );
+        $cards = array_map( 'gend_society_joined_group_card', array_slice( array_merge( $with, $without ), 0, 6 ) );
         return array( 'cards' => $cards, 'total' => count( $cards ), 'more' => false );
     }
     $r = groups_get_groups( array(
