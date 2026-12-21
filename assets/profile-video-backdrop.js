@@ -186,9 +186,13 @@
                 r.style.setProperty('background-image', 'none', 'important');
             }
         }
+        // 2026-12-21: every size and style is read first and the glass written after, in two passes. Writing inside the
+        // read loop made the browser lay the whole page out again at the next read: opening the Sales › Contracts tab
+        // (a long list) froze the page for over a minute, and every click on a long tab ran it twice.
         function glassify() {
             clearRoots();
             var nodes = host.querySelectorAll('*');
+            var tint = [];
             for (var i = 0; i < nodes.length; i++) {
                 var el = nodes[i];
                 if (el.dataset.gsGlass || clip.contains(el)) continue;
@@ -204,13 +208,17 @@
                 var a = alphaOf(cs.backgroundColor);
                 var grad = cs.backgroundImage && cs.backgroundImage.indexOf('gradient') !== -1 && cs.backgroundImage.indexOf('url(') === -1;
                 if (a < 0.55 && !grad) continue;
-                el.dataset.gsGlass = '1';
                 var rgb = rgbOf(a >= 0.55 ? cs.backgroundColor : 'rgb(10,14,24)');
                 // a light panel (e.g. a white table) would turn into grey haze under light text: use the dark glass
                 if (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] > 150) rgb = [10, 14, 24];
-                el.style.setProperty('background-image', 'none', 'important');
-                el.style.setProperty('background-color', 'rgba(' + rgb.join(',') + ',0.46)', 'important');
-                el.classList.add('gs-vglass');
+                tint.push([el, rgb]);
+            }
+            for (var k = 0; k < tint.length; k++) {
+                var t = tint[k][0];
+                t.dataset.gsGlass = '1';
+                t.style.setProperty('background-image', 'none', 'important');
+                t.style.setProperty('background-color', 'rgba(' + tint[k][1].join(',') + ',0.46)', 'important');
+                t.classList.add('gs-vglass');
             }
         }
         glassify();
