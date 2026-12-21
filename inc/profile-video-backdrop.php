@@ -79,6 +79,9 @@ add_action( 'wp_enqueue_scripts', function () {
             return;
         }
     }
+    // Off for speed since 2026-12-21 (owner): the scroll frames cost up to 5.6 MB a tab, and the editorial
+    // restyles hide them for members anyway. Return true from this filter to bring them back.
+    if ( ! apply_filters( 'gend_society_video_backdrop_enabled', false ) ) return;
     $css = GEND_SOCIETY_DIR . 'assets/profile-video-backdrop.css';
     $js  = GEND_SOCIETY_DIR . 'assets/profile-video-backdrop.js';
     wp_enqueue_style( 'gend-society-video-backdrop', GEND_SOCIETY_URL . 'assets/profile-video-backdrop.css', array(), GEND_SOCIETY_VERSION . '.' . @filemtime( $css ) );
