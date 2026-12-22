@@ -579,7 +579,12 @@ add_action(
 			exit( 'No such template.' );
 		}
 		// Tells the showcase how tall the preview is, so the frame fits it.
-		$fit = '<script>(function(){function s(){var r=document.getElementById("gsb-root");if(!r||!window.parent||window.parent===window)return;window.parent.postMessage({gslShowHeight:Math.ceil(r.getBoundingClientRect().height)},location.origin);}if(window.ResizeObserver){addEventListener("DOMContentLoaded",function(){var r=document.getElementById("gsb-root");if(r)new ResizeObserver(s).observe(r);s();});}addEventListener("load",s);})();</script>';
+		// 2026-12-22: inside the frame, vh means the frame's own height, and the frame is sized to the content, so a
+		// min-height:100vh hero grew with every report until the 5000px cap (huge empty bands on the full-page
+		// galleries). In the frame, vh units are resolved against a fixed 900px design viewport before measuring, and the
+		// entrance animations play once on load: they waited for the visitor's scroll and left the lower sections blank.
+		$fit = '<script>(function(){if(window.parent===window)return;var V=9,re=/(-?\\d*\\.?\\d+)[sdl]?vh\\b/g;function rp(v){return v.replace(re,function(m,n){return(parseFloat(n)*V)+"px";});}function w(rs){for(var i=0;i<rs.length;i++){var r=rs[i],st=r.style;if(st){for(var j=0;j<st.length;j++){var p=st[j],v=st.getPropertyValue(p);if(v.indexOf("vh")>-1)st.setProperty(p,rp(v),st.getPropertyPriority(p));}}if(r.cssRules)w(r.cssRules);}}function fix(){for(var k=0;k<document.styleSheets.length;k++){try{w(document.styleSheets[k].cssRules);}catch(e){}}var es=document.querySelectorAll("[style*=vh]");for(var m=0;m<es.length;m++)es[m].setAttribute("style",rp(es[m].getAttribute("style")));}addEventListener("DOMContentLoaded",fix);addEventListener("load",function(){fix();var a=document.querySelectorAll("[data-gsb-in]:not(.gsb-is-in)");for(var i=0;i<a.length;i++)a[i].classList.add("gsb-is-in");});})();</script>'
+			. '<script>(function(){function s(){var r=document.getElementById("gsb-root");if(!r||!window.parent||window.parent===window)return;window.parent.postMessage({gslShowHeight:Math.ceil(r.getBoundingClientRect().height)},location.origin);}if(window.ResizeObserver){addEventListener("DOMContentLoaded",function(){var r=document.getElementById("gsb-root");if(r)new ResizeObserver(s).observe(r);s();});}addEventListener("load",s);})();</script>';
 		$css = '<style id="gsb-show-css">.gsb-lib-stage{min-height:0!important}.gsb-lib-stage>#gsb-root>:only-child:not(section):not(.alignfull){margin:40px auto!important}html,body{min-height:0!important;overflow:hidden}</style>';
 		gend_builder_lib_preview_page(
 			$v,
