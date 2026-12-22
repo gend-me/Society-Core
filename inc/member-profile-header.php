@@ -2170,9 +2170,10 @@ function gend_society_render_profile_header() {
             }
         }
     }
-    $admin_group_gas = ( $admin_group && $is_own_profile )
-        ? gend_society_profile_group_gas( (int) $admin_group->id, $admin_group_url )
-        : null;
+    // Owner 2026-12-21: Gas Owed / Gas Station Earnings are no longer on the profile header; the group's Hosting menu
+    // (Hosting > Compute Gas: You owe, You earn, Devices, how gas works) carries them. gend_society_profile_group_gas()
+    // stays for anything else that calls it.
+    $admin_group_gas = null;
 
     // ── Action buttons ────────────────────────────────────────────────────────
     $msg_url       = '';
@@ -2201,6 +2202,19 @@ function gend_society_render_profile_header() {
         // inc/member-settings-popup.php serves the designed settings page for ?gdc_set; without it the plain BuddyPress screens load.
         if ( function_exists( 'gend_society_settings_ui_active' ) ) $gdc_settings_popup_args['gdc_set'] = '1';
         $gdc_settings_popup_url = add_query_arg( $gdc_settings_popup_args, trailingslashit( bp_displayed_user_domain() . bp_get_settings_slug() ) );
+    }
+    // Owner 2026-12-21: Notifications, Calendar and Settings sit in the identity card (by the photo), own profile only.
+    $gdc_notif_url   = '';
+    $gdc_notif_count = 0;
+    $gdc_cal_url     = '';
+    if ( $is_own_profile ) {
+        $gdc_notif_url   = ( function_exists( 'bp_is_active' ) && bp_is_active( 'notifications' ) && function_exists( 'bp_get_notifications_slug' ) )
+            ? add_query_arg( 'gdc_tab_only', '1', trailingslashit( bp_displayed_user_domain() . bp_get_notifications_slug() ) ) : '';
+        $gdc_notif_count = ( $gdc_notif_url && function_exists( 'bp_notifications_get_unread_notification_count' ) )
+            ? (int) bp_notifications_get_unread_notification_count( $user_id ) : 0;
+        // Calendar (owner 2026-12-01): moved out of Apps' tab row to an icon between notifications and settings.
+        $gdc_cal_url = function_exists( 'gend_society_calendar_profile_screen' )
+            ? add_query_arg( array( 'gdc_tab_only' => '1', 'gs_embed' => 'calendar' ), trailingslashit( bp_displayed_user_domain() ) . 'member-calendar/' ) : '';
     }
 
     $current_component = bp_current_component();
@@ -2259,6 +2273,32 @@ function gend_society_render_profile_header() {
                         <?php endif; ?>
                         <h1 class="gdc-identity-name"><?php echo esc_html( $display_name ); ?></h1>
                         <p class="gdc-identity-auth">AUTHORIZATION: <?php echo esc_html( $auth_label ); ?></p>
+                        <?php if ( $is_own_profile && ( $gdc_notif_url || $gdc_cal_url || $gdc_settings_popup_url ) ) : ?>
+                        <div class="gdc-identity-tools" role="group" aria-label="<?php esc_attr_e( 'Notifications, calendar and settings', 'gend-society' ); ?>">
+                            <?php if ( $gdc_notif_url ) : ?>
+                            <button type="button" class="gdc-id-tool gdc-id-tool--notifications" id="gdc-nav-notifications"
+                                    data-popup-url="<?php echo esc_attr( $gdc_notif_url ); ?>" data-popup-title="<?php esc_attr_e( 'Notifications', 'gend-society' ); ?>"
+                                    title="<?php esc_attr_e( 'Notifications', 'gend-society' ); ?>" aria-label="<?php esc_attr_e( 'Notifications', 'gend-society' ); ?>">
+                                <?php echo gend_society_get_profile_nav_icon( 'notifications' ); // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG ?>
+                                <span class="gdc-nav-badge" id="gdc-nav-notif-count" data-count="<?php echo (int) $gdc_notif_count; ?>" <?php echo $gdc_notif_count ? '' : 'hidden'; ?>><?php echo $gdc_notif_count > 99 ? '99+' : (int) $gdc_notif_count; ?></span>
+                            </button>
+                            <?php endif; ?>
+                            <?php if ( $gdc_cal_url ) : ?>
+                            <button type="button" class="gdc-id-tool gdc-id-tool--calendar" id="gdc-nav-calendar"
+                                    data-popup-url="<?php echo esc_attr( $gdc_cal_url ); ?>" data-popup-title="<?php esc_attr_e( 'Calendar', 'gend-society' ); ?>"
+                                    title="<?php esc_attr_e( 'Calendar', 'gend-society' ); ?>" aria-label="<?php esc_attr_e( 'Calendar', 'gend-society' ); ?>">
+                                <?php echo gend_society_get_profile_nav_icon( 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG ?>
+                            </button>
+                            <?php endif; ?>
+                            <?php if ( ! empty( $gdc_settings_popup_url ) ) : ?>
+                            <button type="button" class="gdc-id-tool gdc-id-tool--settings" id="gdc-nav-settings"
+                                    data-popup-url="<?php echo esc_attr( $gdc_settings_popup_url ); ?>" data-popup-title="<?php esc_attr_e( 'Profile settings', 'gend-society' ); ?>"
+                                    title="<?php esc_attr_e( 'Settings', 'gend-society' ); ?>" aria-label="<?php esc_attr_e( 'Settings', 'gend-society' ); ?>">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                            </button>
+                            <?php endif; ?>
+                        </div>
+                        <?php endif; ?>
                         <?php
                         // Always render the actions row (carrying the id schedule-meeting.js
                         // targets FIRST) so the "Schedule Meeting" button can mount by the
@@ -2578,41 +2618,6 @@ function gend_society_render_profile_header() {
                            style="margin-left:8px;"
                            target="_blank" rel="noopener">View Site</a>
                     </div>
-                    <?php if ( $admin_group_gas ) : ?>
-                    <div class="gdc-group-gas">
-                        <div class="gdc-group-gas__stat gdc-group-gas__stat--owed">
-                            <div class="gdc-group-gas__text">
-                                <span class="gdc-group-gas__label">Gas Owed</span>
-                                <span class="gdc-group-gas__value"><?php echo esc_html( $admin_group_gas['owed_label'] ); ?></span>
-                                <span class="gdc-group-gas__sub"><?php echo esc_html( $admin_group_gas['owed_sub'] ); ?></span>
-                            </div>
-                            <?php if ( $admin_group_gas['can_pay'] ) : ?>
-                            <button type="button" class="gdc-group-gas__btn"
-                                    data-gdc-gas-pay="<?php echo (int) $admin_group->id; ?>">Pay Now</button>
-                            <?php elseif ( $admin_group_gas['owed'] > 0 ) : ?>
-                            <a href="<?php echo esc_url( $admin_group_gas['pay_url'] ); ?>"
-                               class="gdc-group-gas__btn gdc-group-gas__btn--ghost">Details</a>
-                            <?php else : ?>
-                            <span class="gdc-group-gas__btn is-done">Paid Up</span>
-                            <?php endif; ?>
-                        </div>
-                        <div class="gdc-group-gas__stat gdc-group-gas__stat--earned">
-                            <div class="gdc-group-gas__text">
-                                <span class="gdc-group-gas__label">Gas Station Earnings</span>
-                                <span class="gdc-group-gas__value"><?php echo esc_html( $admin_group_gas['earned_label'] ); ?></span>
-                                <span class="gdc-group-gas__sub"><?php echo esc_html( $admin_group_gas['devices_label'] ); ?></span>
-                            </div>
-                            <a href="<?php echo esc_url( $admin_group_gas['stations_url'] ); ?>"
-                               class="gdc-group-gas__btn gdc-group-gas__btn--ghost">Devices</a>
-                        </div>
-                        <p class="gdc-group-gas__info">
-                            <span>1 GAS = $1 CAD. One invoice on the 1st for the month before. A desktop or server you connect earns 70% of the gas for the jobs it runs.</span>
-                            <a href="<?php echo esc_url( home_url( '/hosting/' ) ); ?>" target="_blank" rel="noopener">How gas is billed</a>
-                            <a href="<?php echo esc_url( home_url( '/grow/blockchain/gas-station/' ) ); ?>" target="_blank" rel="noopener">Earn with a Gas Station</a>
-                            <a href="<?php echo esc_url( home_url( '/grow/blockchain/managed-server-hosting/' ) ); ?>" target="_blank" rel="noopener">Run on your own server</a>
-                        </p>
-                    </div>
-                    <?php endif; ?>
                 </div>
                 <?php endif; ?>
 
@@ -2661,7 +2666,7 @@ function gend_society_render_profile_header() {
         $gs_hide_profile_nav = (bool) apply_filters( 'gend_society_hide_profile_nav', false );
         ?>
         <?php if ( ! $gs_hide_profile_nav ) : ?>
-        <nav class="gdc-profile-nav" id="gdc-profile-nav" aria-label="Profile navigation">
+        <nav class="gdc-profile-nav<?php echo $is_own_profile ? ' gdc-profile-nav--own' : ''; ?>" id="gdc-profile-nav" aria-label="Profile navigation">
             <div class="gdc-profile-nav-inner">
                 <?php foreach ( $nav_items as $i => $item ) :
                     // Visitor tabs (ov-*) open an Overview sub-tab; Cover is the one showing when the Overview loads.
@@ -2677,45 +2682,6 @@ function gend_society_render_profile_header() {
                     <span class="gdc-nav-text"><?php echo wp_kses( $item->name, [ 'span' => [ 'class' => true ] ] ); ?></span>
                 </a>
                 <?php endforeach; ?>
-                <?php if ( $is_own_profile ) :
-                    $gdc_notif_url   = ( function_exists( 'bp_is_active' ) && bp_is_active( 'notifications' ) && function_exists( 'bp_get_notifications_slug' ) )
-                        ? add_query_arg( 'gdc_tab_only', '1', trailingslashit( bp_displayed_user_domain() . bp_get_notifications_slug() ) ) : '';
-                    $gdc_notif_count = ( $gdc_notif_url && function_exists( 'bp_notifications_get_unread_notification_count' ) )
-                        ? (int) bp_notifications_get_unread_notification_count( $user_id ) : 0;
-                    $gdc_tool_i      = count( $nav_items );
-                ?>
-                <?php if ( $gdc_notif_url ) : ?>
-                <button type="button" class="gdc-nav-item gdc-nav-tool gdc-nav-tool--notifications" id="gdc-nav-notifications"
-                        data-popup-url="<?php echo esc_attr( $gdc_notif_url ); ?>" data-popup-title="<?php esc_attr_e( 'Notifications', 'gend-society' ); ?>"
-                        title="<?php esc_attr_e( 'Notifications', 'gend-society' ); ?>" aria-label="<?php esc_attr_e( 'Notifications', 'gend-society' ); ?>"
-                        style="--gdc-nav-i: <?php echo (int) $gdc_tool_i; ?>">
-                    <span class="gdc-nav-icon" aria-hidden="true"><?php echo gend_society_get_profile_nav_icon( 'notifications' ); ?><span class="gdc-nav-badge" id="gdc-nav-notif-count" data-count="<?php echo (int) $gdc_notif_count; ?>" <?php echo $gdc_notif_count ? '' : 'hidden'; ?>><?php echo $gdc_notif_count > 99 ? '99+' : (int) $gdc_notif_count; ?></span></span>
-                    <span class="gdc-nav-text"><?php esc_html_e( 'Alerts', 'gend-society' ); ?></span>
-                </button>
-                <?php endif; ?>
-                <?php
-                // Calendar (owner 2026-12-01): moved out of Apps' tab row to an icon between notifications and settings.
-                $gdc_cal_url = function_exists( 'gend_society_calendar_profile_screen' )
-                    ? add_query_arg( array( 'gdc_tab_only' => '1', 'gs_embed' => 'calendar' ), trailingslashit( bp_displayed_user_domain() ) . 'member-calendar/' ) : '';
-                if ( $gdc_cal_url ) : ?>
-                <button type="button" class="gdc-nav-item gdc-nav-tool gdc-nav-tool--calendar" id="gdc-nav-calendar"
-                        data-popup-url="<?php echo esc_attr( $gdc_cal_url ); ?>" data-popup-title="<?php esc_attr_e( 'Calendar', 'gend-society' ); ?>"
-                        title="<?php esc_attr_e( 'Calendar', 'gend-society' ); ?>" aria-label="<?php esc_attr_e( 'Calendar', 'gend-society' ); ?>"
-                        style="--gdc-nav-i: <?php echo (int) $gdc_tool_i; ?>">
-                    <span class="gdc-nav-icon" aria-hidden="true"><?php echo gend_society_get_profile_nav_icon( 'calendar' ); ?></span>
-                    <span class="gdc-nav-text"><?php esc_html_e( 'Calendar', 'gend-society' ); ?></span>
-                </button>
-                <?php endif; ?>
-                <?php if ( ! empty( $gdc_settings_popup_url ) ) : ?>
-                <button type="button" class="gdc-nav-item gdc-nav-tool gdc-nav-tool--settings" id="gdc-nav-settings"
-                        data-popup-url="<?php echo esc_attr( $gdc_settings_popup_url ); ?>" data-popup-title="<?php esc_attr_e( 'Profile settings', 'gend-society' ); ?>"
-                        title="<?php esc_attr_e( 'Settings', 'gend-society' ); ?>" aria-label="<?php esc_attr_e( 'Settings', 'gend-society' ); ?>"
-                        style="--gdc-nav-i: <?php echo (int) $gdc_tool_i + 1; ?>">
-                    <span class="gdc-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>
-                    <span class="gdc-nav-text"><?php esc_html_e( 'Settings', 'gend-society' ); ?></span>
-                </button>
-                <?php endif; ?>
-                <?php endif; ?>
             </div>
         </nav>
         <?php endif; ?>
@@ -2807,7 +2773,7 @@ function gend_society_render_profile_header() {
             requestAnimationFrame(function () { overlay.classList.add('is-open'); close.focus(); });
         }
         document.addEventListener('click', function (e) {
-            var btn = e.target.closest && e.target.closest('.gdc-nav-tool');
+            var btn = e.target.closest && e.target.closest('.gdc-id-tool, .gdc-nav-tool');
             if (btn) { e.preventDefault(); openPopup(btn); }
         });
         // #gs-settings (the top-right menu Settings link from other pages) opens the settings popup.
@@ -5318,7 +5284,8 @@ button.gdc-group-gas__btn:focus-visible {
     .gdc-admin-group-info { flex: 1 1 calc(100% - 64px); min-width: 0; }
     .gdc-group-gas { grid-template-columns: minmax(0, 1fr); }
     /* own profile: 4 tabs + Alerts + Settings = 6 chips, two rows of three (labels never break mid-word) */
-    .gdc-profile-nav-inner:has(.gdc-nav-tool) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gdc-profile-nav--own .gdc-profile-nav-inner:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gdc-profile-nav--own .gdc-profile-nav-inner:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .gdc-nav-text { word-break: normal; overflow-wrap: normal; hyphens: none; }
 }
 
@@ -5435,6 +5402,15 @@ button.gdc-nav-tool { background: none; border-left: 0; border-right: 0; border-
     .gdc-nav-badge { top: -5px; right: -5px; }
 }
 @media (max-width: 380px) { .gdc-nav-tool .gdc-nav-text { font-size: 0.56rem; } }
+
+/* ══ Identity card tools: Notifications, Calendar, Settings (own profile, owner 2026-12-21) ══ */
+.gdc-identity-tools { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 18px; }
+.gdc-id-tool { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 42px; height: 42px; padding: 0; margin: 0; border-radius: 999px; border: 1px solid var(--ed-line, rgba(255,255,255,0.12)); background: transparent; color: var(--ed-ink2, #b4b8c1); font: inherit; line-height: 1; cursor: pointer; appearance: none; -webkit-appearance: none; box-shadow: none; transition: color .2s ease, border-color .2s ease, background-color .2s ease; }
+.gdc-id-tool svg { width: 18px; height: 18px; display: block; flex: none; filter: none; }
+.gdc-id-tool:hover, .gdc-id-tool:focus-visible { color: var(--ed-gold, #e9cb8f); border-color: rgba(233,203,143,0.5); background: rgba(233,203,143,0.06); }
+.gdc-id-tool:focus-visible { outline: 2px solid var(--gph-blue, #89c2e0); outline-offset: 2px; }
+.gdc-id-tool .gdc-nav-badge { top: -5px; right: -5px; }
+@media (max-width: 720px) { .gdc-identity-tools { gap: 14px; } .gdc-id-tool { width: 44px; height: 44px; } }
 
 /* Popups (settings / notifications): glass dialog, fades in, content shows once loaded */
 .gdc-popup-overlay { position: fixed; inset: 0; z-index: 2147483600; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(2,8,23,.85); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .2s ease; }
