@@ -302,7 +302,7 @@
 
 		window.addEventListener('message', function (e) {
 			if (e.origin !== location.origin || e.source !== frame.contentWindow || !e.data || typeof e.data.gslShowHeight !== 'number') return;
-			frame.style.height = Math.max(160, Math.min(5000, e.data.gslShowHeight)) + 'px';
+			frame.style.height = Math.max(160, Math.min(20000, e.data.gslShowHeight)) + 'px'; // 2026-12-22: 5000 cut full pages short (vh loop fixed in the frame)
 		});
 		frame.addEventListener('load', function () {
 			var r = tplRoot(frame.contentDocument);
