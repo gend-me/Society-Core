@@ -283,6 +283,213 @@ add_filter(
 			// Never from_override: admins can send as anyone with it.
 			return $rest( 'POST', '/em/v1/inbox/send', array_intersect_key( $a, array_flip( array( 'to', 'subject', 'body_html', 'thread_id' ) ) ) );
 		} );
+		// ---- Talk Flows: newsletters, email sequences and campaigns (2026-12-23, owner: "create email campaigns"). ----
+		// A newsletter goes to one of the site's lists only, never to addresses the model types; sending or scheduling it,
+		// switching a sequence on, and changing an email people are already receiving wait for the member's Confirm.
+		$email_fields = static function ( $e ) {
+			$e = (array) $e;
+			return array_intersect_key( $e, array_flip( array( 'id', 'kind', 'label', 'subject', 'preheader', 'status', 'days', 'sequence_id', 'list_id', 'from_name', 'from_email', 'sent_at', 'updated_at' ) ) );
+		};
+		$em_ready = static function () {
+			return function_exists( 'em_timed_emails' ) && function_exists( 'em_sequences' ) && function_exists( 'em_timed_email_save' );
+		};
+		$em_off = array( 'error' => 'Email campaigns are not available on this site.' );
+		$add( 'talk_newsletters', 'Newsletters: id, subject, status (draft, scheduled or sent), list and results (sent, opened, clicked).', array(), 'app.talk_flows', $talk, 'read', 'manage_options', static function () use ( $email_fields, $em_ready, $em_off ) {
+			if ( ! $em_ready() ) {
+				return $em_off;
+			}
+			$rows  = em_timed_emails( 'newsletter' );
+			$stats = function_exists( 'em_timed_email_stats' ) ? em_timed_email_stats( wp_list_pluck( $rows, 'id' ) ) : array();
+			return array_map(
+				static function ( $e ) use ( $email_fields, $stats ) {
+					return $email_fields( $e ) + array( 'results' => $stats[ $e['id'] ] ?? null );
+				},
+				array_slice( array_reverse( $rows ), 0, 50 )
+			);
+		} );
+		$add( 'talk_email_get', 'One newsletter or sequence email with its HTML body.', array( 'id' => $str ), 'app.talk_flows', $talk, 'read', 'manage_options', static function ( $a ) use ( $email_fields, $em_ready, $em_off ) {
+			if ( ! $em_ready() ) {
+				return $em_off;
+			}
+			$e = em_timed_email( sanitize_key( (string) ( $a['id'] ?? '' ) ) );
+			return is_array( $e ) && in_array( $e['kind'] ?? '', array( 'newsletter', 'onboarding' ), true ) ? $email_fields( $e ) + array( 'html' => (string) ( $e['html'] ?? '' ) ) : array( 'error' => 'No such email.' );
+		} );
+		$add( 'talk_newsletter_save', 'Create a newsletter (draft), or change one when id is given: label, subject, preheader, html (the body; {first_name} and {unsubscribe_url} are filled per person), list_id (the list it goes to), from_name and from_email (an address on this site\'s domain). Sending is talk_newsletter_send.', array( 'id' => $str, 'label' => $str, 'subject' => $str, 'preheader' => $str, 'html' => $str, 'list_id' => $num, 'from_name' => $str, 'from_email' => $str ), 'app.talk_flows', $talk, 'write', 'manage_options', static function ( $a ) use ( $rest, $email_fields, $em_ready, $em_off ) {
+			if ( ! $em_ready() ) {
+				return $em_off;
+			}
+			$id = sanitize_key( (string) ( $a['id'] ?? '' ) );
+			if ( '' !== $id && 'newsletter' !== ( em_timed_email( $id )['kind'] ?? '' ) ) {
+				return array( 'error' => 'No such newsletter.' );
+			}
+			if ( ! empty( $a['list_id'] ) && ! ( function_exists( 'em_get_list' ) && em_get_list( (int) $a['list_id'] ) ) ) {
+				return array( 'error' => 'No such list. Read talk_email_lists.' );
+			}
+			$body = array_intersect_key( $a, array_flip( array( 'label', 'subject', 'preheader', 'html', 'list_id', 'from_name', 'from_email' ) ) ) + array( 'kind' => 'newsletter' );
+			if ( '' !== $id ) {
+				$body['id'] = $id;
+			}
+			$r = $rest( 'POST', '/em/v1/timed-emails', $body );
+			return isset( $r['email'] ) ? $email_fields( $r['email'] ) : $r;
+		} );
+		$add( 'talk_newsletter_send', 'Send a saved newsletter to its list now, or schedule it (at: ISO-8601 with time zone, in the future). Only the list\'s subscribed people get it; anyone who unsubscribed is skipped. A newsletter already sent or scheduled needs again true.', array( 'id' => $str, 'at' => $str, 'again' => array( 'type' => 'boolean' ) ), 'app.talk_flows', $talk, 'confirm', 'manage_options', static function ( $a ) use ( $rest, $em_ready, $em_off ) {
+			if ( ! $em_ready() ) {
+				return $em_off;
+			}
+			$id = sanitize_key( (string) ( $a['id'] ?? '' ) );
+			$e  = em_timed_email( $id );
+			if ( ! is_array( $e ) || 'newsletter' !== ( $e['kind'] ?? '' ) ) {
+				return array( 'error' => 'No such newsletter.' );
+			}
+			if ( in_array( $e['status'] ?? '', array( 'sent', 'scheduled' ), true ) && empty( $a['again'] ) ) {
+				return array( 'error' => 'This newsletter was already ' . $e['status'] . '. Send again true only if the member asked to send it again.' );
+			}
+			$list = (int) ( $e['list_id'] ?? 0 );
+			if ( $list <= 0 || ! ( function_exists( 'em_get_list' ) && em_get_list( $list ) ) ) {
+				return array( 'error' => 'Choose its list first (talk_newsletter_save list_id).' );
+			}
+			if ( '' === trim( (string) ( $e['subject'] ?? '' ) ) || '' === trim( wp_strip_all_tags( (string) ( $e['html'] ?? '' ) ) ) ) {
+				return array( 'error' => 'It needs a subject and a body first.' );
+			}
+			$at  = trim( (string) ( $a['at'] ?? '' ) );
+			$req = array(
+				'kind'          => 'newsletter',
+				'newsletter_id' => $id,
+				'list_id'       => $list,
+				'recipients'    => array(),
+				'subject'       => (string) $e['subject'],
+				'preheader'     => (string) ( $e['preheader'] ?? '' ),
+				'body'          => (string) $e['html'],
+				'from_name'     => (string) ( $e['from_name'] ?? '' ),
+				'from_email'    => (string) ( $e['from_email'] ?? '' ),
+				'mode'          => '' === $at ? 'immediate' : 'schedule',
+			);
+			if ( '' !== $at ) {
+				$ts = strtotime( $at );
+				if ( ! $ts || $ts <= time() + 60 ) {
+					return array( 'error' => 'at must be a time in the future, with its time zone.' );
+				}
+				$req['schedule_datetime'] = gmdate( 'c', $ts );
+			}
+			$r = $rest( 'POST', '/em/v1/send-email', $req );
+			if ( isset( $r['error'] ) ) {
+				return $r;
+			}
+			em_timed_email_save( array( 'id' => $id, 'status' => '' === $at ? 'sent' : 'scheduled' ) );
+			return array( 'ok' => true, 'message' => (string) ( $r['message'] ?? '' ), 'sent' => (int) ( $r['sent'] ?? 0 ), 'scheduled_for' => $req['schedule_datetime'] ?? null );
+		} );
+		$add( 'talk_email_test_send', 'Send a newsletter or sequence email to the member\'s own address only, to check it.', array( 'id' => $str ), 'app.talk_flows', $talk, 'write', 'manage_options', static function ( $a ) use ( $em_ready, $em_off ) {
+			if ( ! $em_ready() || ! function_exists( 'em_timed_email_send' ) ) {
+				return $em_off;
+			}
+			$e  = em_timed_email( sanitize_key( (string) ( $a['id'] ?? '' ) ) );
+			$to = (string) wp_get_current_user()->user_email;
+			if ( ! is_array( $e ) || ! in_array( $e['kind'] ?? '', array( 'newsletter', 'onboarding' ), true ) ) {
+				return array( 'error' => 'No such email.' );
+			}
+			$e['subject'] = '[Test] ' . (string) $e['subject'];
+			return em_timed_email_send( $e, $to ) ? array( 'ok' => true, 'sent_to' => gend_society_chat_tools_mask_email( $to ) ) : array( 'error' => 'It could not be sent (or this address unsubscribed).' );
+		} );
+		$add( 'talk_email_sequences', 'Email sequences (automated series): each with its lists, whether it is on, its campaign and its emails (day after joining, subject, on/off).', array(), 'app.talk_flows', $talk, 'read', 'manage_options', static function () use ( $email_fields, $em_ready, $em_off ) {
+			if ( ! $em_ready() ) {
+				return $em_off;
+			}
+			return array_map(
+				static function ( $s ) use ( $email_fields ) {
+					return array_intersect_key( (array) $s, array_flip( array( 'id', 'name', 'list_ids', 'status', 'activated_at', 'include_existing', 'campaign_id' ) ) )
+						+ array( 'emails' => array_map( $email_fields, function_exists( 'em_sequence_emails' ) ? em_sequence_emails( $s['id'] ) : array() ) );
+				},
+				em_sequences()
+			);
+		} );
+		$add( 'talk_sequence_save', 'Create a sequence (off), or change one when id is given: name, list_ids (people who join these lists get its emails), campaign_id (a campaign from talk_email_campaigns, or empty). status active switches it on: only people who join from then on get it, unless include_existing (the lists\' current subscribers count from now) and send_first_now (they get its first email at once).', array( 'id' => $str, 'name' => $str, 'list_ids' => array( 'type' => 'array', 'items' => $num ), 'campaign_id' => $str, 'status' => array( 'type' => 'string', 'enum' => array( 'draft', 'active' ) ), 'include_existing' => array( 'type' => 'boolean' ), 'send_first_now' => array( 'type' => 'boolean' ) ), 'app.talk_flows', $talk, 'write', 'manage_options', static function ( $a ) use ( $rest, $em_ready, $em_off ) {
+			if ( ! $em_ready() ) {
+				return $em_off;
+			}
+			$body = array_intersect_key( $a, array_flip( array( 'id', 'name', 'list_ids', 'campaign_id', 'status', 'include_existing', 'send_first_now' ) ) );
+			if ( isset( $body['list_ids'] ) ) {
+				$body['list_ids'] = array_map( 'intval', (array) $body['list_ids'] );
+			}
+			$r = $rest( 'POST', '/em/v1/email-sequences', $body );
+			return isset( $r['sequence'] ) ? array_intersect_key( (array) $r['sequence'], array_flip( array( 'id', 'name', 'list_ids', 'status', 'campaign_id', 'sent_now' ) ) ) : $r;
+		}, static function ( $a ) {
+			// Switching on (or a switched-on sequence's lists) starts emailing people.
+			if ( 'active' === ( $a['status'] ?? '' ) ) {
+				return 'confirm';
+			}
+			$seq = ! empty( $a['id'] ) && function_exists( 'em_sequence' ) ? em_sequence( sanitize_key( (string) $a['id'] ) ) : null;
+			return is_array( $seq ) && 'active' === ( $seq['status'] ?? '' ) && isset( $a['list_ids'] ) ? 'confirm' : 'write';
+		} );
+		$add( 'talk_sequence_email_save', 'Add an email to a sequence, or change one when id is given: label, subject, preheader, html ({first_name} and {unsubscribe_url} are filled per person), days (after joining; 0 = the day they join), from_name, from_email, status (active = on, draft = off).', array( 'id' => $str, 'sequence_id' => $str, 'label' => $str, 'subject' => $str, 'preheader' => $str, 'html' => $str, 'days' => $num, 'from_name' => $str, 'from_email' => $str, 'status' => array( 'type' => 'string', 'enum' => array( 'draft', 'active' ) ) ), 'app.talk_flows', $talk, 'write', 'manage_options', static function ( $a ) use ( $rest, $email_fields, $em_ready, $em_off ) {
+			if ( ! $em_ready() ) {
+				return $em_off;
+			}
+			$id = sanitize_key( (string) ( $a['id'] ?? '' ) );
+			if ( '' !== $id && 'onboarding' !== ( em_timed_email( $id )['kind'] ?? '' ) ) {
+				return array( 'error' => 'No such sequence email.' );
+			}
+			if ( '' === $id && ( empty( $a['sequence_id'] ) || ! em_sequence( sanitize_key( (string) $a['sequence_id'] ) ) ) ) {
+				return array( 'error' => 'sequence_id is required: read talk_email_sequences.' );
+			}
+			$body = array_intersect_key( $a, array_flip( array( 'label', 'subject', 'preheader', 'html', 'days', 'from_name', 'from_email', 'status' ) ) ) + array( 'kind' => 'onboarding' );
+			if ( '' !== $id ) {
+				$body['id'] = $id;
+			} else {
+				$body['sequence_id'] = sanitize_key( (string) $a['sequence_id'] );
+			}
+			$r = $rest( 'POST', '/em/v1/timed-emails', $body );
+			return isset( $r['email'] ) ? $email_fields( $r['email'] ) : $r;
+		}, static function ( $a ) {
+			if ( ! function_exists( 'em_timed_email' ) || ! function_exists( 'em_sequence' ) ) {
+				return 'confirm';
+			}
+			$e   = ! empty( $a['id'] ) ? em_timed_email( sanitize_key( (string) $a['id'] ) ) : null;
+			$sid = is_array( $e ) ? (string) ( $e['sequence_id'] ?? '' ) : sanitize_key( (string) ( $a['sequence_id'] ?? '' ) );
+			$seq = '' !== $sid ? em_sequence( $sid ) : null;
+			$on  = 'active' === ( $a['status'] ?? ( is_array( $e ) ? ( $e['status'] ?? '' ) : '' ) );
+			// An email that is on, in a sequence that is on, reaches people.
+			return $on && is_array( $seq ) && 'active' === ( $seq['status'] ?? '' ) ? 'confirm' : 'write';
+		} );
+		$add( 'talk_email_delete', 'Delete a newsletter or a sequence email.', array( 'id' => $str ), 'app.talk_flows', $talk, 'confirm', 'manage_options', static function ( $a ) use ( $rest, $em_ready, $em_off ) {
+			if ( ! $em_ready() ) {
+				return $em_off;
+			}
+			$id = sanitize_key( (string) ( $a['id'] ?? '' ) );
+			if ( ! in_array( em_timed_email( $id )['kind'] ?? '', array( 'newsletter', 'onboarding' ), true ) ) {
+				return array( 'error' => 'No such email.' );
+			}
+			return $rest( 'DELETE', '/em/v1/timed-emails/' . $id );
+		} );
+		$add( 'talk_sequence_delete', 'Delete a sequence and its emails.', array( 'id' => $str ), 'app.talk_flows', $talk, 'confirm', 'manage_options', static function ( $a ) use ( $rest, $em_ready, $em_off ) {
+			if ( ! $em_ready() ) {
+				return $em_off;
+			}
+			$id = sanitize_key( (string) ( $a['id'] ?? '' ) );
+			return em_sequence( $id ) ? $rest( 'DELETE', '/em/v1/email-sequences/' . $id ) : array( 'error' => 'No such sequence.' );
+		} );
+		$add( 'talk_email_campaigns', 'Email campaigns: each groups sequences (and emails other features send) under one name.', array(), 'app.talk_flows', $talk, 'read', 'manage_options', static function () {
+			$r = gend_society_chat_tools_rest( 'GET', '/em/v1/campaigns' );
+			if ( isset( $r['error'] ) ) {
+				return $r;
+			}
+			return array_map(
+				static function ( $c ) {
+					$c = (array) $c;
+					return array(
+						'id'          => $c['id'] ?? '',
+						'name'        => $c['name'] ?? '',
+						'description' => $c['description'] ?? '',
+						'sequences'   => array_map( static function ( $s ) { $s = (array) $s; return array( 'id' => $s['id'] ?? '', 'name' => $s['name'] ?? '', 'status' => $s['status'] ?? '' ); }, (array) ( $c['sequences'] ?? array() ) ),
+						'emails'      => count( (array) ( $c['emails'] ?? array() ) ),
+					);
+				},
+				(array) ( $r['campaigns'] ?? array() )
+			);
+		} );
+		$add( 'talk_email_campaign_save', 'Create an email campaign, or rename or describe one when id is given. Put sequences in it with talk_sequence_save campaign_id.', array( 'id' => $str, 'name' => $str, 'description' => $str ), 'app.talk_flows', $talk, 'write', 'manage_options', static function ( $a ) use ( $rest ) {
+			$r = $rest( 'POST', '/em/v1/campaigns', array_intersect_key( $a, array_flip( array( 'id', 'name', 'description' ) ) ) );
+			return isset( $r['campaign'] ) ? array_intersect_key( (array) $r['campaign'], array_flip( array( 'id', 'name', 'description' ) ) ) : $r;
+		} );
 		$add( 'talk_chatflow_create', 'Create a chatflow as a draft.', array( 'title' => $str ), 'app.talk_flows', $talk, 'write', 'manage_options', static function ( $a ) use ( $rest ) {
 			return $rest( 'POST', '/em/v1/chatflows', array( 'title' => (string) ( $a['title'] ?? '' ) ) );
 		} );
@@ -486,6 +693,259 @@ add_filter(
 			return array( 'currency' => get_option( 'woocommerce_currency' ), 'country' => get_option( 'woocommerce_default_country' ), 'open' => 'no' === get_option( 'woocommerce_coming_soon' ) );
 		} );
 
+		// ---- Store: Coupons, Shipping, Taxes (Business tabs; online-store store-ops, nonce gdc_so). 2026-12-23 (owner). ----
+		// Their saves rewrite the whole record, so each tool reads the current one and changes only the fields sent.
+		// Never reachable here: emailing codes to customers, turning coupons off site-wide, recording tax payments or
+		// filings, deleting a tax class, and the Canada preset's replace (it deletes every standard rate).
+		$so = static function ( string $action, array $data = array(), array $plain = array() ) use ( $ajax ) {
+			if ( ! function_exists( 'WC' ) ) {
+				return array( 'error' => 'This web app has no store.' );
+			}
+			return $ajax( $action, $plain + ( $data ? array( 'data' => wp_json_encode( $data ) ) : array() ), 'gdc_so' );
+		};
+		$coupon_on = static function ( $a ) {
+			// A coupon customers can use (or that becomes usable) changes what they pay.
+			$id = (int) ( $a['id'] ?? 0 );
+			return ! empty( $a['enabled'] ) || ( $id && 'publish' === get_post_status( $id ) ) ? 'confirm' : 'write';
+		};
+		$add( 'store_coupons', 'Coupons: search, status (all, active, scheduled, expired, used_up, disabled), page (25 a page).', array( 'search' => $str, 'status' => $str, 'page' => $num ), 'store.store_management', $store, 'read', '', static function ( $a ) use ( $so ) {
+			return $so( 'gdc_cp_list', array(), array_intersect_key( $a, array_flip( array( 'search', 'status', 'type', 'page' ) ) ) );
+		} );
+		$add( 'store_coupon', 'One coupon with all its rules.', $id, 'store.store_management', $store, 'read', '', static function ( $a ) use ( $so ) {
+			$r = $so( 'gdc_cp_get', array(), array( 'id' => (int) ( $a['id'] ?? 0 ) ) );
+			if ( is_array( $r ) && isset( $r['emails'] ) ) {
+				$r['emails'] = array_map( 'gend_society_chat_tools_mask_email', (array) $r['emails'] );
+				unset( $r['sent'] );
+			}
+			return $r;
+		} );
+		$add( 'store_coupon_save', 'Create a coupon, or change one when id is given (only the fields sent change). code; type (percent, fixed_cart or fixed_product); amount; free_shipping; description; starts and expires (YYYY-MM-DD, expires is the last valid day); minimum and maximum spend; individual_use; exclude_sale_items; products, exclude_products, categories, exclude_categories (ids); usage_limit, usage_limit_per_user, limit_items; enabled (customers can use it). Never emails anyone.', array( 'id' => $num, 'code' => $str, 'type' => $str, 'amount' => $str, 'free_shipping' => $bool = array( 'type' => 'boolean' ), 'description' => $str, 'starts' => $str, 'expires' => $str, 'minimum' => $str, 'maximum' => $str, 'individual_use' => $bool, 'exclude_sale_items' => $bool, 'products' => array( 'type' => 'array', 'items' => $num ), 'exclude_products' => array( 'type' => 'array', 'items' => $num ), 'categories' => array( 'type' => 'array', 'items' => $num ), 'exclude_categories' => array( 'type' => 'array', 'items' => $num ), 'usage_limit' => $num, 'usage_limit_per_user' => $num, 'limit_items' => $num, 'enabled' => $bool ), 'store.store_management', $store, 'write', '', static function ( $a ) use ( $so ) {
+			$fields = array( 'code', 'type', 'amount', 'free_shipping', 'description', 'starts', 'expires', 'minimum', 'maximum', 'individual_use', 'exclude_sale_items', 'products', 'exclude_products', 'categories', 'exclude_categories', 'usage_limit', 'usage_limit_per_user', 'limit_items', 'enabled' );
+			$id     = (int) ( $a['id'] ?? 0 );
+			$cur    = array();
+			if ( $id ) {
+				$cur = $so( 'gdc_cp_get', array(), array( 'id' => $id ) );
+				if ( isset( $cur['error'] ) ) {
+					return $cur;
+				}
+				$cur = array_intersect_key( $cur, array_flip( array_merge( $fields, array( 'brands', 'exclude_brands', 'emails' ) ) ) );
+			} elseif ( ! array_key_exists( 'enabled', $a ) ) {
+				$a['enabled'] = false; // a new coupon starts switched off unless the member asked for it on
+			}
+			$data       = array_merge( $cur, array_intersect_key( $a, array_flip( $fields ) ) );
+			$data['id'] = $id;
+			$r          = $so( 'gdc_cp_save', $data ); // no send / resend: codes are never emailed from here
+			return isset( $r['id'] ) ? array( 'id' => $r['id'], 'row' => $r['row'] ?? null ) : $r;
+		}, $coupon_on );
+		$add( 'store_coupon_action', 'enable, disable, duplicate (a switched-off copy with a new code) or delete (to the trash) coupons by ids.', array( 'op' => array( 'type' => 'string', 'enum' => array( 'enable', 'disable', 'duplicate', 'delete' ) ), 'ids' => array( 'type' => 'array', 'items' => $num ) ), 'store.store_management', $store, 'confirm', '', static function ( $a ) use ( $so ) {
+			$op = (string) ( $a['op'] ?? '' );
+			if ( ! in_array( $op, array( 'enable', 'disable', 'duplicate', 'delete' ), true ) ) {
+				return array( 'error' => 'op must be enable, disable, duplicate or delete.' );
+			}
+			return $so( 'gdc_cp_action', array( 'op' => $op, 'ids' => array_slice( array_map( 'intval', (array) ( $a['ids'] ?? array() ) ), 0, 100 ) ) );
+		}, static function ( $a ) {
+			return 'duplicate' === ( $a['op'] ?? '' ) ? 'write' : 'confirm';
+		} );
+		$add( 'store_shipping', 'Shipping: zones with their places and methods (each method\'s fields and values), shipping classes, options, which products ship, and what checkout offers. lists true adds the country and state codes.', array( 'lists' => array( 'type' => 'boolean' ) ), 'store.store_management', $store, 'read', '', static function ( $a ) use ( $so ) {
+			return $so( 'gdc_sh_state', array(), ! empty( $a['lists'] ) ? array( 'lists' => '1' ) : array() );
+		} );
+		$add( 'store_shipping_test', 'What checkout offers for an address: country (code), state, postcode.', array( 'country' => $str, 'state' => $str, 'postcode' => $str ), 'store.store_management', $store, 'read', '', static function ( $a ) use ( $so ) {
+			return $so( 'gdc_sh_test', array_intersect_key( $a, array_flip( array( 'country', 'state', 'postcode' ) ) ) );
+		} );
+		$add( 'store_shipping_zone', 'Shipping zones. op save: id (omit for a new zone, 0 = everywhere else), name, locations [{type: country|continent|state, code (state as CC:SS)}], postcodes (one per line), add_methods (method ids such as flat_rate, free_shipping, local_pickup). op order: ids in order. op delete: id (the zone and its methods are gone for good).', array( 'op' => array( 'type' => 'string', 'enum' => array( 'save', 'order', 'delete' ) ), 'id' => $num, 'name' => $str, 'locations' => array( 'type' => 'array', 'items' => $obj ), 'postcodes' => $str, 'add_methods' => $arr, 'ids' => array( 'type' => 'array', 'items' => $num ) ), 'store.store_management', $store, 'confirm', '', static function ( $a ) use ( $so ) {
+			$d = array_intersect_key( $a, array_flip( array( 'op', 'id', 'name', 'locations', 'postcodes', 'add_methods', 'ids' ) ) );
+			if ( 'save' === ( $d['op'] ?? 'save' ) && ! array_key_exists( 'id', $d ) ) {
+				$d['id'] = -1;
+			}
+			$r = $so( 'gdc_sh_zone', $d );
+			return isset( $r['zones'] ) ? array( 'ok' => true, 'zone_id' => $r['zone_id'] ?? null, 'zones' => $r['zones'] ) : $r;
+		} );
+		$add( 'store_shipping_method', 'Shipping methods in a zone. op add: zone_id, method_id. op save: instance_id, values (the method\'s fields from store_shipping, e.g. title, cost, min_amount, requires). op toggle: instance_id, enabled. op order: zone_id, ids. op delete: instance_id.', array( 'op' => array( 'type' => 'string', 'enum' => array( 'add', 'save', 'toggle', 'order', 'delete' ) ), 'zone_id' => $num, 'method_id' => $str, 'instance_id' => $num, 'values' => $obj, 'enabled' => array( 'type' => 'boolean' ), 'ids' => array( 'type' => 'array', 'items' => $num ) ), 'store.store_management', $store, 'confirm', '', static function ( $a ) use ( $so ) {
+			$r = $so( 'gdc_sh_method', array_intersect_key( $a, array_flip( array( 'op', 'zone_id', 'method_id', 'instance_id', 'values', 'enabled', 'ids' ) ) ) );
+			return isset( $r['zones'] ) ? array( 'ok' => true, 'instance_id' => $r['instance_id'] ?? null, 'zones' => $r['zones'] ) : $r;
+		} );
+		$add( 'store_shipping_class_save', 'Create or rename a shipping class (id to change one): name, description.', array( 'id' => $num, 'name' => $str, 'description' => $str ), 'store.store_management', $store, 'write', '', static function ( $a ) use ( $so ) {
+			$r = $so( 'gdc_sh_class', array( 'op' => 'save' ) + array_intersect_key( $a, array_flip( array( 'id', 'name', 'description' ) ) ) );
+			return isset( $r['classes'] ) ? array( 'ok' => true, 'classes' => $r['classes'] ) : $r;
+		} );
+		$add( 'store_shipping_products', 'For products (ids, up to 200): ships (false = nothing to ship, no address asked) and/or class_id (0 = none).', array( 'ids' => array( 'type' => 'array', 'items' => $num ), 'ships' => array( 'type' => 'boolean' ), 'class_id' => $num ), 'store.store_management', $store, 'confirm', '', static function ( $a ) use ( $so ) {
+			$r = $so( 'gdc_sh_product', array_intersect_key( $a, array_flip( array( 'ids', 'ships', 'class_id' ) ) ) );
+			return isset( $r['products'] ) ? array( 'ok' => true ) : $r;
+		} );
+		$add( 'store_shipping_options', 'Shipping options (only those sent change): ship_to (all, specific, or disabled = no shipping at checkout), specific (country codes), destination (shipping, billing, billing_only), default_location, calc, requires_addr, hide_paid (hide paid methods when free shipping is offered).', array( 'ship_to' => $str, 'specific' => $arr, 'destination' => $str, 'default_location' => $str, 'calc' => array( 'type' => 'boolean' ), 'requires_addr' => array( 'type' => 'boolean' ), 'hide_paid' => array( 'type' => 'boolean' ) ), 'store.store_management', $store, 'confirm', '', static function ( $a ) use ( $so ) {
+			$r = $so( 'gdc_sh_options', array_intersect_key( $a, array_flip( array( 'ship_to', 'specific', 'destination', 'default_location', 'calc', 'requires_addr', 'hide_paid' ) ) ) );
+			return isset( $r['options'] ) ? array( 'ok' => true, 'options' => $r['options'] ) : $r;
+		} );
+		$add( 'store_taxes', 'Tax collected and owed by period, with due dates and the filing setup.', array(), 'store.store_management', $store, 'read', '', static function () use ( $so ) {
+			return $so( 'gdc_tax_overview' );
+		} );
+		$add( 'store_tax_rates', 'Tax classes and rates, and the tax options (prices with or without tax, based on which address, display).', array(), 'store.store_management', $store, 'read', '', static function () use ( $so ) {
+			$r = $so( 'gdc_tax_rates' );
+			unset( $r['countries'], $r['states'] );
+			return $r;
+		} );
+		$add( 'store_tax_rates_save', 'Change one tax class\'s rates: class (\'\' = standard), rows [{id (to change an existing rate), country, state, postcode, city, rate (0-100), name, priority, compound, shipping}], deleted (rate ids). Rates not listed stay.', array( 'class' => $str, 'rows' => array( 'type' => 'array', 'items' => $obj ), 'deleted' => array( 'type' => 'array', 'items' => $num ) ), 'store.store_management', $store, 'confirm', '', static function ( $a ) use ( $so ) {
+			$r = $so( 'gdc_tax_save_rates', array( 'class' => (string) ( $a['class'] ?? '' ), 'rows' => (array) ( $a['rows'] ?? array() ), 'deleted' => array_map( 'intval', (array) ( $a['deleted'] ?? array() ) ) ) );
+			return isset( $r['rates'] ) ? array( 'ok' => true, 'rates' => $r['rates'] ) : $r;
+		} );
+		$add( 'store_tax_canada_rates', 'Add Canada\'s GST/HST rates to the standard class (pst true also adds BC, MB, QC and SK provincial tax). Existing rates are kept.', array( 'pst' => array( 'type' => 'boolean' ) ), 'store.store_management', $store, 'confirm', '', static function ( $a ) use ( $so ) {
+			$r = $so( 'gdc_tax_preset', array( 'preset' => 'ca', 'pst' => ! empty( $a['pst'] ), 'replace' => false ) );
+			return isset( $r['rates'] ) ? array( 'ok' => true, 'rates' => $r['rates'] ) : $r;
+		} );
+		$add( 'store_tax_options_save', 'Tax options (only those sent change): woocommerce_calc_taxes, woocommerce_prices_include_tax, woocommerce_tax_round_at_subtotal (yes/no), woocommerce_tax_based_on (shipping, billing, base), woocommerce_shipping_tax_class, woocommerce_tax_display_shop and _cart (incl, excl), woocommerce_tax_total_display (single, itemized), woocommerce_price_display_suffix.', array( 'woocommerce_calc_taxes' => $str, 'woocommerce_prices_include_tax' => $str, 'woocommerce_tax_round_at_subtotal' => $str, 'woocommerce_tax_based_on' => $str, 'woocommerce_shipping_tax_class' => $str, 'woocommerce_tax_display_shop' => $str, 'woocommerce_tax_display_cart' => $str, 'woocommerce_tax_total_display' => $str, 'woocommerce_price_display_suffix' => $str ), 'store.store_management', $store, 'confirm', '', static function ( $a ) use ( $so ) {
+			$keys = array( 'woocommerce_calc_taxes', 'woocommerce_prices_include_tax', 'woocommerce_tax_round_at_subtotal', 'woocommerce_tax_based_on', 'woocommerce_shipping_tax_class', 'woocommerce_tax_display_shop', 'woocommerce_tax_display_cart', 'woocommerce_tax_total_display', 'woocommerce_price_display_suffix' );
+			return $so( 'gdc_tax_save_options', array_intersect_key( $a, array_flip( $keys ) ) );
+		} );
+		$add( 'store_tax_filing_save', 'The tax filing setup (only the fields sent change): authority, registration (number), frequency (monthly, quarterly, annual), fy_start (month 1-12), due_months, due_day (0 = month end), track_from (YYYY-MM-DD), statuses (order statuses that count), remind, remind_days, remind_to (addresses for the due-date reminder).', array( 'authority' => $str, 'registration' => $str, 'frequency' => $str, 'fy_start' => $num, 'due_months' => $num, 'due_day' => $num, 'track_from' => $str, 'statuses' => $arr, 'remind' => array( 'type' => 'boolean' ), 'remind_days' => $num, 'remind_to' => $str ), 'store.store_management', $store, 'write', '', static function ( $a ) use ( $so ) {
+			$keys = array( 'authority', 'registration', 'frequency', 'fy_start', 'due_months', 'due_day', 'track_from', 'statuses', 'remind', 'remind_days', 'remind_to' );
+			$d    = array_intersect_key( $a, array_flip( $keys ) );
+			if ( ! array_key_exists( 'remind', $d ) ) {
+				// The handler switches reminders off when remind is left out.
+				$cur         = function_exists( 'gdc_tax_get_filing' ) ? (array) gdc_tax_get_filing() : (array) get_option( 'gdc_tax_filing', array() );
+				$d['remind'] = ! empty( $cur['remind'] );
+			}
+			$r = $so( 'gdc_tax_save_filing', $d );
+			return isset( $r['error'] ) ? $r : array( 'ok' => true );
+		} );
+
+		// ---- Bookings (Sales Team › Bookings; nonce st_bk_admin, payload JSON). 2026-12-23 (owner). ----
+		// Saves rebuild the whole record, so each tool merges onto the current one. Never reachable here: recording a
+		// payment, asking for a balance, marking a refund, payment links (they create orders or record money).
+		$bk = static function ( string $action, ?array $payload = null, array $plain = array() ) use ( $ajax ) {
+			if ( ! class_exists( 'ST_BK' ) ) {
+				return array( 'error' => 'Bookings are not available on this web app.' );
+			}
+			return $ajax( 'stbk_a_' . $action, $plain + ( null !== $payload ? array( 'payload' => wp_json_encode( $payload ) ) : array() ), 'st_bk_admin' );
+		};
+		// Staff and resources are this web app's own people: an address is only linked when it belongs to a member here.
+		$bk_local = static function ( $emails ) {
+			$ok = array();
+			foreach ( (array) $emails as $em ) {
+				$u = get_user_by( 'email', sanitize_email( (string) $em ) );
+				if ( $u && is_user_member_of_blog( $u->ID, get_current_blog_id() ) ) {
+					$ok[] = $u->user_email;
+				}
+			}
+			return $ok;
+		};
+		$bk_boot = static function () use ( $bk ) {
+			$b = $bk( 'boot' );
+			return is_array( $b ) && isset( $b['services'] ) ? $b : null;
+		};
+		$add( 'bookings_overview', 'Bookings setup: services (appointments, packages, events with tickets, prices, hours), resources (staff, rooms…), forms (waivers), settings, booking pages and this week\'s figures.', array(), 'store.sales_team', $sales, 'read', '', static function () use ( $bk ) {
+			$b = $bk( 'boot' );
+			if ( isset( $b['res_users'] ) ) {
+				$b['res_users'] = array_map( 'gend_society_chat_tools_mask_email', (array) $b['res_users'] );
+			}
+			unset( $b['legacy'], $b['builder'] );
+			return $b;
+		} );
+		$add( 'bookings_list', 'Bookings: status (upcoming, attention, past, cancelled, or confirmed, pending_payment, completed, no_show, hold), service, resource, kind, from and to (YYYY-MM-DD), q (search), page, per.', array( 'status' => $str, 'service' => $num, 'resource' => $num, 'kind' => $str, 'from' => $str, 'to' => $str, 'q' => $str, 'page' => $num, 'per' => $num ), 'store.sales_team', $sales, 'read', '', static function ( $a ) use ( $bk ) {
+			$r = $bk( 'list', array_intersect_key( $a, array_flip( array( 'status', 'service', 'resource', 'kind', 'from', 'to', 'q', 'page', 'per' ) ) ) );
+			if ( isset( $r['rows'] ) ) {
+				foreach ( $r['rows'] as $i => $row ) {
+					$r['rows'][ $i ]['email'] = gend_society_chat_tools_mask_email( $row['email'] ?? '' );
+					unset( $r['rows'][ $i ]['phone'] );
+				}
+			}
+			return $r;
+		} );
+		$add( 'bookings_get', 'One booking with its lines, tickets, forms and history.', $id, 'store.sales_team', $sales, 'read', '', static function ( $a ) use ( $bk ) {
+			$r = $bk( 'get', null, array( 'id' => (int) ( $a['id'] ?? 0 ) ) );
+			if ( is_array( $r ) && ! isset( $r['error'] ) ) {
+				// The customer's own links and signatures are theirs: never in a chat.
+				unset( $r['manage_url'], $r['sign_url'], $r['signatures'], $r['phone'] );
+				$r['email'] = gend_society_chat_tools_mask_email( $r['email'] ?? '' );
+			}
+			return $r;
+		} );
+		$add( 'bookings_service_save', 'Create a bookable service (a draft unless status says otherwise), or change one when id is given; only the fields sent change. kind (appointment, package, event), title, summary, description, duration_min, price, price_mode (fixed, per_guest), payment_mode (full, deposit_percent, deposit_fixed, in_person), deposit_value, capacity, min_guests, max_guests, venue, access (public, members, group), resource_ids, form_ids, staff (addresses of this web app\'s members), image_id, status (active, draft, archived), addons [{name, price, per, max, description}], and for events starts_local / ends_local (YYYY-MM-DDTHH:MM) and tickets [{id, name, price, qty, max_per_order, description}]. Its store product follows the price and status.', array( 'id' => $num, 'kind' => $str, 'title' => $str, 'summary' => $str, 'description' => $str, 'duration_min' => $num, 'slot_step_min' => $num, 'buffer_min' => $num, 'min_notice_min' => $num, 'max_advance_days' => $num, 'price' => $num, 'price_mode' => $str, 'included_guests' => $num, 'extra_guest_price' => $num, 'min_guests' => $num, 'max_guests' => $num, 'payment_mode' => $str, 'deposit_value' => $num, 'capacity' => $num, 'venue' => $str, 'access' => $str, 'resource_ids' => array( 'type' => 'array', 'items' => $num ), 'form_ids' => array( 'type' => 'array', 'items' => $num ), 'staff' => $arr, 'image_id' => $num, 'status' => $str, 'addons' => array( 'type' => 'array', 'items' => $obj ), 'starts_local' => $str, 'ends_local' => $str, 'tickets' => array( 'type' => 'array', 'items' => $obj ) ), 'store.sales_team', $sales, 'write', '', static function ( $a ) use ( $bk, $bk_boot, $bk_local ) {
+			$id  = (int) ( $a['id'] ?? 0 );
+			$cur = array();
+			if ( $id ) {
+				$b = $bk_boot();
+				foreach ( $b ? (array) $b['services'] : array() as $s ) {
+					if ( (int) $s['id'] === $id ) {
+						$cur = $s;
+					}
+				}
+				if ( ! $cur ) {
+					return array( 'error' => 'No such service.' );
+				}
+			} elseif ( ! isset( $a['status'] ) ) {
+				$a['status'] = 'draft';
+			}
+			unset( $a['access_code'], $a['clear_access_code'] ); // access codes are set by a person
+			if ( 'code' === ( $a['access'] ?? '' ) ) {
+				unset( $a['access'] );
+			}
+			$p          = array_merge( $cur, $a );
+			$p['staff'] = $bk_local( $p['staff'] ?? array() );
+			$r          = $bk( 'save_service', $p );
+			return isset( $r['service'] ) ? array( 'id' => $r['service']['id'] ?? 0, 'status' => $r['service']['status'] ?? '', 'from' => $r['service']['from_fmt'] ?? '', 'view_url' => $r['service']['view_url'] ?? '' ) : $r;
+		}, static function ( $a ) {
+			// Only a new draft is free: a live or edited service is what customers book and pay for.
+			return empty( $a['id'] ) && 'active' !== ( $a['status'] ?? 'draft' ) ? 'write' : 'confirm';
+		} );
+		$add( 'bookings_resource_save', 'Create or change (id) a resource: name, kind (staff, seat, room, table, equipment), capacity, user_email (a member of this web app), color, hours {mon..sun: [{start, end}]}, blocked (days off), status (active, archived). Only the fields sent change.', array( 'id' => $num, 'name' => $str, 'kind' => $str, 'capacity' => $num, 'user_email' => $str, 'color' => $str, 'hours' => $obj, 'blocked' => array( 'type' => 'array', 'items' => $str ), 'status' => $str ), 'store.sales_team', $sales, 'write', '', static function ( $a ) use ( $bk, $bk_boot, $bk_local ) {
+			$id  = (int) ( $a['id'] ?? 0 );
+			$cur = array();
+			if ( $id ) {
+				$b = $bk_boot();
+				foreach ( $b ? (array) $b['resources'] : array() as $r ) {
+					if ( (int) $r['id'] === $id ) {
+						$cur               = $r;
+						$cur['user_email'] = (string) ( $b['res_users'][ $id ] ?? '' );
+					}
+				}
+				if ( ! $cur ) {
+					return array( 'error' => 'No such resource.' );
+				}
+			}
+			$p               = array_merge( $cur, $a );
+			$p['user_email'] = (string) ( $bk_local( array( $p['user_email'] ?? '' ) )[0] ?? '' );
+			$r               = $bk( 'save_resource', $p );
+			return isset( $r['resource'] ) ? array( 'id' => $r['resource']['id'] ?? 0, 'name' => $r['resource']['name'] ?? '' ) : $r;
+		}, static function ( $a ) {
+			// Changing an existing resource's hours or days off changes what customers can book.
+			return ! empty( $a['id'] ) ? 'confirm' : 'write';
+		} );
+		$add( 'bookings_form_save', 'Create or change (id) a form customers fill in or sign: title, kind (waiver, consent, intake), body (the text they agree to), questions [{label, type (text, textarea, yesno, checkbox), required}], minors, per_guest, status (active, archived). Only the fields sent change.', array( 'id' => $num, 'title' => $str, 'kind' => $str, 'body' => $str, 'questions' => array( 'type' => 'array', 'items' => $obj ), 'minors' => array( 'type' => 'boolean' ), 'per_guest' => array( 'type' => 'boolean' ), 'status' => $str ), 'store.sales_team', $sales, 'confirm', '', static function ( $a ) use ( $bk, $bk_boot ) {
+			$id  = (int) ( $a['id'] ?? 0 );
+			$cur = array();
+			if ( $id ) {
+				$b = $bk_boot();
+				foreach ( $b ? (array) $b['forms'] : array() as $f ) {
+					if ( (int) $f['id'] === $id ) {
+						$cur = $f;
+					}
+				}
+				if ( ! $cur ) {
+					return array( 'error' => 'No such form.' );
+				}
+			}
+			$r = $bk( 'save_form', array_merge( $cur, $a ) );
+			return isset( $r['form'] ) ? array( 'id' => $r['form']['id'] ?? 0, 'title' => $r['form']['title'] ?? '' ) : $r;
+		} );
+		$add( 'bookings_settings_save', 'Bookings settings (only the fields sent change): business_name, notify_email, hours {mon..sun: [{start, end}]}, closed (dates), hold_minutes, reminder_hours (up to 3), cancel_hours, deposit_refundable, auto_complete, policy, confirm_note.', array( 'business_name' => $str, 'notify_email' => $str, 'hours' => $obj, 'closed' => array( 'type' => 'array', 'items' => $str ), 'hold_minutes' => $num, 'reminder_hours' => array( 'type' => 'array', 'items' => $num ), 'cancel_hours' => $num, 'deposit_refundable' => array( 'type' => 'boolean' ), 'auto_complete' => array( 'type' => 'boolean' ), 'policy' => $str, 'confirm_note' => $str ), 'store.sales_team', $sales, 'confirm', '', static function ( $a ) use ( $bk, $bk_boot ) {
+			$b = $bk_boot();
+			if ( ! $b ) {
+				return array( 'error' => 'Bookings are not available on this web app.' );
+			}
+			$keys = array( 'business_name', 'notify_email', 'hours', 'closed', 'hold_minutes', 'reminder_hours', 'cancel_hours', 'deposit_refundable', 'auto_complete', 'policy', 'confirm_note' );
+			$r    = $bk( 'save_settings', array_merge( (array) $b['settings'], array_intersect_key( $a, array_flip( $keys ) ) ) );
+			return isset( $r['settings'] ) ? array( 'ok' => true ) : $r;
+		} );
+		$add( 'bookings_action', 'Act on one booking: complete, no_show, clear_conflict, checkin (ticket: its code); confirm (emails the customer and staff), cancel (reason; emails the customer; any refund is then made by a person on the order), resend (the confirmation email). Payments are recorded by a person.', array( 'id' => $num, 'do' => array( 'type' => 'string', 'enum' => array( 'complete', 'no_show', 'clear_conflict', 'checkin', 'confirm', 'cancel', 'resend' ) ), 'reason' => $str, 'ticket' => $str ), 'store.sales_team', $sales, 'write', '', static function ( $a ) use ( $bk ) {
+			$do = sanitize_key( (string) ( $a['do'] ?? '' ) );
+			if ( ! in_array( $do, array( 'complete', 'no_show', 'clear_conflict', 'checkin', 'confirm', 'cancel', 'resend' ), true ) ) {
+				return array( 'error' => 'Payments, balances and refunds are recorded by a person in Bookings.' );
+			}
+			return $bk( 'action', null, array( 'id' => (int) ( $a['id'] ?? 0 ), 'do' => $do, 'reason' => sanitize_textarea_field( (string) ( $a['reason'] ?? '' ) ), 'ticket' => sanitize_text_field( (string) ( $a['ticket'] ?? '' ) ) ) );
+		}, static function ( $a ) {
+			return in_array( $a['do'] ?? '', array( 'confirm', 'cancel', 'resend' ), true ) ? 'confirm' : 'write';
+		} );
+
 		// ---- Store: Sales Team ----
 		$add( 'sales_proposal', 'One proposal: text, milestones and slides with their views and clicks.', $id, 'store.sales_team', $sales, 'read', '', static function ( $a ) {
 			$pid = (int) ( $a['id'] ?? 0 );
@@ -529,7 +989,53 @@ add_filter(
 		}, static function ( $a ) {
 			return 'publish' === get_post_status( (int) ( $a['id'] ?? 0 ) ) ? 'confirm' : 'write';
 		} );
-		$add( 'sales_slide_variant_create', 'Create an A/B variant of a proposal slide to test.', array( 'parent_slide_id' => $num ), 'store.sales_team', $sales, 'write', '', static function ( $a ) use ( $ajax ) {
+		// 2026-12-23 (owner): a proposal's milestones. Saved here directly (the Sales Team sync handler also rewrites orders,
+		// so it is never called from a chat), and only before anything was ordered or a monthly plan runs: after that the
+		// milestones are what the customer pays, and a person changes them.
+		$add( 'sales_proposal_milestones_save', 'Replace a proposal\'s milestones (read sales_proposal first and send the whole list): [{title, description (HTML), products [{product_id, quantity}], recurring (repeats monthly)}]. Only while nothing has been ordered and no monthly plan runs.', array( 'id' => $num, 'milestones' => array( 'type' => 'array', 'items' => $obj ) ), 'store.sales_team', $sales, 'write', '', static function ( $a ) {
+			$pid = (int) ( $a['id'] ?? 0 );
+			if ( 'st_proposal' !== get_post_type( $pid ) || ! current_user_can( 'edit_post', $pid ) ) {
+				return array( 'error' => 'You cannot edit that proposal.' );
+			}
+			$old = (array) get_post_meta( $pid, '_stp_milestones', true );
+			foreach ( $old as $m ) {
+				if ( '' !== (string) ( ( (array) $m )['order_id'] ?? '' ) ) {
+					return array( 'error' => 'This proposal already has orders, so its milestones are changed by a person in Sales Team.' );
+				}
+			}
+			if ( '' !== (string) get_post_meta( $pid, '_stp_proposal_order_id', true ) || '' !== (string) get_post_meta( $pid, '_stp_recurring_status', true ) ) {
+				return array( 'error' => 'This proposal was ordered or runs a monthly plan, so its milestones are changed by a person in Sales Team.' );
+			}
+			$out = array();
+			foreach ( array_slice( array_values( (array) ( $a['milestones'] ?? array() ) ), 0, 30 ) as $i => $m ) {
+				$m        = (array) $m;
+				$products = array();
+				foreach ( array_slice( (array) ( $m['products'] ?? array() ), 0, 30 ) as $pr ) {
+					$pr   = (array) $pr;
+					$prod = function_exists( 'wc_get_product' ) ? wc_get_product( absint( $pr['product_id'] ?? 0 ) ) : null;
+					if ( ! $prod || ! in_array( get_post_status( $prod->get_id() ), array( 'publish', 'private' ), true ) ) {
+						return array( 'error' => 'Product ' . absint( $pr['product_id'] ?? 0 ) . ' is not a product of this store.' );
+					}
+					$products[] = array( 'product_id' => $prod->get_id(), 'quantity' => max( 1, absint( $pr['quantity'] ?? 1 ) ), 'workspace_id' => 0, 'task_id' => 0 );
+				}
+				$prev  = (array) ( $old[ $i ] ?? array() );
+				$out[] = array(
+					'title'       => sanitize_text_field( (string) ( $m['title'] ?? '' ) ),
+					'description' => wp_kses_post( (string) ( $m['description'] ?? '' ) ),
+					'products'    => $products,
+					'order_id'    => '',
+					'recurring'   => ! empty( $m['recurring'] ),
+					'bkey'        => sanitize_key( (string) ( $prev['bkey'] ?? '' ) ),
+				);
+			}
+			update_post_meta( $pid, '_stp_milestones', $out );
+			wp_cache_delete( $pid, 'post_meta' );
+			return array( 'ok' => true, 'milestones' => count( $out ) );
+		}, static function ( $a ) {
+			// A published proposal can be read by its customer: changing what it offers needs the member's click.
+			return 'publish' === get_post_status( (int) ( $a['id'] ?? 0 ) ) ? 'confirm' : 'write';
+		} );
+		$add( 'sales_slide_variant_create','Create an A/B variant of a proposal slide to test.', array( 'parent_slide_id' => $num ), 'store.sales_team', $sales, 'write', '', static function ( $a ) use ( $ajax ) {
 			return $ajax( 'stp_variant_create', array( 'parent_slide_id' => (int) ( $a['parent_slide_id'] ?? 0 ) ), 'stp_slide_builder' );
 		} );
 		$add( 'sales_slide_variant_winner', 'Make a slide variant the winner that customers see.', array( 'variant_id' => $num ), 'store.sales_team', $sales, 'confirm', '', static function ( $a ) use ( $ajax ) {
