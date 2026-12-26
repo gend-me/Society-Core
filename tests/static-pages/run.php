@@ -221,6 +221,8 @@ $sc  = array( 'woocommerce_checkout', 'wp:woocommerce/cart' );
 check( 'clean page builds', '' === gend_society_static_exclusion_reason( '/about/', 'Hello', false, false, $pre, $sc ) );
 check( 'shop page excluded', '' !== gend_society_static_exclusion_reason( '/basket/', '', false, true, $pre, $sc ) );
 check( 'login path excluded', '' !== gend_society_static_exclusion_reason( '/login/', '', false, false, $pre, $sc ) );
+check( 'prefix matches whole segments only', '' === gend_society_static_exclusion_reason( '/login-tips/', '', false, false, $pre, $sc ) && '' !== gend_society_static_exclusion_reason( '/login', '', false, false, $pre, $sc ) && '' !== gend_society_static_exclusion_reason( '/cart/x/', '', false, false, $pre, $sc ) );
+check( 'prefix ending in a dash matches anything after it', '' !== gend_society_static_exclusion_reason( '/wp-signup.html', '', false, false, array( '/wp-' ), $sc ) );
 check( 'SEO noindex excluded', 'noindex' === gend_society_static_exclusion_reason( '/a/', '', true, false, $pre, $sc ) );
 check( 'personal shortcode excluded', '' !== gend_society_static_exclusion_reason( '/a/', 'x [woocommerce_checkout] y', false, false, $pre, $sc ) );
 check( 'personal block excluded', '' !== gend_society_static_exclusion_reason( '/a/', '<!-- wp:woocommerce/cart -->', false, false, $pre, $sc ) );
@@ -327,6 +329,31 @@ check( 'foreign file with our name never overwritten', ! gend_society_static_dro
 gend_society_static_dropin_sync( false );
 check( 'foreign file with our name never removed', is_file( gend_society_static_dropin_path() ) );
 @unlink( gend_society_static_dropin_path() );
+
+/* ---- page selection (owner decision 2026-12-26) ---- */
+$items = array(
+	array( 'key' => 'home', 'type' => 'home', 'reason' => '' ),
+	array( 'key' => 'p2', 'type' => 'page', 'reason' => '' ),
+	array( 'key' => 'p3', 'type' => 'page', 'reason' => 'cart, checkout or account page' ),
+	array( 'key' => 'p4', 'type' => 'post', 'reason' => '' ),
+	array( 'key' => 'p5', 'type' => 'product', 'reason' => '' ),
+);
+check( 'default selection: home + published pages, no posts, no excluded', array( 'home' => 1, 'p2' => 1 ) === gend_society_static_default_selection( $items ) );
+check( 'parse selection keeps eligible keys', array( 'home' => 1, 'p4' => 1 ) === gend_society_static_parse_selection( 'home, p4', array( 'home', 'p2', 'p4' ) ) );
+check( 'parse selection drops ineligible/excluded keys', array() === gend_society_static_parse_selection( 'p3,p99', array( 'home', 'p2', 'p4' ) ) );
+check( 'parse selection drops junk', array() === gend_society_static_parse_selection( "p0,../x,p2x,<script>,p-1,'p2'", array( 'p2' ) ) );
+check( 'item keys', 'home' === gend_society_static_item_key( 0 ) && 'p12' === gend_society_static_item_key( 12 ) );
+check( 'selection unset before first save', false === gend_society_static_selection()['set'] && false === gend_society_static_selection()['auto_new'] );
+gend_society_static_selection_save( array( 'p2' => 1 ), false );
+check( 'selection saved, new pages not auto-added by default', gend_society_static_selection()['set'] && array( 'p2' => 1 ) === gend_society_static_selection()['keys'] && ! gend_society_static_selection()['auto_new'] );
+
+/* ---- connection required (owner decision 2026-12-26) ---- */
+check( 'not connected: not available, with the connect message', is_wp_error( gend_society_static_available() ) && 'Connect to gend.me to use fast pages.' === gend_society_static_available()->get_error_message() );
+update_option( 'gend_society_install_token', 'tok' );
+update_option( 'gend_society_install_id', 'id-1' );
+check( 'connected', gend_society_static_connected() );
+update_option( 'gend_society_install_token', '' );
+check( 'token removed = disconnected', ! gend_society_static_connected() );
 
 /* ---- lock ---- */
 check( 'lock taken', gend_society_static_lock( true ) );

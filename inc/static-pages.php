@@ -4,13 +4,15 @@
  * the member's own WordPress server, in PHP (owner decision 2026-12-26): nothing is built, stored or served by
  * gend.me, no gend.me route is called, nothing is copied off the site, and there is no gend.me cost.
  *
- * Full build only (manifest tier `updater`, needs `standalone`): never in the wordpress.org build.
+ * Full build only (manifest tier `updater`, needs `standalone`): never in the wordpress.org build. Needs the site to
+ * be connected to gend.me (owner decision 2026-12-26); disconnecting switches fast pages off and deletes the copies.
  *
  * The loop
  *   1. Switch on (GenD page, manage_options + nonce). A test render of the home page must pass first.
  *   2. Build, in small time-boxed batches on WP-Cron (or Action Scheduler when present), one page at a time:
- *        - list the public, indexable, published pages and posts (gend_society_static_candidates(): exclusions are
- *          filterable and shown with their reasons on the GenD page);
+ *        - build only the pages the site owner selected on the GenD page (gend_society_static_candidates(); default
+ *          on first switch-on: home page + published pages, no posts; new pages join only when "Include new pages
+ *          automatically" is ticked). Exclusions are filterable and shown greyed with their reasons;
  *        - render each as a logged-out guest through a loopback request to the site itself, carrying a short-lived
  *          HMAC header (key from wp_salt('auth'), 5-minute window, bound to the path, hash_equals) and a
  *          cache-busting query arg, so page caches miss and the render is fresh;
@@ -41,7 +43,6 @@ require_once __DIR__ . '/static-serve.php';
 require_once __DIR__ . '/static-transform.php';
 
 const GEND_SOCIETY_STATIC_DROPIN_MARK = 'gend-society-static-dropin v2';
-const GEND_SOCIETY_STATIC_MAX_PAGES   = 2000;            // hard cap per build
 const GEND_SOCIETY_STATIC_MAX_HTML    = 4 * 1024 * 1024; // one rendered page
 
 // A build render's cache-busting arg is ours: take it out before anything else reads the query string.
@@ -70,6 +71,9 @@ if ( ! function_exists( 'gend_society_static_available' ) ) {
 	 * @return true|WP_Error
 	 */
 	function gend_society_static_available() {
+		if ( ! gend_society_static_connected() ) {
+			return new WP_Error( 'gs_static_not_connected', __( 'Connect to gend.me to use fast pages.', 'gend-society' ) );
+		}
 		if ( gend_society_static_disabled() ) {
 			return new WP_Error( 'gs_static_disabled', __( 'Fast pages are switched off for this site (GEND_SOCIETY_STATIC_DISABLE or the network setting).', 'gend-society' ) );
 		}
@@ -558,7 +562,10 @@ if ( ! function_exists( 'gend_society_static_exclusion_reason' ) ) {
 			return __( 'cart, checkout or account page', 'gend-society' );
 		}
 		foreach ( $prefixes as $e ) {
-			if ( '' !== $e && '/' !== $e && 0 === stripos( $rel, $e ) ) {
+			// Whole path segments only ("/account" matches /account and /account/x, not /account-area); a prefix that
+			// ends in "/" or "-" ("/wp-") matches anything that starts with it.
+			$tail = substr( $rel, strlen( $e ) );
+			if ( '' !== $e && '/' !== $e && 0 === stripos( $rel, $e ) && ( '' === $tail || '/' === $tail[0] || in_array( substr( $e, -1 ), array( '/', '-' ), true ) ) ) {
 				/* translators: %s: path prefix. */
 				return sprintf( __( 'excluded path (%s)', 'gend-society' ), $e );
 			}
@@ -604,115 +611,241 @@ if ( ! function_exists( 'gend_society_static_path_of_url' ) ) {
 	}
 }
 
-if ( ! function_exists( 'gend_society_static_candidates' ) ) {
+if ( ! function_exists( 'gend_society_static_item_key' ) ) {
 	/**
-	 * Public paths to build (front page and posts page first, then newest modified) and the visible exclusions.
+	 * Selection key of a page: "home" for a latest-posts home page, "p<id>" for a post.
 	 *
-	 * @param int|null $only_id Just this post (a path rebuild).
-	 * @return array{pages: string[], excluded: array<int, array{path:string,reason:string}>}
+	 * @param int $id Post id (0 = the latest-posts home page).
 	 */
-	function gend_society_static_candidates( ?int $only_id = null ): array {
-		$limit    = max( 1, min( GEND_SOCIETY_STATIC_MAX_PAGES, (int) apply_filters( 'gend_society_static_max_pages', 300 ) ) );
-		$home     = untrailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) );
-		$prefixes = gend_society_static_excluded_prefixes();
-		$codes    = gend_society_static_personal_shortcodes();
-		$shop     = array();
-		if ( function_exists( 'wc_get_page_id' ) ) {
-			foreach ( array( 'cart', 'checkout', 'myaccount' ) as $k ) {
-				$shop[] = (int) wc_get_page_id( $k );
+	function gend_society_static_item_key( int $id ): string {
+		return $id > 0 ? 'p' . $id : 'home';
+	}
+}
+
+if ( ! function_exists( 'gend_society_static_default_selection' ) ) {
+	/**
+	 * The selection made when fast pages are first switched on: the home page and every published page that can be
+	 * copied; posts are not selected. Pure.
+	 *
+	 * @param array $items Items (key, type, reason).
+	 * @return array<string,int> key => 1
+	 */
+	function gend_society_static_default_selection( array $items ): array {
+		$out = array();
+		foreach ( $items as $it ) {
+			if ( '' === (string) $it['reason'] && in_array( (string) $it['type'], array( 'home', 'page' ), true ) ) {
+				$out[ (string) $it['key'] ] = 1;
 			}
 		}
-		if ( function_exists( 'edd_get_option' ) ) {
-			foreach ( array( 'purchase_page', 'success_page', 'failure_page', 'purchase_history_page', 'login_redirect_page' ) as $k ) {
-				$shop[] = (int) edd_get_option( $k, 0 );
+		return $out;
+	}
+}
+
+if ( ! function_exists( 'gend_society_static_parse_selection' ) ) {
+	/**
+	 * Keys from the panel's comma list, kept only when they are eligible (shown and not excluded). Pure.
+	 *
+	 * @param string $raw   "home,p12,p40".
+	 * @param array  $valid Eligible keys.
+	 * @return array<string,int> key => 1
+	 */
+	function gend_society_static_parse_selection( string $raw, array $valid ): array {
+		$out   = array();
+		$valid = array_flip( array_map( 'strval', $valid ) );
+		foreach ( explode( ',', substr( $raw, 0, 200000 ) ) as $k ) {
+			$k = trim( $k );
+			if ( preg_match( '/^(home|p[1-9]\d{0,19})$/', $k ) && isset( $valid[ $k ] ) ) {
+				$out[ $k ] = 1;
 			}
 		}
-		$pages    = array();
-		$excluded = array();
-		$seen     = array();
-		$add      = static function ( string $path, int $id ) use ( &$pages, &$excluded, &$seen, $home, $prefixes, $codes, $shop ) {
-			if ( '' === $path || isset( $seen[ $path ] ) ) {
-				return;
+		return $out;
+	}
+}
+
+if ( ! function_exists( 'gend_society_static_selection' ) ) {
+	/**
+	 * The site's own page selection (non-autoloaded): keys => 1, auto_new (add new pages automatically, default off),
+	 * set (false until first saved).
+	 */
+	function gend_society_static_selection(): array {
+		$s = get_option( 'gend_society_static_selection', array() );
+		$s = is_array( $s ) ? $s : array();
+		return array(
+			'keys'     => isset( $s['keys'] ) && is_array( $s['keys'] ) ? $s['keys'] : array(),
+			'auto_new' => ! empty( $s['auto_new'] ),
+			'set'      => isset( $s['keys'] ),
+		);
+	}
+}
+
+if ( ! function_exists( 'gend_society_static_selection_save' ) ) {
+	/**
+	 * Save the selection.
+	 *
+	 * @param array $keys     key => 1.
+	 * @param bool  $auto_new Add new pages automatically.
+	 */
+	function gend_society_static_selection_save( array $keys, bool $auto_new ): void {
+		update_option(
+			'gend_society_static_selection',
+			array(
+				'keys'     => $keys,
+				'auto_new' => $auto_new ? 1 : 0,
+			),
+			false
+		);
+	}
+}
+
+if ( ! function_exists( 'gend_society_static_item' ) ) {
+	/**
+	 * One page as the panel and the builder see it.
+	 *
+	 * @param int $id Post id (0 = the latest-posts home page).
+	 * @return array{key:string,id:int,path:string,title:string,type:string,reason:string}|null
+	 */
+	function gend_society_static_item( int $id ): ?array {
+		static $ctx = null;
+		if ( null === $ctx ) {
+			$shop = array();
+			if ( function_exists( 'wc_get_page_id' ) ) {
+				foreach ( array( 'cart', 'checkout', 'myaccount' ) as $k ) {
+					$shop[] = (int) wc_get_page_id( $k );
+				}
 			}
-			$seen[ $path ] = true;
-			if ( '' === gend_society_static_path_key( $path ) ) {
-				$excluded[] = array(
-					'path'   => $path,
-					'reason' => __( 'address cannot be stored', 'gend-society' ),
-				);
-				return;
+			if ( function_exists( 'edd_get_option' ) ) {
+				foreach ( array( 'purchase_page', 'success_page', 'failure_page', 'purchase_history_page', 'login_redirect_page' ) as $k ) {
+					$shop[] = (int) edd_get_option( $k, 0 );
+				}
 			}
-			$rel    = ( '' !== $home && 0 === strpos( $path, $home . '/' ) ) ? substr( $path, strlen( $home ) ) : $path;
-			$post   = $id > 0 ? get_post( $id ) : null;
-			if ( $post && ( 'publish' !== $post->post_status || '' !== (string) $post->post_password ) ) {
-				$excluded[] = array(
-					'path'   => $path,
-					'reason' => '' !== (string) $post->post_password ? __( 'password protected', 'gend-society' ) : __( 'not published', 'gend-society' ),
-				);
-				return;
-			}
-			$reason = gend_society_static_exclusion_reason( $rel, $post ? (string) $post->post_content : '', $id > 0 && gend_society_static_seo_noindex( $id ), $id > 0 && in_array( $id, $shop, true ), $prefixes, $codes );
-			$reason = (string) apply_filters( 'gend_society_static_exclude_reason', $reason, $path, $id );
-			if ( '' !== $reason ) {
-				$excluded[] = array(
-					'path'   => $path,
-					'reason' => $reason,
-				);
-				return;
-			}
-			$pages[] = $path;
-		};
-		$front = (int) get_option( 'page_on_front' );
-		$pfp   = (int) get_option( 'page_for_posts' );
-		if ( null !== $only_id ) {
-			$add( $only_id === $front ? (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) : gend_society_static_path_of_url( (string) get_permalink( $only_id ) ), $only_id );
-			return array(
-				'pages'    => $pages,
-				'excluded' => $excluded,
+			$hp  = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+			$ctx = array(
+				'home'     => untrailingslashit( $hp ),
+				'home_p'   => '' === $hp ? '/' : $hp,
+				'front'    => 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0,
+				'prefixes' => gend_society_static_excluded_prefixes(),
+				'codes'    => gend_society_static_personal_shortcodes(),
+				'shop'     => array_filter( $shop ),
 			);
 		}
-		$add( '' === (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ? '/' : (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), 'page' === get_option( 'show_on_front' ) ? $front : 0 );
-		if ( $pfp > 0 && 'publish' === get_post_status( $pfp ) ) {
-			$add( gend_society_static_path_of_url( (string) get_permalink( $pfp ) ), $pfp );
+		if ( 0 === $id ) {
+			if ( $ctx['front'] > 0 ) {
+				return null; // the home page is a page: it is listed as that page.
+			}
+			$item = array( 'key' => 'home', 'id' => 0, 'path' => $ctx['home_p'], 'title' => __( 'Home page (latest posts)', 'gend-society' ), 'type' => 'home', 'reason' => '' ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- compact row.
+		} else {
+			$post = get_post( $id );
+			if ( ! $post || ! gend_society_static_copied_type( $post ) ) {
+				return null;
+			}
+			$path = $id === $ctx['front'] ? $ctx['home_p'] : gend_society_static_path_of_url( (string) get_permalink( $post ) );
+			$item = array( 'key' => 'p' . $id, 'id' => $id, 'path' => $path, 'title' => '' !== $post->post_title ? $post->post_title : __( '(no title)', 'gend-society' ), 'type' => (string) $post->post_type, 'reason' => '' ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- compact row.
+			if ( 'publish' !== $post->post_status ) {
+				$item['reason'] = __( 'not published', 'gend-society' );
+			} elseif ( '' !== (string) $post->post_password ) {
+				$item['reason'] = __( 'password protected', 'gend-society' );
+			}
+		}
+		if ( '' === $item['reason'] && '' === gend_society_static_path_key( $item['path'] ) ) {
+			$item['reason'] = __( 'address cannot be stored', 'gend-society' );
+		}
+		if ( '' === $item['reason'] ) {
+			$rel            = ( '' !== $ctx['home'] && 0 === strpos( $item['path'], $ctx['home'] . '/' ) ) ? substr( $item['path'], strlen( $ctx['home'] ) ) : $item['path'];
+			$item['reason'] = $id > 0 ? gend_society_static_exclusion_reason( $rel, (string) get_post_field( 'post_content', $id ), gend_society_static_seo_noindex( $id ), in_array( $id, $ctx['shop'], true ), $ctx['prefixes'], $ctx['codes'] ) : '';
+		}
+		$item['reason'] = (string) apply_filters( 'gend_society_static_exclude_reason', $item['reason'], $item['path'], $id );
+		return $item;
+	}
+}
+
+if ( ! function_exists( 'gend_society_static_items' ) ) {
+	/**
+	 * Every page the panel lists: the home page, then each published page and post of the copied types (filter
+	 * gend_society_static_post_types), pages first. Excluded ones carry their reason.
+	 *
+	 * @return array<int, array>
+	 */
+	function gend_society_static_items(): array {
+		$out  = array();
+		$home = gend_society_static_item( 0 );
+		if ( $home ) {
+			$out[] = $home;
 		}
 		$types = array_values( array_filter( (array) apply_filters( 'gend_society_static_post_types', array( 'page', 'post' ) ), 'is_post_type_viewable' ) );
-		$ids   = get_posts(
+		$posts = get_posts(
 			array(
 				'post_type'        => $types,
 				'post_status'      => 'publish',
-				'has_password'     => false,
-				'numberposts'      => $limit + 100,
-				'orderby'          => 'modified',
-				'order'            => 'DESC',
-				'fields'           => 'ids',
+				'posts_per_page'   => -1,
+				'orderby'          => array( 'type' => 'ASC', 'title' => 'ASC' ),
 				'suppress_filters' => true,
 			)
 		);
-		foreach ( $ids as $id ) {
-			if ( count( $pages ) >= $limit ) {
-				break;
+		$front = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
+		foreach ( $posts as $p ) {
+			$it = gend_society_static_item( (int) $p->ID );
+			if ( $it ) {
+				if ( (int) $p->ID === $front ) {
+					array_unshift( $out, $it );
+				} else {
+					$out[] = $it;
+				}
 			}
-			$id = (int) $id;
-			if ( $id === $front || $id === $pfp ) {
-				continue;
-			}
-			$add( gend_society_static_path_of_url( (string) get_permalink( $id ) ), $id );
 		}
-		// Password-protected posts are listed so the owner can see why they are not built.
-		foreach ( get_posts( array( 'post_type' => $types, 'post_status' => 'publish', 'has_password' => true, 'numberposts' => 50, 'fields' => 'ids', 'suppress_filters' => true ) ) as $id ) { // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- compact query.
-			$p = gend_society_static_path_of_url( (string) get_permalink( (int) $id ) );
-			if ( '' !== $p && ! isset( $seen[ $p ] ) ) {
-				$seen[ $p ]  = true;
+		return $out;
+	}
+}
+
+if ( ! function_exists( 'gend_society_static_candidates' ) ) {
+	/**
+	 * What a build makes: the selected pages that are not excluded. There is no page-count limit; the selection is
+	 * the site owner's. Excluded pages are listed with their reason.
+	 *
+	 * @param int|null $only_id Just this page (a path rebuild); 0 = the latest-posts home page.
+	 * @return array{pages: string[], excluded: array<int, array{path:string,reason:string}>}
+	 */
+	function gend_society_static_candidates( ?int $only_id = null ): array {
+		$sel      = gend_society_static_selection();
+		$pages    = array();
+		$excluded = array();
+		$items    = null === $only_id ? gend_society_static_items() : array_filter( array( gend_society_static_item( $only_id ) ) );
+		foreach ( $items as $it ) {
+			if ( '' !== $it['reason'] ) {
 				$excluded[] = array(
-					'path'   => $p,
-					'reason' => __( 'password protected', 'gend-society' ),
+					'path'   => $it['path'],
+					'reason' => $it['reason'],
 				);
+			} elseif ( isset( $sel['keys'][ $it['key'] ] ) && ! in_array( $it['path'], $pages, true ) ) {
+				$pages[] = $it['path'];
 			}
 		}
 		return array(
-			'pages'    => array_slice( $pages, 0, $limit ),
+			'pages'    => $pages,
 			'excluded' => $excluded,
 		);
+	}
+}
+
+if ( ! function_exists( 'gend_society_static_id_for_path' ) ) {
+	/**
+	 * The page behind a built path: post id, 0 for a latest-posts home page, null when unknown.
+	 *
+	 * @param string $path Path.
+	 */
+	function gend_society_static_id_for_path( string $path ): ?int {
+		$hp = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+		if ( $path === ( '' === $hp ? '/' : $hp ) ) {
+			return 'page' === get_option( 'show_on_front' ) && (int) get_option( 'page_on_front' ) > 0 ? (int) get_option( 'page_on_front' ) : 0;
+		}
+		$id = url_to_postid( home_url( $path ) );
+		return $id > 0 ? $id : null;
+	}
+}
+
+if ( ! function_exists( 'gend_society_static_connected' ) ) {
+	/** Fast pages need this site to be connected to gend.me (owner decision 2026-12-26). */
+	function gend_society_static_connected(): bool {
+		return '' !== (string) get_option( 'gend_society_install_token', '' ) && '' !== (string) get_option( 'gend_society_install_id', '' );
 	}
 }
 
@@ -965,6 +1098,11 @@ if ( ! function_exists( 'gend_society_static_run' ) ) {
 				delete_option( 'gend_society_static_job' );
 				return;
 			}
+			if ( ! gend_society_static_connected() ) {
+				gend_society_static_lock( false );
+				gend_society_static_turn_off();
+				return;
+			}
 			$job = get_option( 'gend_society_static_job', null );
 			if ( ! is_array( $job ) ) {
 				$job = gend_society_static_job_start();
@@ -992,16 +1130,19 @@ if ( ! function_exists( 'gend_society_static_run' ) ) {
 				$path = (string) array_shift( $job['queue'] );
 				++$n;
 				if ( 'paths' === $job['mode'] ) {
-					// A path rebuild re-checks the exclusions for that one post (it may have become private, noindex...).
-					$id = url_to_postid( home_url( $path ) );
-					if ( $id > 0 ) {
-						$c = gend_society_static_candidates( $id );
+					// A path rebuild re-checks that one page: still selected, not excluded (private, noindex...)?
+					$id = gend_society_static_id_for_path( $path );
+					$c  = null === $id ? array( 'pages' => array(), 'excluded' => array() ) : gend_society_static_candidates( $id ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- compact.
+					if ( ! in_array( $path, $c['pages'], true ) ) {
+						// Not selected (or gone): its copy is deleted and WordPress answers; excluded ones are listed.
+						gend_society_static_remove_path( gend_society_static_build_dir( (string) $job['build'] ), gend_society_static_path_key( $path ) );
 						if ( ! empty( $c['excluded'] ) ) {
-							gend_society_static_remove_path( gend_society_static_build_dir( (string) $job['build'] ), gend_society_static_path_key( $path ) );
 							$job['excluded'][] = $c['excluded'][0];
-							gend_society_static_unstale( $path, (int) $job['started'] );
-							continue;
+						} else {
+							$job['dropped'][ $path ] = 1;
 						}
+						gend_society_static_unstale( $path, time() );
+						continue;
 					}
 				}
 				$rendered_at = time();
@@ -1147,6 +1288,9 @@ if ( ! function_exists( 'gend_society_static_finish' ) ) {
 		foreach ( array_merge( $job['failed'], $job['excluded'] ) as $f ) {
 			unset( $index[ $f['path'] ] );
 		}
+		foreach ( array_keys( (array) ( $job['dropped'] ?? array() ) ) as $p ) {
+			unset( $index[ $p ] );
+		}
 		update_option( 'gend_society_static_index', $index, false );
 		$state = gend_society_static_state();
 		$last  = is_array( $state['last'] ) ? $state['last'] : array();
@@ -1213,6 +1357,10 @@ if ( ! function_exists( 'gend_society_static_turn_on' ) ) {
 			/* translators: %s: reason. */
 			return new WP_Error( 'gs_static_test', sprintf( __( 'The test render of your home page failed: %s.', 'gend-society' ), $r->get_error_message() ) );
 		}
+		if ( ! gend_society_static_selection()['set'] ) {
+			// First switch-on: the home page and every published page; posts are left for the owner to pick.
+			gend_society_static_selection_save( gend_society_static_default_selection( gend_society_static_items() ), false );
+		}
 		gend_society_static_live_set(
 			array(
 				'on'     => true,
@@ -1244,7 +1392,7 @@ if ( ! function_exists( 'gend_society_static_turn_off' ) ) {
 	/** Stop, delete every copy, the options and (single site) the drop-in. */
 	function gend_society_static_turn_off(): void {
 		gend_society_static_clear();
-		foreach ( array( 'gend_society_static_live', 'gend_society_static_state', 'gend_society_static_lock' ) as $o ) {
+		foreach ( array( 'gend_society_static_live', 'gend_society_static_state', 'gend_society_static_lock', 'gend_society_static_selection', 'gend_society_static_settings' ) as $o ) {
 			delete_option( $o );
 		}
 		wp_clear_scheduled_hook( 'gend_society_static_run' );
@@ -1272,6 +1420,10 @@ if ( ! function_exists( 'gend_society_static_hourly' ) ) {
 	function gend_society_static_hourly(): void {
 		$live = gend_society_static_live_get();
 		if ( empty( $live['on'] ) ) {
+			return;
+		}
+		if ( ! gend_society_static_connected() ) {
+			gend_society_static_turn_off();
 			return;
 		}
 		gend_society_static_dropin_sync( gend_society_static_dropin_wanted() );
@@ -1433,14 +1585,36 @@ add_action(
 		if ( ( 'publish' !== $new_status && 'publish' !== $old_status ) || ! gend_society_static_copied_type( $post ) ) {
 			return; // drafts never reach a guest; other post types are not copied
 		}
+		// "Include new pages automatically" (default off): a first publish joins the selection.
+		$sel = gend_society_static_selection();
+		if ( 'publish' === $new_status && 'publish' !== $old_status && 'private' !== $old_status && $sel['auto_new'] ) {
+			$sel['keys'][ gend_society_static_item_key( (int) $post->ID ) ] = 1;
+			gend_society_static_selection_save( $sel['keys'], true );
+		}
 		$path = gend_society_static_post_path( $post );
 		if ( '' !== $path ) {
+			// The post itself (rebuilt only when selected) and the listing pages that show it.
 			gend_society_static_mark_stale( array_merge( array( $path ), gend_society_static_listing_paths() ) );
 		}
 	},
 	100,
 	3
 );
+// Disconnected from gend.me: fast pages switch off (copies, drop-in and options removed).
+foreach ( array( 'delete_option_gend_society_install_token', 'update_option_gend_society_install_token', 'delete_option_gend_society_install_id' ) as $gend_society_static_hook ) {
+	add_action(
+		$gend_society_static_hook,
+		static function () {
+			$live = gend_society_static_live_get();
+			if ( ! empty( $live['on'] ) && ! gend_society_static_connected() ) {
+				gend_society_static_turn_off();
+			}
+		},
+		100,
+		0
+	);
+}
+unset( $gend_society_static_hook );
 add_action(
 	'post_updated',
 	static function ( $post_id, $after, $before ) {
@@ -1605,6 +1779,11 @@ add_action(
 					$msg = __( 'There is no previous build to roll back to.', 'gend-society' );
 				}
 				break;
+			case 'select':
+				$n   = gend_society_static_save_selection( isset( $_POST['selected'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['selected'] ) ) : '', ! empty( $_POST['auto_new'] ) );
+				/* translators: %d: number of pages. */
+				$msg = sprintf( _n( 'Selection saved: %d page. Changes are built in the background.', 'Selection saved: %d pages. Changes are built in the background.', $n, 'gend-society' ), $n );
+				break;
 			case 'settings':
 				$s             = gend_society_static_settings();
 				$s['defer_js'] = empty( $_POST['defer_js'] ) ? 0 : 1;
@@ -1623,6 +1802,131 @@ add_action(
 		exit;
 	}
 );
+
+if ( ! function_exists( 'gend_society_static_selection_panel' ) ) {
+	/** The page picker: every page with a checkbox; excluded ones greyed with their reason. */
+	function gend_society_static_selection_panel(): void {
+		$items = gend_society_static_items();
+		$sel   = gend_society_static_selection();
+		$types = array();
+		foreach ( $items as $it ) {
+			$types[ $it['type'] ] = true;
+		}
+		$count = count( array_intersect_key( $sel['keys'], array_flip( array_column( $items, 'key' ) ) ) );
+		?>
+		<h3 id="gs-fast-pages-select"><?php esc_html_e( 'Pages to make fast', 'gend-society' ); ?></h3>
+		<p class="description"><?php esc_html_e( 'Only the pages you select are copied and served fast. When fast pages are first switched on, the home page and your published pages are selected and posts are not.', 'gend-society' ); ?></p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="gs-static-select-form">
+			<input type="hidden" name="action" value="gend_society_static">
+			<input type="hidden" name="do" value="select">
+			<input type="hidden" name="selected" id="gs-static-selected" value="">
+			<?php wp_nonce_field( 'gend_society_static' ); ?>
+			<p>
+				<input type="search" id="gs-static-search" placeholder="<?php esc_attr_e( 'Search pages', 'gend-society' ); ?>" style="min-width:220px">
+				<select id="gs-static-type">
+					<option value=""><?php esc_html_e( 'All types', 'gend-society' ); ?></option>
+					<?php foreach ( array_keys( $types ) as $t ) : ?>
+						<option value="<?php echo esc_attr( $t ); ?>"><?php echo esc_html( 'home' === $t ? __( 'Home page', 'gend-society' ) : ( get_post_type_object( $t ) ? get_post_type_object( $t )->labels->name : $t ) ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<button type="button" class="button" data-gs-static-all="1"><?php esc_html_e( 'Select all shown', 'gend-society' ); ?></button>
+				<button type="button" class="button" data-gs-static-all="0"><?php esc_html_e( 'Select none shown', 'gend-society' ); ?></button>
+				<span id="gs-static-count"><?php /* translators: %d: number of pages. */ echo esc_html( sprintf( _n( '%d page selected', '%d pages selected', $count, 'gend-society' ), $count ) ); ?></span>
+			</p>
+			<div style="max-height:360px;overflow:auto;border:1px solid #dcdcde;padding:6px 10px;max-width:760px">
+				<?php foreach ( $items as $it ) : ?>
+					<?php $off = '' !== $it['reason']; ?>
+					<label class="gs-static-row" data-type="<?php echo esc_attr( $it['type'] ); ?>" data-text="<?php echo esc_attr( strtolower( $it['title'] . ' ' . $it['path'] ) ); ?>" style="display:block;padding:2px 0<?php echo $off ? ';opacity:.55' : ''; ?>">
+						<input type="checkbox" class="gs-static-pick" value="<?php echo esc_attr( $it['key'] ); ?>" <?php checked( ! $off && isset( $sel['keys'][ $it['key'] ] ) ); ?> <?php disabled( $off ); ?>>
+						<?php echo esc_html( $it['title'] ); ?> <code><?php echo esc_html( $it['path'] ); ?></code>
+						<?php if ( $off ) : ?>
+							<em><?php /* translators: %s: reason. */ echo esc_html( sprintf( __( 'stays dynamic: %s', 'gend-society' ), $it['reason'] ) ); ?></em>
+						<?php endif; ?>
+					</label>
+				<?php endforeach; ?>
+			</div>
+			<p>
+				<label><input type="checkbox" name="auto_new" value="1" <?php checked( $sel['auto_new'] ); ?>> <?php esc_html_e( 'Include new pages and posts automatically when they are first published (off by default)', 'gend-society' ); ?></label>
+			</p>
+			<p><button type="submit" class="button button-primary"><?php esc_html_e( 'Save selection', 'gend-society' ); ?></button></p>
+		</form>
+		<script>
+		( function () {
+			var form = document.getElementById( 'gs-static-select-form' );
+			if ( ! form ) { return; }
+			var rows = form.querySelectorAll( '.gs-static-row' ), q = document.getElementById( 'gs-static-search' ), ty = document.getElementById( 'gs-static-type' ), cnt = document.getElementById( 'gs-static-count' );
+			function count() {
+				var n = form.querySelectorAll( '.gs-static-pick:checked' ).length;
+				cnt.textContent = n + ( 1 === n ? ' page selected' : ' pages selected' );
+			}
+			function filter() {
+				var s = q.value.toLowerCase(), t = ty.value;
+				rows.forEach( function ( r ) {
+					r.style.display = ( ( ! s || r.dataset.text.indexOf( s ) !== -1 ) && ( ! t || r.dataset.type === t ) ) ? 'block' : 'none';
+				} );
+			}
+			q.addEventListener( 'input', filter );
+			ty.addEventListener( 'change', filter );
+			form.addEventListener( 'change', count );
+			form.querySelectorAll( '[data-gs-static-all]' ).forEach( function ( b ) {
+				b.addEventListener( 'click', function () {
+					rows.forEach( function ( r ) {
+						var c = r.querySelector( '.gs-static-pick' );
+						if ( 'none' !== r.style.display && ! c.disabled ) { c.checked = '1' === b.dataset.gsStaticAll; }
+					} );
+					count();
+				} );
+			} );
+			form.addEventListener( 'submit', function () {
+				var keys = [];
+				form.querySelectorAll( '.gs-static-pick:checked' ).forEach( function ( c ) { keys.push( c.value ); } );
+				document.getElementById( 'gs-static-selected' ).value = keys.join( ',' );
+			} );
+		} )();
+		</script>
+		<?php
+	}
+}
+
+if ( ! function_exists( 'gend_society_static_save_selection' ) ) {
+	/**
+	 * Save a new selection from the panel: pages taken out stop being served at once, pages added are built.
+	 *
+	 * @param string $raw      Comma list of keys.
+	 * @param bool   $auto_new Include new pages automatically.
+	 * @return int Pages selected.
+	 */
+	function gend_society_static_save_selection( string $raw, bool $auto_new ): int {
+		$items = gend_society_static_items();
+		$valid = array();
+		$paths = array();
+		foreach ( $items as $it ) {
+			$paths[ $it['key'] ] = $it['path'];
+			if ( '' === $it['reason'] ) {
+				$valid[] = $it['key'];
+			}
+		}
+		$old  = gend_society_static_selection()['keys'];
+		$keys = gend_society_static_parse_selection( $raw, $valid );
+		gend_society_static_selection_save( $keys, $auto_new );
+		$removed = array();
+		$added   = array();
+		foreach ( $paths as $k => $p ) {
+			if ( isset( $old[ $k ] ) && ! isset( $keys[ $k ] ) ) {
+				$removed[] = $p;
+			} elseif ( ! isset( $old[ $k ] ) && isset( $keys[ $k ] ) ) {
+				$added[] = $p;
+			}
+		}
+		if ( $removed ) {
+			gend_society_static_mark_stale( $removed ); // stop serving now; the rebuild deletes their copies.
+		}
+		if ( $added ) {
+			gend_society_static_queue( $added, false, 0 );
+		}
+		return count( $keys );
+	}
+}
 
 if ( ! function_exists( 'gend_society_static_panel' ) ) {
 	/** The Fast pages section of the GenD page. */
@@ -1656,7 +1960,7 @@ if ( ! function_exists( 'gend_society_static_panel' ) ) {
 		?>
 		<div class="gend-society-card" id="gs-fast-pages">
 			<h2><?php esc_html_e( 'Fast pages', 'gend-society' ); ?></h2>
-			<p><?php esc_html_e( 'Your site makes static copies of its public pages and posts (CSS combined and trimmed) and hands them to visitors who are not logged in and have nothing in a cart. Everyone else, and every page that is not copied, gets WordPress as usual. It all runs on your own hosting: nothing is sent to gend.me, and there is no extra charge.', 'gend-society' ); ?></p>
+			<p><?php esc_html_e( 'Your site makes static copies of the pages you select below (CSS combined and trimmed) and hands them to visitors who are not logged in and have nothing in a cart. Everyone else, and every page that is not copied, gets WordPress as usual. It all runs on your own hosting: nothing is sent to gend.me, and there is no extra charge.', 'gend-society' ); ?></p>
 			<?php if ( '' !== $notice ) : ?>
 				<div class="notice notice-info inline"><p><?php echo esc_html( $notice ); ?></p></div>
 			<?php endif; ?>
@@ -1737,6 +2041,7 @@ if ( ! function_exists( 'gend_society_static_panel' ) ) {
 					<label><input type="checkbox" name="defer_js" value="1" <?php checked( ! empty( $set['defer_js'] ) ); ?>> <?php esc_html_e( 'Defer scripts where it is safe (only scripts that no inline script follows; jQuery never). Off by default.', 'gend-society' ); ?></label>
 					<button type="submit" class="button"><?php esc_html_e( 'Save', 'gend-society' ); ?></button>
 				</form>
+				<?php gend_society_static_selection_panel(); ?>
 				<?php if ( $last && ( ! empty( $last['excluded'] ) || ! empty( $last['failed'] ) ) ) : ?>
 					<details><summary><?php /* translators: %d: number of pages. */ echo esc_html( sprintf( __( 'Pages that stay dynamic, and why (%d)', 'gend-society' ), count( (array) ( $last['excluded'] ?? array() ) ) + count( (array) ( $last['failed'] ?? array() ) ) ) ); ?></summary>
 						<ul>

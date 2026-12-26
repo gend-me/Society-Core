@@ -4,6 +4,10 @@ Status: built and unit-tested, **not released**. Branch `feat/static-pages-conne
 
 **Owner decision 2026-12-26:** the build runs entirely on the member's own WordPress server. Nothing runs on gend.me: no hub builder, no hub routes, no bucket, no signed bundles, no copies of member pages on gend.me, no gend.me cost. Astro is not used (shared hosting cannot run Node); the same job is done in PHP inside the plugin.
 
+**Owner decisions 2026-12-26 (round 2):**
+1. **A gend.me connection is required.** Fast pages only work while the site holds an install token and install id. Otherwise the panel says "Connect to gend.me to use fast pages." Disconnecting (the token or id option is removed or emptied) switches fast pages off at once and deletes the copies, the drop-in and the options. The hourly job and every batch check again.
+2. **Each site selects its pages.** There is no page-count cap, only the hidden batch and concurrency limits (section 4).
+
 **Abandoned:** the first version (gend.me builds with Astro, the plugin pulls Ed25519-signed bundles). Its hub files stay on disk in `C:\tmp\livepull\pland-1226\` (`live\` and `new\`) for reference only. They were never deployed and must not be. The PR no longer contains them (`handoff/static-pages/hub/` was removed).
 
 ## 1. Flow
@@ -13,7 +17,7 @@ GenD page (manage_options + nonce): "Switch on fast pages"
   -> test render of the home page (loopback) must pass
   -> write mu-plugin drop-in, queue a full build
 WP-Cron / Action Scheduler: gend_society_static_run   (one batch at a time: lock, <= 8 pages, <= 20 s)
-  plan:   candidates (public, published, indexable pages/posts; exclusions with reasons)
+  plan:   candidates = the pages the owner selected that are not excluded (exclusions listed with reasons)
           desktop vs mobile render of the home page: identical -> 1 variant, else 2
   render: for each path: loopback GET https://<home host><path>?gs_static_render=<t>
             headers X-GenD-Static-Render: v1.<t>.<HMAC(key, "render|v1|t|path")>, X-BM-Static, Cache-Control: no-cache
@@ -37,15 +41,21 @@ mu-plugin drop-in: guest GET -> pages/{d|m}/<key>.html, else WordPress
 | `inc/static-serve.php` | partial (module and drop-in) | Early serve: guest-only rules, path to sha256 key lookup, variants, nonce-page age, render header verify (pure). |
 | `wp-content/mu-plugins/gend-society-static.php` | written at runtime, marked `gend-society-static-dropin v2` | Serves before plugins load (so before blog-manager's `BM_Speed_Cache::serve()`). Inert unless GenD Society is active (site or network). Only a file carrying our mark is ever replaced or deleted. If mu-plugins is not writable, the module serves at include time instead. |
 | `uninstall.php` | | Removes the drop-in (our mark only), `uploads/gend-static`, cron and Action Scheduler events; options go with the `gend_society_` prefix sweep. |
-| `tests/static-pages/run.php` + CI step | | 146 checks, run in `compliance.yml`, excluded from both zips. |
+| `tests/static-pages/run.php` + CI step | | 156 checks, run in `compliance.yml`, excluded from both zips. |
 
 The wordpress.org zip excludes all three files (`forbiddenTiers: updater`); checked by `node bin/build-dist.js`.
 
 ## 3. What is built, and what is not (visible on the GenD page)
 
-Built: the front page, the posts page, and published `page` + `post` entries (filter `gend_society_static_post_types`), newest modified first, up to 300 pages (filter `gend_society_static_max_pages`, hard cap 2000).
+**Selection (per site, owner decision).** The panel lists every eligible page: the home page (when it shows latest posts) and every published entry of the copied types (`page` and `post`, filter `gend_society_static_post_types`). Each has a checkbox. The list has a search box, a type filter, "Select all shown" and "Select none shown". Excluded pages are greyed out with their reason and cannot be ticked.
 
-Stays dynamic, listed with the reason on the GenD page:
+- **Default on first switch-on:** the home page and every published page are selected; posts are not. The panel states this default.
+- **Only selected pages are built and served.** Saving a new selection stops serving removed pages at once (they are marked stale, then their copies are deleted) and builds added pages in the background.
+- **New pages are not added automatically** unless "Include new pages and posts automatically" is ticked (off by default). When it is ticked, the first publish of a page or post adds it to the selection.
+- The selection is stored as keys (`home`, `p<post id>`) in the non-autoloaded option `gend_society_static_selection`, so a slug change keeps the page selected. Posted keys are validated against the eligible, non-excluded list (`gend_society_static_parse_selection`). They are sent as one comma list, so `max_input_vars` never truncates a large site.
+- **No page-count limit.** Only the batch limits apply.
+
+Stays dynamic, shown greyed with the reason:
 
 | Reason | Rule |
 |---|---|
@@ -61,7 +71,7 @@ Stays dynamic, listed with the reason on the GenD page:
 
 ## 4. Rebuilds and load on cheap hosting
 
-- **Post save, publish, unpublish, trash, slug change** (copied post types only): that path plus the home page and the posts page are marked stale in the autoloaded live record. The drop-in stops serving them at once, and a path rebuild is queued (30-second debounce). Each path is rendered once more, written into the live folder, and un-staled if it was not edited again meanwhile. A page that became excluded or fails is deleted, so it stays dynamic.
+- **Post save, publish, unpublish, trash, slug change** (copied post types only): that path plus the home page and the posts page are marked stale. Pages that are not selected are only dropped, never built in the autoloaded live record. The drop-in stops serving them at once, and a path rebuild is queued (30-second debounce). Each path is rendered once more, written into the live folder, and un-staled if it was not edited again meanwhile. A page that became excluded or fails is deleted, so it stays dynamic.
 - **Site-wide changes** set `stale_all`, which stops all serving, and queue a full build. These are menus, theme switch, Customizer, `sidebars_widgets`, `widget_*`, `theme_mods_*`, block templates, template parts, global styles, navigation and synced patterns, site title or tagline, icon or logo, front or posts page, permalinks, GenD style tokens, site CSS or brand kit, fast pages settings, blog-manager speed fixes, and plugin, theme or core upgrades, activations and deactivations.
 - **Daily refresh:** a full build every 24 hours (filter `gend_society_static_refresh_after`). The current build keeps serving until the new one switches in.
 - **Load limits:**
@@ -69,7 +79,7 @@ Stays dynamic, listed with the reason on the GenD page:
   - At most 8 pages and 20 seconds per batch, with a 10-second pause between batches (filters `gend_society_static_batch_size`, `_batch_seconds`, `_batch_pause`).
   - One loopback at a time with a 15 s timeout (`gend_society_static_render_timeout`).
   - WP-Cron, or Action Scheduler (group `gend-society`) when it is installed.
-  - A 300-page site with one variant is about 38 batches.
+  - A 300-page selection with one variant is about 38 batches.
 - **Compute meter:**
   - Every batch and every loopback render is an ordinary PHP request with GenD Society loaded. `inc/compute-meter.php` already measures each one (getrusage from `init` to `shutdown` on a connected install, cgroup sampling in a container) and sends it in the hourly CPU seconds report.
   - The build adds nothing to the meter itself, so nothing is counted twice. It also keeps its own batch CPU total, which the panel shows.
@@ -94,6 +104,7 @@ Responses carry `X-GenD-Static: HIT`, `Cache-Control: no-cache`, `Vary: Cookie, 
 - **Status:** Serving, Paused, Rebuilding after a site-wide change, Waiting for the first build, or Off by the constant or network, plus the build progress.
 - **Last build:** time, pages, seconds, CPU seconds, and whether there is one copy or separate desktop and mobile copies.
 - **Pages served:** today and over the last 7 days. The last problem is shown when there is one.
+- **Pages to make fast:** the selection list (section 3), with "Include new pages automatically".
 - **Pages that stay dynamic:** every excluded or failed path with its reason.
 - **Actions:**
   - Rebuild now, Pause or Resume (the kill switch), Roll back to the previous build, Clear copies, and Turn off (deletes everything).
@@ -109,7 +120,7 @@ Responses carry `X-GenD-Static: HIT`, `Cache-Control: no-cache`, `Vary: Cookie, 
 |---|---|
 | Network-level actions require `manage_network`; `manage_options` never authorises them | The only network-level action is the multisite switch `gend_society_static_network_off`, a site option. It requires `manage_network` plus the nonce, and is refused on a single site. Everything else is the current site's own setting (`manage_options`). |
 | Every REST route's `permission_callback` matches what it does | No REST routes. The old `gs/v1/static/manifest` route is gone. |
-| AJAX handlers verify a nonce and a capability or ownership; check every id against the caller | There is no AJAX. The admin-post handler checks the capability (as above) and `check_admin_referer`, and takes no ids. `do` is `sanitize_key`'d and matched against a fixed list, and `defer_js` is read as a boolean. |
+| AJAX handlers verify a nonce and a capability or ownership; check every id against the caller | There is no AJAX. The admin-post handler checks the capability (as above) and `check_admin_referer`. The only ids it takes are the selection keys, and each one is checked against this site's own eligible, non-excluded pages. `do` is `sanitize_key`'d and matched against a fixed list, and `defer_js` is read as a boolean. |
 | Prices, totals, payers and amounts computed on the server; balance moves lock, debit first | There is no money. The build runs on the member's server at no gend.me cost. |
 | Signed tokens: pinned algorithm, verified signature, required expiry; compare secrets with `hash_equals` | The render header is HMAC-SHA256 only (format `v1.<t>.<64 hex>`, anything else is refused). The key is derived as `HMAC(wp_salt('auth'), "gend-society-static-render\|v1\|<home>")`. The signature is bound to the request path, has a required ±300 s window, and is compared with `hash_equals`. A forged or missing header only means the request is rendered normally by WordPress: the header grants nothing except "don't store this in page caches". |
 | Never put secrets or tokens in pages, scripts, logs or API responses | The key is never stored, logged or sent; only per-request signatures are sent, to the site itself. Pages are copied from guest renders without cookies, so no personal token can be inside. Guest nonces are public by nature and age out (section 3). |
