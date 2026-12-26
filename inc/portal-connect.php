@@ -396,6 +396,10 @@ if (!function_exists('gend_society_portal_connect_forget_local')) {
 		if (function_exists('gend_society_consent_clear')) {
 			gend_society_consent_clear();
 		}
+		// Plan C: gend.me AI editing ends with the connection (key first; the gend.me AI user goes, its content stays).
+		if (function_exists('gend_society_ai_edit_forget')) {
+			gend_society_ai_edit_forget(true);
+		}
 		// @build-only-begin wporg
 		// Optional sharing starts off again on the next connect.
 		delete_option('gend_society_share_mail_relay');

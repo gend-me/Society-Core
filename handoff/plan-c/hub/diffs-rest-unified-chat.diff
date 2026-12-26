@@ -1,0 +1,15 @@
+--- live/plugins/leo/includes/rest-unified-chat.php	2026-12-26 13:00:46.183784100 -0500
++++ new/plugins/leo/includes/rest-unified-chat.php	2026-12-26 13:28:50.527465500 -0500
+@@ -125,9 +125,11 @@
+     }
+   }
+   $ids = array_merge($ids, array_keys($owned));
++  // 2026-12-26 (Plan C): a member's own WordPress site connected to the group counts as its web app.
++  $connected = function_exists('gdc_connected_group_ids') ? gdc_connected_group_ids() : [];
+   $out = [];
+   foreach (array_unique($ids) as $gid) {
+-    if ($gid !== $hub && !isset($owned[$gid]) && !(int) groups_get_groupmeta($gid, 'gdc_site_id') && (string) groups_get_groupmeta($gid, 'gdc_app_url') === '') continue;
++    if ($gid !== $hub && !isset($owned[$gid]) && !in_array($gid, $connected, true) && !(int) groups_get_groupmeta($gid, 'gdc_site_id') && (string) groups_get_groupmeta($gid, 'gdc_app_url') === '') continue;
+     $group = groups_get_group($gid);
+     if (empty($group->id)) continue;
+     $out[] = ['id' => (int) $group->id, 'name' => (string) $group->name];
