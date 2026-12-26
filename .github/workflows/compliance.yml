@@ -39,6 +39,10 @@ jobs:
         id: build
         run: npm ci && node bin/build-dist.js
 
+      - name: Fast pages unit checks (signatures, unpack allow-list, guest rules)
+        if: ${{ !cancelled() }}
+        run: php tests/static-pages/run.php
+
       - name: Composer dev tools (PHPCS 3, WPCS, PHPCompatibilityWP)
         if: ${{ !cancelled() }}
         run: composer install --no-progress --no-interaction

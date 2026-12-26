@@ -1,0 +1,93 @@
+# Plan D: builder for connected member sites. NOT APPLIED. See DEPLOY.md.
+# Own Deployment + ConfigMap so gend.me's own static build (gend-static) is untouched.
+# The ConfigMap gend-static-connected-code is created from files (DEPLOY.md step 3), not inlined here.
+# The Secret gend-static-connected-secret (key: secret) is created by the operator; its value also goes into the hub's
+# wp-config as GDC_STATIC_BUILDER_SECRET. Never commit or print it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gend-static-connected
+  namespace: wp-hub
+  labels: { app: gend-static-connected }
+spec:
+  replicas: 1                      # the queue lives in memory: one replica only
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: gend-static-connected }
+  template:
+    metadata:
+      labels: { app: gend-static-connected }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      initContainers:
+        - name: install
+          image: node:22.12.0-alpine3.20
+          command: [sh, /code/install.sh]
+          workingDir: /app
+          env: [{ name: npm_config_cache, value: /tmp/npm }]
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { cpu: "1", memory: 1Gi } }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000 }
+          volumeMounts:
+            - { name: code, mountPath: /code }
+            - { name: app, mountPath: /app }
+            - { name: tmp, mountPath: /tmp }
+      containers:
+        - name: builder
+          image: node:22.12.0-alpine3.20
+          command: [node, server-connected.mjs]
+          workingDir: /app
+          env:
+            - { name: PORT, value: "8091" }
+            - { name: BM_SITE_DIR, value: /site }
+            - { name: ASTRO_TELEMETRY_DISABLED, value: "1" }
+            - { name: GS_CONNECTED_PAGE_CONCURRENCY, value: "2" }
+            - { name: GS_CONNECTED_JOB_MINUTES, value: "30" }
+            - { name: GS_CONNECTED_MAX_QUEUE, value: "200" }
+            - name: GS_CONNECTED_SECRET
+              valueFrom: { secretKeyRef: { name: gend-static-connected-secret, key: secret } }
+          ports: [{ name: api, containerPort: 8091 }]
+          livenessProbe: { httpGet: { path: /healthz, port: 8091 }, initialDelaySeconds: 20, periodSeconds: 30 }
+          readinessProbe: { httpGet: { path: /healthz, port: 8091 }, periodSeconds: 10 }
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { cpu: "1", memory: 2Gi } }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, readOnlyRootFilesystem: true }
+          volumeMounts:
+            - { name: app, mountPath: /app }
+            - { name: site, mountPath: /site }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: code, configMap: { name: gend-static-connected-code } }
+        - { name: app, emptyDir: {} }
+        - { name: site, emptyDir: { sizeLimit: 15Gi } }   # previous build per install (incremental); bundles live in GCS
+        - { name: tmp, emptyDir: { sizeLimit: 2Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gend-static-connected
+  namespace: wp-hub
+spec:
+  selector: { app: gend-static-connected }
+  ports: [{ name: api, port: 8091, targetPort: 8091 }]
+---
+# Only the hub's WordPress pods may call the API; the builder may reach DNS and the public internet on 80/443 only
+# (never cluster, node, metadata or private ranges). lib/site.mjs enforces the same in code.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: gend-static-connected
+  namespace: wp-hub
+spec:
+  podSelector: { matchLabels: { app: gend-static-connected } }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: [{ podSelector: { matchLabels: { app: wordpress } } }]
+      ports: [{ port: 8091, protocol: TCP }]
+  egress:
+    - to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } } }]
+      ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16, 127.0.0.0/8]
+      ports: [{ port: 443, protocol: TCP }, { port: 80, protocol: TCP }]

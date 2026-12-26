@@ -112,6 +112,34 @@ if ( ! function_exists( 'gend_society_uninstall_migration_staging' ) ) {
 	}
 }
 
+if ( ! function_exists( 'gend_society_uninstall_static' ) ) {
+	/**
+	 * Fast pages (full build): the mu-plugin drop-in (only when it carries our mark) and uploads/gend-static.
+	 */
+	function gend_society_uninstall_static(): void {
+		$gend_society_dropin = WPMU_PLUGIN_DIR . '/gend-society-static.php';
+		if ( is_file( $gend_society_dropin ) && false !== strpos( (string) file_get_contents( $gend_society_dropin ), 'gend-society-static-dropin' ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
+			wp_delete_file( $gend_society_dropin );
+		}
+		$gend_society_up = wp_upload_dir( null, false );
+		$gend_society_dir = empty( $gend_society_up['basedir'] ) ? '' : trailingslashit( (string) $gend_society_up['basedir'] ) . 'gend-static';
+		if ( '' !== $gend_society_dir && is_dir( $gend_society_dir ) ) {
+			$gend_society_it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $gend_society_dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
+			foreach ( $gend_society_it as $gend_society_f ) {
+				if ( $gend_society_f->isDir() && ! $gend_society_f->isLink() ) {
+					@rmdir( $gend_society_f->getPathname() ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- plugin-owned folder.
+				} else {
+					wp_delete_file( $gend_society_f->getPathname() );
+				}
+			}
+			@rmdir( $gend_society_dir ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- plugin-owned folder.
+		}
+		foreach ( array( 'gend_society_static_poll', 'gend_society_static_flush', 'gend_society_static_hourly' ) as $gend_society_hook ) {
+			wp_clear_scheduled_hook( $gend_society_hook );
+		}
+	}
+}
+
 if ( ! function_exists( 'gend_society_uninstall_site' ) ) {
 	/**
 	 * Remove this plugin's options, transients and cron hooks on the current site.
@@ -121,6 +149,7 @@ if ( ! function_exists( 'gend_society_uninstall_site' ) ) {
 
 		// Phase 110-15: the migration export staging (read from the options before they go).
 		gend_society_uninstall_migration_staging();
+		gend_society_uninstall_static();
 
 		// Option prefixes: the plugin's own prefix plus key-map option_prefix entries (old and new).
 		$gend_society_prefixes = array_merge( array( 'gend_society_' ), gend_society_uninstall_names( 'option_prefix' ) );

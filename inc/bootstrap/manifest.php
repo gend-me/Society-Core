@@ -451,6 +451,12 @@ return array(
 			'note'  => 'Installs and activates the dashboards a plan includes from signed packages on gend.me (full build, standalone only; never deletes).',
 		),
 		array(
+			'file'  => 'inc/static-pages.php',
+			'tier'  => 'updater',
+			'needs' => array( 'standalone' ),
+			'note'  => 'Fast pages (Plan D): gend.me-built static copies served to guests from uploads/gend-static (full build, standalone, connected; signed bundles).',
+		),
+		array(
 			'file'  => 'inc/dashboard-overview.php',
 			'tier'  => 'customer',
 			'needs' => array( 'wu' ),
@@ -1177,6 +1183,13 @@ return array(
 		),
 	),
 	'partials' => array(
+		array(
+			'file'      => 'inc/static-serve.php',
+			'tier'      => 'updater',
+			'needs'     => array( 'standalone' ),
+			'loaded_by' => array( 'inc/static-pages.php' ),
+			'note'      => 'Fast pages early serve; also required by the mu-plugin drop-in gend-society-static.php that inc/static-pages.php writes.',
+		),
 		array(
 			'file'      => 'inc/class-calendar-native.php',
 			'tier'      => 'container',
