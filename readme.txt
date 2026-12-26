@@ -24,15 +24,29 @@ GenD Society links a WordPress site to a business group on [gend.me](https://gen
 
 = What needs a gend.me plan =
 
+<!-- @build-only-begin wporg -->
 Core WordPress is never locked: every standard WordPress screen and feature keeps working with or without the plugin's dashboard, connected or not, and the usual WordPress admin addresses always open directly. What needs a gend.me plan is what gend.me provides: the gend.me features in the GenD sidebar (such as Store, Social and Projects) and the gend.me hosting services (such as containers, backups, compute and mail relay). Each of those menu items opens an upgrade page that names the plan which includes it. After you have a plan, the page links to the full GenD Society build on gend.me, which you download and install yourself; this version of the plugin never downloads or installs it.
+<!-- @build-only-end wporg -->
+<!-- @build-strip-begin wporg -->
+Core WordPress is never locked: every standard WordPress screen and feature keeps working with or without the plugin's dashboard, connected or not, and the usual WordPress admin addresses always open directly. What needs a gend.me plan is what gend.me provides: the gend.me features in the GenD sidebar (such as Store, Social and Projects) and the gend.me hosting services (such as containers, backups, compute and mail relay). Each of those menu items opens an upgrade page that names the plan which includes it. After you connect and choose a plan, the dashboards your plan includes install themselves from signed packages, and you can switch any of them off.
+<!-- @build-strip-end wporg -->
 
 = What Connect adds =
 
 When an administrator clicks **Connect** on the GenD page, the site is paired with a gend.me business group. After connecting you can:
 
 * see your gend.me plan and which features it includes;
+<!-- @build-only-begin wporg -->
 * give gend.me support time-limited access when you ask for help;
 * coming soon: a paid move of the site into a gend.me container. This is still in progress and not available yet. A move will never happen automatically.
+<!-- @build-only-end wporg -->
+<!-- @build-strip-begin wporg -->
+* get the dashboards your plan includes, installed and updated for you: Store, email and forms, affiliates, membership, community, rewards and projects;
+* use a page cache, speed fixes and PageSpeed checks (Content Campaigns, from the Content Builder plan);
+* send WordPress email through the gend.me mail relay, if an administrator turns it on;
+* give gend.me support time-limited access when you ask for help;
+* move the site into your own gend.me container at no extra charge. The move starts only after you buy a storage container plan, your site stays live while it runs, and DNS switches only when you approve.
+<!-- @build-strip-end wporg -->
 
 **Nothing is sent to gend.me until you click Connect.** Activating the plugin makes no outside requests. See "External services" below for exactly what is sent and when.
 
@@ -63,11 +77,29 @@ Yes, it shows the GenD dashboard by default. "Switch back to standard WordPress"
 
 = Can I move my site to gend.me hosting now? =
 
+<!-- @build-only-begin wporg -->
 Not yet. Moving a site into a gend.me container is coming soon and is still in progress. The readiness checks on the GenD page already show what a move would need.
+<!-- @build-only-end wporg -->
+<!-- @build-strip-begin wporg -->
+Yes. Buy a storage container plan and the move runs at no extra charge. Your site stays live where it is while it runs, and DNS switches only when you approve. The readiness checks on the GenD page show anything to fix first.
+
+= Can AI build or edit my site? =
+
+Once the site runs on gend.me hosting, yes: Leo and Claude, through the gend.me MCP, draft changes and anything that goes live waits for your confirmation. While the site stays on its current hosting, AI editing is not available.
+
+= Will it make my site faster? =
+
+With the Content Builder plan, Content Campaigns adds a page cache, speed fixes and PageSpeed checks. Static page copies are not available for connected sites.
+<!-- @build-strip-end wporg -->
 
 = Is anything in WordPress locked behind a plan? =
 
+<!-- @build-only-begin wporg -->
 No. Core WordPress is never locked, and its admin pages always open directly. A gend.me plan is only needed for what gend.me provides: the gend.me features in the GenD sidebar (such as Store, Social and Projects) and gend.me hosting services (such as containers, backups, compute and mail relay). With a plan, the upgrade page links to the full GenD Society build download on gend.me.
+<!-- @build-only-end wporg -->
+<!-- @build-strip-begin wporg -->
+No. Core WordPress is never locked, and its admin pages always open directly. A gend.me plan is only needed for what gend.me provides: the gend.me features in the GenD sidebar (such as Store, Social and Projects) and gend.me hosting services (such as containers, backups, compute and mail relay). With a plan, the dashboards it includes install themselves after you connect.
+<!-- @build-strip-end wporg -->
 
 = Does it install a theme? =
 
@@ -75,7 +107,12 @@ No. The GenD page can show a link to the free GenD Society theme download at [ge
 
 = What is the full GenD Society build? =
 
+<!-- @build-only-begin wporg -->
 The full build bundles the GenD Society theme and updates itself from gend.me with signed releases. It is a free download at [gend.me/grow/downloads/digital-society-plugin](https://gend.me/grow/downloads/digital-society-plugin/). This version of the plugin only links to that page. It never downloads or installs the full build.
+<!-- @build-only-end wporg -->
+<!-- @build-strip-begin wporg -->
+The full build bundles the GenD Society theme and updates itself from gend.me with signed releases. It is a free download at [gend.me/grow/downloads/digital-society-plugin](https://gend.me/grow/downloads/digital-society-plugin/), and it is what this download contains. On a site hosted elsewhere, only the parts that work there load; the hosting parts start after a move to gend.me.
+<!-- @build-strip-end wporg -->
 
 = Does it add anything to my public site? =
 
