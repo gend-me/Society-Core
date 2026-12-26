@@ -454,7 +454,7 @@ return array(
 			'file'  => 'inc/static-pages.php',
 			'tier'  => 'updater',
 			'needs' => array( 'standalone' ),
-			'note'  => 'Fast pages (Plan D): gend.me-built static copies served to guests from uploads/gend-static (full build, standalone, connected; signed bundles).',
+			'note'  => 'Fast pages: this site builds static copies of its own public pages in PHP (loopback guest renders, WP-Cron batches) and serves them to guests from uploads/gend-static. Runs entirely on the member server; nothing on gend.me (full build, standalone).',
 		),
 		array(
 			'file'  => 'inc/dashboard-overview.php',
@@ -1189,6 +1189,13 @@ return array(
 			'needs'     => array( 'standalone' ),
 			'loaded_by' => array( 'inc/static-pages.php' ),
 			'note'      => 'Fast pages early serve; also required by the mu-plugin drop-in gend-society-static.php that inc/static-pages.php writes.',
+		),
+		array(
+			'file'      => 'inc/static-transform.php',
+			'tier'      => 'updater',
+			'needs'     => array( 'standalone' ),
+			'loaded_by' => array( 'inc/static-pages.php' ),
+			'note'      => 'Fast pages transform: same-origin CSS combined + minified into hashed files, optional safe script defer (pure functions).',
 		),
 		array(
 			'file'      => 'inc/class-calendar-native.php',

@@ -114,7 +114,8 @@ if ( ! function_exists( 'gend_society_uninstall_migration_staging' ) ) {
 
 if ( ! function_exists( 'gend_society_uninstall_static' ) ) {
 	/**
-	 * Fast pages (full build): the mu-plugin drop-in (only when it carries our mark) and uploads/gend-static.
+	 * Fast pages (full build): the mu-plugin drop-in (only when it carries our mark), this site's uploads/gend-static
+	 * and its cron / Action Scheduler events. Runs per site (uninstall_site switches blogs on a network).
 	 */
 	function gend_society_uninstall_static(): void {
 		$gend_society_dropin = WPMU_PLUGIN_DIR . '/gend-society-static.php';
@@ -134,9 +135,14 @@ if ( ! function_exists( 'gend_society_uninstall_static' ) ) {
 			}
 			@rmdir( $gend_society_dir ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- plugin-owned folder.
 		}
-		foreach ( array( 'gend_society_static_poll', 'gend_society_static_flush', 'gend_society_static_hourly' ) as $gend_society_hook ) {
+		foreach ( array( 'gend_society_static_run', 'gend_society_static_hourly' ) as $gend_society_hook ) {
 			wp_clear_scheduled_hook( $gend_society_hook );
 		}
+		if ( function_exists( 'as_unschedule_all_actions' ) ) {
+			as_unschedule_all_actions( 'gend_society_static_run', array(), 'gend-society' );
+		}
+		// Options (gend_society_static_*) go with the gend_society_ prefix sweep in gend_society_uninstall_site().
+
 	}
 }
 
