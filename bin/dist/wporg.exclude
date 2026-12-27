@@ -24,6 +24,8 @@ inc/support-access.php
 # gend.me AI editing of a connected site (Plan C, 2026-12-26): remote content editing, same reasoning as support
 # access. Full build only. Also a VARIANTS.wporg forbidden path.
 inc/ai-edit-access.php
+# Its stand-alone test harness (dev only)
+tests/ai-edit/
 # Paid migration to gend.me hosting (Phase 110): pre-flight report, exporter and the signed file route that
 # serves the export. Full build only until the wordpress.org review team has answered. Also VARIANTS.wporg
 # forbidden paths; without the pre-flight module the Storage card shows no Start Migration CTA.
