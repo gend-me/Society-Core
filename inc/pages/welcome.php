@@ -141,6 +141,13 @@ if ( ! function_exists( 'gend_society_welcome_render_page' ) ) {
 				<?php endif; ?>
 			</p>
 
+			<?php
+			/**
+			 * Extra sections on the GenD page (full build modules such as Fast pages add theirs here).
+			 */
+			do_action( 'gend_society_welcome_sections' );
+			?>
+
 			<div class="gend-society-card gend-society-steps-card">
 				<h2><?php esc_html_e( 'How it works', 'gend-society' ); ?></h2>
 				<ol class="gend-society-steps">

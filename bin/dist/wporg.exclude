@@ -34,6 +34,7 @@ chatflows/
 
 # Repo tooling and UAT material: never shipped
 handoff/
+tests/static-pages/
 bin/
 .github/
 node_modules/
