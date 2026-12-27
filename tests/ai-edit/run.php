@@ -9,6 +9,10 @@
 
 // phpcs:ignoreFile -- test harness with WordPress stubs.
 
+if ( ! defined( 'ABSPATH' ) && 'cli' !== PHP_SAPI ) {
+	exit; // Command line only.
+}
+
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'MINUTE_IN_SECONDS', 60 );
 
