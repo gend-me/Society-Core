@@ -245,7 +245,7 @@ $ctx = array(
 	'defer_js'   => false,
 );
 $html = '<html><head>'
-	. '<link rel="stylesheet" id="a-css" href="https://example.test/wp-content/themes/t/css/a.css?ver=1" media="all" />' . "\n"
+	. '<link rel="stylesheet" id="a-css" href="https://example.test/wp-content/themes/t/css/a.css?' . 'ver=1" media="all" />' . "\n"
 	. "<link rel='stylesheet' href='/wp-content/themes/t/css/b.css' />\n"
 	. '<style id="inline">.x{}</style>'
 	. '<link rel="stylesheet" href="/wp-includes/css/blocks.css">'
@@ -282,7 +282,7 @@ check( 'inline JSON untouched', false !== strpos( $o, '<script type="application
 $t2 = gend_society_static_transform( $html, $ctx );
 check( 'same CSS gives the same asset name (dedupe across pages)', array_keys( $t['assets'] ) === array_keys( $t2['assets'] ) );
 check( 'local css file lookup refuses traversal', '' === gend_society_static_local_css_file( '/wp-content/../../etc/x.css', $ctx['roots'] ) );
-check( 'resolve path', '/wp-content/themes/t/img/a.png?v=1' === gend_society_static_resolve_path( '/wp-content/themes/t/css/', '../img/a.png?v=1' ) );
+check( 'resolve path', '/wp-content/themes/t/img/a.png?' . 'v=1' === gend_society_static_resolve_path( '/wp-content/themes/t/css/', '../img/a.png?' . 'v=1' ) );
 check( 'minify string with brace', '.a{content:"}; {"}' === gend_society_static_minify_css( ".a { content: \"}; {\" ; }" ) );
 
 $js = '<html><head>'
