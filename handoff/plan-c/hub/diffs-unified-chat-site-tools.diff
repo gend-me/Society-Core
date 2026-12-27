@@ -1,0 +1,57 @@
+--- live/plugins/leo/includes/unified-chat-site-tools.php	2026-12-26 12:57:55.964700700 -0500
++++ new/plugins/leo/includes/unified-chat-site-tools.php	2026-12-26 13:28:50.776685500 -0500
+@@ -18,7 +18,9 @@
+ const AIPA_UC_MAX_BODY = 2000000;
+ const AIPA_UC_MAX_TOOL_ROUNDS = 12;
+ const AIPA_UC_SITE_WRITES = ['remote_create_content', 'remote_update_content', 'remote_move_section', 'remote_update_theme_part', 'page_build', 'site_chrome_build', 'image_create', 'image_place', 'image_adjust', 'section_style', 'section_background', 'scroll_scene', 'remote_install_font', 'remote_create_theme_part'];
+-const AIPA_UC_MAX_FAILED_WRITES = 3; // refused site edits in one request before the chat stops and explains (2026-12-01)
++const AIPA_UC_MAX_FAILED_WRITES = 3;
++// 2026-12-26 (Plan C): what works on a member's own connected WordPress site (the plugin allows only these operations).
++const AIPA_UC_CONNECTED_TOOLS = ['remote_site_info', 'remote_list_content', 'remote_get_content', 'remote_style_guide', 'remote_list_media', 'remote_create_content', 'remote_update_content', 'remote_list_theme_parts', 'remote_get_theme_part', 'remote_update_theme_part']; // refused site edits in one request before the chat stops and explains (2026-12-01)
+ 
+ require_once __DIR__ . '/unified-chat-onboarding.php';
+ if (file_exists(__DIR__ . '/unified-chat-onb-engine.php')) require_once __DIR__ . '/unified-chat-onb-engine.php'; // launch answers, intake card, kept approvals, plan analysis (2026-11-15)
+@@ -52,6 +54,13 @@
+ 
+ function aipa_uc_site_credentials_mint($group_id)
+ {
++  // 2026-12-26 (Plan C): a member's own WordPress site connected through the GenD Society plugin. No password is
++  // minted there: calls are signed envelopes the site checks itself (vendor-app-manager gdc-ai-edit.php), and only
++  // after its administrator turned gend.me AI access on. null = not a connected site, carry on as before.
++  if (function_exists('gdc_ai_edit_site_for')) {
++    $connected = gdc_ai_edit_site_for(get_current_user_id(), (int) $group_id);
++    if ($connected !== null) return $connected;
++  }
+   $org = new WP_REST_Request('GET', '/psoo/v1/org-chart');
+   $org->set_param('group_id', (int) $group_id);
+   $res = rest_do_request($org);
+@@ -85,6 +94,9 @@
+ 
+ function aipa_uc_remote(array $site, $path, $method = 'GET', $body = null)
+ {
++  if (!empty($site['connected'])) {
++    return function_exists('gdc_ai_edit_remote') ? gdc_ai_edit_remote($site, $path, $method, $body) : ['error' => 'Connected site editing is unavailable right now.'];
++  }
+   $args = [
+     'method'  => $method,
+     'timeout' => 45,
+@@ -249,6 +261,9 @@
+ 
+ function aipa_uc_run_tool($name, array $a, array $site)
+ {
++  if (!empty($site['connected']) && !in_array($name, AIPA_UC_CONNECTED_TOOLS, true)) {
++    return ['error' => "This is a connected WordPress site: $name is not available on it yet. Read and change pages, posts, products, header and footer with the content and theme part tools."];
++  }
+   $part_id = isset($a['id']) ? (string) $a['id'] : '';
+   $part_ok = preg_match('/^[A-Za-z0-9_.\-]+\/\/[A-Za-z0-9_.\-]+$/D', $part_id) === 1;
+   $kind = ($a['kind'] ?? '') === 'templates' ? 'templates' : 'template-parts';
+@@ -1064,6 +1079,9 @@
+   $may_edit = true;
+   if (!is_super_admin($uid) && array_intersect(array_column(array_slice($calls, 0, 8), 'name'), $site_writes)) {
+     $may_edit = (bool) array_filter(aipa_uc_plan_areas($group_id), static fn($a) => in_array((string) $a, ['all', 'app'], true) || 0 === strpos((string) $a, 'app.'));
++    // 2026-12-26 (Plan C): a connected WordPress site is the member's own server; its administrator's switch in
++    // WordPress (Settings > gend.me AI access) decides, and the site checks it on every call.
++    if (!$may_edit && function_exists('gdc_connected_install_for_group') && gdc_connected_install_for_group($group_id)) $may_edit = true;
+   }
+   foreach (array_slice($calls, 0, 8) as $call) {
+     $name = (string) ($call['name'] ?? '');

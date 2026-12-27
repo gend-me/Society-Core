@@ -1,0 +1,9 @@
+--- live/plugins/vendor-app-manager/inc/integrations/gdc-connect.php	2026-12-26 12:57:51.304495600 -0500
++++ new/plugins/vendor-app-manager/inc/integrations/gdc-connect.php	2026-12-26 13:28:50.919446900 -0500
+@@ -723,3 +723,6 @@
+         return rest_ensure_response(array('ok' => true));
+     }
+ }
++
++// Plan C (2026-12-26): gend.me AI editing of connected sites (grant route, resolver, signed calls).
++require_once __DIR__ . '/gdc-ai-edit.php';

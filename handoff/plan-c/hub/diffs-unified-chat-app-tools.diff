@@ -1,0 +1,25 @@
+--- live/plugins/leo/includes/unified-chat-app-tools.php	2026-12-26 13:00:44.468009000 -0500
++++ new/plugins/leo/includes/unified-chat-app-tools.php	2026-12-26 13:28:50.635795100 -0500
+@@ -457,6 +457,12 @@
+     return new WP_REST_Response(function_exists('aipa_mkt_confirmed') ? aipa_mkt_confirmed($uid, $pending) : ['error' => 'Marketing tools are unavailable right now.'], 200);
+   }
+   // 2026-11-24: a live edit the member confirmed (unified-chat-live-guard.php): save, read back, restore if it broke.
++  // 2026-12-26 (Plan C): this click is the member's Confirm. A connected WordPress site gets it signed into the calls
++  // this request makes for that group (gdc-ai-edit.php) and refuses live changes without it. Cleared right after.
++  if (in_array($pending['tool'], ['remote_live_update', 'remote_publish'], true)) {
++    $GLOBALS['gdc_ai_edit_confirm'] = ['id' => $id, 'at' => time(), 'by' => (int) $uid, 'group_id' => (int) $pending['group_id']];
++  }
++  try {
+   if ($pending['tool'] === 'remote_live_update' && function_exists('aipa_uc_live_update_confirmed')) {
+     return new WP_REST_Response(aipa_uc_live_update_confirmed($pending), 200);
+   }
+@@ -467,6 +473,9 @@
+     if (!isset($published['error']) && 'pages' === (($pending['args']['type'] ?? '')) && function_exists('aipa_uc_pb_after_publish')) aipa_uc_pb_after_publish($site, (int) ($pending['args']['id'] ?? 0), (int) $pending['group_id']);
+     return new WP_REST_Response($published, 200);
+   }
++  } finally {
++    unset($GLOBALS['gdc_ai_edit_confirm']);
++  }
+   $res = aipa_uc_app_call($uid, (int) $pending['group_id'], 'run', ['tool' => (string) $pending['tool'], 'args' => (array) $pending['args'], 'confirmed' => true]);
+   if (is_wp_error($res)) return new WP_REST_Response(['error' => $res->get_error_message()], 200);
+   return new WP_REST_Response((array) $res, 200);

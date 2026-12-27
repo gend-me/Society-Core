@@ -1021,6 +1021,12 @@ return array(
 			'needs' => array(),
 		),
 		array(
+			'file'  => 'inc/ai-edit-access.php',
+			'tier'  => 'customer',
+			'needs' => array( 'standalone', 'paired' ),
+			'note'  => 'Plan C (2026-12-26): gend.me AI editing of a connected site, off until the administrator turns it on (Settings > gend.me AI access). Signed route gs/v1/ai-edit (Ed25519 + per-site grant HMAC), allow-listed content operations only, live changes need the member\'s Confirm. Full build only.',
+		),
+		array(
 			'file'  => 'inc/agent-switch.php',
 			'tier'  => 'container',
 			'needs' => array(),
