@@ -4,7 +4,7 @@ Tags: hosting, migration, dashboard, connector, community
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.9.46
+Stable tag: 1.9.47
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -167,7 +167,7 @@ Disconnecting the site from gend.me stops all of the above.
 
 == Changelog ==
 
-= Unreleased =
+= 1.9.47 =
 <!-- @build-strip-begin wporg -->
 * New: export as an Astro project. The pages you selected for fast pages become an Astro 7 project (one file per page, the stylesheets combined, the images and files the pages use copied in) that you download from the GenD page, run with npm run dev and deploy anywhere, while you keep editing in WordPress. Pages that stay dynamic are listed in its README. Needs a gend.me connection; limits 25 MB a file, 300 MB an export, 2000 pages.
 <!-- @build-strip-end wporg -->
