@@ -13,6 +13,7 @@
 # Repo tooling and UAT material: never shipped
 handoff/
 tests/static-pages/
+tests/static-export/
 bin/
 .github/
 node_modules/

@@ -43,6 +43,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: php tests/static-pages/run.php
 
+      - name: Astro export unit checks (routes, head/body split, link rewriting, writer allow-list, caps, README)
+        if: ${{ !cancelled() }}
+        run: php tests/static-export/run.php
+
       - name: Composer dev tools (PHPCS 3, WPCS, PHPCompatibilityWP)
         if: ${{ !cancelled() }}
         run: composer install --no-progress --no-interaction
