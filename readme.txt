@@ -167,6 +167,11 @@ Disconnecting the site from gend.me stops all of the above.
 
 == Changelog ==
 
+= Unreleased =
+<!-- @build-strip-begin wporg -->
+* New: export as an Astro project. The pages you selected for fast pages become an Astro 7 project (one file per page, the stylesheets combined, the images and files the pages use copied in) that you download from the GenD page, run with npm run dev and deploy anywhere, while you keep editing in WordPress. Pages that stay dynamic are listed in its README. Needs a gend.me connection; limits 25 MB a file, 300 MB an export, 2000 pages.
+<!-- @build-strip-end wporg -->
+
 = 1.9.46 =
 <!-- @build-strip-begin wporg -->
 * New: fast pages. Your site can build fast static copies of the pages you choose and serve them to visitors from your own server (GenD page, needs a gend.me connection, off until you switch it on).

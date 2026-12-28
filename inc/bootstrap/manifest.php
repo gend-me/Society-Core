@@ -457,6 +457,12 @@ return array(
 			'note'  => 'Fast pages: this site builds static copies of its own public pages in PHP (loopback guest renders, WP-Cron batches) and serves them to guests from uploads/gend-static. Runs entirely on the member server; nothing on gend.me (full build, standalone).',
 		),
 		array(
+			'file'  => 'inc/static-export.php',
+			'tier'  => 'updater',
+			'needs' => array( 'standalone' ),
+			'note'  => 'Export as an Astro project: the fast-pages selection rendered once and written as an Astro 7 project (pages, layout, combined CSS, copied media) zipped under uploads/gend-static/export for an admin-post download. Same lock and render as fast pages; needs the gend.me connection (full build, standalone).',
+		),
+		array(
 			'file'  => 'inc/dashboard-overview.php',
 			'tier'  => 'customer',
 			'needs' => array( 'wu' ),
@@ -1202,6 +1208,13 @@ return array(
 			'needs'     => array( 'standalone' ),
 			'loaded_by' => array( 'inc/static-pages.php' ),
 			'note'      => 'Fast pages transform: same-origin CSS combined + minified into hashed files, optional safe script defer (pure functions).',
+		),
+		array(
+			'file'      => 'inc/static-export-transform.php',
+			'tier'      => 'updater',
+			'needs'     => array( 'standalone' ),
+			'loaded_by' => array( 'inc/static-export.php' ),
+			'note'      => 'Astro export transform: head/body split, route mapping, same-origin link rewriting, asset collection, the project file renderers (pure functions).',
 		),
 		array(
 			'file'      => 'inc/class-calendar-native.php',
