@@ -167,7 +167,7 @@ $fixture = '<!DOCTYPE html>
 <div style="background-image:url(&quot;/wp-content/uploads/2026/12/bg.png&quot;)"></div>
 <form role="search" method="get" action="https://example.test/"><input name="s"></form>
 <form method="post" action="/wp-comments-post.php"><textarea name="c">https://example.test/wp-content/uploads/2026/12/inside-textarea.png</textarea></form>
-<script src="/wp-includes/js/jquery/jquery.min.js?ver=3.7.1" id="jquery-core-js"></script>
+<script src="/wp-includes/js/jquery/jquery.min.js?ver=abc" id="jquery-core-js"></script>
 <script>var gs = {"url":"https://example.test/wp-admin/admin-ajax.php","img":"https://example.test/wp-content/uploads/2026/12/in-script.png"};</script>
 <!-- <img src="https://example.test/wp-content/uploads/2026/12/in-comment.png"> -->
 <img src="https://example.test/wp-content/uploads/2026/12/evil.php">
@@ -205,7 +205,7 @@ check( 'map: page link without slash', '/about/' === $map( '/about' ) );
 check( 'map: search query -> absolute', 'https://example.test/?s=hello' === $map( 'https://example.test/?s=hello' ) );
 check( 'map: not exported -> absolute', 'https://example.test/not-exported/' === $map( '/not-exported/' ) && 'https://example.test/cart/' === $map( 'https://example.test/cart/' ) );
 check( 'map: copied asset -> root-relative', '/wp-content/uploads/2026/12/hero.webp' === $map( 'https://example.test/wp-content/uploads/2026/12/hero.webp' ) );
-check( 'map: copied script keeps ?ver', '/wp-includes/js/jquery/jquery.min.js?ver=3.7.1' === $map( '/wp-includes/js/jquery/jquery.min.js?ver=3.7.1' ) );
+check( 'map: copied script keeps ?ver', '/wp-includes/js/jquery/jquery.min.js?ver=abc' === $map( '/wp-includes/js/jquery/jquery.min.js?ver=abc' ) );
 check( 'map: uncopied asset -> absolute', 'https://example.test/wp-content/uploads/2026/12/brochure.pdf' === $map( 'https://example.test/wp-content/uploads/2026/12/brochure.pdf' ) );
 check( 'map: php file -> absolute, never a file', 'https://example.test/wp-content/uploads/2026/12/evil.php' === $map( 'https://example.test/wp-content/uploads/2026/12/evil.php' ) );
 check( 'map: cross-origin unchanged', 'https://other.test/x/' === $map( 'https://other.test/x/' ) );
@@ -228,7 +228,7 @@ check( 'rewrite: stylesheet link to /_gend/css stays root-relative', false !== s
 check( 'rewrite: uncopied icon/preload/noscript css -> absolute', false !== strpos( $rw, 'href="https://example.test/wp-content/uploads/2026/12/icon.png"' ) && false !== strpos( $rw, 'href="https://example.test/wp-content/themes/t/fonts/a.woff2"' ) && false !== strpos( $rw, 'href="https://example.test/wp-content/themes/t/noscript.css"' ) );
 check( 'rewrite: meta content untouched', false !== strpos( $rw, 'content="https://example.test/about/"' ) && false !== strpos( $rw, 'content="https://example.test/wp-content/uploads/2026/12/hero.webp"' ) );
 check( 'rewrite: scripts, JSON-LD, comments, textarea untouched', false !== strpos( $rw, '"img":"https://example.test/wp-content/uploads/2026/12/in-script.png"' ) && false !== strpos( $rw, '"url":"https://example.test/about/"}' ) && false !== strpos( $rw, '<!-- <img src="https://example.test/wp-content/uploads/2026/12/in-comment.png"> -->' ) && false !== strpos( $rw, '<!-- a comment with <a href="https://example.test/cart/">link</a> -->' ) && false !== strpos( $rw, '<textarea name="c">https://example.test/wp-content/uploads/2026/12/inside-textarea.png</textarea>' ) );
-check( 'rewrite: script src copied -> root-relative with ?ver', false !== strpos( $rw, '<script src="/wp-includes/js/jquery/jquery.min.js?ver=3.7.1" id="jquery-core-js">' ) );
+check( 'rewrite: script src copied -> root-relative with ?ver', false !== strpos( $rw, '<script src="/wp-includes/js/jquery/jquery.min.js?ver=abc" id="jquery-core-js">' ) );
 check( 'rewrite: php link absolute', false !== strpos( $rw, '<img src="https://example.test/wp-content/uploads/2026/12/evil.php">' ) );
 $other = gend_society_static_export_rewrite_html( $fixture, 'other.host', 'https://other.host', array(), array() );
 check( 'rewrite: another site\'s URLs are never touched', substr_count( $fixture, 'https://example.test/' ) === substr_count( $other, 'https://example.test/' ) && false === strpos( $other, 'https://other.host/wp-content/uploads/2026/12/in-script.png' ) );
