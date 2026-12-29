@@ -915,7 +915,7 @@ if (!function_exists('gend_society_portal_connect_render_connect')) {
 
 			<details class="gend-society-connect-pairing"<?php echo '' !== $prefill ? ' open' : ''; ?>>
 				<summary><?php esc_html_e('Have a pairing code?', 'gend-society'); ?></summary>
-				<p><?php esc_html_e('Get a code from your business group\'s Hosting tab on gend.me and enter it here. The code you enter is sent together with the items listed above.', 'gend-society'); ?></p>
+				<p><?php esc_html_e('Get a code at gend.me/grow/downloads/digital-society-plugin/ (sign in, then choose your business group under Connect) and enter it here. The code you enter is sent together with the items listed above.', 'gend-society'); ?></p>
 				<form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 					<?php wp_nonce_field('gs_portal_connect_submit', 'gs_portal_connect_nonce'); ?>
 					<input type="hidden" name="action" value="gend_society_portal_connect_submit" />
