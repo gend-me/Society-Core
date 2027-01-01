@@ -70,8 +70,9 @@ function gend_society_app_load_content_campaigns(): void {
 	if ( gend_society_plugin_basename_active( array( 'blog-manager/blog-manager.php' ) ) ) {
 		return;
 	}
-	define( 'BM_BUNDLED', true );
-	define( 'BM_MENU_PARENT', GEND_SOCIETY_APP_MENU );
+	// The two switches the bundled Content Campaigns library reads; the names are its own (BM_ = its prefix).
+	define( 'BM_BUNDLED', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- constant of the bundled library.
+	define( 'BM_MENU_PARENT', GEND_SOCIETY_APP_MENU ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- constant of the bundled library.
 	require_once $main;
 }
 
