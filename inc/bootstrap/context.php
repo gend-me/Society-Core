@@ -297,6 +297,10 @@ if ( ! function_exists( 'gend_society_admin_experience' ) ) {
 		if ( 'hub' === $mode ) {
 			return 'gend';
 		}
+		// The free wordpress.org build never restyles wp-admin: it adds one "App" menu and leaves the rest native.
+		if ( function_exists( 'gend_society_build_variant' ) && 'wporg' === gend_society_build_variant() ) {
+			return 'native';
+		}
 		$default = 'gend';
 		if ( 'standalone' === $mode && function_exists( 'apply_filters' ) ) {
 			$default = 'native' === apply_filters( 'gend_society_admin_experience_default', 'gend' ) ? 'native' : 'gend';
@@ -371,6 +375,17 @@ if ( ! function_exists( 'gend_society_module_needs_met' ) ) {
 					break;
 				case 'skin':
 					$met = gend_society_admin_skin_enabled();
+					break;
+				case 'studio':
+					// The Theme Builder: wherever the GenD admin is on, and always in the free wordpress.org build
+					// (there it sits under the App menu of the standard WordPress admin).
+					$met = gend_society_admin_skin_enabled() || 'wporg' === gend_society_build_variant();
+					break;
+				case 'wporg':
+					$met = ( 'wporg' === gend_society_build_variant() );
+					break;
+				case 'fullbuild':
+					$met = ( 'wporg' !== gend_society_build_variant() );
 					break;
 				case 'standalone':
 					$met = ( 'standalone' === $mode );

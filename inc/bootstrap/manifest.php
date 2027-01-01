@@ -82,7 +82,7 @@ return array(
 		array(
 			'file'  => 'inc/design-studio.php',
 			'tier'  => 'core',
-			'needs' => array( 'skin' ),
+			'needs' => array( 'studio' ),
 			'note'  => 'Design Studio: replaces the Site Editor landing screen; live style preview endpoint + style-guide page.',
 		),
 		array(
@@ -452,15 +452,27 @@ return array(
 		),
 		array(
 			'file'  => 'inc/static-pages.php',
-			'tier'  => 'updater',
+			'tier'  => 'customer',
 			'needs' => array( 'standalone' ),
-			'note'  => 'Fast pages: this site builds static copies of its own public pages in PHP (loopback guest renders, WP-Cron batches) and serves them to guests from uploads/gend-static. Runs entirely on the member server; nothing on gend.me (full build, standalone).',
+			'note'  => 'Fast pages: this site builds static copies of its own public pages in PHP (loopback guest renders, WP-Cron batches) and serves them to guests from uploads/gend-static. Runs entirely on the member server; nothing on gend.me (standalone; free and full builds; shown on the Content Campaigns Speed tab).',
 		),
 		array(
 			'file'  => 'inc/static-export.php',
+			'tier'  => 'customer',
+			'needs' => array( 'standalone' ),
+			'note'  => 'Export as an Astro project: the fast-pages selection rendered once and written as an Astro 7 project (pages, layout, combined CSS, copied media) zipped under uploads/gend-static/export for an admin-post download. Same lock and render as fast pages (standalone; free and full builds).',
+		),
+		array(
+			'file'  => 'inc/static-speed-tab.php',
+			'tier'  => 'customer',
+			'needs' => array( 'standalone' ),
+			'note'  => 'Puts the fast-pages and Astro export panels on the Content Campaigns Speed tab (sub-tab "Astro pages") and sends their forms back there.',
+		),
+		array(
+			'file'  => 'inc/app-takeover.php',
 			'tier'  => 'updater',
 			'needs' => array( 'standalone' ),
-			'note'  => 'Export as an Astro project: the fast-pages selection rendered once and written as an Astro 7 project (pages, layout, combined CSS, copied media) zipped under uploads/gend-static/export for an admin-post download. Same lock and render as fast pages; needs the gend.me connection (full build, standalone).',
+			'note'  => 'Full build, first load after the free GenD App plugin switched itself for this one: finishes the hand-over (removes the free plugin folder if it is still there, keeps the connection) and shows one welcome notice.',
 		),
 		array(
 			'file'  => 'inc/dashboard-overview.php',
@@ -1180,6 +1192,18 @@ return array(
 			'tier'  => 'customer',
 			'needs' => array( 'standalone' ),
 			'note'  => 'wordpress.org build: dismissible link to the gend.me theme download; inert when the theme bundle is present.',
+		),
+		array(
+			'file'  => 'inc/app-free.php',
+			'tier'  => 'core',
+			'needs' => array( 'standalone', 'wporg' ),
+			'note'  => 'Free wordpress.org build only: the single App menu (Theme Builder, Content Campaigns, Connect) in the standard WordPress admin, the bundled Content Campaigns loader and the Connect page.',
+		),
+		array(
+			'file'  => 'inc/app-upgrade.php',
+			'tier'  => 'core',
+			'needs' => array( 'standalone', 'wporg' ),
+			'note'  => 'Free wordpress.org build only: when the connected site is on a paid gend.me plan, installs the signed full GenD Society plugin (same pinned keys as the updater), switches to it and removes the free plugin.',
 		),
 		array(
 			'file'  => 'inc/admin/fiat-gas-rates-tab.php',
