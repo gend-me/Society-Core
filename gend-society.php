@@ -24,6 +24,11 @@ if (!defined('ABSPATH')) {
 // The two builds share their code, so they must never load together; the full plugin then removes this one
 // (inc/app-takeover.php). Nothing is defined or hooked before this check.
 if ( ( static function () {
+	// Under its own name this file is the full plugin (a source checkout, the gend.me hub): it never stands down
+	// for itself. The free build's main file is gend-app.php.
+	if ( 'gend-society.php' === basename( __FILE__ ) ) {
+		return false;
+	}
 	$gend_society_full = 'gend-society/gend-society.php';
 	if ( ! file_exists( WP_PLUGIN_DIR . '/' . $gend_society_full ) ) {
 		return false;
