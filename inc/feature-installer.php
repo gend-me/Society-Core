@@ -132,6 +132,70 @@ if ( ! function_exists( 'gend_society_feature_friendly_error' ) ) {
 	}
 }
 
+if ( ! function_exists( 'gend_society_feature_fetch_package' ) ) {
+	/**
+	 * Ask gend.me for a dashboard's signed package, download it and verify it. Shared by the installer and the updater
+	 * (inc/feature-updater.php), so both accept exactly the same packages: a gend.me address only, fetched with the install
+	 * token, and nothing whose SHA-256 or Ed25519 signature does not match the pinned keys. A file that fails is deleted.
+	 *
+	 * @param string        $slug   Feature slug.
+	 * @param string        $plugin The dashboard's plugin file (folder/file.php) the package must be for.
+	 * @param array|null    $keys   Pinned keys override for tests only (null = the production keys; never filterable).
+	 * @param callable|null $step   Called with 'downloading' and 'verifying' as each begins, for a progress display.
+	 * @return array{file:string,manifest:array}|WP_Error The verified local zip (the caller deletes it) and its manifest.
+	 */
+	function gend_society_feature_fetch_package( string $slug, string $plugin, ?array $keys = null, ?callable $step = null ) {
+		$m = gend_society_remote_membership_call( 'features/' . rawurlencode( $slug ) . '/package', array(), 'GET' );
+		if ( is_wp_error( $m ) ) {
+			return gend_society_feature_friendly_error( $m );
+		}
+		if ( ! is_array( $m ) || ( $m['plugin'] ?? '' ) !== $plugin || empty( $m['package_url'] ) || ! is_string( $m['package_url'] ) ) {
+			return new WP_Error( 'gs_feature_manifest', __( 'The package was refused: it does not match this dashboard.', 'gend-society' ) );
+		}
+		// Only a gend.me address, with the install token: never a URL a manifest could point somewhere else.
+		if ( ! function_exists( 'gend_society_plan_is_hub_url' ) || ! gend_society_plan_is_hub_url( $m['package_url'] ) ) {
+			return new WP_Error( 'gs_feature_url', __( 'The package was refused: it is not hosted on gend.me.', 'gend-society' ) );
+		}
+		if ( ! function_exists( 'wp_tempnam' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+		$tmp = wp_tempnam( 'gs-feature-' . $slug );
+		if ( $step ) {
+			$step( 'downloading' );
+		}
+		$resp = wp_remote_get(
+			$m['package_url'],
+			array(
+				'timeout'  => 600,
+				'stream'   => true,
+				'filename' => $tmp,
+				'headers'  => array( 'Authorization' => 'Bearer ' . (string) get_option( 'gend_society_install_token', '' ) ),
+			)
+		);
+		if ( is_wp_error( $resp ) ) {
+			wp_delete_file( $tmp );
+			return gend_society_feature_friendly_error( $resp );
+		}
+		$dl_code = (int) wp_remote_retrieve_response_code( $resp );
+		if ( 200 !== $dl_code ) {
+			wp_delete_file( $tmp );
+			return $dl_code >= 500 || 0 === $dl_code
+				? new WP_Error( 'gs_feature_transient', __( 'gend.me did not answer in time. This is usually brief: it will be tried again.', 'gend-society' ) )
+				: new WP_Error( 'gs_feature_download', __( 'gend.me could not deliver the package right now.', 'gend-society' ) );
+		}
+		if ( $step ) {
+			$step( 'verifying' );
+		}
+		$pinned = null === $keys ? ( function_exists( 'gend_society_update_public_keys' ) ? gend_society_update_public_keys() : array() ) : $keys;
+		$ok     = gend_society_feature_verify_package( $tmp, $slug, $m, $pinned );
+		if ( is_wp_error( $ok ) ) {
+			wp_delete_file( $tmp );
+			return $ok;
+		}
+		return array( 'file' => $tmp, 'manifest' => $m );
+	}
+}
+
 if ( ! function_exists( 'gend_society_feature_install' ) ) {
 	/**
 	 * Install and activate one dashboard the plan includes.
@@ -175,46 +239,12 @@ if ( ! function_exists( 'gend_society_feature_install' ) ) {
 			$step = static function ( string $name ) use ( $slug ) {
 				gend_society_feature_install_record( $slug, array( 'state' => 'installing', 'step' => $name ) );
 			};
-			$m = gend_society_remote_membership_call( 'features/' . rawurlencode( $slug ) . '/package', array(), 'GET' );
-				if ( is_wp_error( $m ) ) {
-					return gend_society_feature_friendly_error( $m );
-				}
-			if ( ( $m['plugin'] ?? '' ) !== $plugin || empty( $m['package_url'] ) || ! is_string( $m['package_url'] ) ) {
-				return new WP_Error( 'gs_feature_manifest', __( 'The package was refused: it does not match this dashboard.', 'gend-society' ) );
+			$got = gend_society_feature_fetch_package( $slug, $plugin, $keys, $step );
+			if ( is_wp_error( $got ) ) {
+				return $got;
 			}
-			// Only a gend.me address, with the install token: never a URL a manifest could point somewhere else.
-			if ( ! function_exists( 'gend_society_plan_is_hub_url' ) || ! gend_society_plan_is_hub_url( $m['package_url'] ) ) {
-				return new WP_Error( 'gs_feature_url', __( 'The package was refused: it is not hosted on gend.me.', 'gend-society' ) );
-			}
-			if ( ! function_exists( 'wp_tempnam' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/file.php';
-			}
-			$tmp  = wp_tempnam( 'gs-feature-' . $slug );
-			$step( 'downloading' );
-			$resp = wp_remote_get(
-				$m['package_url'],
-				array(
-					'timeout'  => 600,
-					'stream'   => true,
-					'filename' => $tmp,
-					'headers'  => array( 'Authorization' => 'Bearer ' . (string) get_option( 'gend_society_install_token', '' ) ),
-				)
-			);
-			if ( is_wp_error( $resp ) ) {
-					return gend_society_feature_friendly_error( $resp );
-				}
-				$dl_code = (int) wp_remote_retrieve_response_code( $resp );
-				if ( 200 !== $dl_code ) {
-					return $dl_code >= 500 || 0 === $dl_code
-						? new WP_Error( 'gs_feature_transient', __( 'gend.me did not answer in time. This is usually brief: it will be tried again.', 'gend-society' ) )
-						: new WP_Error( 'gs_feature_download', __( 'gend.me could not deliver the package right now.', 'gend-society' ) );
-				}
-			$step( 'verifying' );
-			$pinned = null === $keys ? ( function_exists( 'gend_society_update_public_keys' ) ? gend_society_update_public_keys() : array() ) : $keys;
-			$ok     = gend_society_feature_verify_package( $tmp, $slug, $m, $pinned );
-			if ( is_wp_error( $ok ) ) {
-				return $ok;
-			}
+			$tmp = $got['file'];
+			$m   = $got['manifest'];
 			require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 			$step( 'installing' );
