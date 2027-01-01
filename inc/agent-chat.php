@@ -97,6 +97,21 @@ function gend_society_agent_chat_maybe_reply( $message ) {
 		return;
 	}
 
+	// 2026-12-24 (owner: hundreds of "I'll get back to you shortly" in a project chat): agents answer a person who
+	// messages them directly, never a group conversation or a project workspace chat (the builder's status lines
+	// there reached every agent in the workspace, and each one answered every line).
+	if ( count( (array) $message->recipients ) > 1 ) {
+		return;
+	}
+	$thread_id = (int) ( isset( $message->thread_id ) ? $message->thread_id : 0 );
+	if ( $thread_id && function_exists( 'psoo_pm_ws_thread_sync' ) ) {
+		global $wpdb;
+		$is_ws = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}pm_meta WHERE entity_type = 'pm_chat_thread' AND entity_id = %d", $thread_id ) );
+		if ( $is_ws > 0 ) {
+			return;
+		}
+	}
+
 	foreach ( (array) $message->recipients as $rcp ) {
 		$agent_id = is_object( $rcp ) ? (int) $rcp->user_id : (int) $rcp;
 
@@ -124,9 +139,10 @@ function gend_society_agent_chat_maybe_reply( $message ) {
 		// GRACEFUL DEGRADE: on any proxy error / non-200 / 402 / empty reply,
 		// post a short placeholder so the thread isn't dead, and log. Never
 		// fatal, never silent-drop the member's message.
+		// 2026-12-24 (owner: the placeholder was meaningless noise): a failed reply posts nothing; it is only logged.
 		if ( '' === $reply ) {
-			$reply = __( "Thanks for your message: I'll get back to you shortly.", 'gend-society' );
 			error_log( '[gs-agent-chat] empty/failed reply for agent ' . $agent_id );
+			continue;
 		}
 
 		// Post the reply AS the agent, in the SAME thread.

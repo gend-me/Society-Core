@@ -4854,6 +4854,7 @@
 		// dragged to 460 px was squeezed to under 300. A resized box in a row keeps its size (% of the row, no shrinking).
 		var pcs = par && S.win.getComputedStyle(par);
 		var inRow = !free && k !== 'section' && !!pcs && /flex/.test(pcs.display) && !/column/.test(pcs.flexDirection);
+		if (!free && pcs) pw = Math.max(1, pw - (parseFloat(pcs.paddingLeft) || 0) - (parseFloat(pcs.paddingRight) || 0) - (parseFloat(pcs.borderLeftWidth) || 0) - (parseFloat(pcs.borderRightWidth) || 0));
 
 		var iconFont = kind(el) === 'icon' ? (parseFloat(getComputedStyle0(el, 'font-size')) || 0) : 0;
 
@@ -4932,6 +4933,8 @@
 
 				el.style.setProperty(bpKey('width'), wv);
 
+				if (w > r0.width) liftWidthCap(el);
+
 				if (!free && k !== 'section' && el.style.flex && S.dev === 'd') el.style.removeProperty('flex');
 				if (inRow) el.style.setProperty(bpKey('flex-shrink'), '0');
 
@@ -5006,6 +5009,21 @@
 	}
 
 	function getComputedStyle0(el, p) { return S.win.getComputedStyle(el).getPropertyValue(p); }
+
+	/* A width limit beat the new width (owner 2026-12-29: dragging the pricing title wider changed the % label but not
+	   the box; the page's stylesheet has h1 { max-width: 14ch }). When a max-width is what holds the box back, it is
+	   switched off for the screen size being edited, so the width just given is the width shown. "100%" is left alone:
+	   that limit only keeps pictures and blocks inside their parent. Returns true when the limit was lifted. */
+	function liftWidthCap(el) {
+		var mw = getComputedStyle0(el, 'max-width');
+		if (!mw || mw === 'none' || mw === '100%') return false;
+		var key = bpKey('max-width'), prev = el.style.getPropertyValue(key), pri = el.style.getPropertyPriority(key);
+		var w1 = el.getBoundingClientRect().width;
+		el.style.setProperty(key, 'none');
+		if (el.getBoundingClientRect().width > w1 + 0.5) return true;
+		if (prev) el.style.setProperty(key, prev, pri); else el.style.removeProperty(key);
+		return false;
+	}
 
 
 
@@ -7277,6 +7295,8 @@
 			if (sel && sel.value === 'auto') { setS(el, prop, 'auto'); return; }
 
 			if (isNaN(parseFloat(v)) || /[a-z(]/i.test(v)) { setS(el, prop, v); return; }
+
+			if (prop === 'width' && !ownS(el, 'max-width')) { setS(el, prop, v + (sel ? sel.value : (o.unit || '')), { silent: true }); liftWidthCap(el); changed(); return; }
 
 			setS(el, prop, v + (sel ? sel.value : (o.unit || '')));
 
