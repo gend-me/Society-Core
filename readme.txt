@@ -4,7 +4,7 @@ Tags: hosting, migration, dashboard, connector, community
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.9.47
+Stable tag: 1.9.48
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -166,6 +166,13 @@ After connecting, the Gas Station panel shows a QR code image loaded from api.qr
 Disconnecting the site from gend.me stops all of the above.
 
 == Changelog ==
+
+= 1.9.48 =
+<!-- @build-strip-begin wporg -->
+* Fix: an agent answers only a person who messages it directly, never a group conversation or a project workspace chat; a failed or empty reply posts nothing.
+* Fix: the page builder lifts a stylesheet max-width cap when a box is dragged or typed wider than the cap allows.
+<!-- @build-strip-end wporg -->
+* Fix: a store's Shop (the product archive) uses the search title and description saved on its Shop page instead of "Shop - Site name" with no description.
 
 = 1.9.47 =
 <!-- @build-strip-begin wporg -->
