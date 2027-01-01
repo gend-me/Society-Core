@@ -142,7 +142,13 @@ add_filter('pre_get_document_title', function ($title) {
  * Plain-text summary of at most $max characters.
  */
 function gend_society_seo_trim($text, $max = 160) {
-    $text = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags(strip_shortcodes(html_entity_decode((string) $text, ENT_QUOTES, 'UTF-8')), true)));
+    $text = html_entity_decode((string) $text, ENT_QUOTES, 'UTF-8');
+    // The end of a block becomes a space, so "…details</h3><p>Blank…" does not read "detailsBlank".
+    $spaced = preg_replace('#<(?:/(?:p|div|h[1-6]|li|ul|ol|tr|td|th|table|section|article|blockquote|figure|figcaption|details|summary|dt|dd)|br)\b[^>]*>#i', '$0 ', $text);
+    if (is_string($spaced)) {
+        $text = $spaced;
+    }
+    $text = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags(strip_shortcodes($text), true)));
     if (mb_strlen($text) <= $max) {
         return $text;
     }
