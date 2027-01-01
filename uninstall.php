@@ -24,6 +24,18 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
+/*
+ * Two builds of this plugin exist: the free GenD App (wordpress.org) and the full GenD Society. They share their
+ * option names and tables, so a site that moved from the free plugin to the full one must keep its data when the
+ * free plugin's folder is deleted. While another build of this plugin is installed, this file removes nothing.
+ */
+foreach ( array( 'gend-society/gend-society.php', 'gend-app/gend-app.php' ) as $gend_society_other_build ) {
+	if ( basename( __DIR__ ) !== dirname( $gend_society_other_build ) && file_exists( WP_PLUGIN_DIR . '/' . $gend_society_other_build ) ) {
+		return;
+	}
+}
+unset( $gend_society_other_build );
+
 // Dependency-free (WordPress core only), so it is safe without the plugin loaded.
 require_once __DIR__ . '/inc/bootstrap/context.php';
 

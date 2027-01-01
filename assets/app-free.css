@@ -1,0 +1,766 @@
+/*
+ * GenD App (free build): the look of the App / Store / Social menu entries and of the plugin's own pages.
+ *
+ * Every rule is scoped to this plugin's menu items (#adminmenu li.gend-app-menu) or to .gend-app-page, so the
+ * rest of wp-admin keeps the standard WordPress look. Local file, system fonts, no remote assets.
+ */
+
+/* ---------- tokens (only inside our own elements) ---------- */
+#adminmenu li.gend-app-menu,
+.gend-app-page {
+	--ga-bg: #0b0e14;
+	--ga-deep: #05070a;
+	--ga-surface: rgba(20, 24, 34, 0.92);
+	--ga-glass: rgba(255, 255, 255, 0.05);
+	--ga-border: rgba(255, 255, 255, 0.12);
+	--ga-text: #e8edf5;
+	--ga-muted: #aab4bf;
+	--ga-magenta: #b608c9;
+	--ga-glow: #e06bff;
+	--ga-blue: #6ec1e4;
+	--ga-gold: #f5d08a;
+	--ga-green: #7be3a4;
+	--ga-radius: 14px;
+	--ga-serif: "Playfair Display", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+	--ga-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+/* ---------- the menu entries ---------- */
+#adminmenu li.gend-app-menu {
+	margin: 6px 8px;
+	border-radius: 12px;
+	background: linear-gradient(160deg, rgba(28, 32, 46, 0.98), rgba(9, 12, 18, 0.98));
+	border: 1px solid rgba(182, 8, 201, 0.38);
+	box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.03) inset, 0 6px 18px rgba(0, 0, 0, 0.35);
+	overflow: hidden;
+	width: auto;
+}
+
+#adminmenu li.gend-app-menu + li.gend-app-menu {
+	margin-top: 0;
+}
+
+#adminmenu li.gend-app-menu > a.menu-top {
+	background: transparent;
+	color: #fff;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	box-shadow: none;
+}
+
+#adminmenu li.gend-app-menu > a.menu-top .wp-menu-name {
+	color: #fff;
+}
+
+#adminmenu li.gend-app-menu > a.menu-top div.wp-menu-image::before {
+	color: var(--ga-glow);
+}
+
+#adminmenu li.gend-app-menu:hover > a.menu-top,
+#adminmenu li.gend-app-menu > a.menu-top:focus,
+#adminmenu li.gend-app-menu.opensub > a.menu-top {
+	background: rgba(182, 8, 201, 0.16);
+	color: #fff;
+}
+
+#adminmenu li.gend-app-menu.wp-has-current-submenu > a.menu-top,
+#adminmenu li.gend-app-menu.current > a.menu-top {
+	background: linear-gradient(90deg, rgba(182, 8, 201, 0.55), rgba(182, 8, 201, 0.18));
+	color: #fff;
+}
+
+/* WordPress draws a pointer on the current item: not on ours. */
+#adminmenu li.gend-app-menu > a.menu-top::after {
+	display: none;
+}
+
+#adminmenu li.gend-app-menu .wp-submenu {
+	background: transparent;
+	padding: 4px 0 8px;
+	box-shadow: none;
+}
+
+#adminmenu li.gend-app-menu.wp-not-current-submenu .wp-submenu {
+	background: #10141d;
+	border: 1px solid rgba(182, 8, 201, 0.38);
+	border-radius: 12px;
+	padding: 6px 0;
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+#adminmenu li.gend-app-menu .wp-submenu a {
+	color: var(--ga-muted);
+	padding: 6px 14px;
+	margin: 1px 6px;
+	border-radius: 8px;
+}
+
+#adminmenu li.gend-app-menu .wp-submenu a:hover,
+#adminmenu li.gend-app-menu .wp-submenu a:focus {
+	color: #fff;
+	background: rgba(255, 255, 255, 0.07);
+	box-shadow: none;
+}
+
+#adminmenu li.gend-app-menu .wp-submenu li.current a,
+#adminmenu li.gend-app-menu .wp-submenu li.current a:hover {
+	color: #fff;
+	font-weight: 600;
+	background: rgba(182, 8, 201, 0.26);
+}
+
+#adminmenu li.gend-app-menu .wp-submenu .wp-submenu-head {
+	color: #fff;
+}
+
+/* Folded sidebar: keep the tile square. */
+.folded #adminmenu li.gend-app-menu {
+	margin: 6px 3px;
+}
+
+/* ---------- Theme Builder inside the standard admin ---------- */
+body.gend-app-free.gs-studio-page {
+	--gs-header-h: 32px;
+}
+
+@media screen and (max-width: 782px) {
+	body.gend-app-free.gs-studio-page {
+		--gs-header-h: 46px;
+	}
+}
+
+/* ---------- this plugin's own pages ---------- */
+.gend-app-page {
+	box-sizing: border-box;
+	max-width: 1180px;
+	margin: 16px 0 40px;
+	padding: 28px;
+	border-radius: 20px;
+	background:
+		radial-gradient(900px 420px at 88% -10%, rgba(182, 8, 201, 0.22), transparent 60%),
+		radial-gradient(700px 380px at -5% 0%, rgba(110, 193, 228, 0.12), transparent 55%),
+		linear-gradient(180deg, var(--ga-bg), var(--ga-deep));
+	color: var(--ga-text);
+	font-family: var(--ga-sans);
+	font-size: 14px;
+	line-height: 1.55;
+}
+
+.gend-app-page *,
+.gend-app-page *::before,
+.gend-app-page *::after {
+	box-sizing: border-box;
+}
+
+.gend-app-page p {
+	font-size: 14px;
+	line-height: 1.6;
+	margin: 0 0 12px;
+	color: inherit;
+}
+
+.gend-app-page a {
+	color: var(--ga-blue);
+}
+
+.gend-app-page a:hover,
+.gend-app-page a:focus {
+	color: #fff;
+}
+
+.gend-app-eyebrow {
+	font-size: 11px !important;
+	font-weight: 700;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--ga-glow) !important;
+	margin: 0 0 8px !important;
+}
+
+.gend-app-page .gend-app-title {
+	font-family: var(--ga-serif);
+	font-weight: 700;
+	font-size: clamp(26px, 3.2vw, 40px);
+	line-height: 1.12;
+	letter-spacing: -0.01em;
+	color: #fff;
+	margin: 0 0 12px;
+	padding: 0;
+	text-wrap: balance;
+}
+
+.gend-app-lead {
+	max-width: 68ch;
+	font-size: 15px !important;
+	color: var(--ga-muted) !important;
+	margin: 0 0 20px !important;
+}
+
+.gend-app-hero {
+	padding: 6px 4px 22px;
+}
+
+.gend-app-steps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.gend-app-steps li {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 8px 14px 8px 8px;
+	border-radius: 999px;
+	border: 1px solid var(--ga-border);
+	background: var(--ga-glass);
+	color: var(--ga-muted);
+	font-size: 13px;
+}
+
+.gend-app-steps li span {
+	display: inline-grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.1);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.gend-app-steps li.is-current {
+	border-color: rgba(182, 8, 201, 0.7);
+	background: rgba(182, 8, 201, 0.18);
+	color: #fff;
+}
+
+.gend-app-steps li.is-current span {
+	background: var(--ga-magenta);
+}
+
+.gend-app-steps li.is-done {
+	color: #fff;
+}
+
+.gend-app-steps li.is-done span {
+	background: rgba(123, 227, 164, 0.22);
+	color: var(--ga-green);
+}
+
+.gend-app-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+	gap: 20px;
+	align-items: start;
+}
+
+@media screen and (max-width: 1100px) {
+	.gend-app-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.gend-app-card {
+	min-width: 0;
+	padding: 24px;
+	border-radius: var(--ga-radius);
+	border: 1px solid var(--ga-border);
+	background: var(--ga-surface);
+	box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+.gend-app-h2,
+.gend-app-card h2 {
+	font-family: var(--ga-serif);
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1.2;
+	color: #fff;
+	margin: 0 0 10px;
+	padding: 0;
+}
+
+.gend-app-card h3 {
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--ga-muted);
+	margin: 22px 0 8px;
+}
+
+.gend-app-note {
+	font-size: 13px !important;
+	color: var(--ga-muted) !important;
+}
+
+/* buttons (ours and WordPress buttons printed inside our cards) */
+.gend-app-btn,
+.gend-app-card .button,
+.gend-app-card .button-primary,
+.gend-app-card .button-secondary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 40px;
+	padding: 0 18px;
+	border-radius: 999px;
+	border: 1px solid var(--ga-border);
+	background: rgba(255, 255, 255, 0.06);
+	color: #fff;
+	font-family: var(--ga-sans);
+	font-size: 12px;
+	font-weight: 800;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	text-decoration: none;
+	line-height: 1;
+	cursor: pointer;
+	box-shadow: none;
+	text-shadow: none;
+	transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.gend-app-btn:hover,
+.gend-app-btn:focus,
+.gend-app-card .button:hover,
+.gend-app-card .button:focus {
+	background: rgba(255, 255, 255, 0.13);
+	border-color: rgba(255, 255, 255, 0.3);
+	color: #fff;
+}
+
+.gend-app-btn:focus-visible,
+.gend-app-card .button:focus-visible,
+.gend-app-card input:focus-visible,
+.gend-app-card select:focus-visible,
+.gend-app-card summary:focus-visible {
+	outline: 2px solid var(--ga-glow);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+.gend-app-btn--primary,
+.gend-app-card .button-primary {
+	background: var(--ga-magenta);
+	border-color: var(--ga-magenta);
+	color: #fff;
+}
+
+.gend-app-btn--primary:hover,
+.gend-app-btn--primary:focus,
+.gend-app-card .button-primary:hover,
+.gend-app-card .button-primary:focus {
+	background: #c91ddc;
+	border-color: #c91ddc;
+	color: #fff;
+}
+
+.gend-app-card .button-hero {
+	min-height: 48px;
+	padding: 0 26px;
+	font-size: 13px;
+}
+
+.gend-app-btn--quiet {
+	min-height: 32px;
+	padding: 0 12px;
+	background: transparent;
+}
+
+.gend-app-btn[hidden] {
+	display: none;
+}
+
+.gend-app-btn[disabled] {
+	opacity: 0.55;
+	cursor: default;
+}
+
+.gend-app-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 16px 0 !important;
+}
+
+/* the connect cards printed by inc/portal-connect.php */
+.gend-app-card .gend-society-connect-card > h2 {
+	margin-bottom: 8px;
+}
+
+.gend-app-card .gend-society-connect-disclosure {
+	list-style: none;
+	margin: 0 0 14px;
+	padding: 0;
+	display: grid;
+	gap: 6px;
+}
+
+.gend-app-card .gend-society-connect-disclosure li {
+	position: relative;
+	margin: 0;
+	padding-left: 22px;
+	color: var(--ga-text);
+}
+
+.gend-app-card .gend-society-connect-disclosure li::before {
+	content: "";
+	position: absolute;
+	left: 4px;
+	top: 0.62em;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--ga-glow);
+}
+
+.gend-app-card .gend-society-connect-primary {
+	margin: 18px 0 8px;
+}
+
+.gend-app-card details {
+	margin-top: 18px;
+	padding: 12px 16px;
+	border-radius: 12px;
+	border: 1px solid var(--ga-border);
+	background: rgba(255, 255, 255, 0.03);
+}
+
+.gend-app-card summary {
+	cursor: pointer;
+	font-weight: 600;
+	color: #fff;
+}
+
+.gend-app-card .form-table th,
+.gend-app-card .form-table td {
+	padding: 10px 10px 10px 0;
+	color: var(--ga-text);
+	font-size: 13px;
+}
+
+.gend-app-card .form-table th label,
+.gend-app-card label {
+	color: var(--ga-text);
+}
+
+.gend-app-card .description,
+.gend-app-card p.description {
+	color: var(--ga-muted);
+	font-size: 12.5px;
+}
+
+.gend-app-card input[type="text"],
+.gend-app-card input[type="url"],
+.gend-app-card select {
+	min-height: 40px;
+	max-width: 100%;
+	padding: 0 12px;
+	border-radius: 10px;
+	border: 1px solid var(--ga-border);
+	background: rgba(0, 0, 0, 0.35);
+	color: #fff;
+	font-size: 14px;
+	box-shadow: none;
+}
+
+.gend-app-card .gend-society-connect-code {
+	font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	letter-spacing: 0.25em;
+	text-transform: uppercase;
+}
+
+.gend-app-card input[type="checkbox"] {
+	border-color: var(--ga-border);
+	background: rgba(0, 0, 0, 0.35);
+}
+
+.gend-app-card table.widefat {
+	border: 1px solid var(--ga-border);
+	border-radius: 12px;
+	background: transparent;
+	box-shadow: none;
+	border-collapse: separate;
+	border-spacing: 0;
+	overflow: hidden;
+	margin: 12px 0 4px;
+}
+
+.gend-app-card table.widefat th,
+.gend-app-card table.widefat td {
+	padding: 11px 14px;
+	color: var(--ga-text);
+	font-size: 13px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+	vertical-align: middle;
+	overflow-wrap: anywhere;
+}
+
+.gend-app-card table.widefat tr:last-child th,
+.gend-app-card table.widefat tr:last-child td {
+	border-bottom: 0;
+}
+
+.gend-app-card table.widefat th {
+	width: 38%;
+	color: var(--ga-muted);
+	font-weight: 600;
+}
+
+.gend-app-card table.widefat.striped > tbody > :nth-child(odd) {
+	background: rgba(255, 255, 255, 0.03);
+}
+
+.gend-app-card table.widefat code,
+.gend-app-card code {
+	background: rgba(255, 255, 255, 0.08);
+	color: var(--ga-gold);
+	border-radius: 6px;
+	padding: 2px 6px;
+	font-size: 12px;
+}
+
+.gend-app-card .gend-society-connect-group img {
+	border-radius: 10px;
+	vertical-align: middle;
+	margin-right: 10px;
+}
+
+.gend-app-card .gend-society-connect-inline {
+	display: inline-block;
+	margin-left: 10px;
+}
+
+.gend-app-card .gend-society-connect-warning,
+.gend-app-card .notice {
+	margin: 0 0 16px;
+	padding: 12px 16px;
+	border-radius: 12px;
+	border: 1px solid rgba(245, 208, 138, 0.45);
+	border-left-width: 1px;
+	background: rgba(245, 208, 138, 0.09);
+	color: var(--ga-text);
+	box-shadow: none;
+}
+
+.gend-app-card .notice.notice-success {
+	border-color: rgba(123, 227, 164, 0.5);
+	background: rgba(123, 227, 164, 0.1);
+}
+
+.gend-app-card .notice.notice-error {
+	border-color: rgba(255, 120, 120, 0.55);
+	background: rgba(255, 90, 90, 0.1);
+}
+
+.gend-app-card .notice p {
+	margin: 0;
+}
+
+/* membership panel */
+.gend-app-plan {
+	margin: 0 0 22px;
+	padding: 0 0 20px;
+	border-bottom: 1px solid var(--ga-border);
+}
+
+.gend-app-plan-name {
+	font-family: var(--ga-serif);
+	font-size: 26px !important;
+	font-weight: 700;
+	line-height: 1.15 !important;
+	color: #fff !important;
+	margin: 0 0 6px !important;
+}
+
+.gend-app-plan-state {
+	color: var(--ga-muted) !important;
+}
+
+.gend-app-plan[data-entitled="1"] .gend-app-plan-state,
+.gend-app-plan-state.is-good {
+	color: var(--ga-green) !important;
+}
+
+.gend-app-plan-state.is-busy::before {
+	content: "";
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	margin-right: 8px;
+	border-radius: 50%;
+	border: 2px solid rgba(255, 255, 255, 0.25);
+	border-top-color: var(--ga-glow);
+	vertical-align: -1px;
+	animation: gend-app-spin 0.8s linear infinite;
+}
+
+.gend-app-plan-error,
+.gend-app-plan .gend-app-plan-state.is-error,
+.gend-app-plan[data-entitled="1"] .gend-app-plan-state.is-error {
+	color: #ff9c9c !important;
+}
+
+.gend-app-auto label {
+	font-weight: 600;
+	color: #fff;
+	margin-right: 8px;
+}
+
+.gend-app-auto .gend-app-note {
+	margin-top: 8px !important;
+}
+
+.gend-app-tiers {
+	list-style: none;
+	margin: 0 0 16px;
+	padding: 0;
+	display: grid;
+	gap: 10px;
+}
+
+.gend-app-tier {
+	margin: 0;
+	padding: 12px 14px;
+	border-radius: 12px;
+	border: 1px solid var(--ga-border);
+	background: rgba(255, 255, 255, 0.03);
+}
+
+.gend-app-tier strong {
+	display: block;
+	color: #fff;
+	font-size: 14px;
+	margin-bottom: 2px;
+}
+
+.gend-app-tier span {
+	color: var(--ga-muted);
+	font-size: 13px;
+}
+
+/* overview pages (Store / Social) */
+.gend-app-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+	gap: 14px;
+	margin: 0 0 20px;
+}
+
+.gend-app-stat {
+	padding: 16px 18px;
+	border-radius: var(--ga-radius);
+	border: 1px solid var(--ga-border);
+	background: var(--ga-surface);
+}
+
+.gend-app-stat b {
+	display: block;
+	font-family: var(--ga-serif);
+	font-size: 28px;
+	line-height: 1.1;
+	color: #fff;
+	font-variant-numeric: tabular-nums;
+}
+
+.gend-app-stat span {
+	display: block;
+	margin-top: 4px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--ga-muted);
+}
+
+.gend-app-links {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+	gap: 12px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.gend-app-links li {
+	margin: 0;
+}
+
+.gend-app-links a {
+	display: block;
+	height: 100%;
+	padding: 14px 16px;
+	border-radius: 12px;
+	border: 1px solid var(--ga-border);
+	background: rgba(255, 255, 255, 0.03);
+	color: #fff;
+	text-decoration: none;
+	transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.gend-app-links a:hover,
+.gend-app-links a:focus {
+	background: rgba(182, 8, 201, 0.16);
+	border-color: rgba(182, 8, 201, 0.6);
+	transform: translateY(-1px);
+}
+
+.gend-app-links a strong {
+	display: block;
+	font-size: 14px;
+}
+
+.gend-app-links a span {
+	display: block;
+	margin-top: 3px;
+	font-size: 12.5px;
+	color: var(--ga-muted);
+}
+
+@keyframes gend-app-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gend-app-btn,
+	.gend-app-links a {
+		transition: none;
+	}
+
+	.gend-app-plan-state.is-busy::before {
+		animation: none;
+	}
+}
+
+@media screen and (max-width: 782px) {
+	.gend-app-page {
+		margin: 10px 0 30px;
+		padding: 18px;
+		border-radius: 16px;
+	}
+
+	.gend-app-card {
+		padding: 18px;
+	}
+
+	.gend-app-card .form-table th,
+	.gend-app-card .form-table td {
+		display: block;
+		width: auto;
+		padding: 6px 0;
+	}
+
+	.gend-app-card table.widefat th {
+		width: 42%;
+	}
+}

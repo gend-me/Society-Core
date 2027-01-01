@@ -589,8 +589,11 @@ add_filter(
 add_action(
 	'admin_head',
 	static function () {
-		echo '<style id="gs-rails-centre">#adminmenu{display:flex!important;flex-direction:column;justify-content:safe center;min-height:calc(100vh - var(--wp-admin--admin-bar--height,32px) - 28px);margin-top:0!important;margin-bottom:0!important}'
-			. '#adminmenu>li{flex:none}#adminmenu>#collapse-menu{order:99}'
+		// The standard WordPress admin (the free build, or the skin switched off) keeps its own menu layout:
+		// only the Design Studio's rail is centred there.
+		$gs_native_admin = function_exists( 'gend_society_admin_experience' ) && 'native' === gend_society_admin_experience();
+		echo '<style id="gs-rails-centre">'
+			. ( $gs_native_admin ? '' : '#adminmenu{display:flex!important;flex-direction:column;justify-content:safe center;min-height:calc(100vh - var(--wp-admin--admin-bar--height,32px) - 28px);margin-top:0!important;margin-bottom:0!important}#adminmenu>li{flex:none}#adminmenu>#collapse-menu{order:99}' )
 			. '.gs-studio .gs-st-nav{display:flex!important;flex-direction:column;justify-content:safe center;padding-bottom:12px!important}</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static CSS.
 	}
 );

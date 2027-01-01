@@ -78,9 +78,11 @@ add_action( 'admin_menu', 'gend_society_studio_register_page', 20 );
  */
 function gend_society_studio_register_page() {
 	add_submenu_page(
-		'', // Hidden: the Theme Editor menu item (site-editor.php) redirects here.
-		__( 'Design Studio', 'gend-society' ),
-		__( 'Design Studio', 'gend-society' ),
+		// Hidden by default: the Theme Editor menu item (site-editor.php) redirects here. The free build lists it
+		// under its App menu (inc/app-free.php).
+		(string) apply_filters( 'gend_society_studio_parent_slug', '' ),
+		(string) apply_filters( 'gend_society_studio_menu_title', __( 'Design Studio', 'gend-society' ) ),
+		(string) apply_filters( 'gend_society_studio_menu_title', __( 'Design Studio', 'gend-society' ) ),
 		'edit_theme_options',
 		GEND_SOCIETY_STUDIO_PAGE,
 		'gend_society_studio_render_page'

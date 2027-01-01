@@ -3,7 +3,7 @@
  * Plugin Name: GenD Society
  * Plugin URI:  https://gend.me/grow/downloads/digital-society-plugin/
  * Description: Connect a WordPress site to a gend.me business group, see if it is ready to move, and use the GenD dashboard or the standard WordPress admin.
- * Version:     1.9.48
+ * Version:     1.9.49
  * Update URI:  https://updates.gend.me/gend-society/
  * Author:      GenD
  * Author URI:  https://gend.me
@@ -19,7 +19,37 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('GEND_SOCIETY_VERSION', '1.9.48');
+// @build-only-begin wporg
+// Free build: stand down while the full GenD Society plugin is active, or is being activated in this request.
+// The two builds share their code, so they must never load together; the full plugin then removes this one
+// (inc/app-takeover.php). Nothing is defined or hooked before this check.
+if ( ( static function () {
+	$gend_society_full = 'gend-society/gend-society.php';
+	if ( ! file_exists( WP_PLUGIN_DIR . '/' . $gend_society_full ) ) {
+		return false;
+	}
+	if ( in_array( $gend_society_full, (array) get_option( 'active_plugins', array() ), true ) ) {
+		return true;
+	}
+	if ( is_multisite() && isset( ( (array) get_site_option( 'active_sitewide_plugins', array() ) )[ $gend_society_full ] ) ) {
+		return true;
+	}
+	// phpcs:disable WordPress.Security.NonceVerification -- read-only routing check; core verifies the nonce before it activates anything.
+	$gend_society_action = isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+	if ( is_admin() && 'activate' === $gend_society_action && isset( $_REQUEST['plugin'] ) && is_string( $_REQUEST['plugin'] ) ) {
+		return sanitize_text_field( wp_unslash( $_REQUEST['plugin'] ) ) === $gend_society_full;
+	}
+	if ( is_admin() && 'activate-selected' === $gend_society_action && isset( $_POST['checked'] ) && is_array( $_POST['checked'] ) ) {
+		return in_array( $gend_society_full, array_map( 'sanitize_text_field', wp_unslash( $_POST['checked'] ) ), true );
+	}
+	// phpcs:enable WordPress.Security.NonceVerification
+	return false;
+} )() ) {
+	return;
+}
+// @build-only-end wporg
+
+define('GEND_SOCIETY_VERSION', '1.9.49');
 define('GEND_SOCIETY_DIR', plugin_dir_path(__FILE__));
 define('GEND_SOCIETY_URL', plugin_dir_url(__FILE__));
 define('GEND_SOCIETY_FILE', __FILE__);

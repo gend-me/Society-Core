@@ -4,7 +4,7 @@ Tags: hosting, migration, dashboard, connector, community
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.9.48
+Stable tag: 1.9.49
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -166,6 +166,11 @@ After connecting, the Gas Station panel shows a QR code image loaded from api.qr
 Disconnecting the site from gend.me stops all of the above.
 
 == Changelog ==
+
+= 1.9.49 =
+* New: a site that ran the free GenD App plugin and now has a membership with dashboards is taken over by this plugin: the free plugin is removed, and the connection, theme work and content stay.
+* New: Content Campaigns, Speed tab, "Astro pages": choose the pages served as fast static copies, or export them as an Astro project.
+* Fix: with the standard WordPress admin chosen, the admin menu keeps WordPress's own position instead of being centred.
 
 = 1.9.48 =
 <!-- @build-strip-begin wporg -->

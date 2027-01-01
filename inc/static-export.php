@@ -1026,7 +1026,7 @@ if ( ! function_exists( 'gend_society_static_export_deactivate' ) ) {
 		gend_society_static_export_delete_all();
 	}
 }
-register_deactivation_hook( dirname( __DIR__ ) . '/gend-society.php', 'gend_society_static_export_deactivate' );
+register_deactivation_hook( GEND_SOCIETY_FILE, 'gend_society_static_export_deactivate' );
 
 /* -------------------------------------------------------------------------
  * Admin: actions (nonce + manage_options, no REST or AJAX) and the panel
@@ -1060,7 +1060,7 @@ add_action(
 				break;
 		}
 		set_transient( 'gend_society_static_export_notice_' . get_current_user_id(), $msg, 60 );
-		wp_safe_redirect( admin_url( 'admin.php?page=' . ( function_exists( 'gend_society_welcome_page_slug' ) ? gend_society_welcome_page_slug() : 'gend-society' ) . '#gs-astro-export' ) );
+		wp_safe_redirect( gend_society_static_return_url( 'gs-astro-export' ) );
 		exit;
 	}
 );

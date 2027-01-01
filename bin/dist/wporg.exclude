@@ -145,3 +145,51 @@ assets/studio-cta-characters.webp
 assets/studio-cta-image.webp
 assets/studio-cta-slides.webp
 assets/studio-cta-video.webp
+
+# ---------------------------------------------------------------------------------------------------------------
+# Free "GenD App" plugin (owner decision 2026-12-31): the wordpress.org build is the Theme Builder, Content
+# Campaigns and a Connect page under one App menu, in the standard WordPress admin. Everything below belongs to the
+# full plugin only: the GenD admin skin and dashboard, the membership / hosting / plan screens, and every optional
+# data flow to gend.me. The full plugin replaces this build when the site's membership includes dashboards
+# (inc/app-upgrade.php -> inc/app-takeover.php).
+# ---------------------------------------------------------------------------------------------------------------
+# GenD admin skin, sidebar and dashboard
+inc/admin-style.php
+inc/admin-menu.php
+inc/standalone-menu.php
+inc/admin-experience.php
+inc/login-style.php
+inc/dashboard-kit.php
+inc/pages/dashboard.php
+inc/pages/welcome.php
+inc/pages/plan.php
+inc/pages/app.php
+inc/pages/store.php
+inc/pages/users.php
+inc/pages/features.php
+inc/pages/feature-access.php
+inc/pages/feature-upgrade.php
+inc/remote-assets.php
+inc/setup-brand.php
+inc/community-home.php
+inc/hub-boundary.php
+# Membership, hosting and plan screens
+inc/dashboard-overview.php
+inc/dashboard-app-management.php
+inc/dashboard-remote-membership.php
+inc/dashboard-hosting.php
+inc/dashboard-hosting-domains.php
+inc/dashboard-hosting-records-modal.php
+inc/media-storage-panel.php
+inc/feature-cards.php
+inc/feature-gates.php
+inc/readiness.php
+inc/theme-download-notice.php
+# Optional data flows to gend.me
+inc/feature-state-reporter.php
+inc/mail-relay.php
+inc/compute-meter.php
+# The full plugin's updater, installer and hand-over (also VARIANTS.wporg forbidden paths)
+
+# Developer check pages: not part of the wordpress.org plugin.
+tests/premium-components/

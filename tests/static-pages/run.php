@@ -19,6 +19,7 @@ define( 'WPMU_PLUGIN_DIR', sys_get_temp_dir() . '/gs-static-test-mu-' . bin2hex(
 define( 'HOUR_IN_SECONDS', 3600 );
 define( 'DAY_IN_SECONDS', 86400 );
 define( 'MINUTE_IN_SECONDS', 60 );
+define( 'GEND_SOCIETY_FILE', dirname( __DIR__, 2 ) . '/gend-society.php' ); // the plugin's main file (the free build names it gend-app.php)
 
 $GLOBALS['gs_test_options'] = array();
 $GLOBALS['gs_test_site']    = array();

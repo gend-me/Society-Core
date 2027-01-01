@@ -310,7 +310,7 @@ if ( ! function_exists( 'gend_society_static_dropin_path' ) ) {
 if ( ! function_exists( 'gend_society_static_dropin_source' ) ) {
 	/** The drop-in: requires inc/static-serve.php while this plugin is active (site or network); inert otherwise. */
 	function gend_society_static_dropin_source(): string {
-		$basename = plugin_basename( dirname( __DIR__ ) . '/gend-society.php' );
+		$basename = plugin_basename( GEND_SOCIETY_FILE );
 		$serve    = wp_normalize_path( __DIR__ . '/static-serve.php' );
 		return "<?php\n/**\n * Plugin Name: GenD Society fast pages (drop-in)\n * Description: Written by GenD Society to serve this site's own static copies to guests before plugins load. Safe to delete: GenD Society writes it again while fast pages are on.\n * " . GEND_SOCIETY_STATIC_DROPIN_MARK . "\n */\n"
 			. "defined( 'ABSPATH' ) || exit;\n"
@@ -778,7 +778,6 @@ if ( ! function_exists( 'gend_society_static_items' ) ) {
 				'post_status'      => 'publish',
 				'posts_per_page'   => -1,
 				'orderby'          => array( 'type' => 'ASC', 'title' => 'ASC' ),
-				'suppress_filters' => true,
 			)
 		);
 		$front = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
@@ -843,9 +842,28 @@ if ( ! function_exists( 'gend_society_static_id_for_path' ) ) {
 }
 
 if ( ! function_exists( 'gend_society_static_connected' ) ) {
-	/** Fast pages need this site to be connected to gend.me (owner decision 2026-12-26). */
+	/**
+	 * Fast pages need this site to be connected to gend.me (owner decision 2026-12-26) in the full build. The free
+	 * wordpress.org build has nothing behind the connection (owner decision 2026-12-31): there they work without it.
+	 */
 	function gend_society_static_connected(): bool {
+		if ( function_exists( 'gend_society_build_variant' ) && 'wporg' === gend_society_build_variant() ) {
+			return true;
+		}
 		return '' !== (string) get_option( 'gend_society_install_token', '' ) && '' !== (string) get_option( 'gend_society_install_id', '' );
+	}
+}
+
+if ( ! function_exists( 'gend_society_static_return_url' ) ) {
+	/**
+	 * Where a fast-pages or Astro-export form returns to: the GenD page, or the Content Campaigns Speed tab when the
+	 * panels are shown there (inc/static-speed-tab.php filters this).
+	 *
+	 * @param string $anchor Panel id (gs-fast-pages | gs-astro-export).
+	 */
+	function gend_society_static_return_url( string $anchor ): string {
+		$url = admin_url( 'admin.php?page=' . ( function_exists( 'gend_society_welcome_page_slug' ) ? gend_society_welcome_page_slug() : 'gend-society' ) . '#' . $anchor );
+		return (string) apply_filters( 'gend_society_static_return_url', $url, $anchor );
 	}
 }
 
@@ -1477,14 +1495,14 @@ if ( ! function_exists( 'gend_society_static_deactivate' ) ) {
 			return;
 		}
 		gend_society_static_turn_off();
-		if ( is_multisite() && function_exists( 'is_plugin_active_for_network' ) && ! is_plugin_active_for_network( plugin_basename( dirname( __DIR__ ) . '/gend-society.php' ) ) ) {
+		if ( is_multisite() && function_exists( 'is_plugin_active_for_network' ) && ! is_plugin_active_for_network( plugin_basename( GEND_SOCIETY_FILE ) ) ) {
 			// Site-level deactivation on a network: the drop-in stays for the other sites (it is inert for this one).
 			return;
 		}
 		gend_society_static_dropin_sync( false );
 	}
 }
-register_deactivation_hook( dirname( __DIR__ ) . '/gend-society.php', 'gend_society_static_deactivate' );
+register_deactivation_hook( GEND_SOCIETY_FILE, 'gend_society_static_deactivate' );
 
 /* -------------------------------------------------------------------------
  * Edits: mark stale at once, queue the rebuild
@@ -1798,7 +1816,7 @@ add_action(
 				break;
 		}
 		set_transient( 'gend_society_static_notice_' . get_current_user_id(), $msg, 60 );
-		wp_safe_redirect( admin_url( 'admin.php?page=' . ( function_exists( 'gend_society_welcome_page_slug' ) ? gend_society_welcome_page_slug() : 'gend-society' ) . '#gs-fast-pages' ) );
+		wp_safe_redirect( gend_society_static_return_url( 'gs-fast-pages' ) );
 		exit;
 	}
 );

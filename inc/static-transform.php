@@ -349,6 +349,7 @@ if ( ! function_exists( 'gend_society_static_transform' ) ) {
 				++$stats['css_inlined'];
 			} else {
 				$assets[ $hash . '.css' ] = $css;
+				// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- rewrites the saved HTML of an exported static page; nothing is printed in a WordPress request.
 				$rep                      = '<link rel="stylesheet" id="gs-static-' . substr( $hash, 0, 8 ) . '" href="' . htmlspecialchars( $assets_url . '/' . $hash . '.css', ENT_QUOTES ) . '" media="' . $r['media'] . '">';
 				++$stats['css_combined'];
 			}

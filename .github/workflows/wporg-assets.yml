@@ -51,7 +51,7 @@ jobs:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           # Keep in step with SLUG in wporg-deploy.yml.
-          SLUG: gend-society
+          SLUG: gend-app
           IGNORE_OTHER_FILES: true
           README_NAME: readme.txt
           ASSETS_DIR: .wordpress-org

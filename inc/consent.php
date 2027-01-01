@@ -174,7 +174,7 @@ if ( ! function_exists( 'gend_society_data_sharing_items' ) ) {
 	 * @return array<string,array{label:string,description:string}>
 	 */
 	function gend_society_data_sharing_items(): array {
-		return array(
+		$items = array(
 			'mail_relay'  => array(
 				'label'       => __( 'Send this site\'s email through the gend.me mail service', 'gend-society' ),
 				'description' => __( 'WordPress email from this site is handed to gend.me for delivery (recipients, subject, message and attachments) and counted against your gend.me Emails plan. Once a day the site also reports how much inbox data it stores. When this is off, WordPress sends mail as it normally does.', 'gend-society' ),
@@ -188,6 +188,8 @@ if ( ! function_exists( 'gend_society_data_sharing_items' ) ) {
 				'description' => __( 'Once an hour the site sends how many CPU seconds its PHP used in the past hour: a number, nothing about visitors or content. Because this server is yours, gend.me records it as compute you did not have to buy and shows the saving in your dashboard.', 'gend-society' ),
 			),
 		);
+		// The free build ships none of these modules (inc/app-free.php empties the list), so nothing is offered there.
+		return (array) apply_filters( 'gend_society_data_sharing_items', $items );
 	}
 }
 

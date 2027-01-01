@@ -1040,7 +1040,7 @@ if (!function_exists('gend_society_portal_connect_render_connected')) {
 			</table>
 
 <?php /* @build-only-begin wporg */ ?>
-			<?php if (function_exists('gend_society_build_is_wporg') && gend_society_build_is_wporg()) : ?>
+			<?php if (function_exists('gend_society_build_is_wporg') && gend_society_build_is_wporg() && gend_society_data_sharing_items()) : ?>
 				<h3><?php esc_html_e('Optional sharing with gend.me', 'gend-society'); ?></h3>
 				<p><?php esc_html_e('All of these are off unless you turn them on here. Turning one off stops it straight away.', 'gend-society'); ?></p>
 				<form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="gend-society-connect-sharing">

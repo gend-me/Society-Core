@@ -5,7 +5,7 @@ name: wporg-deploy
 #   release published (not a pre-release), or manual dispatch with a tag:
 #     build dist/wporg -> refuse if the build carries an Update URI or the self-updater,
 #     or if the plugin Version, the readme Stable tag and the tag disagree -> commit
-#     dist/wporg/gend-society to SVN trunk + tags/<version> and .wordpress-org/ to
+#     dist/wporg/gend-app to SVN trunk + tags/<version> and .wordpress-org/ to
 #     SVN /assets (10up/action-wordpress-plugin-deploy, BUILD_DIR mode).
 #
 # Inert until enabled: the job is skipped unless the repository variable
@@ -68,8 +68,23 @@ jobs:
       - name: Install build dependencies
         run: npm ci
 
+      # The free plugin ships Content Campaigns inside it: the lean build of the Blog-Manager repo
+      # (bin/build-free.js there). Without it the build fails (--require-bundles); nothing incomplete is published.
+      - name: Check out Content Campaigns (Blog-Manager)
+        uses: actions/checkout@v4
+        with:
+          repository: gend-me/Blog-Manager
+          token: ${{ secrets.FEATURE_REPOS_TOKEN }}
+          path: bundle-src/blog-manager
+
+      - name: Build the Content Campaigns bundle
+        run: |
+          set -euo pipefail
+          node bundle-src/blog-manager/bin/build-free.js "$RUNNER_TEMP/content-campaigns"
+          rm -rf bundle-src
+
       - name: Build dist/wporg
-        run: node bin/build-dist.js --variant wporg
+        run: node bin/build-dist.js --variant wporg --bundle content-campaigns="$RUNNER_TEMP/content-campaigns" --require-bundles
 
       - name: Guard the wporg build
         id: guard
@@ -77,7 +92,7 @@ jobs:
           TAG: ${{ inputs.tag || github.event.release.tag_name }}
         run: |
           set -euo pipefail
-          dir=dist/wporg/gend-society
+          dir=dist/wporg/gend-app
           if grep -rq "Update URI" "$dir"; then
             echo "::error::The wporg build contains an Update URI header."
             exit 1
@@ -86,7 +101,7 @@ jobs:
             echo "::error::The wporg build contains inc/self-update.php."
             exit 1
           fi
-          version=$(grep -m1 -E "^[[:space:]]*\*[[:space:]]*Version:" "$dir/gend-society.php" | awk '{print $NF}' | tr -d '\r')
+          version=$(grep -m1 -E "^[[:space:]]*\*[[:space:]]*Version:" "$dir/gend-app.php" | awk '{print $NF}' | tr -d '\r')
           stable=$(grep -m1 -E "^Stable tag:" "$dir/readme.txt" | awk '{print $NF}' | tr -d '\r')
           tagv="${TAG#v}"
           echo "Version=$version Stable tag=$stable tag=$tagv"
@@ -102,9 +117,9 @@ jobs:
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
-          # The wordpress.org slug. Single place to change if the directory assigns a
-          # different slug (fallback: gend-society-connect).
-          SLUG: gend-society
-          BUILD_DIR: dist/wporg/gend-society
+          # The wordpress.org slug of the free plugin. If the directory assigns a different slug, change it
+          # here, in wporg-assets.yml and in bin/build-dist.js (slug + textDomain of the wporg variant).
+          SLUG: gend-app
+          BUILD_DIR: dist/wporg/gend-app
           ASSETS_DIR: .wordpress-org
           VERSION: ${{ steps.guard.outputs.version }}

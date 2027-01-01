@@ -7,7 +7,7 @@ name: compliance
 #   phpcs:        WPCS PrefixAllGlobals (gend_society / gend_gs) + PHPCompatibilityWP
 #                 (testVersion 8.1-) on both built trees (phpcs.xml.dist).
 #   plugin-check: the same Plugin Check the wordpress.org submission form runs
-#                 (plugin_repo + security) on dist/wporg/gend-society.
+#                 (plugin_repo + security) on dist/wporg/gend-app (the free plugin).
 # Every gate reports even when an earlier one failed, so one run shows every problem.
 
 on:
@@ -53,7 +53,7 @@ jobs:
 
       - name: WPCS + PHPCompatibilityWP (wporg build)
         if: ${{ !cancelled() }}
-        run: vendor/bin/phpcs --standard=phpcs.xml.dist dist/wporg/gend-society
+        run: vendor/bin/phpcs --standard=phpcs.xml.dist dist/wporg/gend-app
 
       - name: WPCS + PHPCompatibilityWP (full build)
         if: ${{ !cancelled() }}
@@ -76,11 +76,11 @@ jobs:
           name: dist
           path: dist/
 
-      # v1.1.9; the slug is basename(build-dir) = gend-society (text-domain check).
+      # v1.1.9; the slug is basename(build-dir) = gend-app (text-domain check; the build rewrites the domain).
       - uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e
         with:
-          build-dir: ./dist/wporg/gend-society
-          slug: gend-society
+          build-dir: ./dist/wporg/gend-app
+          slug: gend-app
           categories: |
             plugin_repo
             security
