@@ -171,6 +171,8 @@ Disconnecting the site from gend.me stops all of the above.
 * New: a site that ran the free GenD App plugin and now has a membership with dashboards is taken over by this plugin: the free plugin is removed, and the connection, theme work and content stay.
 * New: Content Campaigns, Speed tab, "Astro pages": choose the pages served as fast static copies, or export them as an Astro project.
 * Fix: with the standard WordPress admin chosen, the admin menu keeps WordPress's own position instead of being centred.
+* Fix: in the page builder, a box with a background video keeps the video inside that box, and a card grid, price table or link list next to a button stays editable.
+* Fix: a page or product with no written search description gets one from its content with the words kept apart where one block ends and the next begins.
 
 = 1.9.48 =
 <!-- @build-strip-begin wporg -->
