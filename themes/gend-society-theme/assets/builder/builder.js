@@ -10735,8 +10735,21 @@
 
 	/** Links and buttons styled as buttons become Button widgets with their own settings; a row of them becomes a
 	 *  container (owner 2026-12-01: converted button rows were one text block). Links inside text stay text. */
+	function holdsBlocks(c) {
+		if (INLINE.has(c.tagName) || LEAF.has(c.tagName) || c.tagName === 'FIGURE' || c.tagName === 'A') return false;
+		for (var i = 0; i < c.children.length; i++) { var k = c.children[i]; if (!INLINE.has(k.tagName) && !SKIP.has(k.tagName)) return true; }
+		return false;
+	}
 	function markButtons(scope) {
 		var n = 0;
+		// 2027-01-01: until now every sibling of a button was stamped as one widget, so a card grid, a price table or a
+		// link list next to a button was locked: nothing inside it could be selected. Boxes that hold blocks are left to
+		// the normal rules (they become containers), and boxes stamped by earlier saves are handed back here.
+		$$('[data-gsb="container"] > [data-gsb="widget"]:not([data-gsb-kind])', scope || S.root).forEach(function (c) {
+			if (!S.root.contains(c) || c.closest('.gsb-live, [data-gsb="html"]') || !holdsBlocks(c)) return;
+			c.removeAttribute('data-gsb');
+			n++;
+		});
 		$$('a, button', scope || S.root).forEach(function (a) {
 			if (!S.root.contains(a) || a.closest('.gsb-live, [data-gsb="html"], .gs-tabs__nav, nav, .gs-pop__close')) return;
 			var cls = typeof a.className === 'string' ? a.className : '';
@@ -10746,7 +10759,7 @@
 			if (!a.getAttribute('data-gsb')) { a.setAttribute('data-gsb', 'widget'); n++; }
 			if (!p.getAttribute('data-gsb')) {
 				p.setAttribute('data-gsb', 'container');
-				[].forEach.call(p.children, function (c) { if (!c.getAttribute('data-gsb') && !SKIP.has(c.tagName)) c.setAttribute('data-gsb', 'widget'); });
+				[].forEach.call(p.children, function (c) { if (!c.getAttribute('data-gsb') && !SKIP.has(c.tagName) && !holdsBlocks(c)) c.setAttribute('data-gsb', 'widget'); });
 				n++;
 			}
 		});
