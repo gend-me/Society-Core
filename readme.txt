@@ -173,6 +173,7 @@ Disconnecting the site from gend.me stops all of the above.
 * Fix: the page builder lifts a stylesheet max-width cap when a box is dragged or typed wider than the cap allows.
 <!-- @build-strip-end wporg -->
 * Fix: a store's Shop (the product archive) uses the search title and description saved on its Shop page instead of "Shop - Site name" with no description.
+* Change: the login screen shows the site's own logo (its dark-background logo first, then its logo, then the bundled GenD image); each site in a network shows its own.
 
 = 1.9.47 =
 <!-- @build-strip-begin wporg -->

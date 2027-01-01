@@ -21,6 +21,22 @@ function gend_society_register_styling() {
 }
 
 /**
+ * The login screen's logo: this site's dark-background logo (the screen is dark), else its
+ * regular logo, else the bundled GenD logo. Each site in the network shows its own.
+ *
+ * @return string Image URL.
+ */
+function gend_society_login_logo_src() {
+    foreach ( array( get_option( 'site_logo_dark' ), get_option( 'site_logo' ), get_theme_mod( 'custom_logo' ) ) as $id ) {
+        $src = (int) $id ? wp_get_attachment_image_url( (int) $id, 'full' ) : '';
+        if ( $src ) {
+            return $src;
+        }
+    }
+    return GEND_SOCIETY_URL . 'assets/images/gend-login-logo.webp';
+}
+
+/**
  * Shared Futuristic Glassmorphic CSS
  */
 function gend_society_render_glass_css( $context = 'login' ) {
@@ -236,7 +252,7 @@ function gend_society_render_glass_css( $context = 'login' ) {
         }
 
         .login h1 a {
-            background-image: url('<?php echo esc_url( GEND_SOCIETY_URL . 'assets/images/gend-login-logo.webp' ); ?>') !important;
+            background-image: url('<?php echo esc_url( gend_society_login_logo_src() ); ?>') !important;
             background-position: center !important;
             background-repeat: no-repeat !important;
             border-radius: 14px;
