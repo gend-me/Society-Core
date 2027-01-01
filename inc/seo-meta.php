@@ -115,11 +115,24 @@ add_filter('youzify_display_open_graph_tags', function ($show) {
     return (function_exists('bp_is_user') && bp_is_user()) ? $show : false;
 }, 20);
 
+/**
+ * The page whose search fields describe the current archive: the store's
+ * Shop page on the product archive (2027-01-01). 0 anywhere else.
+ */
+function gend_society_seo_archive_page_id() {
+    if (function_exists('is_shop') && function_exists('wc_get_page_id') && is_shop() && !is_search()) {
+        $id = (int) wc_get_page_id('shop');
+        return ($id > 0 && get_post_status($id) === 'publish') ? $id : 0;
+    }
+    return 0;
+}
+
 add_filter('pre_get_document_title', function ($title) {
-    if (is_singular()) {
-        $seo = trim((string) get_post_meta(get_queried_object_id(), GEND_SOCIETY_SEO_TITLE_KEY, true));
+    $id = is_singular() ? (int) get_queried_object_id() : gend_society_seo_archive_page_id();
+    if ($id > 0) {
+        $seo = trim((string) get_post_meta($id, GEND_SOCIETY_SEO_TITLE_KEY, true));
         if ($seo !== '') {
-            return $seo;
+            return (!is_singular() && is_paged()) ? sprintf('%s (page %d)', $seo, max(2, (int) get_query_var('paged'))) : $seo;
         }
     }
     return $title;
@@ -160,6 +173,12 @@ function gend_society_seo_current() {
         $out['type'] = $post->post_type === 'post' ? 'article' : 'website';
         if (has_post_thumbnail($post)) {
             $out['image'] = (string) get_the_post_thumbnail_url($post, 'large');
+        }
+    } elseif (gend_society_seo_archive_page_id() > 0) {
+        $shop_id = gend_society_seo_archive_page_id();
+        $out['description'] = gend_society_seo_trim((string) get_post_meta($shop_id, GEND_SOCIETY_SEO_DESC_KEY, true));
+        if (!is_paged()) {
+            $out['url'] = (string) get_permalink($shop_id);
         }
     } elseif (is_front_page() || is_home()) {
         $out['description'] = gend_society_seo_trim(get_bloginfo('description'));
