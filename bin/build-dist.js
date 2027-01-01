@@ -46,7 +46,8 @@ const WPORG_MAX_BYTES = 10 * 1024 * 1024;
 const VARIANTS = {
 	full: {
 		forbiddenTiers: ['hub'],
-		forbiddenPaths: [],
+		// inc/app-free.php + inc/app-upgrade.php are the free wordpress.org plugin's shell; the full build never ships them.
+		forbiddenPaths: ['inc/app-free.php', 'inc/app-upgrade.php', 'inc/app-free-hubs.php', 'content-campaigns/'],
 		forbiddenStrings: [],
 		buildConstant: '',
 		stampTiers: 'core,customer,container,updater',
@@ -64,7 +65,8 @@ const VARIANTS = {
 		// customer tier for the full build; the wordpress.org build must never ship it again.
 		// inc/migration-*.php (Phase 110 paid migration: it serves the site's files over a signed route): full build only
 		// until the wordpress.org review team has answered.
-		forbiddenPaths: ['themes/', 'inc/theme-bundle.php', 'inc/compat-aliases.php', 'inc/compat-bridges.php', 'chatflows/', 'inc/support-access.php', 'inc/ai-edit-access.php', 'inc/migration-preflight.php', 'inc/migration-export.php', 'inc/migration-serve.php'],
+		// inc/self-update.php, inc/feature-installer.php, inc/app-takeover.php: the full plugin's updater and installers.
+		forbiddenPaths: ['themes/', 'inc/theme-bundle.php', 'inc/compat-aliases.php', 'inc/compat-bridges.php', 'chatflows/', 'inc/support-access.php', 'inc/ai-edit-access.php', 'inc/migration-preflight.php', 'inc/migration-export.php', 'inc/migration-serve.php', 'inc/self-update.php', 'inc/feature-installer.php', 'inc/app-takeover.php'],
 		// Text that must not appear in any shipped wordpress.org file: the support-access grant/user and the
 		// raw SQL console (both removed from this build by bin/dist/wporg.exclude and @build-strip blocks).
 		forbiddenStrings: ['gend-ai-edit-v1', 'grant-admin-access', 'revoke-admin-access', 'gend_support', 'GEND_SOCIETY_SUPPORT_', 'hosting_query_run', 'gs-hosting-query-'],
@@ -75,8 +77,28 @@ const VARIANTS = {
 		remoteRule: 'fail',
 		oldPrefixAllowedIn: [],
 		maxBytes: WPORG_MAX_BYTES,
-		requiredFiles: [],
+		requiredFiles: [
+			{ rel: 'inc/app-free.php', rule: 'wporg-missing-app-shell' },
+			{ rel: 'inc/app-upgrade.php', rule: 'wporg-missing-app-upgrade' },
+		],
 		requireUpdateUri: false,
+		// The wordpress.org plugin is the free "GenD App": its own folder and main file, so the full GenD Society
+		// plugin (gend-society/gend-society.php) can be installed next to it and take over.
+		slug: 'gend-app',
+		mainFile: 'gend-app.php',
+		header: {
+			'Plugin Name': 'GenD App: Theme Builder & Content Campaigns',
+			Description: 'A free Theme Builder and Content Campaigns (analytics, media, pages, blogging, speed) under one App menu. Optionally connect the site to a gend.me business group.',
+			'Text Domain': 'gend-app',
+		},
+		// wordpress.org wants the text domain to equal the folder name: the staged copy's translation calls are
+		// rewritten (bin/rewrite-textdomain.php); the source tree keeps 'gend-society'.
+		textDomain: { to: 'gend-app', from: ['gend-society', 'blog-manager', 'gend-media-optimizer'] },
+		// Content Campaigns ships inside this plugin (lean build of the Blog-Manager repo, bin/build-free.js there):
+		// node bin/build-dist.js --variant wporg --bundle content-campaigns=<dir>
+		bundles: ['content-campaigns'],
+		// This plugin's own wordpress.org readme ({{VERSION}} = the Version header of the main file).
+		readme: 'bin/dist/readme-wporg.txt',
 	},
 };
 
@@ -107,6 +129,11 @@ const UPLOADS_URL = 'gend.me/wp-content/uploads';
 // The single consent-gated remote-asset URL table (Plan 105-04).
 const UPLOADS_ALLOWED_IN = ['inc/remote-assets.php'];
 
+// The free build verifies the full plugin with the same pinned keys as the full plugin's own updater: the two lists
+// (inc/self-update.php, inc/app-upgrade.php) must be identical in the source tree.
+const KEY_LIST_FILES = ['inc/self-update.php', 'inc/app-upgrade.php'];
+const KEY_LINE_RE = /'(gs-\d{4}[a-z])'\s*=>\s*'([A-Za-z0-9+/=]{40,})'/g;
+
 const OLD_PREFIX_RES = [
 	/\bfunction\s+gs_\w*/g,
 	/\bfunction\s+gdc_\w*/g,
@@ -124,7 +151,7 @@ const WALK_SKIP_TOP = new Set(['.git', 'node_modules', 'dist', 'vendor', '.cache
 // ---------------------------------------------------------------------------
 
 function parseArgs(argv) {
-	const o = { root: SCRIPT_ROOT, out: null, variants: Object.keys(VARIANTS), manifestJson: null, headerTransform: true, oldPrefixEnforced: OLD_PREFIX_ENFORCED, selfTest: false };
+	const o = { root: SCRIPT_ROOT, out: null, variants: Object.keys(VARIANTS), manifestJson: null, headerTransform: true, oldPrefixEnforced: OLD_PREFIX_ENFORCED, selfTest: false, bundles: {} };
 	for (let i = 0; i < argv.length; i++) {
 		const a = argv[i];
 		const next = () => {
@@ -142,6 +169,12 @@ function parseArgs(argv) {
 		else if (a === '--allow-old-prefix') o.oldPrefixEnforced = false;
 		else if (a === '--enforce-old-prefix') o.oldPrefixEnforced = true;
 		else if (a === '--self-test') o.selfTest = true;
+		else if (a === '--bundle') {
+			// --bundle <name>=<dir>: copy a prepared tree into the variant that declares the bundle (e.g. content-campaigns).
+			const m = next().match(/^([a-z][a-z0-9-]*)=(.+)$/);
+			if (!m) throw new Error('--bundle needs <name>=<dir>');
+			o.bundles[m[1]] = path.resolve(m[2]);
+		} else if (a === '--require-bundles') o.requireBundles = true;
 		else throw new Error(`unknown option ${a}`);
 	}
 	if (!o.out) o.out = path.join(o.root, 'dist');
@@ -189,6 +222,26 @@ function runManifestDump(root) {
 	if (!docker.error && docker.status === 0) return docker.stdout;
 	const why = docker.error ? docker.error.message : `exit ${docker.status}: ${docker.stderr}`;
 	throw new Error(`cannot dump the manifest: no php on PATH and docker php:8.2-cli failed (${why})`);
+}
+
+// Rewrites the text domain of translation calls in a staged build (php, or docker php:8.2-cli when php is not on PATH).
+function rewriteTextDomain(stageDir, td) {
+	const script = path.join(SCRIPT_ROOT, 'bin', 'rewrite-textdomain.php');
+	const args = [td.to, td.from.join(',')];
+	let r = spawnSync('php', [script, stageDir, ...args], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+	if (r.error) {
+		const env = Object.assign({}, process.env);
+		if (process.platform === 'win32') env.MSYS_NO_PATHCONV = '1';
+		const fix = (p) => (process.platform === 'win32' ? p.replace(/\\/g, '/') : p);
+		r = spawnSync('docker', ['run', '--rm', '-v', `${fix(stageDir)}:/stage`, '-v', `${fix(path.dirname(script))}:/tool:ro`, 'php:8.2-cli', 'php', '/tool/rewrite-textdomain.php', '/stage', ...args], { encoding: 'utf8', env, maxBuffer: 16 * 1024 * 1024 });
+		if (r.error) return { error: `no php on PATH and docker php:8.2-cli failed (${r.error.message})` };
+	}
+	if (r.status !== 0) return { error: `exit ${r.status}: ${(r.stderr || '').trim()}` };
+	try {
+		return JSON.parse(r.stdout.trim().split('\n').pop());
+	} catch (e) {
+		return { error: `unreadable output: ${r.stdout.slice(0, 200)}` };
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -342,6 +395,12 @@ function transformMain(src, cfg, variantName, fail) {
 	}
 	let header = doc[0].replace(/^[ \t]*\*[ \t]*Network:.*\r?\n/gim, '');
 	if (cfg.dropUpdateUri) header = header.replace(/^[ \t]*\*[ \t]*Update URI:.*\r?\n/gim, '');
+	// Per-variant header fields (the free wordpress.org plugin has its own name and description).
+	for (const [field, value] of Object.entries(cfg.header || {})) {
+		const re = new RegExp(`^([ \\t]*\\*[ \\t]*${field.replace(/ /g, '[ ]')}:[ \\t]*).*$`, 'im');
+		if (!re.test(header)) fail('header-transform', `${MAIN_FILE} (no "${field}:" line)`);
+		else header = header.replace(re, (_, lead) => lead + value);
+	}
 	let out = src.slice(0, doc.index) + header + src.slice(doc.index + doc[0].length);
 	const guard = out.match(/if\s*\(\s*!\s*defined\s*\(\s*['"]ABSPATH['"]\s*\)\s*\)\s*\{\s*exit\s*;\s*\}[ \t]*\r?\n/);
 	if (!guard) {
@@ -471,6 +530,44 @@ function assertContent(stageDir, rels, cfg, oldPrefixEnforced, fail, warn) {
 	return oldPrefixHits.reduce((s, [, n]) => s + n, 0);
 }
 
+/** The pinned release keys must be the same in every file that carries them (source tree, both builds). */
+function assertKeyLists(root, all, fail) {
+	const lists = [];
+	for (const rel of KEY_LIST_FILES) {
+		if (!all.includes(rel)) continue;
+		const src = fs.readFileSync(path.join(root, rel), 'utf8');
+		lists.push([rel, [...src.matchAll(KEY_LINE_RE)].map((m) => `${m[1]}=${m[2]}`).sort().join(',')]);
+	}
+	if (lists.length < 2) return;
+	for (const [rel, keys] of lists.slice(1)) {
+		if (!keys || keys !== lists[0][1]) fail('pinned-keys-differ', `${rel} vs ${lists[0][0]}`);
+	}
+}
+
+/** Bundled trees: no dev files, no CDN hosts, none of the variant's forbidden strings, no second plugin header. */
+function assertBundled(stageDir, rels, cfg, fail) {
+	for (const rel of rels) {
+		const inner = rel.replace(/^[^/]+\//, '');
+		for (const f of ALWAYS_FORBIDDEN) {
+			if (f.re.test(inner)) fail(`forbidden-path ${f.why}`, rel);
+		}
+		if (/^(tests|handoff)\//.test(inner)) fail('bundle-dev-path', rel);
+		if (!isText(rel)) continue;
+		const src = fs.readFileSync(path.join(stageDir, rel), 'utf8');
+		for (const s of cfg.forbiddenStrings) {
+			if (src.includes(s)) fail(`forbidden-string ${s}`, rel);
+		}
+		if (cfg.remoteRule === 'fail') {
+			for (const host of CDN_HOSTS) {
+				if (src.includes(host)) fail(`cdn-host ${host}`, rel);
+			}
+			if (src.includes(UPLOADS_URL)) fail('gend-uploads-url', rel);
+			if (/api\.github\.com/.test(src)) fail('github-updater', rel);
+		}
+		if (rel.endsWith('.php') && /^[ \t]*\*?[ \t]*Plugin Name:/im.test(firstDocblock(src))) fail('bundle-plugin-header', rel);
+	}
+}
+
 // ---------------------------------------------------------------------------
 // Build one variant
 // ---------------------------------------------------------------------------
@@ -489,9 +586,11 @@ async function buildVariant(name, opts, tiers, all) {
 	const ex = loadExclude(opts.root, name);
 	const rels = selectFiles(opts.root, all, tiers, name, ex, fail);
 
+	const outSlug = cfg.slug || SLUG;
+	const outMain = cfg.mainFile || MAIN_FILE;
 	const variantDir = path.join(opts.out, name);
-	const stageDir = path.join(variantDir, SLUG);
-	const zipPath = path.join(variantDir, `${SLUG}.zip`);
+	const stageDir = path.join(variantDir, outSlug);
+	const zipPath = path.join(variantDir, `${outSlug}.zip`);
 	rmrf(variantDir);
 	fs.mkdirSync(stageDir, { recursive: true });
 	for (const rel of rels) {
@@ -514,18 +613,77 @@ async function buildVariant(name, opts, tiers, all) {
 		if (!rels.includes(req.rel)) fail(req.rule, req.rel);
 	}
 	const oldPrefix = assertContent(stageDir, rels, cfg, opts.oldPrefixEnforced, fail, warn);
+	assertKeyLists(opts.root, all, fail);
+
+	// The variant's own main file name (the source tree always calls it gend-society.php).
+	let outRels = rels;
+	if (outMain !== MAIN_FILE && rels.includes(MAIN_FILE)) {
+		fs.renameSync(path.join(stageDir, MAIN_FILE), path.join(stageDir, outMain));
+		outRels = rels.map((r) => (r === MAIN_FILE ? outMain : r)).sort();
+	}
+
+	// The variant's own readme.txt replaces the repo's.
+	if (cfg.readme) {
+		const readmeSrc = path.join(opts.root, cfg.readme);
+		if (!fs.existsSync(readmeSrc)) {
+			fail('readme-missing', cfg.readme);
+		} else {
+			const mainSrc = fs.readFileSync(path.join(stageDir, outMain), 'utf8');
+			const ver = (mainSrc.match(/^\s*\*\s*Version:\s*(\S+)/m) || [])[1] || '';
+			const text = fs.readFileSync(readmeSrc, 'utf8').replace(/\{\{VERSION\}\}/g, ver);
+			if (!ver || /\{\{[A-Z_]+\}\}/.test(text)) fail('readme-placeholder', cfg.readme);
+			fs.writeFileSync(path.join(stageDir, 'readme.txt'), text);
+		}
+	}
+
+	// Bundles: prepared trees from other repos, copied under their own folder (never under inc/ or assets/).
+	const bundled = [];
+	for (const bundle of cfg.bundles || []) {
+		const from = (opts.bundles || {})[bundle];
+		if (!from) {
+			(opts.requireBundles ? fail : warn)('bundle-missing', `${bundle}/ (pass --bundle ${bundle}=<dir>)`);
+			continue;
+		}
+		if (!fs.existsSync(from) || !fs.statSync(from).isDirectory()) {
+			fail('bundle-missing', `${bundle}/ (${from} is not a directory)`);
+			continue;
+		}
+		for (const rel of walk(from)) {
+			// A bundle builder's own marker files (dotfiles) stay behind; a vendored library's licence ships as .txt.
+			if (path.basename(rel).startsWith('.')) continue;
+			const out = `${bundle}/${rel.replace(/(^|\/)LICENSE\.md$/i, '$1LICENSE.txt')}`;
+			const dst = path.join(stageDir, out);
+			fs.mkdirSync(path.dirname(dst), { recursive: true });
+			fs.copyFileSync(path.join(from, rel), dst);
+			bundled.push(out);
+		}
+	}
+	assertBundled(stageDir, bundled, cfg, fail);
+	outRels = [...outRels, ...bundled].sort();
+
+	// One text domain for the whole staged plugin (its own code and the bundles).
+	if (cfg.textDomain) {
+		const td = rewriteTextDomain(stageDir, cfg.textDomain);
+		if (td.error) fail('textdomain-rewrite', td.error);
+		else {
+			if (!td.php) fail('textdomain-rewrite', 'no translation call was rewritten');
+			const others = {};
+			for (const l of td.left || []) others[l.domain] = (others[l.domain] || 0) + 1;
+			for (const [d, c] of Object.entries(others)) warn('textdomain-other', `'${d}' in ${c} translation call(s)`);
+		}
+	}
 
 	// Zip, then the same path assertions on the archiver entry list.
-	const entries = await writeZip(stageDir, rels, zipPath);
+	const entries = await writeZip(stageDir, outRels, zipPath, outSlug);
 	const entryRels = [];
 	for (const e of entries) {
-		if (!e.startsWith(`${SLUG}/`) || e.includes('\\')) fail('zip-entry-root', e);
-		entryRels.push(e.replace(new RegExp(`^${SLUG}/`), ''));
+		if (!e.startsWith(`${outSlug}/`) || e.includes('\\')) fail('zip-entry-root', e);
+		entryRels.push(e.replace(new RegExp(`^${outSlug}/`), ''));
 	}
 	assertPaths(entryRels, tiers, cfg, fail);
-	const staged = new Set(rels);
+	const staged = new Set(outRels);
 	for (const r of entryRels) if (!staged.has(r)) fail('zip-entry-not-staged', r);
-	if (entryRels.length !== rels.length) fail('zip-entry-count', `${entryRels.length} entries vs ${rels.length} staged files`);
+	if (entryRels.length !== outRels.length) fail('zip-entry-count', `${entryRels.length} entries vs ${outRels.length} staged files`);
 
 	const bytes = fs.statSync(zipPath).size;
 	if (cfg.maxBytes && bytes > cfg.maxBytes) fail('zip-size', `${(bytes / 1048576).toFixed(2)} MB > ${(cfg.maxBytes / 1048576).toFixed(0)} MB`);
@@ -535,12 +693,12 @@ async function buildVariant(name, opts, tiers, all) {
 		// Never leave a zip that failed its assertions lying around; keep the staged dir to inspect.
 		rmrf(zipPath);
 	} else {
-		fs.writeFileSync(`${zipPath}.sha256`, `${sha}  ${SLUG}.zip\n`);
+		fs.writeFileSync(`${zipPath}.sha256`, `${sha}  ${outSlug}.zip\n`);
 	}
-	return { name, files: rels.length, bytes, sha, violations, warnings, oldPrefix, zipPath, stageDir };
+	return { name, files: outRels.length, bytes, sha, violations, warnings, oldPrefix, zipPath, stageDir };
 }
 
-function writeZip(stageDir, rels, zipPath) {
+function writeZip(stageDir, rels, zipPath, slug = SLUG) {
 	const archiver = require('archiver');
 	return new Promise((resolve, reject) => {
 		const entries = [];
@@ -552,7 +710,7 @@ function writeZip(stageDir, rels, zipPath) {
 		output.on('close', () => resolve(entries));
 		archive.pipe(output);
 		for (const rel of rels) {
-			archive.file(path.join(stageDir, rel), { name: `${SLUG}/${rel}`, date: new Date('2026-01-01T00:00:00Z') });
+			archive.file(path.join(stageDir, rel), { name: `${slug}/${rel}`, date: new Date('2026-01-01T00:00:00Z') });
 		}
 		archive.finalize();
 	});

@@ -3,8 +3,8 @@
 # the wordpress.org submission form and .github/workflows/compliance.yml run, in ~2 min,
 # with no MySQL (SQLite drop-in) inside a throwaway wordpress:cli-php8.2 container.
 #
-#   node bin/build-dist.js          # builds dist/wporg/gend-society
-#   bash bin/pcp-local.sh [dir]     # default dir: dist/wporg/gend-society
+#   node bin/build-dist.js          # builds dist/wporg/gend-app
+#   bash bin/pcp-local.sh [dir]     # default dir: dist/wporg/gend-app
 #
 # Prints "PCP ERRORS: <n>" and "PCP WARNINGS: <n>" plus errors per file, and writes
 # the raw report to dist/pcp.json (git-ignored; PCP_OUT=<file> to put it elsewhere).
@@ -13,16 +13,16 @@
 #
 # WPCS / PHPCompatibilityWP without Composer (PCP bundles PHPCS 3 + WPCS 3.4.1), after
 # one run of this script has filled .cache/pcp/:
-#   docker run --rm -v "$PWD/.cache/pcp:/s/tools:ro" -v "$PWD/dist/wporg/gend-society:/p:ro" php:8.2-cli \
+#   docker run --rm -v "$PWD/.cache/pcp:/s/tools:ro" -v "$PWD/dist/wporg/gend-app:/p:ro" php:8.2-cli \
 #     php /s/tools/plugin-check/vendor/squizlabs/php_codesniffer/bin/phpcs --standard=WordPress \
 #     --sniffs=WordPress.NamingConventions.PrefixAllGlobals --runtime-set prefixes gend_society,gend_gs \
 #     --extensions=php --report=summary /p
 # (on Git Bash prefix with MSYS_NO_PATHCONV=1). With Composer: composer install &&
-#   vendor/bin/phpcs --standard=phpcs.xml.dist dist/wporg/gend-society
+#   vendor/bin/phpcs --standard=phpcs.xml.dist dist/wporg/gend-app
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-BUILD=${1:-$ROOT/dist/wporg/gend-society}
+BUILD=${1:-$ROOT/dist/wporg/gend-app}
 CACHE=$ROOT/.cache/pcp
 OUT=${PCP_OUT:-$ROOT/dist/pcp.json}
 PCP_VERSION=2.1.0

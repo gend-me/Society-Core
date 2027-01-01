@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <ruleset name="GenD Society">
-	<description>GenD Society compliance gate: every global is prefixed (WPCS PrefixAllGlobals) and the code runs on PHP 8.1+ (PHPCompatibilityWP). Run on a built tree: vendor/bin/phpcs --standard=phpcs.xml.dist dist/wporg/gend-society</description>
+	<description>GenD Society compliance gate: every global is prefixed (WPCS PrefixAllGlobals) and the code runs on PHP 8.1+ (PHPCompatibilityWP). Run on a built tree: vendor/bin/phpcs --standard=phpcs.xml.dist dist/wporg/gend-app</description>
 
 	<arg name="extensions" value="php"/>
 	<arg name="colors"/>

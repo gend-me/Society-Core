@@ -1200,6 +1200,12 @@ return array(
 			'note'  => 'Free wordpress.org build only: the single App menu (Theme Builder, Content Campaigns, Connect) in the standard WordPress admin, the bundled Content Campaigns loader and the Connect page.',
 		),
 		array(
+			'file'  => 'inc/app-free-hubs.php',
+			'tier'  => 'core',
+			'needs' => array( 'standalone', 'wporg' ),
+			'note'  => 'Free wordpress.org build only: a Store menu (Business) when WooCommerce is active and a Social menu (Member Management with BuddyPress, Point Bank with myCRED). Free overview pages that read from those plugins and link to their screens.',
+		),
+		array(
 			'file'  => 'inc/app-upgrade.php',
 			'tier'  => 'core',
 			'needs' => array( 'standalone', 'wporg' ),
@@ -1221,21 +1227,21 @@ return array(
 	'partials' => array(
 		array(
 			'file'      => 'inc/static-serve.php',
-			'tier'      => 'updater',
+			'tier'      => 'customer',
 			'needs'     => array( 'standalone' ),
 			'loaded_by' => array( 'inc/static-pages.php' ),
 			'note'      => 'Fast pages early serve; also required by the mu-plugin drop-in gend-society-static.php that inc/static-pages.php writes.',
 		),
 		array(
 			'file'      => 'inc/static-transform.php',
-			'tier'      => 'updater',
+			'tier'      => 'customer',
 			'needs'     => array( 'standalone' ),
 			'loaded_by' => array( 'inc/static-pages.php' ),
 			'note'      => 'Fast pages transform: same-origin CSS combined + minified into hashed files, optional safe script defer (pure functions).',
 		),
 		array(
 			'file'      => 'inc/static-export-transform.php',
-			'tier'      => 'updater',
+			'tier'      => 'customer',
 			'needs'     => array( 'standalone' ),
 			'loaded_by' => array( 'inc/static-export.php' ),
 			'note'      => 'Astro export transform: head/body split, route mapping, same-origin link rewriting, asset collection, the project file renderers (pure functions).',

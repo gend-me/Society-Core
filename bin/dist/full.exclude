@@ -115,3 +115,9 @@ phpcs.xml*
 # allow-unreferenced: assets/studio-cta-image.webp
 # allow-unreferenced: assets/studio-cta-slides.webp
 # allow-unreferenced: assets/studio-cta-video.webp
+
+# The free wordpress.org plugin's shell (App menu, Connect page, switch to this build): wordpress.org build only.
+# Also VARIANTS.full forbidden paths.
+inc/app-free.php
+inc/app-free-hubs.php
+inc/app-upgrade.php

@@ -131,8 +131,21 @@ add_action( 'admin_menu', 'gend_society_app_order_menu', 9999 );
  * link opens the first page the user may see.
  */
 function gend_society_app_order_menu(): void {
-	global $submenu;
+	global $menu, $submenu;
+
+	// This plugin's top-level entries (App, and Store / Social from inc/app-free-hubs.php) carry one class for
+	// the look in assets/app-free.css.
+	$styled = (array) apply_filters( 'gend_society_app_menu_slugs', array( GEND_SOCIETY_APP_MENU ) );
+	if ( is_array( $menu ) ) {
+		foreach ( $menu as $index => $entry ) {
+			if ( is_array( $entry ) && isset( $entry[2], $entry[4] ) && in_array( $entry[2], $styled, true ) && false === strpos( (string) $entry[4], 'gend-app-menu' ) ) {
+				$menu[ $index ][4] = trim( (string) $entry[4] . ' gend-app-menu' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- adds a class to this plugin's own menu entries.
+			}
+		}
+	}
+
 	if ( empty( $submenu[ GEND_SOCIETY_APP_MENU ] ) || ! is_array( $submenu[ GEND_SOCIETY_APP_MENU ] ) ) {
+		remove_menu_page( GEND_SOCIETY_APP_MENU );
 		return;
 	}
 	$order = array(
@@ -142,10 +155,19 @@ function gend_society_app_order_menu(): void {
 	);
 	$items = array();
 	foreach ( $submenu[ GEND_SOCIETY_APP_MENU ] as $item ) {
-		if ( ! is_array( $item ) || ! isset( $item[2] ) || GEND_SOCIETY_APP_MENU === $item[2] ) {
+		if ( ! is_array( $item ) || ! isset( $item[1], $item[2] ) || GEND_SOCIETY_APP_MENU === $item[2] ) {
+			continue;
+		}
+		// Pages this user may not open are left out, so the App link never opens an empty page.
+		if ( ! current_user_can( (string) $item[1] ) ) {
 			continue;
 		}
 		$items[] = $item;
+	}
+	if ( ! $items ) {
+		unset( $submenu[ GEND_SOCIETY_APP_MENU ] ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- this plugin's own submenu.
+		remove_menu_page( GEND_SOCIETY_APP_MENU );
+		return;
 	}
 	usort(
 		$items,
@@ -202,6 +224,7 @@ function gend_society_app_enqueue( $hook ): void {
 				'i18n'      => array(
 					'checking'   => __( 'Checking your membership on gend.me…', 'gend-society' ),
 					'waiting'    => __( 'Waiting for a membership with dashboards. This page checks again by itself.', 'gend-society' ),
+					'ready'      => __( 'Your membership includes dashboards. Click "Install the full plugin" when you are ready.', 'gend-society' ),
 					'installing' => __( 'Membership found. Installing the full GenD Society plugin…', 'gend-society' ),
 					'done'       => __( 'Done. Opening your dashboard…', 'gend-society' ),
 					'failed'     => __( 'The switch did not finish:', 'gend-society' ),
@@ -266,7 +289,7 @@ function gend_society_app_membership_outline(): array {
 	return array(
 		array(
 			'name'  => __( 'Content Builder', 'gend-society' ),
-			'items' => array( __( 'Theme Builder', 'gend-society' ), __( 'Content Campaigns with social posting and advertising', 'gend-society' ), __( 'Talk Flows: email, forms and chat', 'gend-society' ) ),
+			'items' => array( __( 'Theme Builder', 'gend-society' ), __( 'Content Campaigns', 'gend-society' ), __( 'Talk Flows: email, forms and chat', 'gend-society' ) ),
 		),
 		array(
 			'name'  => __( 'Store Owner', 'gend-society' ),
@@ -312,7 +335,9 @@ function gend_society_app_render_connect_page(): void {
 	$ready      = function_exists( 'gend_society_portal_connect_standalone_ready' ) && gend_society_portal_connect_standalone_ready();
 	$status     = function_exists( 'gend_society_app_upgrade_status' ) ? gend_society_app_upgrade_status() : array();
 	?>
-	<div class="wrap gend-app-page gend-app-connect">
+	<div class="wrap gend-app-wrap">
+	<hr class="wp-header-end" />
+	<div class="gend-app-page gend-app-connect">
 		<header class="gend-app-hero">
 			<p class="gend-app-eyebrow"><?php esc_html_e( 'gend.me', 'gend-society' ); ?></p>
 			<h1 class="gend-app-title">
@@ -380,6 +405,7 @@ function gend_society_app_render_connect_page(): void {
 				<?php endif; ?>
 			</aside>
 		</div>
+	</div>
 	</div>
 	<?php
 }

@@ -34,7 +34,7 @@ function gend_society_get_feature_definitions()
         ),
         'blog' => array(
             'name' => __('Content Campaigns', 'gend-society'),
-            'description' => __('Publish to your blog and social channels, run ads and manage your media from one dashboard, with analytics that show what your marketing brings in.', 'gend-society'),
+            'description' => __('Plan your pages and blog, manage your media, speed up your site and see what your marketing brings in. Social posting and ads are in the Marketing area of your gend.me group.', 'gend-society'),
             'plugin' => 'blog-manager/blog-manager.php',
             'image' => gend_society_feature_card_image('blog'),
             'link' => 'https://gend.me/content-campaigns/',
