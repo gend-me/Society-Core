@@ -92,6 +92,11 @@
 	max-height: 100%;
 }
 [data-gsb-bgv] { overflow: clip; }
+/* 2027-01-01: the video and its overlay are position:absolute, so the box they were added to must be their anchor.
+   Builder sections already are (.gsb-section / .gsb-c); a hand-written <section> is not, and the video then sized
+   itself to the screen (front end) or to the whole page (edit canvas). :where() keeps this at zero specificity, so a
+   box that is already absolute, sticky or fixed keeps its own position. */
+:where([data-gsb-bgv]) { position: relative; }
 [data-gsb-bgv] > :not(.gsb-bg-video):not(.gsb-bg-video-wrap) { position: relative; z-index: 2; }
 [data-gsb-bgv][style*="--gsb-ov"]::before { content: ""; position: absolute; inset: 0; background: var(--gsb-ov); z-index: 1; pointer-events: none; border-radius: inherit; }
 [data-gsb-bgv][style*="--gsb-vop"] .gsb-bg-video { opacity: var(--gsb-vop); }
