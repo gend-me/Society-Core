@@ -186,6 +186,10 @@ function gend_society_seo_current() {
         if (!is_paged()) {
             $out['url'] = (string) get_permalink($shop_id);
         }
+        // 2027-01-01: the Shop page's featured image is the archive's share image (it fell back to the site icon).
+        if (has_post_thumbnail($shop_id)) {
+            $out['image'] = (string) get_the_post_thumbnail_url($shop_id, 'large');
+        }
     } elseif (is_front_page() || is_home()) {
         $out['description'] = gend_society_seo_trim(get_bloginfo('description'));
         $out['url'] = home_url('/');
