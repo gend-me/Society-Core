@@ -98,67 +98,14 @@ function gend_society_agent_register_routes() {
  */
 function gend_society_agent_verify_signed_request(\WP_REST_Request $request) {
 
-    $body      = (string) $request->get_body();
-    $signature = (string) $request->get_header('x_gend_signature');
-
-    if ($body === '' || $signature === '') {
-        return new \WP_Error('missing_signature', __('Missing signature header.', 'gend-society'), array('status' => 401));
+    // 2027-01-02: one verifier for every hub-signed rail (inc/signed-request.php). It keeps this rail's
+    // rules (a launched sub-site of the hub network verifies with the main site's key and is named by aud)
+    // and adds what was missing: aud is required everywhere, jti is single-use, and a site with an install
+    // id only accepts a body carrying that id.
+    if (!function_exists('gend_society_signed_request_verify')) {
+        return new \WP_Error('unavailable', __('Signed requests are not available on this site.', 'gend-society'), array('status' => 503));
     }
-
-    $pub_b64 = (string) get_option('gend_society_gend_pubkey', '');
-    // A launched sub-site on the hub network has no key of its own, so it uses the main site's. Sub-sites have no
-    // install id either: the signed aud is what stops a request issued for one site being replayed on another.
-    $gs_network_key = false;
-    if ('' === $pub_b64 && is_multisite() && !is_main_site() && function_exists('gend_society_runtime_mode') && 'hub' === gend_society_runtime_mode()) {
-        $pub_b64 = (string) get_blog_option(get_main_site_id(), 'gend_society_gend_pubkey', '');
-        $gs_network_key = '' !== $pub_b64;
-    }
-    if ($pub_b64 === '') {
-        return new \WP_Error('not_paired', __('This site has not been paired with gend.me.', 'gend-society'), array('status' => 412));
-    }
-
-    $pub = base64_decode($pub_b64, true);
-    $sig = base64_decode($signature, true);
-    if (!is_string($pub) || strlen($pub) !== SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES) {
-        return new \WP_Error('bad_pubkey', __('Stored gend.me public key is invalid.', 'gend-society'), array('status' => 500));
-    }
-    if (!is_string($sig) || strlen($sig) !== SODIUM_CRYPTO_SIGN_BYTES) {
-        return new \WP_Error('bad_signature', __('Signature is not a valid Ed25519 detached signature.', 'gend-society'), array('status' => 401));
-    }
-
-    try {
-        $verified = sodium_crypto_sign_verify_detached($sig, $body, $pub);
-    } catch (\Throwable $e) {
-        return new \WP_Error('verify_failed', $e->getMessage(), array('status' => 401));
-    }
-    if (!$verified) {
-        return new \WP_Error('verify_failed', __('Signature did not verify.', 'gend-society'), array('status' => 401));
-    }
-
-    $payload = json_decode($body, true);
-    if (!is_array($payload)) {
-        return new \WP_Error('bad_json', __('Body is not valid JSON.', 'gend-society'), array('status' => 400));
-    }
-
-    // Replay guard: reject payloads issued > 5 minutes ago or in the future.
-    $issued_at = isset($payload['issued_at']) ? (int) $payload['issued_at'] : 0;
-    $now       = time();
-    if ($issued_at <= 0 || $issued_at > $now + 60 || $issued_at < $now - GEND_SOCIETY_AGENT_REPLAY_TTL) {
-        return new \WP_Error('replay', __('Request is outside the accepted issued_at window.', 'gend-society'), array('status' => 401));
-    }
-
-    // Install ID match check — prevents a signature meant for one container
-    // being replayed against another.
-    if ($gs_network_key && (empty($payload['aud']) || untrailingslashit(strtolower(set_url_scheme((string) $payload['aud'], 'https'))) !== untrailingslashit(strtolower(set_url_scheme(home_url(), 'https'))))) {
-        return new \WP_Error('wrong_site', __('This request was not issued for this site.', 'gend-society'), array('status' => 401));
-    }
-
-    $expected_install = (string) get_option('gend_society_install_id', '');
-    if (!empty($payload['install_id']) && $expected_install !== '' && (string) $payload['install_id'] !== $expected_install) {
-        return new \WP_Error('install_mismatch', __('install_id does not match this site.', 'gend-society'), array('status' => 401));
-    }
-
-    return $payload;
+    return gend_society_signed_request_verify($request);
 }
 
 /**

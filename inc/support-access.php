@@ -8,7 +8,9 @@
  *                                              mint a one-time login URL
  *                                              for the gend_support user.
  *   POST /wp-json/gs/v1/revoke-admin-access  — invalidate any active grant
- *                                              and remove the gend_support user.
+ *                                              and demote the gend_support user.
+ *
+ * Signature, audience, single-use id and install id are checked by inc/signed-request.php (2027-01-02).
  *
  * Front-end magic-link handler:
  *   /?gs_support_login=<token>  —  consumes the token and logs the visitor
@@ -28,7 +30,34 @@ const GEND_SOCIETY_SUPPORT_USER_EMAIL = 'support@gend.me';
 const GEND_SOCIETY_SUPPORT_OPTION_TOKEN     = 'gend_society_support_grant_token_hash';
 const GEND_SOCIETY_SUPPORT_OPTION_EXPIRES   = 'gend_society_support_grant_expires_at';
 const GEND_SOCIETY_SUPPORT_OPTION_ISSUED_BY = 'gend_society_support_grant_issued_by';
-const GEND_SOCIETY_SUPPORT_REPLAY_TTL       = 5 * MINUTE_IN_SECONDS;
+const GEND_SOCIETY_SUPPORT_REPLAY_TTL       = 5 * MINUTE_IN_SECONDS; // kept for compatibility; the window lives in inc/signed-request.php
+
+/**
+ * Logins nobody may register or rename to: the support account is created only by the
+ * support-access flow below. Security 2027-01-02: an attacker registered the support login
+ * with their own e-mail so that the next grant promoted their account to administrator.
+ */
+function gend_society_support_reserved_logins() {
+    return array(GEND_SOCIETY_SUPPORT_USER_LOGIN, 'gend-support', 'gendsupport', 'gend.support');
+}
+
+add_filter('illegal_user_logins', function ($logins) {
+    if (!empty($GLOBALS['gend_society_support_creating'])) {
+        return $logins; // the flow itself creating the account
+    }
+    return array_values(array_unique(array_merge((array) $logins, gend_society_support_reserved_logins())));
+});
+
+/**
+ * Was this account created by the support-access flow? Accounts made before 2027-01-02 carry no
+ * marker but always the support mailbox.
+ */
+function gend_society_support_access_user_is_ours(\WP_User $user) {
+    if ((int) get_user_meta($user->ID, 'gend_society_support_user', true) === 1) {
+        return true;
+    }
+    return strtolower((string) $user->user_email) === strtolower(GEND_SOCIETY_SUPPORT_USER_EMAIL);
+}
 
 add_action('rest_api_init', 'gend_society_support_access_register_routes');
 add_action('init', 'gend_society_support_access_consume_magic_link', 1);
@@ -54,57 +83,12 @@ function gend_society_support_access_register_routes() {
  */
 function gend_society_support_access_verify_signed_request(\WP_REST_Request $request) {
 
-    $body      = (string) $request->get_body();
-    $signature = (string) $request->get_header('x_gend_signature');
-
-    if ($body === '' || $signature === '') {
-        return new \WP_Error('missing_signature', __('Missing signature header.', 'gend-society'), array('status' => 401));
+    // 2027-01-02: one verifier for every hub-signed rail (inc/signed-request.php): aud, single-use jti and
+    // this site's install id are required, and the hub's own main site accepts nothing.
+    if (!function_exists('gend_society_signed_request_verify')) {
+        return new \WP_Error('unavailable', __('Signed requests are not available on this site.', 'gend-society'), array('status' => 503));
     }
-
-    $pub_b64 = (string) get_option('gend_society_gend_pubkey', '');
-    if ($pub_b64 === '') {
-        return new \WP_Error('not_paired', __('This site has not been paired with gend.me.', 'gend-society'), array('status' => 412));
-    }
-
-    $pub = base64_decode($pub_b64, true); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- stored gend.me Ed25519 public key, strict decode.
-    $sig = base64_decode($signature, true); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Ed25519 signature of the support-access request, strict decode.
-    if (!is_string($pub) || strlen($pub) !== SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES) {
-        return new \WP_Error('bad_pubkey', __('Stored gend.me public key is invalid.', 'gend-society'), array('status' => 500));
-    }
-    if (!is_string($sig) || strlen($sig) !== SODIUM_CRYPTO_SIGN_BYTES) {
-        return new \WP_Error('bad_signature', __('Signature is not a valid Ed25519 detached signature.', 'gend-society'), array('status' => 401));
-    }
-
-    try {
-        $verified = sodium_crypto_sign_verify_detached($sig, $body, $pub);
-    } catch (\Throwable $e) {
-        return new \WP_Error('verify_failed', $e->getMessage(), array('status' => 401));
-    }
-    if (!$verified) {
-        return new \WP_Error('verify_failed', __('Signature did not verify.', 'gend-society'), array('status' => 401));
-    }
-
-    $payload = json_decode($body, true);
-    if (!is_array($payload)) {
-        return new \WP_Error('bad_json', __('Body is not valid JSON.', 'gend-society'), array('status' => 400));
-    }
-
-    // Replay guard: reject payloads issued > 5 minutes ago or in the future.
-    $issued_at = isset($payload['issued_at']) ? (int) $payload['issued_at'] : 0;
-    $now       = time();
-    if ($issued_at <= 0 || $issued_at > $now + 60 || $issued_at < $now - GEND_SOCIETY_SUPPORT_REPLAY_TTL) {
-        return new \WP_Error('replay', __('Request is outside the accepted issued_at window.', 'gend-society'), array('status' => 401));
-    }
-
-    // Install ID match. Security 2026-12-18: required once this site has an install id. The check used to be
-    // skipped when the request carried no install id, so a signed request another site received (support access
-    // or a member role grant) could be replayed here within the 5-minute window.
-    $expected_install = (string) get_option('gend_society_install_id', '');
-    if ($expected_install !== '' && !hash_equals($expected_install, (string) ($payload['install_id'] ?? ''))) {
-        return new \WP_Error('install_mismatch', __('install_id does not match this site.', 'gend-society'), array('status' => 401));
-    }
-
-    return $payload;
+    return gend_society_signed_request_verify($request);
 }
 
 function gend_society_support_access_grant(\WP_REST_Request $request) {
@@ -118,6 +102,9 @@ function gend_society_support_access_grant(\WP_REST_Request $request) {
     $ttl_seconds = max(60, min(2 * HOUR_IN_SECONDS, $ttl_seconds));
 
     $user = gend_society_support_access_ensure_support_user();
+    if (is_wp_error($user)) {
+        return $user;
+    }
     if (!$user) {
         return new \WP_Error('user_failed', __('Could not create or load support user.', 'gend-society'), array('status' => 500));
     }
@@ -152,7 +139,11 @@ function gend_society_support_access_revoke(\WP_REST_Request $request) {
     // Demote the support user so even a leaked cookie can't sign in as admin.
     $user = get_user_by('login', GEND_SOCIETY_SUPPORT_USER_LOGIN);
     if ($user) {
-        wp_destroy_other_sessions_for_user($user->ID);
+        // 2027-01-02: was wp_destroy_other_sessions_for_user(), which does not exist in WordPress, so every
+        // revoke with a support user present died with a fatal error and the account stayed administrator.
+        if (class_exists('WP_Session_Tokens')) {
+            \WP_Session_Tokens::get_instance($user->ID)->destroy_all();
+        }
         // Strip admin role; keep the user for audit history.
         $user->set_role('subscriber');
     }
@@ -168,26 +159,38 @@ function gend_society_support_access_revoke(\WP_REST_Request $request) {
 function gend_society_support_access_ensure_support_user() {
 
     $user = get_user_by('login', GEND_SOCIETY_SUPPORT_USER_LOGIN);
-    if (!$user) {
-        $user_id = wp_insert_user(array(
-            'user_login' => GEND_SOCIETY_SUPPORT_USER_LOGIN,
-            'user_email' => GEND_SOCIETY_SUPPORT_USER_EMAIL,
-            'user_pass'  => wp_generate_password(64, true, true),
-            'role'       => 'administrator',
-            'first_name' => 'GenD',
-            'last_name'  => 'Support',
-        ));
-        if (is_wp_error($user_id)) {
-            return null;
+    if ($user) {
+        // Security 2027-01-02: never promote an account this flow did not create.
+        if (!gend_society_support_access_user_is_ours($user)) {
+            return new \WP_Error('login_taken', __('The support login belongs to an account gend.me did not create; access was not granted.', 'gend-society'), array('status' => 409));
         }
-        $user = get_user_by('id', $user_id);
-    } else {
-        // Re-promote in case revoke previously demoted; rotate the password
+        update_user_meta($user->ID, 'gend_society_support_user', 1);
+        // Re-promote in case revoke previously demoted; rotate the password and end every session
         // so any prior credential is invalidated.
         $user->set_role('administrator');
         wp_set_password(wp_generate_password(64, true, true), $user->ID);
+        if (class_exists('WP_Session_Tokens')) {
+            \WP_Session_Tokens::get_instance($user->ID)->destroy_all();
+        }
         $user = get_user_by('id', $user->ID);
+        return $user instanceof \WP_User ? $user : null;
     }
+
+    $GLOBALS['gend_society_support_creating'] = true; // lets the reserved login through illegal_user_logins
+    $user_id = wp_insert_user(array(
+        'user_login' => GEND_SOCIETY_SUPPORT_USER_LOGIN,
+        'user_email' => GEND_SOCIETY_SUPPORT_USER_EMAIL,
+        'user_pass'  => wp_generate_password(64, true, true),
+        'role'       => 'administrator',
+        'first_name' => 'GenD',
+        'last_name'  => 'Support',
+    ));
+    unset($GLOBALS['gend_society_support_creating']);
+    if (is_wp_error($user_id)) {
+        return null;
+    }
+    update_user_meta($user_id, 'gend_society_support_user', 1);
+    $user = get_user_by('id', $user_id);
 
     return $user instanceof \WP_User ? $user : null;
 }
@@ -222,6 +225,9 @@ function gend_society_support_access_consume_magic_link() {
     $user = get_user_by('login', GEND_SOCIETY_SUPPORT_USER_LOGIN);
     if (!$user) {
         wp_die(esc_html__('Support user is missing.', 'gend-society'), '', array('response' => 500));
+    }
+    if (!gend_society_support_access_user_is_ours($user)) {
+        wp_die(esc_html__('The support login is held by another account.', 'gend-society'), '', array('response' => 403));
     }
 
     // One-shot consumption: clear the token after it's used.

@@ -272,10 +272,10 @@ add_action('rest_api_init', function () {
 
 function gend_society_da_verify(\WP_REST_Request $request)
 {
-    if (!function_exists('gend_society_support_access_verify_signed_request')) {
+    if (!function_exists('gend_society_signed_request_verify')) {
         return new \WP_Error('unavailable', 'Signed requests are not available on this site.', array('status' => 503));
     }
-    return gend_society_support_access_verify_signed_request($request);
+    return gend_society_signed_request_verify($request); // 2027-01-02: aud + single-use jti + install id
 }
 
 function gend_society_da_rest_get(\WP_REST_Request $request)

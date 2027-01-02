@@ -1040,6 +1040,12 @@ return array(
 			'note'  => 'Phase 109: plan/feature data layer, ETag fetches, gend.me Change Plan URL. Standalone, connected only.',
 		),
 		array(
+			'file'  => 'inc/signed-request.php',
+			'tier'  => 'core',
+			'needs' => array(),
+			'note'  => 'Security 2027-01-02: the one verifier of hub-signed inbound requests (signature, audience, single-use id, install id).',
+		),
+		array(
 			'file'  => 'inc/support-access.php',
 			'tier'  => 'customer',
 			'needs' => array(),

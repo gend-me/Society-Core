@@ -37,17 +37,40 @@ add_action('rest_api_init', function () {
     ));
 });
 
+/**
+ * Roles gend.me may grant here. Security 2027-01-02: administrator is no longer one of them; a site's
+ * administrators are made by the site owner. Filter gend_society_member_access_roles to adjust.
+ */
 function gend_society_member_access_roles()
 {
-    return array('administrator', 'editor', 'author', 'contributor', 'subscriber', 'shop_manager');
+    return (array) apply_filters('gend_society_member_access_roles', array('editor', 'author', 'contributor', 'subscriber', 'shop_manager'));
+}
+
+/** A role gend.me may grant: listed, existing, and without site-administration capabilities. */
+function gend_society_member_access_role_allowed($role)
+{
+    $role = sanitize_key((string) $role);
+    if ($role === '' || !in_array($role, gend_society_member_access_roles(), true)) {
+        return false;
+    }
+    $obj = get_role($role);
+    if (!$obj) {
+        return false;
+    }
+    foreach (array('manage_options', 'manage_network', 'promote_users', 'edit_plugins', 'install_plugins', 'edit_themes', 'install_themes', 'edit_files', 'update_core') as $cap) {
+        if (!empty($obj->capabilities[$cap])) {
+            return false;
+        }
+    }
+    return true;
 }
 
 function gend_society_member_access_verify(\WP_REST_Request $request)
 {
-    if (!function_exists('gend_society_support_access_verify_signed_request')) {
+    if (!function_exists('gend_society_signed_request_verify')) {
         return new \WP_Error('unavailable', 'Signed requests are not available on this site.', array('status' => 503));
     }
-    $payload = gend_society_support_access_verify_signed_request($request);
+    $payload = gend_society_signed_request_verify($request); // 2027-01-02: aud + single-use jti + install id
     if (is_wp_error($payload)) {
         return $payload;
     }
@@ -72,8 +95,9 @@ function gend_society_member_access_grant(\WP_REST_Request $request)
         return $p;
     }
     $role = sanitize_key((string) ($p['role'] ?? 'editor'));
-    if (!in_array($role, gend_society_member_access_roles(), true) || !get_role($role)) {
-        $role = 'editor';
+    if (!gend_society_member_access_role_allowed($role)) {
+        // 2027-01-02: refused, not downgraded, so gend.me shows the consultant why the grant did not happen.
+        return new \WP_Error('role_not_allowed', sprintf(__('gend.me cannot grant the role "%s" on this site.', 'gend-society'), $role), array('status' => 400));
     }
     $user = get_user_by('email', $p['email']);
     $created = false;

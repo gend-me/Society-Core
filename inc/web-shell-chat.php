@@ -28,13 +28,13 @@ if ( ! function_exists( 'gend_society_chat_register_rest' ) ) {
         register_rest_route( 'gs/v1', '/web-shell/chat/status', array(
             'methods'             => 'GET',
             'callback'            => 'gend_society_chat_rest_status',
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
         ) );
         register_rest_route( 'gs/v1', '/web-shell/chat/key', array(
             array(
                 'methods'             => 'POST',
                 'callback'            => 'gend_society_chat_rest_key_save',
-                'permission_callback' => function () { return is_user_logged_in(); },
+                'permission_callback' => 'gend_society_web_shell_rest_permission',
                 'args' => array(
                     'api_key' => array( 'required' => true, 'type' => 'string' ),
                     'model'   => array( 'required' => false, 'type' => 'string' ),
@@ -43,13 +43,13 @@ if ( ! function_exists( 'gend_society_chat_register_rest' ) ) {
             array(
                 'methods'             => 'DELETE',
                 'callback'            => 'gend_society_chat_rest_key_clear',
-                'permission_callback' => function () { return is_user_logged_in(); },
+                'permission_callback' => 'gend_society_web_shell_rest_permission',
             ),
         ) );
         register_rest_route( 'gs/v1', '/web-shell/chat/stream', array(
             'methods'             => 'POST',
             'callback'            => 'gend_society_chat_rest_stream',
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
             'args' => array(
                 'model'      => array( 'required' => false, 'type' => 'string' ),
                 'system'     => array( 'required' => false, 'type' => 'string' ),
@@ -268,7 +268,7 @@ if ( ! function_exists( 'gend_society_chat_tool_register_rest' ) ) {
         register_rest_route( 'gs/v1', '/web-shell/tools/shell_exec', array(
             'methods'             => 'POST',
             'callback'            => 'gend_society_chat_tool_shell_exec',
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
             'args' => array(
                 'command' => array( 'required' => true, 'type' => 'string' ),
             ),
@@ -276,7 +276,7 @@ if ( ! function_exists( 'gend_society_chat_tool_register_rest' ) ) {
         register_rest_route( 'gs/v1', '/web-shell/tools/read_file', array(
             'methods'             => 'POST',
             'callback'            => 'gend_society_chat_tool_read_file',
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
             'args' => array(
                 'path' => array( 'required' => true, 'type' => 'string' ),
             ),
@@ -284,7 +284,7 @@ if ( ! function_exists( 'gend_society_chat_tool_register_rest' ) ) {
         register_rest_route( 'gs/v1', '/web-shell/tools/write_file', array(
             'methods'             => 'POST',
             'callback'            => 'gend_society_chat_tool_write_file',
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
             'args' => array(
                 'path'    => array( 'required' => true, 'type' => 'string' ),
                 'content' => array( 'required' => true, 'type' => 'string' ),
@@ -296,7 +296,7 @@ if ( ! function_exists( 'gend_society_chat_tool_register_rest' ) ) {
         register_rest_route( 'gs/v1', '/web-shell/tools/git_status', array(
             'methods'             => 'POST',
             'callback'            => 'gend_society_chat_tool_git_status',
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
             'args' => array(
                 'cwd' => array( 'required' => false, 'type' => 'string' ),
             ),
@@ -304,7 +304,7 @@ if ( ! function_exists( 'gend_society_chat_tool_register_rest' ) ) {
         register_rest_route( 'gs/v1', '/web-shell/tools/git_diff', array(
             'methods'             => 'POST',
             'callback'            => 'gend_society_chat_tool_git_diff',
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
             'args' => array(
                 'cwd'    => array( 'required' => false, 'type' => 'string' ),
                 'staged' => array( 'required' => false, 'type' => 'boolean' ),
@@ -314,7 +314,7 @@ if ( ! function_exists( 'gend_society_chat_tool_register_rest' ) ) {
         register_rest_route( 'gs/v1', '/web-shell/tools/git_commit', array(
             'methods'             => 'POST',
             'callback'            => 'gend_society_chat_tool_git_commit',
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
             'args' => array(
                 'cwd'     => array( 'required' => false, 'type' => 'string' ),
                 'message' => array( 'required' => true,  'type' => 'string' ),

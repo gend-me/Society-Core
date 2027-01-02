@@ -169,6 +169,11 @@ Disconnecting the site from gend.me stops all of the above.
 == Changelog ==
 
 = 1.9.50 =
+* Security: a request gend.me signed for one site can no longer be replayed to another. Every signed request must name this site, carry a single-use id and this site's install id, and the gend.me hub itself accepts none.
+* Security: the gend.me support login is reserved. An account registered under that name is never promoted to administrator.
+* Security: gend.me can no longer grant the administrator role on a site through a member access grant.
+* Security: the web shell (terminal, chat tools, gcloud) is limited to gend.me operators and accounts holding the gs_web_shell_use capability.
+* Fix: revoking support access ended in a fatal error (a call to a function WordPress does not have) whenever a support account existed, so the account kept the administrator role. Sessions are now ended and the role removed.
 * New: dashboards your plan installed are kept up to date. A newer signed package from gend.me appears under Dashboard > Updates and on the Plugins screen, is verified on your site before it is installed, and is applied automatically unless you switch auto-updates off for that plugin.
 
 = 1.9.49 =

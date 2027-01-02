@@ -53,6 +53,37 @@ if ( ! function_exists( 'gend_society_web_shell_register' ) ) {
     add_action( 'init', 'gend_society_web_shell_flush_once', 20 );
 }
 
+if ( ! function_exists( 'gend_society_web_shell_user_allowed' ) ) {
+    /**
+     * May this user use the web shell (terminal sandbox, chat tools, gcloud)?
+     *
+     * Security 2027-01-02: every signed-in member could open a sandbox pod in the
+     * cluster and run commands in it through gs/v1/web-shell/tools/shell_exec. The
+     * shell is now for gend.me operators and for accounts holding the capability
+     * gs_web_shell_use (given by a role or a plan). Filter
+     * gend_society_web_shell_user_allowed to widen or narrow this.
+     *
+     * @param int|null $user_id User id; null = current user.
+     */
+    function gend_society_web_shell_user_allowed( $user_id = null ): bool {
+        $uid = null === $user_id ? get_current_user_id() : (int) $user_id;
+        if ( $uid <= 0 ) return false;
+        $allowed = ( function_exists( 'gend_society_is_hub_operator' ) && gend_society_is_hub_operator( $uid ) )
+            || user_can( $uid, 'manage_network' )
+            || user_can( $uid, 'gs_web_shell_use' );
+        return (bool) apply_filters( 'gend_society_web_shell_user_allowed', $allowed, $uid );
+    }
+}
+
+if ( ! function_exists( 'gend_society_web_shell_rest_permission' ) ) {
+    /** permission_callback of every gs/v1/web-shell/* route a user calls. */
+    function gend_society_web_shell_rest_permission() {
+        if ( ! is_user_logged_in() ) return new WP_Error( 'no_user', 'Not logged in.', array( 'status' => 401 ) );
+        if ( ! gend_society_web_shell_user_allowed() ) return new WP_Error( 'web_shell_not_allowed', 'The web shell is not enabled for this account.', array( 'status' => 403 ) );
+        return true;
+    }
+}
+
 if ( ! function_exists( 'gend_society_web_shell_render' ) ) {
 
     function gend_society_web_shell_render() {
@@ -65,6 +96,9 @@ if ( ! function_exists( 'gend_society_web_shell_render' ) ) {
             $return = home_url( $_SERVER['REQUEST_URI'] ?? '/web-shell/' );
             wp_safe_redirect( wp_login_url( $return ) );
             exit;
+        }
+        if ( ! gend_society_web_shell_user_allowed() ) {
+            wp_die( esc_html__( 'The web shell is not enabled for this account.', 'gend-society' ), esc_html__( 'Web shell', 'gend-society' ), array( 'response' => 403 ) );
         }
 
         $tab = sanitize_key( (string) get_query_var( 'gs_web_shell_tab' ) );
@@ -543,25 +577,25 @@ if ( ! function_exists( 'gend_society_web_shell_register_rest' ) ) {
                     'time'    => gmdate( 'c' ),
                 );
             },
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
         ) );
 
         register_rest_route( 'gs/v1', '/web-shell/sites', array(
             'methods'             => 'GET',
             'callback'            => 'gend_society_web_shell_rest_sites',
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
         ) );
 
         register_rest_route( 'gs/v1', '/web-shell/groups', array(
             'methods'             => 'GET',
             'callback'            => 'gend_society_web_shell_rest_groups',
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
         ) );
 
         register_rest_route( 'gs/v1', '/web-shell/terminal', array(
             'methods'             => 'GET',
             'callback'            => 'gend_society_web_shell_rest_terminal',
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
         ) );
     }
     add_action( 'rest_api_init', 'gend_society_web_shell_register_rest' );
