@@ -451,6 +451,12 @@ return array(
 			'note'  => 'Installs and activates the dashboards a plan includes from signed packages on gend.me (full build, standalone only; never deletes).',
 		),
 		array(
+			'file'  => 'inc/feature-updater.php',
+			'tier'  => 'updater',
+			'needs' => array( 'standalone' ),
+			'note'  => 'Updates the dashboards the installer put here from newer signed packages on gend.me, through the WordPress update system (full build, standalone only; same verification as the installer, never a downgrade).',
+		),
+		array(
 			'file'  => 'inc/static-pages.php',
 			'tier'  => 'customer',
 			'needs' => array( 'standalone' ),

@@ -4,7 +4,7 @@ Tags: hosting, migration, dashboard, connector, community
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.9.49
+Stable tag: 1.9.50
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -146,6 +146,7 @@ This plugin connects to outside services only after a site administrator chooses
 2. **After connecting, using the install token.** The install token is sent in a request header, never in a web address. The site sends its install ID with each request; gend.me answers with the details listed here. None of these requests happen before you connect.
    * **Plan and features** (`/wp-json/gdc-app-manager/v1/install/<install ID>/features` and `.../membership`): your gend.me plan, its price and renewal date, the plan owner's display name, and which features the plan includes, so the GenD dashboard can show them. The answers are kept for up to an hour, and fetched again when an administrator logs in or clicks Refresh.
    * **Plan catalogue** (`.../install/<install ID>/catalog`): the gend.me plans you can choose, with prices and features, so the dashboard can name the plan that unlocks a feature.
+   * **Dashboard packages** (`.../install/<install ID>/features/<dashboard>/package` and `.../download`): the signed plugin package of a dashboard your plan includes, to install it and to keep it up to date. Asked when a dashboard is installed and when WordPress checks for plugin updates (the answer is kept for 12 hours). Only the install ID, the token and the dashboard's name are sent; the package is verified on your site before it is installed.
    * **Compute Gas** (`.../install/<install ID>/gas`): your gend.me account's compute gas (earned, used and owed), its billing status, your servers and your Gas Station devices, for the Compute Gas panel on the dashboard. The answer is kept for as long as gend.me says (at least a minute).
    * **Connection health** (`.../install/<install ID>/health`): a check that the install token is still accepted, so the dashboard can show a Reconnect notice. Only the install ID and the token are sent.
    * **Backups** (`.../install/<install ID>/backups-status`): whether backups are available for this site on gend.me and the link to choose a backup plan, for the Backups panel on the dashboard. The answer is kept for as long as gend.me says (at least a minute).
@@ -166,6 +167,9 @@ After connecting, the Gas Station panel shows a QR code image loaded from api.qr
 Disconnecting the site from gend.me stops all of the above.
 
 == Changelog ==
+
+= 1.9.50 =
+* New: dashboards your plan installed are kept up to date. A newer signed package from gend.me appears under Dashboard > Updates and on the Plugins screen, is verified on your site before it is installed, and is applied automatically unless you switch auto-updates off for that plugin.
 
 = 1.9.49 =
 * New: a site that ran the free GenD App plugin and now has a membership with dashboards is taken over by this plugin: the free plugin is removed, and the connection, theme work and content stay.
