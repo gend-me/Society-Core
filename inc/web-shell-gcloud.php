@@ -101,22 +101,22 @@ if ( ! function_exists( 'gend_society_gcloud_register_rest' ) ) {
         register_rest_route( 'gs/v1', '/web-shell/gcloud/start', array(
             'methods'             => 'GET',
             'callback'            => 'gend_society_gcloud_rest_start',
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
         ) );
         register_rest_route( 'gs/v1', '/web-shell/gcloud/callback', array(
             'methods'             => 'GET',
             'callback'            => 'gend_society_gcloud_rest_callback',
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
         ) );
         register_rest_route( 'gs/v1', '/web-shell/gcloud/status', array(
             'methods'             => 'GET',
             'callback'            => 'gend_society_gcloud_rest_status',
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
         ) );
         register_rest_route( 'gs/v1', '/web-shell/gcloud/disconnect', array(
             'methods'             => 'POST',
             'callback'            => 'gend_society_gcloud_rest_disconnect',
-            'permission_callback' => function () { return is_user_logged_in(); },
+            'permission_callback' => 'gend_society_web_shell_rest_permission',
         ) );
         // Internal: PTY service fetches a user's ADC at session start.
         // Auth = shared GS_SHELL_JWT_SECRET (re-used so we don't mint a
